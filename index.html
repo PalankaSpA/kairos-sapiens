@@ -3,7 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Kairos Sapiens</title>
+<title>Kairos Sapiens · filosofía del momento presente</title>
+<meta name="description" content="Kairos Sapiens es un compañero de pensamiento: conversa contigo sobre lo que traes hoy y te deja una frase propia para llevarte.">
+<meta name="theme-color" content="#0d0d0d">
+<link rel="canonical" href="https://palankaspa.github.io/kairos-sapiens/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%BF%3C/text%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Kairos Sapiens">
+<meta property="og:description" content="Filosofía del momento presente. Un espacio para pensar junto a otre.">
+<meta property="og:url" content="https://palankaspa.github.io/kairos-sapiens/">
+<meta property="og:locale" content="es_CL">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
 <style>
   :root {
@@ -28,6 +37,7 @@
     color: var(--text);
     font-family: 'Cormorant Garamond', serif;
     min-height: 100vh;
+    min-height: 100dvh;
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -53,6 +63,8 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
+    justify-content: safe center;
+    overflow-y: auto;
     z-index: 100;
     padding: 2rem;
     transition: opacity 0.8s ease, transform 0.8s ease;
@@ -211,6 +223,7 @@
     display: flex;
     flex-direction: column;
     height: 100vh;
+    height: 100dvh;
     opacity: 0;
     transition: opacity 0.8s ease;
   }
@@ -824,6 +837,15 @@ CITA: [la frase aquí]
 
 Nada más después de la cita.`;
 
+function escapeHtml(text) {
+  return String(text)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 let selectedState = 'default';
 let userName = '';
 let conversationHistory = [];
@@ -882,8 +904,15 @@ Nombre con que te llama esta persona: ${userName}`;
   const greetingPrompt = `Saluda a ${userName} de manera breve y genuina. Pregúntale qué trae hoy. No más de 3-4 líneas. Natural, sin ceremonias.`;
 
   showTyping();
+  isLoading = true;
   const response = await callClaude(systemWithContext, [{ role: 'user', content: greetingPrompt }]);
   hideTyping();
+  isLoading = false;
+
+  if (!response) {
+    addMessage('kairos', `Hola, ${userName}. Se me cortó la voz un momento, pero aquí estoy. ¿Qué traes hoy?`);
+    return;
+  }
 
   addMessage('kairos', response);
   conversationHistory.push({ role: 'user', content: greetingPrompt });
@@ -912,8 +941,10 @@ Mensajes restantes en esta sesión: ${state.limit - messageCount}`;
 
   conversationHistory.push({ role: 'user', content: text });
 
+  // Recorta el historial dejando un número impar de mensajes,
+  // para que siempre empiece con un mensaje de la persona.
   if (conversationHistory.length > 10) {
-    conversationHistory = conversationHistory.slice(-6);
+    conversationHistory = conversationHistory.slice(-7);
   }
 
   // Warning 2 messages before limit
@@ -931,6 +962,17 @@ Mensajes restantes en esta sesión: ${state.limit - messageCount}`;
 
   isLoading = false;
   document.getElementById('sendBtn').disabled = false;
+
+  if (!response) {
+    // No se cuenta el mensaje ni queda en el historial: se puede reintentar.
+    conversationHistory.pop();
+    messageCount--;
+    if (messageCount === state.limit - 3) warningShown = false;
+    input.value = text;
+    autoResize(input);
+    addMessage('kairos', 'Algo se perdió en el camino. Te dejé tu mensaje escrito: ¿lo intentamos de nuevo?');
+    return;
+  }
 
   conversationHistory.push({ role: 'assistant', content: response });
   addMessage('kairos', response);
@@ -957,8 +999,17 @@ Nombre con que te llama esta persona: ${userName}`;
   conversationHistory.push({ role: 'user', content: closePrompt });
 
   showTyping();
+  isLoading = true;
   const response = await callClaude(systemWithContext, conversationHistory);
   hideTyping();
+  isLoading = false;
+
+  if (!response) {
+    conversationHistory.pop();
+    sessionClosed = false;
+    addMessage('kairos', 'No alcancé a despedirme: se cortó la conexión. Prueba "cerrar y citar" otra vez en un momento.');
+    return;
+  }
 
   conversationHistory.push({ role: 'assistant', content: response });
 
@@ -993,8 +1044,17 @@ Nombre con que te llama esta persona: ${userName}`;
   conversationHistory.push({ role: 'user', content: closePrompt });
 
   showTyping();
+  isLoading = true;
   const response = await callClaude(systemWithContext, conversationHistory);
   hideTyping();
+  isLoading = false;
+
+  if (!response) {
+    conversationHistory.pop();
+    sessionClosed = false;
+    addMessage('kairos', 'No alcancé a despedirme: se cortó la conexión. Prueba "cerrar y citar" otra vez en un momento.');
+    return;
+  }
 
   conversationHistory.push({ role: 'assistant', content: response });
 
@@ -1019,10 +1079,11 @@ function addQuoteCard(text) {
   card.className = 'quote-card';
   card.innerHTML = `
     <div class="quote-label">— frase del día —</div>
-    <div class="quote-text">"${text}"</div>
+    <div class="quote-text">"${escapeHtml(text)}"</div>
     <div class="quote-attribution">Kairos Sapiens</div>
-    <button class="copy-quote-btn" onclick="copyQuote('${text.replace(/'/g, "\\'")}', this)">copiar cita</button>
+    <button class="copy-quote-btn">copiar cita</button>
   `;
+  card.querySelector('.copy-quote-btn').addEventListener('click', e => copyQuote(text, e.currentTarget));
   messages.appendChild(card);
   messages.scrollTop = messages.scrollHeight;
 }
@@ -1041,7 +1102,7 @@ function addMessage(role, text) {
 
   const roleName = role === 'kairos' ? 'kairos sapiens' : userName;
   msg.innerHTML = `
-    <div class="msg-role">${roleName}</div>
+    <div class="msg-role">${escapeHtml(roleName)}</div>
     <div class="msg-bubble">${formatText(text)}</div>
   `;
 
@@ -1050,10 +1111,9 @@ function addMessage(role, text) {
 }
 
 function formatText(text) {
-  return text
+  return escapeHtml(text)
     .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
     .replace(/\*(.*?)\*/g, '<em>$1</em>')
-    .replace(/\n\n/g, '</p><p>')
     .replace(/\n/g, '<br>');
 }
 
@@ -1085,14 +1145,16 @@ async function callClaude(system, messages) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ system, messages })
     });
+    if (!response.ok) return null;
     const data = await response.json();
-    return data.text || 'Algo se perdió en el camino. ¿Lo intentamos de nuevo?';
+    return data.text || null;
   } catch (e) {
-    return 'Hubo un error de conexión. ¿Lo intentamos de nuevo?';
+    return null;
   }
 }
 
 function newSession() {
+  if (isLoading) return;
   document.getElementById('messages').innerHTML = '';
   conversationHistory = [];
   sessionClosed = false;
