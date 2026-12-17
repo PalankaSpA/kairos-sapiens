@@ -3,8 +3,37 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Kairos Sapiens</title>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<title>Kairos Sapiens · filosofía del momento presente</title>
+<meta name="description" content="Kairos Sapiens es un compañero de pensamiento: conversa contigo sobre lo que traes hoy y te deja una frase propia para llevarte.">
+<meta name="theme-color" content="#0d0d0d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Kairos">
+<link rel="canonical" href="https://palankaspa.github.io/kairos-sapiens/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%BF%3C/text%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Kairos Sapiens">
+<meta property="og:description" content="Filosofía del momento presente. Un espacio para pensar junto a otre.">
+<meta property="og:url" content="https://palankaspa.github.io/kairos-sapiens/">
+<meta property="og:locale" content="es_CL">
+<script>
+  // Estética elegida (solo en este dispositivo). Pixel por defecto.
+  (function () {
+    var tema = 'pixel';
+    try { tema = localStorage.getItem('kairos_tema') || 'pixel'; } catch (e) {}
+    document.documentElement.classList.add(tema === 'clasico' ? 'tema-clasico' : 'tema-pixel');
+  })();
+  // La estética clásica usa Google Fonts: solo se cargan si alguien la elige.
+  function cargarFuentesClasicas() {
+    if (document.getElementById('fuentesClasicas')) return;
+    var l = document.createElement('link');
+    l.id = 'fuentesClasicas';
+    l.rel = 'stylesheet';
+    l.href = 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400&display=swap';
+    document.head.appendChild(l);
+  }
+  if (document.documentElement.classList.contains('tema-clasico')) cargarFuentesClasicas();
+</script>
 <style>
   :root {
     --bg: #0d0d0d;
@@ -12,10 +41,10 @@
     --surface2: #1a1a1a;
     --border: #2a2a2a;
     --text: #e8e0d4;
-    --text-dim: #7a7268;
-    --text-dimmer: #3a3830;
+    --text-dim: #a39a8e;
+    --text-dimmer: #8a8478;
     --accent: #c9a96e;
-    --accent-dim: #7a6540;
+    --accent-dim: #a08658;
     --kairos: #d4c4a0;
     --user: #8a9e8a;
     --glow: rgba(201, 169, 110, 0.08);
@@ -28,6 +57,7 @@
     color: var(--text);
     font-family: 'Cormorant Garamond', serif;
     min-height: 100vh;
+    min-height: 100dvh;
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -53,6 +83,8 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
+    justify-content: safe center;
+    overflow-y: auto;
     z-index: 100;
     padding: 2rem;
     transition: opacity 0.8s ease, transform 0.8s ease;
@@ -211,6 +243,7 @@
     display: flex;
     flex-direction: column;
     height: 100vh;
+    height: 100dvh;
     opacity: 0;
     transition: opacity 0.8s ease;
   }
@@ -316,7 +349,7 @@
   }
 
   .message.kairos .msg-role { color: var(--accent-dim); padding-left: 0.2rem; }
-  .message.user .msg-role { color: #4a6a4a; text-align: right; padding-right: 0.2rem; }
+  .message.user .msg-role { color: #7f9e7f; text-align: right; padding-right: 0.2rem; }
 
   .msg-bubble {
     padding: 1rem 1.3rem;
@@ -544,7 +577,6 @@
     border-left: 2px solid var(--text-dimmer);
     border-radius: 1px;
     align-self: stretch;
-    opacity: 0.6;
   }
 
   .state-card-emoji { font-size: 1.2rem; flex-shrink: 0; margin-top: 0.1rem; }
@@ -575,6 +607,207 @@
   }
 
 </style>
+<style>
+  /* ===== Fuente pixel (SIL OFL, servida desde el propio sitio) ===== */
+  @font-face {
+    font-family: 'Pixelify Sans';
+    src: url('fonts/pixelify-sans-latin-400-normal.woff2') format('woff2');
+    font-weight: 400; font-style: normal; font-display: swap;
+  }
+  @font-face {
+    font-family: 'Pixelify Sans';
+    src: url('fonts/pixelify-sans-latin-700-normal.woff2') format('woff2');
+    font-weight: 700; font-style: normal; font-display: swap;
+  }
+
+  /* ===== Chat con avatares (ambas estéticas) ===== */
+  .sprite { image-rendering: pixelated; image-rendering: crisp-edges; }
+  .message { flex-direction: row; gap: 0.7rem; align-items: flex-start; }
+  .message.user { flex-direction: row-reverse; }
+  .msg-body { display: flex; flex-direction: column; min-width: 0; }
+  .message.user .msg-body { align-items: flex-end; }
+  .avatar { width: 48px; height: 48px; flex-shrink: 0; margin-top: 1.1rem; }
+  .quote-avatar { width: 64px; height: 64px; display: block; margin: 0 auto 0.8rem; }
+
+  .item-sprite, .state-sprite { display: none; }
+  .state-sprite { width: 32px; height: 32px; }
+  .item-sprite { width: 40px; height: 40px; }
+  .state-card-sprite { display: none; width: 40px; height: 40px; flex-shrink: 0; }
+
+  .tema-row { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; }
+  .tema-btn, .avatar-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .tema-btn {
+    flex: 1;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 0.6rem;
+  }
+  .tema-btn[aria-pressed="true"], .avatar-btn[aria-pressed="true"] {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(201, 169, 110, 0.1);
+  }
+  .avatar-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin-bottom: 0.4rem;
+  }
+  .item-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .avatar-btn span, .item-label { overflow-wrap: anywhere; max-width: 100%; }
+  .avatar-btn {
+    display: flex; flex-direction: column; align-items: center; gap: 0.3rem;
+    padding: 0.5rem 0.2rem;
+  }
+  .avatar-btn img { width: 40px; height: 40px; }
+  .avatar-btn span {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .setup-hint {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--text-dimmer);
+    margin-bottom: 1.5rem;
+  }
+  .header-tema-btn {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    background: transparent;
+    border: 1px solid var(--border);
+    padding: 0.4rem 0.8rem;
+    cursor: pointer;
+  }
+  button:focus-visible, textarea:focus-visible, input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* ===== Estética pixel ===== */
+  html.tema-pixel {
+    --bg: #12101a;
+    --surface: #1c1922;
+    --surface2: #24202c;
+    --border: #463f52;
+    --text: #ece4d8;
+    --text-dim: #b8afa2;
+    --text-dimmer: #948d9e;
+    --accent: #d4b273;
+    --accent-dim: #8a7048;
+    --kairos: #ece4d8;
+    --user: #d6e6d6;
+    --glow: rgba(212, 178, 115, 0.12);
+    --verde: #6f9a6f;
+  }
+  html.tema-pixel body, html.tema-pixel body * {
+    font-family: 'Pixelify Sans', ui-monospace, monospace !important;
+    border-radius: 0 !important;
+  }
+  html.tema-pixel .msg-bubble, html.tema-pixel textarea, html.tema-pixel .setup-input {
+    font-family: ui-monospace, 'Cascadia Mono', Consolas, 'DejaVu Sans Mono', monospace !important;
+    font-style: normal !important;
+    font-weight: 400 !important;
+  }
+  html.tema-pixel body::before { display: none; }
+  html.tema-pixel .item-emoji, html.tema-pixel .state-indicator, html.tema-pixel .state-card-emoji { display: none; }
+  html.tema-pixel .item-sprite, html.tema-pixel .state-sprite, html.tema-pixel .state-card-sprite { display: block; }
+
+  html.tema-pixel .setup-logo { font-weight: 700; letter-spacing: 0.06em; }
+  html.tema-pixel .setup-tagline,
+  html.tema-pixel .setup-label,
+  html.tema-pixel .item-label,
+  html.tema-pixel .avatar-btn span,
+  html.tema-pixel .msg-role,
+  html.tema-pixel .header-state,
+  html.tema-pixel .state-card-name,
+  html.tema-pixel .quote-label,
+  html.tema-pixel .quote-attribution,
+  html.tema-pixel .divider-text { letter-spacing: 0.08em; font-size: 0.8rem; }
+  html.tema-pixel .item-label, html.tema-pixel .avatar-btn span { font-size: 0.7rem; letter-spacing: 0.04em; }
+  html.tema-pixel .setup-disclaimer p { font-style: normal; }
+  html.tema-pixel .setup-disclaimer .demo-note,
+  html.tema-pixel .setup-hint,
+  html.tema-pixel .state-card-limit { font-size: 0.75rem; letter-spacing: 0.04em; }
+  html.tema-pixel .state-card-tagline { font-style: normal; }
+  html.tema-pixel .header-name { font-weight: 700; letter-spacing: 0.06em; }
+
+  /* Cajas con esquinas escalonadas */
+  html.tema-pixel .setup-card,
+  html.tema-pixel .msg-bubble,
+  html.tema-pixel .typing,
+  html.tema-pixel .quote-card,
+  html.tema-pixel .state-card,
+  html.tema-pixel textarea,
+  html.tema-pixel .setup-input {
+    clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px,
+      100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%,
+      4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px));
+  }
+  html.tema-pixel .setup-card { border: 4px solid var(--border); }
+  html.tema-pixel .message.kairos .msg-bubble,
+  html.tema-pixel .typing { border: 4px solid var(--accent); }
+  html.tema-pixel .message.user .msg-bubble { border: 4px solid var(--verde); color: var(--user); }
+  html.tema-pixel .message.kairos .msg-role { color: var(--accent); }
+  html.tema-pixel .message.user .msg-role { color: var(--verde); }
+  html.tema-pixel .msg-bubble { line-height: 1.6; font-size: 1rem; }
+  html.tema-pixel .quote-card { background: var(--surface); border: 4px solid var(--accent); }
+  html.tema-pixel .quote-text { font-style: normal; }
+  html.tema-pixel .state-card { border: 4px solid var(--border); opacity: 1; }
+  html.tema-pixel textarea, html.tema-pixel .setup-input { border: 4px solid var(--border); }
+  html.tema-pixel textarea:focus, html.tema-pixel .setup-input:focus { border-color: var(--accent); }
+  html.tema-pixel .typing-dot { border-radius: 0 !important; width: 6px; height: 6px; background: var(--accent); }
+
+  html.tema-pixel .item-btn,
+  html.tema-pixel .avatar-btn,
+  html.tema-pixel .tema-btn,
+  html.tema-pixel .enter-btn,
+  html.tema-pixel .send-btn,
+  html.tema-pixel .close-btn,
+  html.tema-pixel .new-session-btn,
+  html.tema-pixel .header-tema-btn,
+  html.tema-pixel .copy-quote-btn {
+    border-width: 3px;
+    letter-spacing: 0.08em;
+    box-shadow: 3px 3px 0 #000;
+  }
+  html.tema-pixel .enter-btn, html.tema-pixel .send-btn { font-size: 0.95rem; font-weight: 700; }
+  html.tema-pixel .close-btn, html.tema-pixel .new-session-btn,
+  html.tema-pixel .header-tema-btn, html.tema-pixel .copy-quote-btn { font-size: 0.75rem; }
+  html.tema-pixel .tema-btn { font-size: 0.8rem; }
+  html.tema-pixel .enter-btn:hover, html.tema-pixel .send-btn:hover:not(:disabled) {
+    background: var(--accent); color: var(--bg);
+  }
+  html.tema-pixel button:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #000; }
+  html.tema-pixel .item-btn.selected { border-color: var(--accent); background: var(--glow); }
+
+  @media (max-width: 600px) {
+    .avatar { width: 36px; height: 36px; }
+    .avatar-grid { gap: 0.3rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .item-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .avatar-btn img { width: 32px; height: 32px; }
+    html.tema-pixel .msg-bubble { font-size: 0.95rem; }
+    html.tema-pixel .new-session-btn, html.tema-pixel .header-tema-btn { font-size: 0.6rem; padding: 0.3rem 0.5rem; }
+    .header-tema-btn { padding: 0.3rem 0.5rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .message, .quote-card, .setup-disclaimer { opacity: 1 !important; transform: none !important; }
+  }
+</style>
 </head>
 <body>
 
@@ -592,6 +825,16 @@
   <div class="setup-card">
     <div class="setup-label">¿Cómo quieres que te llame?</div>
     <input type="text" class="setup-input" id="nameInput" placeholder="tu nombre o como prefieras..." maxlength="40" />
+
+    <div class="setup-label">Elige tu avatar</div>
+    <div class="avatar-grid" id="avatarGrid" role="group" aria-label="Tu avatar"></div>
+    <div class="setup-hint">Tu avatar y la estética se guardan solo en este dispositivo.</div>
+
+    <div class="setup-label">Estética</div>
+    <div class="tema-row" role="group" aria-label="Estética">
+      <button type="button" class="tema-btn" data-tema="pixel" aria-pressed="true" onclick="setTema('pixel')">pixel</button>
+      <button type="button" class="tema-btn" data-tema="clasico" aria-pressed="false" onclick="setTema('clasico')">clásica</button>
+    </div>
 
     <div class="setup-label">¿Cómo encuentra Kairos esta noche?</div>
     <div class="item-grid">
@@ -654,6 +897,8 @@
     </div>
     <div class="header-right">
       <span class="state-indicator" id="stateEmoji">🌿</span>
+      <img class="state-sprite sprite" id="stateSprite" alt="" data-sprite="default">
+      <button class="header-tema-btn" id="headerTemaBtn" onclick="alternarTema()" title="Cambiar estética">clásica</button>
       <button class="new-session-btn" onclick="newSession()">nueva sesión</button>
     </div>
   </div>
@@ -824,6 +1069,202 @@ CITA: [la frase aquí]
 
 Nada más después de la cita.`;
 
+function escapeHtml(text) {
+  return String(text)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+// ===== Estética y avatares =====
+// La estética y el avatar elegidos se guardan solo en este dispositivo (localStorage).
+const TEMA_KEY = 'kairos_tema';
+const AVATAR_KEY = 'kairos_avatar';
+
+function leerLocal(key, porDefecto) {
+  try { return localStorage.getItem(key) || porDefecto; } catch (e) { return porDefecto; }
+}
+function guardarLocal(key, valor) {
+  try { localStorage.setItem(key, valor); } catch (e) { /* modo privado: no pasa nada */ }
+}
+
+const PALETA = {
+  k: '#0a0a0c', S: '#46404f', s: '#2e2a38', G: '#f0d28c', g: '#c9a96e', d: '#7a6540',
+  w: '#e8e0d4', x: '#9a96a8', r: '#9a2c40', R: '#6e1e2d', b: '#6e8cc8', B: '#46598f',
+  v: '#8a9e8a', V: '#5a785a', c: '#8f6a45', C: '#6e5032', y: '#e6c85a', o: '#e68c3c',
+  p: '#c8788c', n: '#3c2d23', m: '#3a2a1e'
+};
+
+const KAIROS_BASE = [
+  '................',
+  '.....kkkkkk.....',
+  '....kSSSSSSk....',
+  '...kSsssssssk...',
+  '...kssssssssk...',
+  '...ksGssssGsk...',
+  '...kssssssssk...',
+  '....kssssssk....',
+  '.....kssssk.....',
+  '...kkSssssSkk...',
+  '..kSssssssssSk..',
+  '.kSssssssssssSk.',
+  '.ksssssssssssssk',
+  '.ksssssssssssssk',
+  '.ksssssssssssssk',
+  '................'
+];
+
+// Objeto que sostiene Kairos según su estado (se dibuja encima, en x,y).
+const OBJETOS = {
+  default: { x: 9, y: 8, g: ['....vv.', '...vVv.', '..vVv..', '..vv...', '.v.....', '.v.....', 'v......'] },
+  cafe: { x: 9, y: 8, g: ['..d.d..', '.d.d...', 'ggggg..', 'gmmmgg.', 'gmmmg.g', 'gggggg.', '.ggg...'] },
+  vino: { x: 9, y: 8, g: ['.wwwww.', '.wrrrw.', '.wRrrw.', '..wrw..', '...w...', '...w...', '.wwwww.'] },
+  comiendo: { x: 9, y: 8, g: ['....w.w', '...w.w.', '..w.w..', 'ooooooo', 'wwwwwww', '.wwwww.', '..www..'] },
+  trasnochado: { x: 9, y: 8, g: ['..yyy..', '.yy....', 'yy.....', 'yy.....', 'yy.....', '.yy....', '..yyy..'] },
+  caminando: { x: 9, y: 8, g: ['....c..', '...cc..', '..ccc..', '..c.c..', '.c..c..', '.c...c.', 'nn...nn'] },
+  lluvia: { x: 9, y: 7, g: ['..bbb..', '.bbbbb.', 'bBbBbBb', '...x...', '...x...', '...x...', '.xx....'] },
+  resaca: { x: 9, y: 9, g: ['.......', '..rrww.', '.rrrwww', '.rrrwww', '..rrww.', '.......', '.......'] },
+  musica: { x: 2, y: 1, g: ['...xxxxxxxx...', '..x........x..', '.x..........x.', 'bb..........bb', 'bb..........bb'] },
+  optimista: { x: 9, y: 8, g: ['...y...', '...y...', 'yyyyyyy', '.yyyyy.', '..yyy..', '.yy.yy.', 'y.....y'] },
+  alhueso: { x: 9, y: 8, g: ['......x', '.....xx', '....xx.', '...xx..', '..cx...', '.cc....', 'cc.....'] }
+};
+
+const AVATARES = {
+  gato: { nombre: 'gato', g: [
+    '................', '..k........k....', '..kk......kk....', '..kok....kok....', '..koookkkook....',
+    '..koooooooook...', '..kooyooyoook...', '..koooooooook...', '..kooowwoook....', '...koowwook.....',
+    '....kooook......', '...kooooook.....', '..koooooooook...', '..koooooooook...', '..kkkkkkkkkkk...', '................'] },
+  hongo: { nombre: 'hongo', g: [
+    '................', '.....kkkkkk.....', '...kkrrrrrrkk...', '..krrwwrrrwwrk..', '..krrwwrrrwwrk..',
+    '.krrrrrrrrrrrrk.', '.kkkkkkkkkkkkkk.', '....kwwwwwwk....', '....kwkwwkwk....', '....kwwwwwwk....',
+    '....kwwppwwk....', '....kwwwwwwk....', '.....kkkkkk.....', '................', '................', '................'] },
+  fantasma: { nombre: 'fantasma', g: [
+    '................', '.....kkkkkk.....', '....kwwwwwwk....', '...kwwwwwwwwk...', '...kwwkwwkwwk...',
+    '...kwwkwwkwwk...', '...kwwwwwwwwk...', '...kwwwppwwwk...', '...kwwwwwwwwk...', '...kwwwwwwwwk...',
+    '...kwwwwwwwwk...', '...kwkwwkwwkk...', '...kk.kk.kk.....', '................', '................', '................'] },
+  planta: { nombre: 'planta', g: [
+    '................', '......kk........', '.....kvvk..kk...', '....kvVvvkkvvk..', '....kvvVvvvVvk..',
+    '.....kvvkvvvk...', '......kkvkkk....', '.......kvk......', '.......kvk......', '....kkkkkkkkk...',
+    '....kccccccck...', '.....kcccccck...', '.....kCccccCk...', '......kkkkkk....', '................', '................'] },
+  luna: { nombre: 'luna', g: [
+    '................', '......kkkk......', '....kkyyyyk.....', '...kyyyykk......', '..kyyyyk........',
+    '..kyyyk.........', '.kyyyyk.........', '.kyyyyk.........', '.kyyyyk.........', '..kyyyyk........',
+    '..kyyyyyk.......', '...kyyyyykk.....', '....kkyyyyyk....', '......kkkkk.....', '................', '................'] }
+};
+
+// Versiones estilizadas (línea fina) para la estética clásica.
+const ORO = '#c9a96e', ORO_TENUE = '#7a6540', VERDE = '#8a9e8a', FONDO = '#141414';
+function svgURL(cuerpo, color) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke="${color}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="22.5" fill="${FONDO}" stroke="${color === ORO ? ORO_TENUE : '#2a352a'}"/>${cuerpo}</svg>`;
+  return 'data:image/svg+xml,' + encodeURIComponent(svg);
+}
+const LINEAS = {
+  kairos: '<circle cx="24" cy="19" r="6" fill="#1f1d1a"/><path d="M12 40 Q14 27 24 27 Q34 27 36 40" fill="#1f1d1a"/><circle cx="21.8" cy="19" r="0.6" fill="' + ORO + '"/><circle cx="26.2" cy="19" r="0.6" fill="' + ORO + '"/>',
+  gato: '<path d="M14 21 L15.5 11 L21 16 Q24 15 27 16 L32.5 11 L34 21 Q35 33 24 34 Q13 33 14 21 Z"/><circle cx="20" cy="23" r="0.9"/><circle cx="28" cy="23" r="0.9"/><path d="M24 26 L23 27 M24 26 L25 27 M11 26 L17 26.5 M11 29 L17 28 M37 26 L31 26.5 M37 29 L31 28"/>',
+  hongo: '<path d="M10 25 Q11 11 24 11 Q37 11 38 25 Z"/><circle cx="18" cy="18" r="1.6"/><circle cx="28" cy="16" r="1.3"/><path d="M19 25 Q18 33 19 37 H29 Q30 33 29 25"/>',
+  fantasma: '<path d="M15 37 V21 Q15 11 24 11 Q33 11 33 21 V37 L30 34 L27 37 L24 34 L21 37 L18 34 Z"/><circle cx="20.5" cy="21" r="1"/><circle cx="27.5" cy="21" r="1"/>',
+  planta: '<path d="M17 30 H31 L29 39 H19 Z"/><path d="M24 30 V19"/><path d="M24 22 Q17 21 16 14 Q23 14 24 22 Z"/><path d="M24 19 Q31 18 32 11 Q25 11 24 19 Z"/>',
+  luna: '<path d="M29 11 A13.5 13.5 0 1 0 33 33 A11 11 0 1 1 29 11 Z"/>'
+};
+
+const cacheSprites = {};
+function pixelURL(clave, capas) {
+  if (cacheSprites[clave]) return cacheSprites[clave];
+  const canvas = document.createElement('canvas');
+  canvas.width = 16; canvas.height = 16;
+  const ctx = canvas.getContext('2d');
+  for (const capa of capas) {
+    capa.g.forEach((fila, y) => {
+      [...fila].forEach((ch, x) => {
+        if (ch === '.' || !PALETA[ch]) return;
+        ctx.fillStyle = PALETA[ch];
+        ctx.fillRect(x + capa.x, y + capa.y, 1, 1);
+      });
+    });
+  }
+  return (cacheSprites[clave] = canvas.toDataURL());
+}
+
+function temaActual() {
+  return document.documentElement.classList.contains('tema-clasico') ? 'clasico' : 'pixel';
+}
+function kairosURL(estado) {
+  if (temaActual() === 'clasico') return svgURL(LINEAS.kairos, ORO);
+  const capas = [{ x: 0, y: 0, g: KAIROS_BASE }];
+  if (OBJETOS[estado]) capas.push(OBJETOS[estado]);
+  return pixelURL('kairos-' + estado, capas);
+}
+function personaURL(id) {
+  const avatar = AVATARES[id] ? id : 'gato';
+  if (temaActual() === 'clasico') return svgURL(LINEAS[avatar], VERDE);
+  return pixelURL('persona-' + avatar, [{ x: 0, y: 0, g: AVATARES[avatar].g }]);
+}
+function spriteKairosPixel(estado) {
+  const capas = [{ x: 0, y: 0, g: KAIROS_BASE }];
+  if (OBJETOS[estado]) capas.push(OBJETOS[estado]);
+  return pixelURL('kairos-' + estado, capas);
+}
+
+let userAvatar = leerLocal(AVATAR_KEY, 'gato');
+
+// Repinta todas las imágenes de avatar (al cambiar de estética o de avatar).
+function refrescarAvatares() {
+  document.querySelectorAll('img[data-kairos]').forEach(img => { img.src = kairosURL(img.dataset.kairos); });
+  document.querySelectorAll('img[data-persona]').forEach(img => { img.src = personaURL(userAvatar); });
+  document.querySelectorAll('img[data-sprite]').forEach(img => { img.src = spriteKairosPixel(img.dataset.sprite); });
+  pintarOpcionesAvatar();
+}
+
+function setTema(tema) {
+  const html = document.documentElement;
+  html.classList.toggle('tema-clasico', tema === 'clasico');
+  html.classList.toggle('tema-pixel', tema !== 'clasico');
+  guardarLocal(TEMA_KEY, tema);
+  if (tema === 'clasico') cargarFuentesClasicas();
+  document.querySelectorAll('.tema-btn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tema === tema)));
+  const hb = document.getElementById('headerTemaBtn');
+  if (hb) hb.textContent = tema === 'clasico' ? 'pixel' : 'clásica';
+  refrescarAvatares();
+}
+function alternarTema() { setTema(temaActual() === 'clasico' ? 'pixel' : 'clasico'); }
+
+function elegirAvatar(id) {
+  userAvatar = AVATARES[id] ? id : 'gato';
+  guardarLocal(AVATAR_KEY, userAvatar);
+  document.querySelectorAll('.avatar-btn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.avatar === userAvatar)));
+  refrescarAvatares();
+}
+
+function iniciarSetup() {
+  document.querySelectorAll('.item-btn').forEach(btn => {
+    const img = document.createElement('img');
+    img.className = 'item-sprite sprite';
+    img.alt = '';
+    img.dataset.sprite = btn.dataset.state;
+    btn.prepend(img);
+  });
+  const grid = document.getElementById('avatarGrid');
+  Object.entries(AVATARES).forEach(([id, a]) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'avatar-btn';
+    b.dataset.avatar = id;
+    b.setAttribute('aria-pressed', String(id === userAvatar));
+    b.innerHTML = `<img class="sprite" alt="" data-persona-opcion="${id}"><span>${a.nombre}</span>`;
+    b.addEventListener('click', () => elegirAvatar(id));
+    grid.appendChild(b);
+  });
+  setTema(temaActual());
+}
+function pintarOpcionesAvatar() {
+  document.querySelectorAll('img[data-persona-opcion]').forEach(img => {
+    const id = img.dataset.personaOpcion;
+    img.src = temaActual() === 'clasico' ? svgURL(LINEAS[id], VERDE) : pixelURL('persona-' + id, [{ x: 0, y: 0, g: AVATARES[id].g }]);
+  });
+}
+
 let selectedState = 'default';
 let userName = '';
 let conversationHistory = [];
@@ -851,6 +1292,8 @@ async function startChat() {
   const state = STATES[selectedState];
   document.getElementById('stateLabel').textContent = state.label;
   document.getElementById('stateEmoji').textContent = state.emoji;
+  document.getElementById('stateSprite').dataset.sprite = selectedState;
+  refrescarAvatares();
 
   addStateCard(state);
   await kairosGreeting();
@@ -862,6 +1305,7 @@ function addStateCard(state) {
   card.className = 'state-card';
   card.innerHTML = `
     <span class="state-card-emoji">${state.emoji}</span>
+    <img class="state-card-sprite sprite" alt="" data-sprite="${selectedState}" src="${spriteKairosPixel(selectedState)}">
     <div class="state-card-info">
       <div class="state-card-name">kairos ${state.label}</div>
       <div class="state-card-tagline">${state.tagline}</div>
@@ -882,8 +1326,15 @@ Nombre con que te llama esta persona: ${userName}`;
   const greetingPrompt = `Saluda a ${userName} de manera breve y genuina. Pregúntale qué trae hoy. No más de 3-4 líneas. Natural, sin ceremonias.`;
 
   showTyping();
+  isLoading = true;
   const response = await callClaude(systemWithContext, [{ role: 'user', content: greetingPrompt }]);
   hideTyping();
+  isLoading = false;
+
+  if (!response) {
+    addMessage('kairos', `Hola, ${userName}. Se me cortó la voz un momento, pero aquí estoy. ¿Qué traes hoy?`);
+    return;
+  }
 
   addMessage('kairos', response);
   conversationHistory.push({ role: 'user', content: greetingPrompt });
@@ -912,8 +1363,10 @@ Mensajes restantes en esta sesión: ${state.limit - messageCount}`;
 
   conversationHistory.push({ role: 'user', content: text });
 
+  // Recorta el historial dejando un número impar de mensajes,
+  // para que siempre empiece con un mensaje de la persona.
   if (conversationHistory.length > 10) {
-    conversationHistory = conversationHistory.slice(-6);
+    conversationHistory = conversationHistory.slice(-7);
   }
 
   // Warning 2 messages before limit
@@ -931,6 +1384,17 @@ Mensajes restantes en esta sesión: ${state.limit - messageCount}`;
 
   isLoading = false;
   document.getElementById('sendBtn').disabled = false;
+
+  if (!response) {
+    // No se cuenta el mensaje ni queda en el historial: se puede reintentar.
+    conversationHistory.pop();
+    messageCount--;
+    if (messageCount === state.limit - 3) warningShown = false;
+    input.value = text;
+    autoResize(input);
+    addMessage('kairos', 'Algo se perdió en el camino. Te dejé tu mensaje escrito: ¿lo intentamos de nuevo?');
+    return;
+  }
 
   conversationHistory.push({ role: 'assistant', content: response });
   addMessage('kairos', response);
@@ -957,8 +1421,17 @@ Nombre con que te llama esta persona: ${userName}`;
   conversationHistory.push({ role: 'user', content: closePrompt });
 
   showTyping();
+  isLoading = true;
   const response = await callClaude(systemWithContext, conversationHistory);
   hideTyping();
+  isLoading = false;
+
+  if (!response) {
+    conversationHistory.pop();
+    sessionClosed = false;
+    addMessage('kairos', 'No alcancé a despedirme: se cortó la conexión. Prueba "cerrar y citar" otra vez en un momento.');
+    return;
+  }
 
   conversationHistory.push({ role: 'assistant', content: response });
 
@@ -993,8 +1466,17 @@ Nombre con que te llama esta persona: ${userName}`;
   conversationHistory.push({ role: 'user', content: closePrompt });
 
   showTyping();
+  isLoading = true;
   const response = await callClaude(systemWithContext, conversationHistory);
   hideTyping();
+  isLoading = false;
+
+  if (!response) {
+    conversationHistory.pop();
+    sessionClosed = false;
+    addMessage('kairos', 'No alcancé a despedirme: se cortó la conexión. Prueba "cerrar y citar" otra vez en un momento.');
+    return;
+  }
 
   conversationHistory.push({ role: 'assistant', content: response });
 
@@ -1018,11 +1500,13 @@ function addQuoteCard(text) {
   const card = document.createElement('div');
   card.className = 'quote-card';
   card.innerHTML = `
+    <img class="quote-avatar sprite" alt="" data-kairos="${selectedState}" src="${kairosURL(selectedState)}">
     <div class="quote-label">— frase del día —</div>
-    <div class="quote-text">"${text}"</div>
+    <div class="quote-text">"${escapeHtml(text)}"</div>
     <div class="quote-attribution">Kairos Sapiens</div>
-    <button class="copy-quote-btn" onclick="copyQuote('${text.replace(/'/g, "\\'")}', this)">copiar cita</button>
+    <button class="copy-quote-btn">copiar cita</button>
   `;
+  card.querySelector('.copy-quote-btn').addEventListener('click', e => copyQuote(text, e.currentTarget));
   messages.appendChild(card);
   messages.scrollTop = messages.scrollHeight;
 }
@@ -1041,19 +1525,27 @@ function addMessage(role, text) {
 
   const roleName = role === 'kairos' ? 'kairos sapiens' : userName;
   msg.innerHTML = `
-    <div class="msg-role">${roleName}</div>
-    <div class="msg-bubble">${formatText(text)}</div>
+    ${avatarImg(role)}
+    <div class="msg-body">
+      <div class="msg-role">${escapeHtml(roleName)}</div>
+      <div class="msg-bubble">${formatText(text)}</div>
+    </div>
   `;
 
   messages.appendChild(msg);
   messages.scrollTop = messages.scrollHeight;
 }
 
+function avatarImg(role) {
+  return role === 'kairos'
+    ? `<img class="avatar sprite" alt="" data-kairos="${selectedState}" src="${kairosURL(selectedState)}">`
+    : `<img class="avatar sprite" alt="" data-persona="1" src="${personaURL(userAvatar)}">`;
+}
+
 function formatText(text) {
-  return text
+  return escapeHtml(text)
     .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
     .replace(/\*(.*?)\*/g, '<em>$1</em>')
-    .replace(/\n\n/g, '</p><p>')
     .replace(/\n/g, '<br>');
 }
 
@@ -1063,11 +1555,14 @@ function showTyping() {
   typingEl = document.createElement('div');
   typingEl.className = 'message kairos';
   typingEl.innerHTML = `
-    <div class="msg-role">kairos sapiens</div>
-    <div class="typing">
-      <div class="typing-dot"></div>
-      <div class="typing-dot"></div>
-      <div class="typing-dot"></div>
+    ${avatarImg('kairos')}
+    <div class="msg-body">
+      <div class="msg-role">kairos sapiens</div>
+      <div class="typing" role="status" aria-label="Kairos está escribiendo">
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+      </div>
     </div>
   `;
   messages.appendChild(typingEl);
@@ -1085,14 +1580,16 @@ async function callClaude(system, messages) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ system, messages })
     });
+    if (!response.ok) return null;
     const data = await response.json();
-    return data.text || 'Algo se perdió en el camino. ¿Lo intentamos de nuevo?';
+    return data.text || null;
   } catch (e) {
-    return 'Hubo un error de conexión. ¿Lo intentamos de nuevo?';
+    return null;
   }
 }
 
 function newSession() {
+  if (isLoading) return;
   document.getElementById('messages').innerHTML = '';
   conversationHistory = [];
   sessionClosed = false;
@@ -1119,6 +1616,7 @@ function autoResize(el) {
   el.style.height = 'auto';
   el.style.height = Math.min(Math.max(el.scrollHeight, 80), 200) + 'px';
 }
+iniciarSetup();
 </script>
 </body>
 </html>
