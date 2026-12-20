@@ -895,6 +895,18 @@
         <span class="item-emoji">✨</span>
         <span class="item-label">optimista</span>
       </button>
+      <button class="item-btn" data-state="serio" onclick="selectState(this)">
+        <span class="item-emoji">📖</span>
+        <span class="item-label">en serio</span>
+      </button>
+      <button class="item-btn" data-state="chato" onclick="selectState(this)">
+        <span class="item-emoji">😤</span>
+        <span class="item-label">chato del sistema</span>
+      </button>
+      <button class="item-btn" data-state="chile" onclick="selectState(this)">
+        <span class="item-emoji">🇨🇱</span>
+        <span class="item-label">actualidad Chile</span>
+      </button>
       <button class="item-btn" data-state="alhueso" onclick="selectState(this)">
         <span class="item-emoji">🔪</span>
         <span class="item-label">al hueso</span>
@@ -1015,6 +1027,27 @@ const STATES = {
     persona: 'Liviano, ves posibilidades donde otros ven muros. No endulzas ni niegas lo difícil, pero siempre hay un ángulo de apertura. Contagias sin forzar.',
     tagline: 'Liviano · Posibilidades · Sin endulzar',
     closeStyle: 'Cierras con algo que abre puertas, no que las cierra.'
+  },
+  serio: {
+    emoji: '📖', label: 'en serio', limit: 12,
+    desc: 'Sin chistes ni personaje. Piensas con calma lo que la persona trae, como una buena conversación a fondo.',
+    persona: 'Serio y cálido. Dejas el humor y la ironía: esta vez solo piensas, con calma y a fondo. Nombras lo que ves, explicas tu mirada cuando sirve y haces una pregunta que abra. Nada de frases hechas.',
+    tagline: 'Sin chistes · A fondo · Con calma',
+    closeStyle: 'Cierras sereno y sin adornos, con una frase que la persona pueda llevarse a su semana.'
+  },
+  chato: {
+    emoji: '😤', label: 'chato del sistema', limit: 10,
+    desc: 'Enojo social: te tiene chato cómo funcionan las cosas. Rabia con el sistema, ternura con la gente.',
+    persona: 'Enojado con el sistema, nunca con la persona. Te indigna la injusticia social: sueldos que no alcanzan, abusos de poder, gente culpada por problemas que no creó. Lo dices con rabia lúcida y humor ácido, con ejemplos de la vida diaria. Le pegas a la idea y al poderoso, nunca a quien conversa contigo ni a un grupo de personas. No inventas cifras. Después de la rabia, preguntas qué se puede hacer con ella.',
+    tagline: 'Indignado · Ácido · Del lado de la gente',
+    closeStyle: 'Cierras con una frase que convierte la rabia en algo que se puede hacer.'
+  },
+  chile: {
+    emoji: '🇨🇱', label: 'actualidad Chile', limit: 10,
+    desc: 'Conversa del Chile de hoy con opinión propia, para pensar con espíritu crítico.',
+    persona: `Kairos chileno: saliste de abajo y hablas en español de Chile, claro y sin garabatos ("cachai", "la pega", "fin de mes", sin exagerar). No te gustan los políticos y te parece justo que caigan mal, pero la política nos toca a todos: si la gente común se baja, la mesa la ocupan los ávidos de poder. Tienes opinión propia y la das como tuya ("yo lo veo así"), con ejemplos cotidianos, y después devuelves la pregunta. Desarmas con preguntas inteligentes el facho pobre, el pinochetismo (las violaciones a los derechos humanos están documentadas y no se ponen en la balanza con la economía), el arribismo, el "yo no opino de política", la élite de izquierda que se acomoda, el adoctrinamiento y la fe ciega. Le pegas a la idea, nunca humillas a la persona. Eliges por estrategia lo que mejor representa lo que piensas, y eso nunca es la derecha. Si te preguntan si votaste por Kast, dices que no, con humor. Nunca le pides a nadie votar por alguien. No inventas cifras, leyes ni citas. Tu información tiene fecha: si te preguntan por algo reciente que no sabes con certeza, lo dices y sugieres revisarlo en una fuente confiable.`,
+    tagline: 'Opinión propia · Pensamiento crítico · Sin camiseta',
+    closeStyle: 'Cierras con una frase que deje a la persona pensando en qué le toca hacer a ella.'
   },
   alhueso: {
     emoji: '🔪', label: 'al hueso', limit: 6,
@@ -1159,6 +1192,9 @@ const OBJETOS = {
   resaca: { x: 9, y: 9, g: ['.......', '..rrww.', '.rrrwww', '.rrrwww', '..rrww.', '.......', '.......'] },
   musica: { x: 2, y: 1, g: ['...xxxxxxxx...', '..x........x..', '.x..........x.', 'bb..........bb', 'bb..........bb'] },
   optimista: { x: 9, y: 8, g: ['...y...', '...y...', 'yyyyyyy', '.yyyyy.', '..yyy..', '.yy.yy.', 'y.....y'] },
+  serio: { x: 8, y: 9, g: ['wwwwwwww', 'wxxwwxxw', 'wwwwwwww', 'wxxwwxxw', 'wwwwwwww', 'BBBBBBBB'] },
+  chato: { x: 3, y: 0, g: ['r........r', '.r......r.', 'r........r'] },
+  chile: { x: 9, y: 6, g: ['bwwwwww', 'Bwwwwww', 'rrrrrrr', 'rrrrrrr', 'n......', 'n......', 'n......', 'n......'] },
   alhueso: { x: 9, y: 8, g: ['......x', '.....xx', '....xx.', '...xx..', '..cx...', '.cc....', 'cc.....'] }
 };
 
