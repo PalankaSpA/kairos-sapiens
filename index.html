@@ -1501,7 +1501,9 @@ RIESGO CLARO EN EL ÚLTIMO MENSAJE: la persona habla de quitarse la vida, hacers
     if (messageCount === state.limit - 3) warningShown = false;
     input.value = text;
     autoResize(input);
-    addMessage('kairos', 'Algo se perdió en el camino. Te dejé tu mensaje escrito: ¿lo intentamos de nuevo?');
+    addMessage('kairos', kairosSinCupo
+      ? 'Hoy pensé más de lo que mi presupuesto filosófico permite. Vuelvo mañana con la cabeza fresca. Tu mensaje queda escrito, por si acaso.'
+      : 'Algo se perdió en el camino. Te dejé tu mensaje escrito: ¿lo intentamos de nuevo?');
     return;
   }
 
@@ -1704,14 +1706,21 @@ function hideTyping() {
   if (typingEl) { typingEl.remove(); typingEl = null; }
 }
 
+// true cuando el proxy dice que se acabó el cupo del día (tope diario de todo el sitio).
+let kairosSinCupo = false;
+
 async function callClaude(system, messages) {
+  kairosSinCupo = false;
   try {
     const response = await fetch('https://kairos-proxy.rojasgpaulina.workers.dev/', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ system, messages })
     });
-    if (!response.ok) return null;
+    if (!response.ok) {
+      kairosSinCupo = response.status === 429;
+      return null;
+    }
     const data = await response.json();
     return data.text || null;
   } catch (e) {

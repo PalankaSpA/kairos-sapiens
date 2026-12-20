@@ -1,0 +1,150 @@
+// kairos-proxy: el Worker que conecta a Kairos con el modelo.
+// Reemplaza al proxy anterior, que dejaba pasar cualquier pedido sin tope.
+//
+// Qué protege:
+// - Solo responde a pedidos desde el sitio de Kairos (ORIGENES_PERMITIDOS).
+// - Tope diario de llamadas al modelo (TOPE_DIARIO), contado en KV por día de Chile.
+//   Es la protección de costo: aunque alguien falsifique el origen desde fuera del
+//   navegador, nunca se gasta más que el tope.
+// - Largos máximos para el prompt y los mensajes, y tope de tokens de salida.
+//
+// Qué no hace: no guarda ni loguea nada de la conversación (el Worker no escribe nada en los registros), y no
+// guarda IPs ni identificadores. El contador solo tiene un número por día.
+//
+// Contrato (igual al anterior, para no tocar index.html):
+//   POST / con { system: string, messages: [{ role: "user"|"assistant", content: string }] }
+//   → 200 { text }  |  4xx/5xx { error }
+
+const MODELO_POR_DEFECTO = "@cf/deepseek-ai/deepseek-v4.1-flash-1017";
+const LARGO_MAXIMO_SYSTEM = 20000;
+const LARGO_MAXIMO_MENSAJE = 4000;
+const MAXIMO_MENSAJES = 16;
+const TOKENS_SALIDA = 700;
+const PLAZO_MS = 55000;
+
+function origenesPermitidos(env) {
+  return String(env.ORIGENES_PERMITIDOS || "")
+    .split(",")
+    .map((o) => o.trim())
+    .filter(Boolean);
+}
+
+function cabecerasCors(origen) {
+  return {
+    "Access-Control-Allow-Origin": origen,
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Max-Age": "86400",
+    Vary: "Origin",
+  };
+}
+
+function responder(cuerpo, estado, origen) {
+  const cabeceras = { "Content-Type": "application/json; charset=utf-8" };
+  if (origen) Object.assign(cabeceras, cabecerasCors(origen));
+  return new Response(JSON.stringify(cuerpo), { status: estado, headers: cabeceras });
+}
+
+/** Fecha de hoy en Chile, AAAA-MM-DD. */
+export function hoyEnChile(ahora = new Date()) {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Santiago",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(ahora);
+}
+
+/** Valida el pedido. Devuelve { system, messages } o null. */
+export function validarPedido(datos) {
+  if (typeof datos !== "object" || datos === null) return null;
+  const { system, messages } = datos;
+  if (typeof system !== "string" || system.length === 0 || system.length > LARGO_MAXIMO_SYSTEM)
+    return null;
+  if (!Array.isArray(messages) || messages.length === 0 || messages.length > MAXIMO_MENSAJES)
+    return null;
+  const limpios = [];
+  for (const m of messages) {
+    if (typeof m !== "object" || m === null) return null;
+    if (m.role !== "user" && m.role !== "assistant") return null;
+    if (typeof m.content !== "string" || m.content.length === 0) return null;
+    if (m.content.length > LARGO_MAXIMO_MENSAJE) return null;
+    limpios.push({ role: m.role, content: m.content });
+  }
+  if (limpios[0].role !== "user") return null;
+  return { system, messages: limpios };
+}
+
+/**
+ * Reserva una llamada del tope diario. Devuelve false si ya no queda cupo.
+ * KV no es exacto con escrituras simultáneas: el tope es aproximado, y para esto basta.
+ * Si KV falla, deja pasar (mejor un Kairos que responde que uno caído por el contador).
+ */
+export async function reservarLlamada(env, ahora = new Date()) {
+  const tope = Number(env.TOPE_DIARIO) || 0;
+  if (tope <= 0) return false;
+  if (!env.CONTADORES) return true;
+  const clave = `llamadas:${hoyEnChile(ahora)}`;
+  try {
+    const usadas = Number(await env.CONTADORES.get(clave)) || 0;
+    if (usadas >= tope) return false;
+    await env.CONTADORES.put(clave, String(usadas + 1), { expirationTtl: 60 * 60 * 48 });
+    return true;
+  } catch {
+    return true;
+  }
+}
+
+async function pedirAlModelo(env, system, messages) {
+  let temporizador;
+  const plazo = new Promise((resolver) => {
+    temporizador = setTimeout(() => resolver(null), PLAZO_MS);
+  });
+  try {
+    const pedido = env.AI.run(env.MODELO || MODELO_POR_DEFECTO, {
+      messages: [{ role: "system", content: system }, ...messages],
+      temperature: 0.8,
+      // DeepSeek V4.1 piensa antes de responder si no se le dice; "none" lo apaga
+      // (igual que Melisa en Michi Tarot).
+      reasoning_effort: "none",
+      max_completion_tokens: TOKENS_SALIDA,
+    }).then((cuerpo) => {
+      const contenido = cuerpo?.choices?.[0]?.message?.content ?? cuerpo?.response;
+      return typeof contenido === "string" && contenido.trim() ? contenido.trim() : null;
+    });
+    return await Promise.race([pedido, plazo]);
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(temporizador);
+  }
+}
+
+export default {
+  async fetch(request, env) {
+    const origen = request.headers.get("Origin") || "";
+    const permitido = origenesPermitidos(env).includes(origen);
+
+    if (request.method === "OPTIONS") {
+      if (!permitido) return new Response(null, { status: 403 });
+      return new Response(null, { status: 204, headers: cabecerasCors(origen) });
+    }
+    if (!permitido) return responder({ error: "origen-no-permitido" }, 403);
+    if (request.method !== "POST") return responder({ error: "solo-post" }, 405, origen);
+
+    let datos;
+    try {
+      datos = await request.json();
+    } catch {
+      return responder({ error: "pedido-invalido" }, 400, origen);
+    }
+    const pedido = validarPedido(datos);
+    if (!pedido) return responder({ error: "pedido-invalido" }, 400, origen);
+
+    if (!(await reservarLlamada(env))) return responder({ error: "sin-cupo" }, 429, origen);
+
+    const texto = await pedirAlModelo(env, pedido.system, pedido.messages);
+    if (!texto) return responder({ error: "kairos-dormido" }, 503, origen);
+    return responder({ text: texto }, 200, origen);
+  },
+};

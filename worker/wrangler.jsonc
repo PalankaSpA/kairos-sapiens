@@ -1,0 +1,20 @@
+// Worker kairos-proxy. Se publica desde esta carpeta con: npx wrangler deploy
+// (reemplaza al kairos-proxy que hay hoy en Cloudflare, con el mismo nombre y la misma URL).
+{
+  "name": "kairos-proxy",
+  "main": "index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  // Workers AI: el modelo corre en la misma cuenta de Cloudflare, sin API key.
+  "ai": { "binding": "AI" },
+  // Contador del tope diario. Wrangler lo crea solo en el primer deploy.
+  "kv_namespaces": [{ "binding": "CONTADORES" }],
+  "vars": {
+    // Llamadas al modelo por día (hora de Chile), para todo el sitio. Una conversación
+    // usa entre 7 y 16. Con DeepSeek V4.1 Flash cada llamada cuesta ~USD 0,0012:
+    // 300 al día son a lo más ~USD 11 al mes. Para subirlo, se sube este número.
+    "TOPE_DIARIO": "300",
+    "ORIGENES_PERMITIDOS": "https://palankaspa.github.io,http://localhost:8000",
+    "MODELO": "@cf/deepseek-ai/deepseek-v4.1-flash-1017"
+  }
+}
