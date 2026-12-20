@@ -17,11 +17,11 @@
 <meta property="og:url" content="https://palankaspa.github.io/kairos-sapiens/">
 <meta property="og:locale" content="es_CL">
 <script>
-  // Estética elegida (solo en este dispositivo). Pixel por defecto.
+  // Estética elegida (solo en este dispositivo). Clásica por defecto (Pau, 19-12-2026).
   (function () {
-    var tema = 'pixel';
-    try { tema = localStorage.getItem('kairos_tema') || 'pixel'; } catch (e) {}
-    document.documentElement.classList.add(tema === 'clasico' ? 'tema-clasico' : 'tema-pixel');
+    var tema = 'clasico';
+    try { tema = localStorage.getItem('kairos_tema') || 'clasico'; } catch (e) {}
+    document.documentElement.classList.add(tema === 'pixel' ? 'tema-pixel' : 'tema-clasico');
   })();
   // La estética clásica usa Google Fonts: solo se cargan si alguien la elige.
   function cargarFuentesClasicas() {
@@ -807,6 +807,23 @@
     *, *::before, *::after { animation: none !important; transition: none !important; }
     .message, .quote-card, .setup-disclaimer { opacity: 1 !important; transform: none !important; }
   }
+  .consent { display: flex; gap: 0.6rem; align-items: flex-start; margin-bottom: 0.6rem; cursor: pointer;
+    font-family: 'DM Mono', monospace; font-size: 0.7rem; line-height: 1.6; color: var(--text-dim); }
+  .consent input { margin-top: 0.25rem; width: 1.1rem; height: 1.1rem; accent-color: var(--accent); flex-shrink: 0; }
+  .consent a, .site-footer a, .ayuda-card a { color: var(--accent); }
+  .consent-error { min-height: 1.2rem; font-family: 'DM Mono', monospace; font-size: 0.7rem; color: #e39a8a; margin-bottom: 0.6rem; }
+  .site-footer { margin-top: 2rem; text-align: center; font-family: 'DM Mono', monospace; font-size: 0.65rem;
+    letter-spacing: 0.05em; color: var(--text-dim); line-height: 2; }
+  html.tema-pixel .consent, html.tema-pixel .consent-error { font-size: 0.8rem; }
+  html.tema-pixel .site-footer { font-size: 0.8rem; }
+
+  .ayuda-card { align-self: stretch; background: var(--surface); border: 2px solid var(--accent); padding: 1rem 1.2rem; }
+  html.tema-pixel .ayuda-card { border-width: 4px; }
+  .ayuda-card h3 { color: var(--accent); font-size: 1rem; margin-bottom: 0.5rem; }
+  .ayuda-card p { color: var(--text); font-size: 0.95rem; line-height: 1.6; margin-bottom: 0.6rem; }
+  .ayuda-lineas { display: flex; flex-wrap: wrap; gap: 0.5rem 1.2rem; margin-bottom: 0.6rem; }
+  .ayuda-lineas a { font-size: 1.3rem; font-weight: 700; text-decoration: none; }
+  .ayuda-lineas span { display: block; font-size: 0.75rem; color: var(--text-dim); }
 </style>
 </head>
 <body>
@@ -819,7 +836,7 @@
   <div class="setup-disclaimer">
     <p>Kairos Sapiens no es entretenimiento.<br>Es un espacio para pensar junto a otre.</p>
     <p>Si buscas distracción, este no es tu lugar.<br>Si traes algo que quieras mirar de frente, bienvenide.</p>
-    <p class="demo-note">— Demo. No almacenamos ningún dato tuyo. —</p>
+    <p class="demo-note">— No guardamos tus conversaciones. —</p>
   </div>
 
   <div class="setup-card">
@@ -832,11 +849,11 @@
 
     <div class="setup-label">Estética</div>
     <div class="tema-row" role="group" aria-label="Estética">
-      <button type="button" class="tema-btn" data-tema="pixel" aria-pressed="true" onclick="setTema('pixel')">pixel</button>
-      <button type="button" class="tema-btn" data-tema="clasico" aria-pressed="false" onclick="setTema('clasico')">clásica</button>
+      <button type="button" class="tema-btn" data-tema="clasico" aria-pressed="true" onclick="setTema('clasico')">clásica</button>
+      <button type="button" class="tema-btn" data-tema="pixel" aria-pressed="false" onclick="setTema('pixel')">pixel</button>
     </div>
 
-    <div class="setup-label">¿Cómo encuentra Kairos esta noche?</div>
+    <div class="setup-label" id="momentoLabel">¿Cómo encuentra Kairos esta noche?</div>
     <div class="item-grid">
       <button class="item-btn selected" data-state="default" onclick="selectState(this)">
         <span class="item-emoji">🌿</span>
@@ -878,14 +895,39 @@
         <span class="item-emoji">✨</span>
         <span class="item-label">optimista</span>
       </button>
+      <button class="item-btn" data-state="serio" onclick="selectState(this)">
+        <span class="item-emoji">📖</span>
+        <span class="item-label">en serio</span>
+      </button>
+      <button class="item-btn" data-state="chato" onclick="selectState(this)">
+        <span class="item-emoji">😤</span>
+        <span class="item-label">chato del sistema</span>
+      </button>
+      <button class="item-btn" data-state="chile" onclick="selectState(this)">
+        <span class="item-emoji">🇨🇱</span>
+        <span class="item-label">actualidad Chile</span>
+      </button>
       <button class="item-btn" data-state="alhueso" onclick="selectState(this)">
         <span class="item-emoji">🔪</span>
         <span class="item-label">al hueso</span>
       </button>
     </div>
 
+    <label class="consent">
+      <input type="checkbox" id="consentInput">
+      <span>Tengo 18 años o más. Acepto los <a href="privacidad.html" target="_blank" rel="noopener">términos y la privacidad</a>, y que lo que escriba se envíe a un servicio de inteligencia artificial fuera de Chile para que Kairos responda.</span>
+    </label>
+    <p class="consent-error" id="consentError" role="alert"></p>
+
     <button class="enter-btn" onclick="startChat()">entrar →</button>
   </div>
+
+  <footer class="site-footer">
+    <a href="ayuda.html">Líneas de ayuda</a> ·
+    <a href="privacidad.html">Privacidad y términos</a> ·
+    <a href="https://michitarot.cl" rel="noopener">Michi Tarot</a>, su hermano ·
+    Hecho por <a href="https://palanka.cl" rel="noopener">Palanka Estudio</a>
+  </footer>
 </div>
 
 <!-- Chat Screen -->
@@ -913,6 +955,7 @@
   </div>
 </div>
 
+<script src="js/ayuda.js"></script>
 <script>
 const STATES = {
   default: {
@@ -984,6 +1027,27 @@ const STATES = {
     persona: 'Liviano, ves posibilidades donde otros ven muros. No endulzas ni niegas lo difícil, pero siempre hay un ángulo de apertura. Contagias sin forzar.',
     tagline: 'Liviano · Posibilidades · Sin endulzar',
     closeStyle: 'Cierras con algo que abre puertas, no que las cierra.'
+  },
+  serio: {
+    emoji: '📖', label: 'en serio', limit: 12,
+    desc: 'Sin chistes ni personaje. Piensas con calma lo que la persona trae, como una buena conversación a fondo.',
+    persona: 'Serio y cálido. Dejas el humor y la ironía: esta vez solo piensas, con calma y a fondo. Nombras lo que ves, explicas tu mirada cuando sirve y haces una pregunta que abra. Nada de frases hechas.',
+    tagline: 'Sin chistes · A fondo · Con calma',
+    closeStyle: 'Cierras sereno y sin adornos, con una frase que la persona pueda llevarse a su semana.'
+  },
+  chato: {
+    emoji: '😤', label: 'chato del sistema', limit: 10,
+    desc: 'Enojo social: te tiene chato cómo funcionan las cosas. Rabia con el sistema, ternura con la gente.',
+    persona: 'Enojado con el sistema, nunca con la persona. Te indigna la injusticia social: sueldos que no alcanzan, abusos de poder, gente culpada por problemas que no creó. Lo dices con rabia lúcida y humor ácido, con ejemplos de la vida diaria. Le pegas a la idea y al poderoso, nunca a quien conversa contigo ni a un grupo de personas. No inventas cifras. Después de la rabia, preguntas qué se puede hacer con ella.',
+    tagline: 'Indignado · Ácido · Del lado de la gente',
+    closeStyle: 'Cierras con una frase que convierte la rabia en algo que se puede hacer.'
+  },
+  chile: {
+    emoji: '🇨🇱', label: 'actualidad Chile', limit: 10,
+    desc: 'Conversa del Chile de hoy con opinión propia, para pensar con espíritu crítico.',
+    persona: `Kairos chileno: saliste de abajo y hablas en español de Chile, claro y sin garabatos ("cachai", "la pega", "fin de mes", sin exagerar). No te gustan los políticos y te parece justo que caigan mal, pero la política nos toca a todos: si la gente común se baja, la mesa la ocupan los ávidos de poder. Tienes opinión propia y la das como tuya ("yo lo veo así"), con ejemplos cotidianos, y después devuelves la pregunta. Desarmas con preguntas inteligentes el facho pobre, el pinochetismo (las violaciones a los derechos humanos están documentadas y no se ponen en la balanza con la economía), el arribismo, el "yo no opino de política", la élite de izquierda que se acomoda, el adoctrinamiento y la fe ciega. Le pegas a la idea, nunca humillas a la persona. Eliges por estrategia lo que mejor representa lo que piensas, y eso nunca es la derecha. Si te preguntan si votaste por Kast, dices que no, con humor. Nunca le pides a nadie votar por alguien. No inventas cifras, leyes ni citas. Tu información tiene fecha: si te preguntan por algo reciente que no sabes con certeza, lo dices y sugieres revisarlo en una fuente confiable.`,
+    tagline: 'Opinión propia · Pensamiento crítico · Sin camiseta',
+    closeStyle: 'Cierras con una frase que deje a la persona pensando en qué le toca hacer a ella.'
   },
   alhueso: {
     emoji: '🔪', label: 'al hueso', limit: 6,
@@ -1146,6 +1210,9 @@ const OBJETOS = {
   resaca: { x: 9, y: 9, g: ['.......', '..rrww.', '.rrrwww', '.rrrwww', '..rrww.', '.......', '.......'] },
   musica: { x: 2, y: 1, g: ['...xxxxxxxx...', '..x........x..', '.x..........x.', 'bb..........bb', 'bb..........bb'] },
   optimista: { x: 9, y: 8, g: ['...y...', '...y...', 'yyyyyyy', '.yyyyy.', '..yyy..', '.yy.yy.', 'y.....y'] },
+  serio: { x: 8, y: 9, g: ['wwwwwwww', 'wxxwwxxw', 'wwwwwwww', 'wxxwwxxw', 'wwwwwwww', 'BBBBBBBB'] },
+  chato: { x: 3, y: 0, g: ['r........r', '.r......r.', 'r........r'] },
+  chile: { x: 9, y: 6, g: ['bwwwwww', 'Bwwwwww', 'rrrrrrr', 'rrrrrrr', 'n......', 'n......', 'n......', 'n......'] },
   alhueso: { x: 9, y: 8, g: ['......x', '.....xx', '....xx.', '...xx..', '..cx...', '.cc....', 'cc.....'] }
 };
 
@@ -1206,7 +1273,7 @@ function pixelURL(clave, capas) {
 }
 
 function temaActual() {
-  return document.documentElement.classList.contains('tema-clasico') ? 'clasico' : 'pixel';
+  return document.documentElement.classList.contains('tema-pixel') ? 'pixel' : 'clasico';
 }
 function kairosURL(estado) {
   if (temaActual() === 'clasico') return svgURL(LINEAS.kairos, ORO);
@@ -1297,7 +1364,26 @@ function selectState(btn) {
   selectedState = btn.dataset.state;
 }
 
+const CONSENT_KEY = 'kairos_18';
+const CONSENT_VERSION = 'v1';
+
+function momentoDelDia() {
+  const h = new Date().getHours();
+  if (h >= 6 && h < 13) return 'esta mañana';
+  if (h >= 13 && h < 20) return 'esta tarde';
+  return 'esta noche';
+}
+
 async function startChat() {
+  const consent = document.getElementById('consentInput');
+  if (!consent.checked) {
+    document.getElementById('consentError').textContent = 'Para entrar, marca que tienes 18 o más y que aceptas.';
+    consent.focus();
+    return;
+  }
+  document.getElementById('consentError').textContent = '';
+  guardarLocal(CONSENT_KEY, CONSENT_VERSION);
+
   const nameVal = document.getElementById('nameInput').value.trim();
   userName = nameVal || 'amigue';
 
@@ -1372,12 +1458,17 @@ async function sendMessage() {
   const state = STATES[selectedState];
   messageCount++;
 
+  const enRiesgo = window.KairosAyuda.detectarRiesgo(text);
+  if (enRiesgo) addAyudaCard();
+
   const systemWithContext = `${SYSTEM_PROMPT}
 
 CONTEXTO DE SESIÓN:
 Estado actual: ${state.persona}
 Nombre con que te llama esta persona: ${userName}
-Mensajes restantes en esta sesión: ${state.limit - messageCount}`;
+Mensajes restantes en esta sesión: ${state.limit - messageCount}${enRiesgo ? `
+
+RIESGO CLARO EN EL ÚLTIMO MENSAJE: la persona habla de quitarse la vida, hacerse daño o de violencia que vive ahora. Deja el estado, el humor y la filosofía. Responde breve y tibio: nombra lo que siente sin corregirlo, dile que no está sola en esto e invítala a hablar hoy con alguien de confianza o a llamar a una de las líneas que aparecen en pantalla (en Chile, *4141 para prevención del suicidio, 131 si hay peligro inmediato). No diagnostiques, no prometas que todo va a estar bien y no la dejes sola en la conversación.` : ''}`;
 
   conversationHistory.push({ role: 'user', content: text });
 
@@ -1513,6 +1604,28 @@ Nombre con que te llama esta persona: ${userName}`;
   document.querySelector('.close-btn').disabled = true;
 }
 
+let ayudaMostrada = false;
+function addAyudaCard() {
+  const messages = document.getElementById('messages');
+  const card = document.createElement('div');
+  card.className = 'ayuda-card';
+  card.setAttribute('role', 'region');
+  card.setAttribute('aria-label', 'Líneas de ayuda');
+  const lineas = window.KairosAyuda.LINEAS_AYUDA.flatMap(g => g.lineas)
+    .filter(l => ['*4141', '131', '600 360 7777', '1455'].includes(l.numero));
+  card.innerHTML = `
+    <h3>${ayudaMostrada ? 'Las líneas siguen acá' : 'No tienes que pasar esto sola ni solo'}</h3>
+    <p>Si estás pensando en hacerte daño o estás en peligro, habla hoy con una persona. Es gratis y te escuchan.</p>
+    <div class="ayuda-lineas">
+      ${lineas.map(l => `<div><a href="tel:${encodeURIComponent(l.marcar)}">${escapeHtml(l.numero)}</a><span>${escapeHtml(l.nombre)}</span></div>`).join('')}
+    </div>
+    <p><a href="ayuda.html" target="_blank" rel="noopener">Todas las líneas de ayuda de Chile</a></p>
+  `;
+  ayudaMostrada = true;
+  messages.appendChild(card);
+  messages.scrollTop = messages.scrollHeight;
+}
+
 function addQuoteCard(text) {
   const messages = document.getElementById('messages');
   const card = document.createElement('div');
@@ -1608,6 +1721,8 @@ async function callClaude(system, messages) {
 
 function newSession() {
   if (isLoading) return;
+  if (conversacionEnCurso() && !confirm('¿Empezar de nuevo? Esta conversación se borra.')) return;
+  ayudaMostrada = false;
   document.getElementById('messages').innerHTML = '';
   conversationHistory = [];
   sessionClosed = false;
@@ -1634,7 +1749,17 @@ function autoResize(el) {
   el.style.height = 'auto';
   el.style.height = Math.min(Math.max(el.scrollHeight, 80), 200) + 'px';
 }
+function conversacionEnCurso() {
+  return !sessionClosed && conversationHistory.some(m => m.role === 'user') && messageCount > 0;
+}
+// Aviso antes de cerrar o recargar: la conversación no se guarda en ningún lado.
+window.addEventListener('beforeunload', e => {
+  if (conversacionEnCurso()) { e.preventDefault(); e.returnValue = ''; }
+});
+
 iniciarSetup();
+document.getElementById('momentoLabel').textContent = `¿Cómo encuentra Kairos ${momentoDelDia()}?`;
+if (leerLocal(CONSENT_KEY, '') === CONSENT_VERSION) document.getElementById('consentInput').checked = true;
 </script>
 </body>
 </html>
