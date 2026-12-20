@@ -17,11 +17,11 @@
 <meta property="og:url" content="https://palankaspa.github.io/kairos-sapiens/">
 <meta property="og:locale" content="es_CL">
 <script>
-  // Estética elegida (solo en este dispositivo). Pixel por defecto.
+  // Estética elegida (solo en este dispositivo). Clásica por defecto (Pau, 19-12-2026).
   (function () {
-    var tema = 'pixel';
-    try { tema = localStorage.getItem('kairos_tema') || 'pixel'; } catch (e) {}
-    document.documentElement.classList.add(tema === 'clasico' ? 'tema-clasico' : 'tema-pixel');
+    var tema = 'clasico';
+    try { tema = localStorage.getItem('kairos_tema') || 'clasico'; } catch (e) {}
+    document.documentElement.classList.add(tema === 'pixel' ? 'tema-pixel' : 'tema-clasico');
   })();
   // La estética clásica usa Google Fonts: solo se cargan si alguien la elige.
   function cargarFuentesClasicas() {
@@ -849,8 +849,8 @@
 
     <div class="setup-label">Estética</div>
     <div class="tema-row" role="group" aria-label="Estética">
-      <button type="button" class="tema-btn" data-tema="pixel" aria-pressed="true" onclick="setTema('pixel')">pixel</button>
-      <button type="button" class="tema-btn" data-tema="clasico" aria-pressed="false" onclick="setTema('clasico')">clásica</button>
+      <button type="button" class="tema-btn" data-tema="clasico" aria-pressed="true" onclick="setTema('clasico')">clásica</button>
+      <button type="button" class="tema-btn" data-tema="pixel" aria-pressed="false" onclick="setTema('pixel')">pixel</button>
     </div>
 
     <div class="setup-label" id="momentoLabel">¿Cómo encuentra Kairos esta noche?</div>
@@ -1219,7 +1219,7 @@ function pixelURL(clave, capas) {
 }
 
 function temaActual() {
-  return document.documentElement.classList.contains('tema-clasico') ? 'clasico' : 'pixel';
+  return document.documentElement.classList.contains('tema-pixel') ? 'pixel' : 'clasico';
 }
 function kairosURL(estado) {
   if (temaActual() === 'clasico') return svgURL(LINEAS.kairos, ORO);
