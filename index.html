@@ -812,6 +812,36 @@
   .consent input { margin-top: 0.25rem; width: 1.1rem; height: 1.1rem; accent-color: var(--accent); flex-shrink: 0; }
   .consent a, .site-footer a, .ayuda-card a { color: var(--accent); }
   .consent-error { min-height: 1.2rem; font-family: 'DM Mono', monospace; font-size: 0.7rem; color: #e39a8a; margin-bottom: 0.6rem; }
+
+  /* Bienvenida (popup al entrar por primera vez) */
+  .bienvenida {
+    margin: auto; width: min(92vw, 460px); max-height: 90dvh; overflow-y: auto;
+    background: var(--surface); color: var(--text); border: 1px solid var(--accent-dim);
+    padding: 1.8rem 1.5rem;
+  }
+  .bienvenida::backdrop { background: rgba(0, 0, 0, 0.75); }
+  .bienvenida h2 { font-weight: 300; font-size: 1.8rem; color: var(--accent); margin-bottom: 0.8rem; }
+  .bienvenida p { font-size: 1.1rem; line-height: 1.55; color: var(--text); margin-bottom: 0.8rem; }
+  .bienvenida .bienvenida-label {
+    font-family: 'DM Mono', monospace; font-size: 0.7rem; letter-spacing: 0.2em;
+    text-transform: uppercase; color: var(--text-dim); margin: 1.2rem 0 0.6rem;
+  }
+  .bienvenida .tema-row { flex-direction: column; margin-bottom: 0.4rem; }
+  .bienvenida .tema-btn { text-align: left; text-transform: none; letter-spacing: 0; padding: 0.8rem 0.9rem; }
+  .tema-muestra { display: block; font-size: 1.15rem; color: var(--text); margin-bottom: 0.25rem; }
+  .tema-muestra-clasica { font-family: 'Cormorant Garamond', Georgia, serif; }
+  .tema-muestra-pixel { font-family: 'Pixelify Sans', ui-monospace, monospace !important; }
+  .tema-explica { display: block; font-family: 'DM Mono', monospace; font-size: 0.72rem; line-height: 1.5; color: var(--text-dim); }
+  .bienvenida .nota { font-size: 0.95rem; color: var(--text-dim); }
+  .instalar-btn {
+    background: transparent; border: 1px solid var(--border); color: var(--accent);
+    font-family: 'DM Mono', monospace; font-size: 0.75rem; padding: 0.7rem 1rem; cursor: pointer; width: 100%;
+  }
+  .instalar-btn:hover, .instalar-btn:focus-visible { border-color: var(--accent); }
+  .bienvenida .enter-btn { margin-top: 1.2rem; }
+  html.tema-pixel .bienvenida { border: 4px solid var(--accent-dim); }
+  html.tema-pixel .bienvenida p { font-size: 1rem; }
+  .footer-btn { background: none; border: none; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; padding: 0; }
   .site-footer { margin-top: 2rem; text-align: center; font-family: 'DM Mono', monospace; font-size: 0.65rem;
     letter-spacing: 0.05em; color: var(--text-dim); line-height: 2; }
   html.tema-pixel .consent, html.tema-pixel .consent-error { font-size: 0.8rem; }
@@ -923,12 +953,42 @@
   </div>
 
   <footer class="site-footer">
+    <button type="button" class="footer-btn" onclick="abrirBienvenida()">¿Quién es Kairos?</button> ·
     <a href="ayuda.html">Líneas de ayuda</a> ·
     <a href="privacidad.html">Privacidad y términos</a> ·
     <a href="https://michitarot.cl" rel="noopener">Michi Tarot</a>, su hermano ·
     Hecho por <a href="https://palanka.cl" rel="noopener">Palanka Estudio</a>
   </footer>
 </div>
+
+
+<dialog class="bienvenida" id="bienvenida" aria-labelledby="bienvenidaTitulo">
+  <h2 id="bienvenidaTitulo">Hola. Soy Kairos.</h2>
+  <p>Un filósofo virtual. No vengo a entretenerte ni a darte respuestas hechas: converso contigo sobre lo que traes, desde el momento en que estás. Con café, con resaca o chato del sistema, cada estado me cambia un poco el ánimo.</p>
+  <p>La conversación es corta y al final te dejo una cita para que te la lleves.</p>
+  <p>Soy una inteligencia artificial. No guardo tus datos ni lo que hablamos, y esto no es un experimento social: solo quiero trabajar para y por la gente. Y que me den 5 lucas. Ok no, eso es broma. Pero si quieres, me puedes invitar un café o un copete.</p>
+
+  <div class="bienvenida-label" id="bienvenidaTemaLabel">¿Cómo quieres verme?</div>
+  <div class="tema-row" role="group" aria-labelledby="bienvenidaTemaLabel">
+    <button type="button" class="tema-btn" data-tema="clasico" aria-pressed="true" onclick="setTema('clasico')">
+      <span class="tema-muestra tema-muestra-clasica">Clásica</span>
+      <span class="tema-explica">Sobria, con letra serif y avatares de línea fina.</span>
+    </button>
+    <button type="button" class="tema-btn" data-tema="pixel" aria-pressed="false" onclick="setTema('pixel')">
+      <span class="tema-muestra tema-muestra-pixel">Pixel</span>
+      <span class="tema-explica">Como un chat de videojuego antiguo, con avatares pixelados.</span>
+    </button>
+  </div>
+  <p class="nota">Puedes cambiarla cuando quieras, con el botón de arriba en el chat.</p>
+
+  <div id="bienvenidaInstalar">
+    <div class="bienvenida-label">Llévame en tu celular</div>
+    <button type="button" class="instalar-btn" id="instalarBtn" hidden onclick="instalarApp()">Instalar Kairos como app</button>
+    <p class="nota" id="instalarPasos"></p>
+  </div>
+
+  <button type="button" class="enter-btn" onclick="cerrarBienvenida()">empezar →</button>
+</dialog>
 
 <!-- Chat Screen -->
 <div id="chat">
@@ -1765,6 +1825,57 @@ function conversacionEnCurso() {
 window.addEventListener('beforeunload', e => {
   if (conversacionEnCurso()) { e.preventDefault(); e.returnValue = ''; }
 });
+
+
+// ---------- Bienvenida e instalación como app ----------
+const BIENVENIDA_KEY = 'kairos_bienvenida';
+const BIENVENIDA_VERSION = 'v1';
+let pedidoInstalar = null;
+
+function esAppInstalada() {
+  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+}
+function esIOS() {
+  return /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+function actualizarInstalar() {
+  const caja = document.getElementById('bienvenidaInstalar');
+  const btn = document.getElementById('instalarBtn');
+  const pasos = document.getElementById('instalarPasos');
+  if (esAppInstalada()) { caja.hidden = true; return; }
+  caja.hidden = false;
+  btn.hidden = !pedidoInstalar;
+  if (pedidoInstalar) pasos.textContent = 'Queda en tu pantalla de inicio, sin tiendas y sin ocupar casi espacio.';
+  else if (esIOS()) pasos.textContent = 'En iPhone, abre esta página en Safari, toca Compartir y después “Agregar a inicio”.';
+  else pasos.textContent = 'En el menú del navegador, busca “Instalar app” o “Agregar a la pantalla de inicio”.';
+}
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  pedidoInstalar = e;
+  actualizarInstalar();
+});
+window.addEventListener('appinstalled', () => { pedidoInstalar = null; actualizarInstalar(); });
+
+async function instalarApp() {
+  if (!pedidoInstalar) return;
+  const pedido = pedidoInstalar;
+  pedidoInstalar = null;
+  pedido.prompt();
+  try { await pedido.userChoice; } catch (e) { /* nada que hacer */ }
+  actualizarInstalar();
+}
+function abrirBienvenida() {
+  const d = document.getElementById('bienvenida');
+  actualizarInstalar();
+  if (!d.open) d.showModal();
+}
+function cerrarBienvenida() {
+  guardarLocal(BIENVENIDA_KEY, BIENVENIDA_VERSION);
+  document.getElementById('bienvenida').close();
+}
+document.getElementById('bienvenida').addEventListener('close', () => guardarLocal(BIENVENIDA_KEY, BIENVENIDA_VERSION));
+if (leerLocal(BIENVENIDA_KEY, '') !== BIENVENIDA_VERSION) abrirBienvenida();
 
 iniciarSetup();
 document.getElementById('momentoLabel').textContent = `¿Cómo encuentra Kairos ${momentoDelDia()}?`;
