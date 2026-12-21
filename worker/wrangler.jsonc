@@ -15,7 +15,7 @@
     // usa entre 7 y 16. Con DeepSeek V4.1 Flash cada llamada cuesta ~USD 0,0012:
     // 300 al día son a lo más ~USD 11 al mes. Para subirlo, se sube este número.
     "TOPE_DIARIO": "300",
-    "ORIGENES_PERMITIDOS": "https://palankaspa.github.io,http://localhost:8000",
+    "ORIGENES_PERMITIDOS": "https://kairos.palanka.cl,https://palankaspa.github.io,http://localhost:8000",
     "MODELO": "@cf/deepseek-ai/deepseek-v4.1-flash-1017"
   }
 }
