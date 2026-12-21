@@ -854,6 +854,19 @@
   .ayuda-lineas { display: flex; flex-wrap: wrap; gap: 0.5rem 1.2rem; margin-bottom: 0.6rem; }
   .ayuda-lineas a { font-size: 1.3rem; font-weight: 700; text-decoration: none; }
   .ayuda-lineas span { display: block; font-size: 0.75rem; color: var(--text-dim); }
+  .encuesta-card { align-self: stretch; background: var(--surface); border: 1px solid var(--accent-dim); padding: 1rem 1.2rem; }
+  html.tema-pixel .encuesta-card { border: 4px solid var(--accent-dim); }
+  .encuesta-card h3 { color: var(--accent); font-weight: 400; font-size: 1.15rem; margin-bottom: 0.4rem; }
+  .encuesta-card p { font-size: 0.95rem; line-height: 1.5; color: var(--text); margin-bottom: 0.6rem; }
+  .encuesta-card label { display: block; font-family: 'DM Mono', monospace; font-size: 0.72rem; color: var(--text-dim); margin: 0.7rem 0 0.3rem; }
+  .encuesta-card textarea { width: 100%; min-height: 3.2rem; font-size: 1rem; }
+  .enc-volver { border: none; margin: 0.6rem 0 0; padding: 0; }
+  .enc-volver legend { font-family: 'DM Mono', monospace; font-size: 0.72rem; color: var(--text-dim); margin-bottom: 0.3rem; }
+  .enc-volver label { display: inline-flex; align-items: center; gap: 0.35rem; margin: 0 1rem 0 0; font-size: 0.95rem; color: var(--text); font-family: inherit; }
+  .encuesta-card .nota { font-size: 0.8rem; color: var(--text-dim); }
+  .encuesta-card .regalo { font-family: 'DM Mono', monospace; font-size: 1.1rem; color: var(--accent); letter-spacing: 0.08em; margin: 0.4rem 0; user-select: all; }
+  .encuesta-card .enter-btn { margin-top: 0.8rem; }
+  .encuesta-card a { color: var(--accent); }
 </style>
 </head>
 <body>
@@ -967,7 +980,7 @@
   <p>Llegaste a mi sucucho: un pedazo escondido de internet, de esos que no salen en el mapa. Aquí vivo y aquí pienso.</p>
   <p>Soy un filósofo virtual. No vengo a entretenerte ni a darte respuestas hechas: converso contigo sobre lo que traes, desde el momento en que estás. Con café, con resaca o chato del sistema, cada estado me cambia un poco el ánimo.</p>
   <p>La conversación es corta y al final te dejo una cita para que te la lleves.</p>
-  <p>Soy una inteligencia artificial. No guardo tus datos ni lo que hablamos, y esto no es un experimento social: solo quiero trabajar para y por la gente. Y que me den 5 lucas. Ok no, eso es broma. Pero si quieres, me puedes invitar un café o un copete.</p>
+  <p>Soy una inteligencia artificial. No guardo quién eres ni lo que hablamos, y esto no es un experimento social: solo quiero trabajar para y por la gente. Y que me den 5 lucas. Ok no, eso es broma. Pero si quieres, me puedes invitar un café o un copete.</p>
 
   <div class="bienvenida-label" id="bienvenidaTemaLabel">¿Cómo quieres verme?</div>
   <div class="tema-row" role="group" aria-labelledby="bienvenidaTemaLabel">
@@ -1588,6 +1601,7 @@ RIESGO CLARO EN EL ÚLTIMO MENSAJE: la persona habla de quitarse la vida, hacers
     document.getElementById('msgInput').disabled = true;
     document.getElementById('sendBtn').disabled = true;
     document.querySelector('.close-btn').disabled = true;
+    addEncuestaCard();
   }
 }
 
@@ -1647,6 +1661,7 @@ Nombre con que te llama esta persona: ${userName}`;
   document.getElementById('msgInput').disabled = true;
   document.getElementById('sendBtn').disabled = true;
   document.querySelector('.close-btn').disabled = true;
+  addEncuestaCard();
 }
 
 let ayudaMostrada = false;
@@ -1749,13 +1764,15 @@ function hideTyping() {
   if (typingEl) { typingEl.remove(); typingEl = null; }
 }
 
+const PROXY_URL = 'https://kairos-proxy.rojasgpaulina.workers.dev/';
+
 // true cuando el proxy dice que se acabó el cupo del día (tope diario de todo el sitio).
 let kairosSinCupo = false;
 
 async function callClaude(system, messages) {
   kairosSinCupo = false;
   try {
-    const response = await fetch('https://kairos-proxy.rojasgpaulina.workers.dev/', {
+    const response = await fetch(PROXY_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ system, messages })
@@ -1810,6 +1827,74 @@ window.addEventListener('beforeunload', e => {
   if (conversacionEnCurso()) { e.preventDefault(); e.returnValue = ''; }
 });
 
+
+// ---------- Encuesta anónima al final (Pau, 21-12-2026) ----------
+// Se guarda solo lo que la persona escribe aquí, sin la conversación ni quién es.
+// De regalo, un código de 1 lectura con Melisa en Michi Tarot (si queda cupo hoy).
+function addEncuestaCard() {
+  if (ayudaMostrada || document.querySelector('.encuesta-card')) return;
+  const messages = document.getElementById('messages');
+  const card = document.createElement('form');
+  card.className = 'encuesta-card';
+  card.setAttribute('aria-label', 'Encuesta anónima');
+  card.innerHTML = `
+    <h3>¿Me ayudas a ser mejor filósofo de bolsillo?</h3>
+    <p>Cuatro preguntas, todas opcionales. Es anónima: no guardo quién eres ni lo que conversamos, solo lo que escribas aquí. De regalo te doy un código para una lectura con Melisa, la gata bruja de Michi Tarot.</p>
+    <fieldset class="enc-volver">
+      <legend>¿Volverías a conversar conmigo?</legend>
+      <label><input type="radio" name="encVolver" value="si"> sí</label>
+      <label><input type="radio" name="encVolver" value="tal-vez"> tal vez</label>
+      <label><input type="radio" name="encVolver" value="no"> no</label>
+    </fieldset>
+    <label for="encGusta">¿Qué te gustó de mí?</label>
+    <textarea id="encGusta" maxlength="500"></textarea>
+    <label for="encNoGusta">¿Qué no te gustó?</label>
+    <textarea id="encNoGusta" maxlength="500"></textarea>
+    <label for="encQuisiera">¿Qué te gustaría que hiciera?</label>
+    <textarea id="encQuisiera" maxlength="500"></textarea>
+    <p class="nota">No escribas tu nombre ni datos personales.</p>
+    <p class="consent-error" role="alert"></p>
+    <button type="submit" class="enter-btn">enviar y recibir mi regalo →</button>
+  `;
+  card.addEventListener('submit', e => { e.preventDefault(); enviarEncuesta(card); });
+  messages.appendChild(card);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+async function enviarEncuesta(card) {
+  const valor = id => card.querySelector(id).value.trim();
+  const volver = card.querySelector('input[name="encVolver"]:checked');
+  const cuerpo = { volver: volver ? volver.value : '', gusta: valor('#encGusta'), noGusta: valor('#encNoGusta'), quisiera: valor('#encQuisiera'), estado: selectedState };
+  const aviso = card.querySelector('.consent-error');
+  if (!cuerpo.volver && !cuerpo.gusta && !cuerpo.noGusta && !cuerpo.quisiera) {
+    aviso.textContent = 'Escribe al menos una respuesta.';
+    return;
+  }
+  const boton = card.querySelector('button');
+  boton.disabled = true;
+  aviso.textContent = '';
+  let datos = null;
+  try {
+    const r = await fetch(PROXY_URL + 'encuesta', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo)
+    });
+    if (r.ok) datos = await r.json();
+  } catch (e) { /* abajo se avisa */ }
+  if (!datos) {
+    boton.disabled = false;
+    aviso.textContent = 'No alcanzó a llegar. ¿Lo intentas de nuevo?';
+    return;
+  }
+  card.innerHTML = datos.codigo
+    ? `<h3>Gracias. Aquí va tu regalo</h3>
+       <p>Una lectura con Melisa en Michi Tarot. Vale por 60 días:</p>
+       <p class="regalo">${escapeHtml(datos.codigo)}</p>
+       <p><a href="https://michitarot.cl/pro#${encodeURIComponent(datos.codigo)}" target="_blank" rel="noopener">Ir donde Melisa con mi código →</a></p>
+       <p class="nota">Guárdalo: no queda en ningún otro lado.</p>`
+    : `<h3>Gracias, lo leí</h3>
+       <p>Por hoy se me acabaron los regalos para Melisa. Igual la puedes visitar en <a href="https://michitarot.cl/pro" target="_blank" rel="noopener">Michi Tarot</a>.</p>`;
+  card.setAttribute('role', 'status');
+}
 
 // ---------- Bienvenida e instalación como app ----------
 const BIENVENIDA_KEY = 'kairos_bienvenida';

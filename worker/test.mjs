@@ -1,6 +1,6 @@
 // Pruebas del Worker sin Cloudflare: node worker/test.mjs
 import assert from "node:assert/strict";
-import worker, { validarPedido, reservarLlamada, hoyEnChile } from "./index.js";
+import worker, { validarPedido, reservarLlamada, hoyEnChile, validarEncuesta, crearRegalo } from "./index.js";
 
 const kv = () => {
   const m = new Map();
@@ -71,6 +71,36 @@ assert.equal(r.status, 503);
 // Pedido roto
 r = await pedir(env(), { cuerpo: { system: "s", messages: "no" } });
 assert.equal(r.status, 400);
+
+// Encuesta
+assert.equal(validarEncuesta({ gusta: "  ", noGusta: "", quisiera: null }), null);
+assert.equal(validarEncuesta({ gusta: "x".repeat(900) }).gusta.length, 500);
+{
+  const puntos = [];
+  const michi = kv();
+  const e2 = env({ TOPE_REGALOS_DIARIO: "1", MICHI_CODIGOS: michi, ENCUESTA: { writeDataPoint: (d) => puntos.push(d) } });
+  const enc = (cuerpo) => worker.fetch(new Request("https://kairos-proxy.example/encuesta", {
+    method: "POST", headers: { Origin: "https://palankaspa.github.io", "Content-Type": "application/json" },
+    body: JSON.stringify(cuerpo) }), e2);
+  r = await enc({ gusta: "que opina", estado: "cafe" });
+  const j = await r.json();
+  assert.equal(r.status, 200);
+  assert.match(j.codigo, /^MICHI-[2-9A-HJKMNP-TV-Z]{4}-[2-9A-HJKMNP-TV-Z]{4}$/);
+  assert.equal(michi.m.get(`codigo:${j.codigo}`), JSON.stringify({ creditos: 1 }));
+  assert.deepEqual(puntos[0].blobs, ["que opina", "", "", "cafe", ""]);
+  assert.ok(validarEncuesta({ volver: "si" }));
+  assert.equal(validarEncuesta({ volver: "quizas" }), null);
+  // Tope de regalos: la segunda no trae código, pero se guarda igual
+  r = await enc({ quisiera: "más modos" });
+  assert.deepEqual(await r.json(), { ok: true, codigo: null });
+  assert.equal(puntos.length, 2);
+  // Vacía: 400 y sin regalo
+  r = await enc({});
+  assert.equal(r.status, 400);
+  // La encuesta no gasta llamadas al modelo
+  assert.equal(e2.CONTADORES.m.get(`llamadas:${hoyEnChile()}`), undefined);
+}
+assert.equal(await crearRegalo({ TOPE_REGALOS_DIARIO: "5", CONTADORES: kv() }), null);
 
 // Sin console.log en el Worker
 import { readFileSync } from "node:fs";

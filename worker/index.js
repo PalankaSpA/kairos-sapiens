@@ -120,6 +120,82 @@ async function pedirAlModelo(env, system, messages) {
   }
 }
 
+
+// ---------- Encuesta anónima y regalo para Michi Tarot (Pau, 21-12-2026) ----------
+//
+// Al final de una conversación, la persona puede contar qué le gusta de Kairos, qué no
+// y qué le gustaría. Se guarda SOLO lo que escribe en la encuesta (en Analytics Engine,
+// dataset kairos_encuesta, que lo borra a los 3 meses): ni la conversación, ni IP, ni
+// identificadores. De regalo recibe un código de 1 lectura con Melisa en Michi Tarot,
+// del mismo tipo que los de Michi (`codigo:MICHI-XXXX-XXXX` en su KV), con tope diario.
+
+const LARGO_MAXIMO_RESPUESTA = 500;
+const ALFABETO_CODIGO = "23456789ABCDEFGHJKMNPQRSTVWXYZ";
+const VIGENCIA_REGALO_S = 60 * 60 * 24 * 60; // 60 días
+
+function textoEncuesta(valor) {
+  if (typeof valor !== "string") return "";
+  return valor.replace(/\s+/g, " ").trim().slice(0, LARGO_MAXIMO_RESPUESTA);
+}
+
+/** Valida la encuesta. Devuelve las respuestas limpias, o null si no trae nada. */
+export function validarEncuesta(datos) {
+  if (typeof datos !== "object" || datos === null) return null;
+  const respuestas = {
+    gusta: textoEncuesta(datos.gusta),
+    noGusta: textoEncuesta(datos.noGusta),
+    quisiera: textoEncuesta(datos.quisiera),
+    estado: textoEncuesta(datos.estado).slice(0, 20),
+    volver: ["si", "tal-vez", "no"].includes(datos.volver) ? datos.volver : "",
+  };
+  if (!respuestas.volver && !respuestas.gusta && !respuestas.noGusta && !respuestas.quisiera)
+    return null;
+  return respuestas;
+}
+
+export function generarCodigo(fuente = crypto) {
+  const bytes = new Uint8Array(8);
+  fuente.getRandomValues(bytes);
+  const letras = [...bytes].map((b) => ALFABETO_CODIGO[b % ALFABETO_CODIGO.length]).join("");
+  return `MICHI-${letras.slice(0, 4)}-${letras.slice(4)}`;
+}
+
+/** Crea un código de regalo si queda cupo hoy. Devuelve el código o null. */
+export async function crearRegalo(env, ahora = new Date()) {
+  const tope = Number(env.TOPE_REGALOS_DIARIO) || 0;
+  if (tope <= 0 || !env.MICHI_CODIGOS || !env.CONTADORES) return null;
+  const clave = `regalos:${hoyEnChile(ahora)}`;
+  try {
+    const dados = Number(await env.CONTADORES.get(clave)) || 0;
+    if (dados >= tope) return null;
+    await env.CONTADORES.put(clave, String(dados + 1), { expirationTtl: 60 * 60 * 48 });
+    const codigo = generarCodigo();
+    await env.MICHI_CODIGOS.put(`codigo:${codigo}`, JSON.stringify({ creditos: 1 }), {
+      expirationTtl: VIGENCIA_REGALO_S,
+    });
+    return codigo;
+  } catch {
+    return null;
+  }
+}
+
+async function atenderEncuesta(env, datos, origen) {
+  const respuestas = validarEncuesta(datos);
+  if (!respuestas) return responder({ error: "encuesta-vacia" }, 400, origen);
+  try {
+    env.ENCUESTA?.writeDataPoint({
+      indexes: ["kairos"],
+      // blob1 gusta, blob2 no le gustó, blob3 quisiera, blob4 estado, blob5 volvería
+      blobs: [respuestas.gusta, respuestas.noGusta, respuestas.quisiera, respuestas.estado, respuestas.volver],
+      doubles: [1],
+    });
+  } catch {
+    // Si Analytics Engine falla, la persona igual recibe su regalo.
+  }
+  const codigo = await crearRegalo(env);
+  return responder({ ok: true, codigo }, 200, origen);
+}
+
 export default {
   async fetch(request, env) {
     const origen = request.headers.get("Origin") || "";
@@ -138,6 +214,8 @@ export default {
     } catch {
       return responder({ error: "pedido-invalido" }, 400, origen);
     }
+    if (new URL(request.url).pathname === "/encuesta") return atenderEncuesta(env, datos, origen);
+
     const pedido = validarPedido(datos);
     if (!pedido) return responder({ error: "pedido-invalido" }, 400, origen);
 
