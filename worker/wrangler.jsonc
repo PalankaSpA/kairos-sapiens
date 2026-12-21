@@ -19,8 +19,8 @@
     // invitó un café sigue conversando aunque se acabe el cupo gratis del sitio.
     "TOPE_PAGADO_DIARIO": "600",
     // A dónde vuelve Mercado Pago después de pagar un café.
-    "SITIO": "https://palankaspa.github.io/kairos-sapiens/",
-    "ORIGENES_PERMITIDOS": "https://palankaspa.github.io,http://localhost:8000",
+    "SITIO": "https://kairos.palanka.cl/",
+    "ORIGENES_PERMITIDOS": "https://kairos.palanka.cl,https://palankaspa.github.io,http://localhost:8000",
     "MODELO": "@cf/deepseek-ai/deepseek-v4.1-flash-1017"
   }
 }

@@ -37,7 +37,7 @@ export const CAFE = { precio: 990, conversaciones: 5 };
 const PASE_DURA_S = 3 * 60 * 60;
 const API_MP = "https://api.mercadopago.com";
 const PREFIJO_REFERENCIA = "cafe:";
-const SITIO_POR_DEFECTO = "https://palankaspa.github.io/kairos-sapiens/";
+const SITIO_POR_DEFECTO = "https://kairos.palanka.cl/";
 // Sin letras ni números que se confundan (0/O, 1/I/L).
 const ALFABETO = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 

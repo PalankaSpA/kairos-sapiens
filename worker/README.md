@@ -3,7 +3,7 @@
 El Worker de Cloudflare que conecta a Kairos con el modelo. Reemplaza al proxy anterior,
 que no tenía tope y aceptaba pedidos de cualquier lado.
 
-- Solo responde a pedidos desde `https://palankaspa.github.io` (y `localhost:8000` para probar).
+- Solo responde a pedidos desde `https://kairos.palanka.cl` y `https://palankaspa.github.io` (y `localhost:8000` para probar).
   Si Kairos cambia de dominio, se agrega en `ORIGENES_PERMITIDOS` de `wrangler.jsonc`.
 - **Tope diario** (`TOPE_DIARIO`, 300 llamadas al día en hora de Chile). Al llegar, Kairos
   dice que vuelve mañana. Es la protección de costo: ~USD 11 al mes en el peor caso.
