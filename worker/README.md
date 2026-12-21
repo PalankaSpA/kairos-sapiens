@@ -28,3 +28,21 @@ sitio no cambia. El contador (KV) se crea solo en el primer deploy.
 ```
 node worker/test.mjs
 ```
+
+## Café para Kairos (Pau, 21-12-2026)
+
+Cada dispositivo tiene 3 conversaciones gratis al día (las cuenta el navegador). Al
+acabarse, Kairos ofrece **invitarle un café** ($990, 5 conversaciones; `CAFE` en
+`index.js` y en `index.html`, borrador para Pau). El pago es Mercado Pago Checkout Pro
+de Palanka; al volver, el Worker lo verifica y entrega un código `KAIROS-XXXX-XXXX`.
+
+Para prenderlo:
+
+1. `npx wrangler secret put MP_ACCESS_TOKEN` (Access Token de producción de Palanka).
+2. `npx wrangler deploy` desde esta carpeta.
+3. En `index.html`, `VENTA_ABIERTA = true`.
+4. Antes: boleta y declaración con el contador de Palanka.
+
+Sin token, `/cafe` responde `cafe-apagado` y el botón no aparece. Los códigos se pueden
+regalar a mano: `npx wrangler kv key put --binding CONTADORES "codigo:KAIROS-ABCD-2345" '{"conversaciones":5}'`
+(sin letras I, L, O ni números 0 y 1).
