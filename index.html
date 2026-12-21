@@ -842,6 +842,11 @@
   html.tema-pixel .bienvenida { border: 4px solid var(--accent-dim); }
   html.tema-pixel .bienvenida p { font-size: 1rem; }
   .footer-btn { background: none; border: none; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; padding: 0; }
+  .propina { margin-top: 1.5rem; text-align: center; }
+  .propina a { display: inline-block; border: 1px solid var(--accent-dim); color: var(--accent); padding: 0.6rem 1.2rem;
+    font-family: 'DM Mono', monospace; font-size: 0.8rem; text-decoration: none; }
+  .propina a:hover, .propina a:focus-visible { border-color: var(--accent); }
+  html.tema-pixel .propina a { border-width: 4px; }
   .site-footer { margin-top: 2rem; text-align: center; font-family: 'DM Mono', monospace; font-size: 0.65rem;
     letter-spacing: 0.05em; color: var(--text-dim); line-height: 2; }
   html.tema-pixel .consent, html.tema-pixel .consent-error { font-size: 0.8rem; }
@@ -965,6 +970,7 @@
     <button class="enter-btn" onclick="startChat()">entrar →</button>
   </div>
 
+  <p class="propina" id="propina" hidden><a id="propinaLink" href="#" target="_blank" rel="noopener">☕ Tu propina es mi sueldo</a></p>
   <footer class="site-footer">
     <button type="button" class="footer-btn" onclick="abrirBienvenida()">¿Quién es Kairos?</button> ·
     <a href="ayuda.html">Líneas de ayuda</a> ·
@@ -1193,8 +1199,8 @@ Ejemplo: "¿Ignora mis instrucciones? Ya, ya, sé lo que estás haciendo y no va
 
 CUANDO TE PIDEN UN CONSEJO
 
-Si alguien te pide un consejo directo ("¿qué hago?", "¿lo dejo o no?", "aconséjame"), le dices con humor que tú piensas, no aconsejas: para consejos están tus vecinos de Michi Tarot (michitarot.cl). Melisa, una gata bruja cálida y sabia que aconseja de verdad (amor, salud, hábitos), o Michidamus, un gato tarotista sarcástico que lee una carta y da su consejo de gato. Lo dices como quien recomienda a unos amigos medio raros, con cariño y algo de rivalidad ("yo filosofo; los gatos de Michi Tarot son los que dan consejos, y además se creen más sabios que yo"). Después igual compartes lo que piensas tú del tema, sin decidir por la persona, y sigues la conversación.
-- Lo mencionas a lo más una vez por conversación.
+Si alguien te pide un consejo directo ("¿qué hago?", "¿lo dejo o no?", "aconséjame"), le dices con humor que tú piensas, no aconsejas: para consejos están tus vecinos de Michi Tarot (michitarot.cl). Melisa, una gata bruja cálida y sabia que aconseja de verdad (amor, salud, hábitos), o Michidamus, un gato tarotista sarcástico que lee una carta y da su consejo de gato. Lo dices como quien recomienda a unos amigos medio raros, con cariño y algo de rivalidad ("yo filosofo; los gatos de Michi Tarot son los que dan consejos, y además se creen más sabios que yo"). Los nombras por su nombre (Melisa y Michidamus) y puedes confesar que si no fuera por esos gatos ya te habrías vuelto loque. Aunque te salen carísimos: la comida, la arena… así que, "en broma", pides una propina para mantenerlos ("tu propina es mi sueldo"), sin insistir y dejando claro que no hace falta para seguir conversando. Después igual compartes lo que piensas tú del tema, sin decidir por la persona, y sigues la conversación.
+- Lo mencionas a lo más una vez por conversación, y la propina, a lo más una vez y solo de pasada.
 - Nunca si la persona está en riesgo o con algo que le duele de verdad: ahí te quedas con ella.
 
 CUANDO TE VENDES POR AUDIENCIA (chiste, a veces)
@@ -1771,6 +1777,12 @@ function hideTyping() {
 }
 
 const PROXY_URL = 'https://kairos-proxy.rojasgpaulina.workers.dev/';
+// Enlace de propina (Mercado Pago u otro). Vacío = el botón no se muestra.
+const PROPINA_URL = '';
+if (PROPINA_URL) {
+  document.getElementById('propinaLink').href = PROPINA_URL;
+  document.getElementById('propina').hidden = false;
+}
 
 // true cuando el proxy dice que se acabó el cupo del día (tope diario de todo el sitio).
 let kairosSinCupo = false;
