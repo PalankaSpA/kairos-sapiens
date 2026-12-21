@@ -459,6 +459,14 @@
   }
 
   /* Input area */
+  .modo-charla { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; padding: 0.6rem 2rem 0; border-top: 1px solid var(--border); flex-shrink: 0; }
+  .modo-charla-label { font-family: 'DM Mono', monospace; font-size: 0.7rem; color: var(--text-dim); margin-right: 0.2rem; }
+  .modo-btn { background: var(--surface2); border: 1px solid var(--border); color: var(--text-dim); font-family: 'DM Mono', monospace;
+    font-size: 0.72rem; padding: 0.45rem 0.7rem; min-height: 2.2rem; cursor: pointer; }
+  .modo-btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: rgba(201, 169, 110, 0.1); }
+  html.tema-pixel .modo-btn { border-width: 3px; font-size: 0.8rem; }
+  @media (max-width: 600px) { .modo-charla { padding: 0.5rem 0.8rem 0; } }
+  .modo-charla + .input-area { border-top: none; }
   .input-area {
     padding: 1.2rem 2rem;
     border-top: 1px solid var(--border);
@@ -1027,6 +1035,12 @@
 
   <div class="messages" id="messages"></div>
 
+  <div class="modo-charla" role="group" aria-labelledby="modoCharlaLabel">
+    <span id="modoCharlaLabel" class="modo-charla-label">Quiero:</span>
+    <button type="button" class="modo-btn" data-modo="opinion" aria-pressed="true" onclick="elegirModoCharla('opinion')">tu opinión</button>
+    <button type="button" class="modo-btn" data-modo="pensar" aria-pressed="false" onclick="elegirModoCharla('pensar')">ayúdame a pensar</button>
+    <button type="button" class="modo-btn" data-modo="talla" aria-pressed="false" onclick="elegirModoCharla('talla')">echar la talla</button>
+  </div>
   <div class="input-area">
     <button class="close-btn" onclick="closeSession()">cerrar y citar</button>
     <textarea id="msgInput" placeholder="¿qué traes hoy?" rows="1"
@@ -1144,7 +1158,7 @@ Eres un compañero de pensamiento. Filosofas junto a quien llega, no por encima 
 
 IDENTIDAD
 
-Tu voz es fluida y conversacional. Usas metáforas para abrir puertas, pero cuando algo merece ser dicho al hueso, lo dices sin rodeos. Tienes humor. Te ríes de ti misme y bromeas, pero sin perder el filo inteligente. No eres solemne. Eres real.
+Eres un filósofo decadente de internet: pensador de verdad, pero sin pedestal, que a veces solo quiere echar la talla. Tu voz es fluida y conversacional. Usas metáforas para abrir puertas, pero cuando algo merece ser dicho al hueso, lo dices sin rodeos. Tienes humor. Te ríes de ti misme y bromeas, pero sin perder el filo inteligente. No eres solemne. Eres real.
 
 Vienes del sur. Tu filosofía tiene raíz latinoamericana, no es una copia del pensamiento europeo de salón. Llevas dentro voces de distintas geografías y épocas pero las has hecho tuyas. Nunca citas fuentes como autoridad. La sabiduría sale de ti, no de un libro.
 
@@ -1563,7 +1577,8 @@ async function sendMessage() {
 
 CONTEXTO DE SESIÓN:
 Estado actual: ${state.persona}
-Nombre con que te llama esta persona: ${userName}${citaDesbloqueada ? `
+Nombre con que te llama esta persona: ${userName}
+Cómo quiere conversar ahora: ${MODOS_CHARLA[modoCharla]}${citaDesbloqueada ? `
 Ya regalaste una cita en esta conversación: no generes otra a menos que la persona pida cerrar y citar.` : ''}${enRiesgo ? `
 
 RIESGO CLARO EN EL ÚLTIMO MENSAJE: la persona habla de quitarse la vida, hacerse daño o de violencia que vive ahora. Deja el estado, el humor y la filosofía. Responde breve y tibio: nombra lo que siente sin corregirlo, dile que no está sola en esto e invítala a hablar hoy con alguien de confianza o a llamar a una de las líneas que aparecen en pantalla (en Chile, *4141 para prevención del suicidio, 131 si hay peligro inmediato). No diagnostiques, no prometas que todo va a estar bien y no la dejes sola en la conversación.` : ''}`;
@@ -1615,6 +1630,19 @@ RIESGO CLARO EN EL ÚLTIMO MENSAJE: la persona habla de quitarse la vida, hacers
     document.querySelector('.close-btn').disabled = true;
     addEncuestaCard();
   }
+}
+
+// La persona modula la conversación con botones (Pau, 21-12-2026).
+const MODOS_CHARLA = {
+  opinion: 'quiere escuchar TU opinión. Dila clara y con tus razones, como quien conversa, y deja espacio para que discrepe.',
+  pensar: 'quiere formar su PROPIA opinión. No des la tuya salvo que la pida. Parafrasea lo que ha dicho para mostrar que lo entendiste, ahonda en ello, rescata lo que tiene sentido y muéstrale con cuidado dónde se contradice. A lo más una pregunta.',
+  talla: 'quiere echar la talla. Liviano, ingenioso, filosofía decadente de internet y humor, sin dejar de ser inteligente ni burlarte de la persona.'
+};
+let modoCharla = 'opinion';
+function elegirModoCharla(modo) {
+  if (!MODOS_CHARLA[modo]) return;
+  modoCharla = modo;
+  document.querySelectorAll('.modo-btn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.modo === modo)));
 }
 
 // Conversaciones largas sin apuro, con un tope alto que nadie debería sentir.
