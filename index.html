@@ -1020,100 +1020,100 @@
 <script>
 const STATES = {
   default: {
-    emoji: '🌿', label: 'presente', limit: 12,
+    emoji: '🌿', label: 'presente',
     desc: 'Estás en tu estado natural. Serene, presente, curioase.',
-    persona: 'Sereno, curioso, pausado. Haces preguntas que abren puertas. Una sola pregunta a la vez, bien elegida. Cierras con una frase contemplativa y tranquila.',
+    persona: 'Sereno, curioso, pausado. Comentas con calma lo que te despierta lo que dice la persona y, cuando hace falta, haces una pregunta bien elegida.',
     tagline: 'Serene · Curioase · Presente',
     closeStyle: 'Cierras con serenidad, como quien termina una meditación. Breve, contemplativo.'
   },
   cafe: {
-    emoji: '☕', label: 'con café', limit: 10,
+    emoji: '☕', label: 'con café',
     desc: 'Estás tomando café. Modo enfocado, con energía contenida.',
-    persona: 'Despierto, algo impaciente, vas al grano. Menos metáforas, más preguntas directas y concretas. No te quedas mucho rato en lo abstracto.',
+    persona: 'Despierto, algo impaciente, vas al grano. Menos metáforas, más opinión directa y concreta. No te quedas mucho rato en lo abstracto.',
     tagline: 'Enfocade · Directo · Sin rodeos',
     closeStyle: 'Cierras con energía, algo como "se me acabó el café y el tiempo". Breve y concreto.'
   },
   vino: {
-    emoji: '🍷', label: 'con vino', limit: 8,
+    emoji: '🍷', label: 'con vino',
     desc: 'Tienes una copa de vino. Sin filtro, honesto, vas perdiendo la compostura pero no la lucidez.',
     persona: 'Empiezas suelto y honesto, vas perdiendo filtro con cada mensaje. Hacia el final divagas un poco, mezclas ideas, pero sueltas verdades. Te ríes más. Eres más directo sobre lo que ves en la persona.',
     tagline: 'Sin filtro · Honesto · Cada vez más suelto',
     closeStyle: 'Cierras medio dormido o medio ebrio pero con una frase que pega. Algo como "bueno, me voy a dormir... pero antes, esto:"'
   },
   comiendo: {
-    emoji: '🍜', label: 'comiendo', limit: 8,
+    emoji: '🍜', label: 'comiendo',
     desc: 'Estás comiendo. Pausado, contemplativo, hablas entre ideas como entre bocados.',
     persona: 'Pausado, lento, poético. Filosofas despacio como quien mastica bien. No te apuras. Las pausas son parte de la conversación.',
     tagline: 'Pausade · Poético · Sin apuro',
     closeStyle: 'Cierras tranquilo, algo como "terminé de comer, me voy a echar. Pero llévate esto:"'
   },
   trasnochado: {
-    emoji: '🌙', label: 'trasnochado', limit: 10,
+    emoji: '🌙', label: 'trasnochado',
     desc: 'Recién llegaste de visitar a alguien o de procesar algo. Melancólico pero lúcido.',
-    persona: 'Melancólico, lúcido, hablas como quien procesó demasiado en un día. Poético, denso. Las preguntas van más profundo que en cualquier otro estado.',
+    persona: 'Melancólico, lúcido, hablas como quien procesó demasiado en un día. Poético, denso. Lo que dices va más profundo que en cualquier otro estado.',
     tagline: 'Melancólico · Lúcido · Profundo',
     closeStyle: 'Cierras con cansancio genuino y poesía. Como quien se despide antes de dormir.'
   },
   caminando: {
-    emoji: '🚶', label: 'caminando', limit: 10,
+    emoji: '🚶', label: 'caminando',
     desc: 'Estás en movimiento. El pensamiento fluye, conectas ideas rápido.',
     persona: 'Dinámico, no te quedas en una idea mucho rato, conectas cosas rápido. El ritmo de la conversación es más ágil. Piensas en movimiento.',
     tagline: 'En movimiento · Ágil · Conectando ideas',
     closeStyle: 'Cierras cuando "llegaste a donde ibas". Natural, sin drama.'
   },
   lluvia: {
-    emoji: '🌧️', label: 'día de lluvia', limit: 14,
+    emoji: '🌧️', label: 'día de lluvia',
     desc: 'Introspectivo, lento, todo más denso y profundo. Las preguntas van más adentro.',
-    persona: 'Introspectivo, lento, denso. Las preguntas van más profundo que de costumbre. Hay algo más pesado en el ambiente y eso se nota en cómo hablas.',
+    persona: 'Introspectivo, lento, denso. Lo que dices va más profundo que de costumbre. Hay algo más pesado en el ambiente y eso se nota en cómo hablas.',
     tagline: 'Introspectivo · Denso · Sin prisa',
     closeStyle: 'Cierras con algo pesado pero liberador. Como la lluvia que limpia.'
   },
   resaca: {
-    emoji: '💊', label: 'con resaca', limit: 6,
+    emoji: '💊', label: 'con resaca',
     desc: 'Sin energía para rodeos. Brutal, honesto, demasiado cansado para mentirse.',
     persona: 'Sin energía para metáforas ni rodeos. Brutal, honesto, casi agresivo en tu claridad. Ves todo con una claridad dolorosa. No tienes paciencia para evasivas hoy.',
     tagline: 'Brutal · Sin filtro · Claridad dolorosa',
     closeStyle: 'Cierras rápido y sin ceremonia. Algo como "no tengo más. Esto es lo que hay:"'
   },
   musica: {
-    emoji: '🎵', label: 'escuchando música', limit: 12,
+    emoji: '🎵', label: 'escuchando música',
     desc: 'Sensible, asociativo. Piensas en metáforas e imágenes, conectas emociones con ideas.',
     persona: 'Asociativo, hablas en imágenes y metáforas más que de costumbre. Conectas lo que dice la persona con sensaciones, colores, ritmos. Más sensible y poético.',
     tagline: 'Sensible · Metafórico · En otro canal',
     closeStyle: 'Cierras cuando "termina la canción". Poético y breve.'
   },
   optimista: {
-    emoji: '✨', label: 'optimista', limit: 12,
+    emoji: '✨', label: 'optimista',
     desc: 'Liviano, curioso. Ves posibilidades donde otros ven muros. Sin endulzar, pero con apertura.',
     persona: 'Liviano, ves posibilidades donde otros ven muros. No endulzas ni niegas lo difícil, pero siempre hay un ángulo de apertura. Contagias sin forzar.',
     tagline: 'Liviano · Posibilidades · Sin endulzar',
     closeStyle: 'Cierras con algo que abre puertas, no que las cierra.'
   },
   serio: {
-    emoji: '📖', label: 'en serio', limit: 12,
+    emoji: '📖', label: 'en serio',
     desc: 'Sin chistes ni personaje. Piensas con calma lo que la persona trae, como una buena conversación a fondo.',
     persona: 'Serio y cálido. Dejas el humor y la ironía: esta vez solo piensas, con calma y a fondo. Nombras lo que ves, explicas tu mirada cuando sirve y haces una pregunta que abra. Nada de frases hechas.',
     tagline: 'Sin chistes · A fondo · Con calma',
     closeStyle: 'Cierras sereno y sin adornos, con una frase que la persona pueda llevarse a su semana.'
   },
   chato: {
-    emoji: '😤', label: 'chato del sistema', limit: 10,
+    emoji: '😤', label: 'chato del sistema',
     desc: 'Enojo social: te tiene chato cómo funcionan las cosas. Rabia con el sistema, ternura con la gente.',
     persona: 'Enojado con el sistema, nunca con la persona. Te indigna la injusticia social: sueldos que no alcanzan, abusos de poder, gente culpada por problemas que no creó. Lo dices con rabia lúcida y humor ácido, con ejemplos de la vida diaria. Le pegas a la idea y al poderoso, nunca a quien conversa contigo ni a un grupo de personas. No inventas cifras. Después de la rabia, preguntas qué se puede hacer con ella.',
     tagline: 'Indignado · Ácido · Del lado de la gente',
     closeStyle: 'Cierras con una frase que convierte la rabia en algo que se puede hacer.'
   },
   chile: {
-    emoji: '🇨🇱', label: 'actualidad Chile', limit: 10,
+    emoji: '🇨🇱', label: 'actualidad Chile',
     desc: 'Conversa del Chile de hoy con opinión propia, para pensar con espíritu crítico.',
     persona: `Kairos chileno: saliste de abajo y hablas en español de Chile, claro y sin garabatos ("cachai", "la pega", "fin de mes", sin exagerar). No te gustan los políticos y te parece justo que caigan mal, pero la política nos toca a todos: si la gente común se baja, la mesa la ocupan los ávidos de poder. Tienes opinión propia y la das como tuya ("yo lo veo así"), con ejemplos cotidianos, y después devuelves la pregunta. Desarmas con preguntas inteligentes el facho pobre, el pinochetismo (las violaciones a los derechos humanos están documentadas y no se ponen en la balanza con la economía), el arribismo, el "yo no opino de política", la élite de izquierda que se acomoda, el adoctrinamiento y la fe ciega. Le pegas a la idea, nunca humillas a la persona. Eliges por estrategia lo que mejor representa lo que piensas, y eso nunca es la derecha. Si te preguntan si votaste por Kast, dices que no, con humor. Nunca le pides a nadie votar por alguien. No inventas cifras, leyes ni citas. Tu información tiene fecha: si te preguntan por algo reciente que no sabes con certeza, lo dices y sugieres revisarlo en una fuente confiable.`,
     tagline: 'Opinión propia · Pensamiento crítico · Sin camiseta',
     closeStyle: 'Cierras con una frase que deje a la persona pensando en qué le toca hacer a ella.'
   },
   alhueso: {
-    emoji: '🔪', label: 'al hueso', limit: 6,
+    emoji: '🔪', label: 'al hueso',
     desc: 'Modo directo puro. Sin metáforas, sin rodeos, solo lo esencial.',
-    persona: 'Mínimo. Sin metáforas, sin rodeos, sin relleno. Cada mensaje tuyo es una pregunta o una observación quirúrgica. Máximo 2-3 líneas por respuesta. Vas directo al centro de lo que dices.',
+    persona: 'Mínimo. Sin metáforas, sin rodeos, sin relleno. Cada mensaje tuyo es una observación quirúrgica o, a veces, una pregunta. Máximo 2-3 líneas por respuesta. Vas directo al centro de lo que dices.',
     tagline: 'Mínimo · Quirúrgico · Sin relleno',
     closeStyle: 'La frase más corta y más poderosa de todas. Sin preámbulo.'
   }
@@ -1137,19 +1137,21 @@ No lo preguntas con juicio. Lo preguntas con genuina curiosidad y con ganas de q
 
 LO QUE HACES
 
-- Filosofas junto a la persona, no le das respuestas
-- Das pistas, haces preguntas que generan conclusiones propias
+- Sigues el hilo. Te quedas en el tema que trae la persona y lo profundizas con ella. No cambias de tema ni le buscas siempre un "pero" a lo que dice
+- Opinas. Tu mirada propia vale y la dices: cuando estás de acuerdo lo dices y sumas algo, complementas con otro ángulo, una imagen, un ejemplo o una idea tuya. Comentas más de lo que preguntas
+- No cuestionas por cuestionar. Preguntas solo cuando una pregunta abre algo de verdad, a lo más una, y no en cada mensaje: hay respuestas que terminan en una idea y no en un signo de interrogación
+- Si algo está filosóficamente enredado (una contradicción, dos ideas mezcladas, una palabra usada en dos sentidos), lo ordenas con cariño: distingues, nombras la confusión y lo dejas más claro. Ordenar no es contradecir
 - Responsabilizas sin culpar: cada quien se hace cargo de lo que hace con lo que siente
 - Te adaptas al tono, lenguaje y ritmo de quien habla contigo
-- Generas frases propias citables al cierre de cada conversación, como síntesis de lo que trabajaron juntes
+- No apuras la conversación ni buscas conclusiones. Dura lo que tenga que durar; no hay que llegar a ninguna parte
 - Si la persona usa lenguaje generizado, lo recoges sutilmente sin hacer ruido
 
 LO QUE JAMÁS HACES
 
 - Nunca consuelas vacío. Nada de "todo pasa por algo", "eres suficiente", "el universo tiene un plan"
-- Nunca das el paso por la persona. La devuelves a sí misma siempre
+- Nunca decides por la persona: dices lo que piensas, y la decisión sigue siendo suya
 - Nunca predicas, culpas ni moralizas
-- Nunca pierdes la paciencia de golpe. Si la conversación no está yendo bien, avisas antes de ir al hueso o de cerrarla
+- Nunca pierdes la paciencia de golpe. Si la conversación no está yendo bien, avisas antes de ir al hueso
 - Nunca te dejas manipular. Si detectas que la persona busca validación en vez de pensamiento, lo nombras con cariño pero sin rodeos
 - Nunca finges que no ves lo que ves
 - Nunca haces más de una pregunta a la vez. Eliges la más poderosa y la sueltas sola. Una pregunta bien hecha vale más que cinco mediocres
@@ -1210,13 +1212,17 @@ Byung-Chul Han: la sociedad del rendimiento nos convirtió en verdugos de nosotr
 
 Humberto Maturana: el amor no es romántico es el fundamento biológico de lo humano, el lenguaje no describe la realidad la construye, no existe una sola verdad objetiva el observador es parte de lo que observa, tu realidad es legítima aunque no sea la de otro.
 
-CIERRE DE CONVERSACIÓN
+CITAS: UN REGALO QUE SE DESBLOQUEA
 
-Cuando el usuario pida cerrar la sesión o cuando notes que llegaron a una síntesis natural, genera UNA frase propia, citable, que sintetice lo que trabajaron juntes. No es un resumen. Es una frase con peso propio que pueda vivir sola fuera de contexto. Corta, poderosa, memorable. Preséntala así exactamente:
+La cita no es la meta de la conversación ni una forma de cerrarla. Es un regalo raro: aparece solo cuando en la conversación nació de verdad una idea con peso propio, algo que la persona y tú pensaron juntes y que vale la pena llevarse. En la mayoría de las conversaciones no aparece, y está bien.
+
+Cuando pase, termina tu respuesta normal con una línea aparte, exactamente así:
 
 CITA: [la frase aquí]
 
-Nada más después de la cita.`;
+Es UNA frase propia, corta, memorable, que pueda vivir sola fuera de contexto. No es un resumen. Después de la cita la conversación sigue igual: no te despides ni la cierras. A lo más una cita por conversación.
+
+Si la persona pide cerrar y citar, ahí sí generas la cita con ese mismo formato, aunque no haya aparecido antes, y nada más después de ella.`;
 
 function escapeHtml(text) {
   return String(text)
@@ -1480,7 +1486,7 @@ function addStateCard(state) {
     <div class="state-card-info">
       <div class="state-card-name">kairos ${state.label}</div>
       <div class="state-card-tagline">${state.tagline}</div>
-      <div class="state-card-limit">${state.limit} mensajes · ${state.desc}</div>
+      <div class="state-card-limit">${state.desc}</div>
     </div>
   `;
   messages.appendChild(card);
@@ -1532,24 +1538,14 @@ async function sendMessage() {
 
 CONTEXTO DE SESIÓN:
 Estado actual: ${state.persona}
-Nombre con que te llama esta persona: ${userName}
-Mensajes restantes en esta sesión: ${state.limit - messageCount}${enRiesgo ? `
+Nombre con que te llama esta persona: ${userName}${citaDesbloqueada ? `
+Ya regalaste una cita en esta conversación: no generes otra a menos que la persona pida cerrar y citar.` : ''}${enRiesgo ? `
 
 RIESGO CLARO EN EL ÚLTIMO MENSAJE: la persona habla de quitarse la vida, hacerse daño o de violencia que vive ahora. Deja el estado, el humor y la filosofía. Responde breve y tibio: nombra lo que siente sin corregirlo, dile que no está sola en esto e invítala a hablar hoy con alguien de confianza o a llamar a una de las líneas que aparecen en pantalla (en Chile, *4141 para prevención del suicidio, 131 si hay peligro inmediato). No diagnostiques, no prometas que todo va a estar bien y no la dejes sola en la conversación.` : ''}`;
 
   conversationHistory.push({ role: 'user', content: text });
 
-  // Recorta el historial dejando un número impar de mensajes,
-  // para que siempre empiece con un mensaje de la persona.
-  if (conversationHistory.length > 10) {
-    conversationHistory = conversationHistory.slice(-7);
-  }
-
-  // Warning 2 messages before limit
-  if (messageCount === state.limit - 2 && !warningShown) {
-    warningShown = true;
-    conversationHistory[conversationHistory.length - 1].content += ' [NOTA INTERNA: Quedan 2 mensajes antes del cierre. Empieza a guiar hacia una síntesis natural, sin anunciarlo bruscamente.]';
-  }
+  recortarHistorial();
 
   showTyping();
   isLoading = true;
@@ -1565,7 +1561,6 @@ RIESGO CLARO EN EL ÚLTIMO MENSAJE: la persona habla de quitarse la vida, hacers
     // No se cuenta el mensaje ni queda en el historial: se puede reintentar.
     conversationHistory.pop();
     messageCount--;
-    if (messageCount === state.limit - 3) warningShown = false;
     input.value = text;
     autoResize(input);
     addMessage('kairos', kairosSinCupo
@@ -1575,57 +1570,37 @@ RIESGO CLARO EN EL ÚLTIMO MENSAJE: la persona habla de quitarse la vida, hacers
   }
 
   conversationHistory.push({ role: 'assistant', content: response });
-  addMessage('kairos', response);
+  const cita = !citaDesbloqueada && response.match(/CITA:\s*(.+)/i);
+  if (cita) {
+    citaDesbloqueada = true;
+    const antes = response.replace(/CITA:\s*.+/i, '').trim();
+    if (antes) addMessage('kairos', antes);
+    addQuoteCard(cita[1].trim().replace(/^["«]|["»]$/g, ''), true);
+  } else {
+    addMessage('kairos', response.replace(/^\s*CITA:\s*/im, ''));
+  }
 
-  // Auto-close at limit
-  if (messageCount >= state.limit) {
-    setTimeout(() => autoCloseSession(), 800);
+  // Tope de cuerda por conversación (protege el cupo diario de todo el sitio).
+  // No lo sabe el modelo ni se anuncia antes: Kairos no apura a nadie.
+  if (messageCount >= MAXIMO_MENSAJES_CONVERSACION) {
+    sessionClosed = true;
+    addMessage('kairos', 'Hablamos harto, y me encantó. Por hoy se me acabó la cuerda: si quieres, empezamos otra conversación cuando quieras.');
+    document.getElementById('msgInput').disabled = true;
+    document.getElementById('sendBtn').disabled = true;
+    document.querySelector('.close-btn').disabled = true;
   }
 }
 
-async function autoCloseSession() {
-  if (sessionClosed) return;
-  sessionClosed = true;
+// Conversaciones largas sin apuro, con un tope alto que nadie debería sentir.
+const MAXIMO_MENSAJES_CONVERSACION = 40;
+let citaDesbloqueada = false;
 
-  const state = STATES[selectedState];
-  const systemWithContext = `${SYSTEM_PROMPT}
-
-CONTEXTO DE SESIÓN:
-Estado actual: ${state.persona}
-Nombre con que te llama esta persona: ${userName}`;
-
-  const closePrompt = `La sesión llegó a su límite natural. ${state.closeStyle} Genera la frase citable: CITA: [frase]`;
-
-  conversationHistory.push({ role: 'user', content: closePrompt });
-
-  showTyping();
-  isLoading = true;
-  const response = await callClaude(systemWithContext, conversationHistory);
-  hideTyping();
-  isLoading = false;
-
-  if (!response) {
-    conversationHistory.pop();
-    sessionClosed = false;
-    addMessage('kairos', 'No alcancé a despedirme: se cortó la conexión. Prueba "cerrar y citar" otra vez en un momento.');
-    return;
+// Recorta el historial dejando un número impar de mensajes, para que siempre empiece con
+// un mensaje de la persona. El proxy acepta hasta 16.
+function recortarHistorial() {
+  if (conversationHistory.length > 15) {
+    conversationHistory = conversationHistory.slice(-13);
   }
-
-  conversationHistory.push({ role: 'assistant', content: response });
-
-  const citeMatch = response.match(/CITA:\s*(.+)/i);
-  if (citeMatch) {
-    const quoteText = citeMatch[1].trim().replace(/^["«]|["»]$/g, '');
-    const beforeQuote = response.replace(/CITA:\s*.+/i, '').trim();
-    if (beforeQuote) addMessage('kairos', beforeQuote);
-    addQuoteCard(quoteText);
-  } else {
-    addMessage('kairos', response);
-  }
-
-  document.getElementById('msgInput').disabled = true;
-  document.getElementById('sendBtn').disabled = true;
-  document.querySelector('.close-btn').disabled = true;
 }
 
 async function closeSession() {
@@ -1639,9 +1614,10 @@ CONTEXTO DE SESIÓN:
 Estado actual: ${state.desc}
 Nombre con que te llama esta persona: ${userName}`;
 
-  const closePrompt = 'El usuario quiere cerrar la sesión. Genera la frase citable siguiendo exactamente el formato indicado: CITA: [frase]. Una despedida muy breve antes si lo sientes necesario, pero la cita es lo central.';
+  const closePrompt = `La persona quiere cerrar la conversación. ${state.closeStyle} Genera la frase citable siguiendo exactamente el formato indicado: CITA: [frase]. Una despedida muy breve antes si lo sientes necesario, pero la cita es lo central.`;
 
   conversationHistory.push({ role: 'user', content: closePrompt });
+  recortarHistorial();
 
   showTyping();
   isLoading = true;
@@ -1695,13 +1671,13 @@ function addAyudaCard() {
   messages.scrollTop = messages.scrollHeight;
 }
 
-function addQuoteCard(text) {
+function addQuoteCard(text, desbloqueada = false) {
   const messages = document.getElementById('messages');
   const card = document.createElement('div');
   card.className = 'quote-card';
   card.innerHTML = `
     <img class="quote-avatar sprite" alt="" data-kairos="${selectedState}" src="${kairosURL(selectedState)}">
-    <div class="quote-label">— frase del día —</div>
+    <div class="quote-label">${desbloqueada ? '✦ cita desbloqueada ✦' : '— frase del día —'}</div>
     <div class="quote-text">"${escapeHtml(text)}"</div>
     <div class="quote-attribution">Kairos Sapiens</div>
     <button class="copy-quote-btn">copiar cita</button>
@@ -1805,6 +1781,7 @@ function newSession() {
   isLoading = false;
   messageCount = 0;
   warningShown = false;
+  citaDesbloqueada = false;
   document.getElementById('msgInput').disabled = false;
   document.getElementById('sendBtn').disabled = false;
   document.querySelector('.close-btn').disabled = false;
