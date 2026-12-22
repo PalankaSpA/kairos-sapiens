@@ -95,10 +95,13 @@
   .conversar-btn:hover { background: var(--glow); }
   .diario-otra { text-align: center; margin-top: 1rem; font-size: 0.95rem; }
   /* Libro de visitas (visitas.html): los últimos 3 mensajes, js/muro-portada.js */
+  .bloque[hidden] { display: none; }
+  .bloque .visita p { margin: 0; }
+  .visitas-mas { margin: 0.9rem 0 0 !important; }
   .visitas-lista { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; }
   .visita { background: rgba(20, 20, 20, 0.88); border: 1px solid var(--border); padding: 0.7rem 1rem; font-size: 1.02rem; line-height: 1.5; overflow-wrap: anywhere; }
   html.tema-pixel .visita { background: rgba(28, 25, 34, 0.92); border: 3px solid var(--border); }
-  .visita-quien { font-size: 0.85rem; color: var(--text-dim); }
+  .bloque .visita-quien { font-size: 0.85rem; color: var(--text-dim); }
   .noticia-elegida { display: flex; gap: 0.6rem; align-items: flex-start; justify-content: space-between; border: 1px solid var(--accent-dim); padding: 0.6rem 0.8rem; margin-bottom: 1.2rem; font-size: 0.95rem; color: var(--text); }
   .noticia-elegida[hidden] { display: none; }
   .noticia-quitar { background: none; border: none; color: var(--accent); cursor: pointer; font-size: 1rem; padding: 0 0.2rem; }
@@ -1013,7 +1016,12 @@
     </div>
   </section>
 
-  <!-- Libro de visitas (section#visitas, del hilo del chat público): va aquí, bajo el diario -->
+  <section class="bloque" id="visitas" aria-labelledby="visitasTitulo" hidden>
+    <h2 id="visitasTitulo">Libro de visitas</h2>
+    <p>Mensajes y saludos que deja la gente que pasa por aquí.</p>
+    <ul class="visitas-lista" id="visitasLista"></ul>
+    <p class="visitas-mas"><a href="visitas.html">Leerlo y dejar un saludo →</a></p>
+  </section>
 
   <section class="bloque" id="quien-soy" aria-labelledby="quienSoyTitulo">
     <h2 id="quienSoyTitulo">Quién soy</h2>
@@ -1027,13 +1035,6 @@
     <p>Kairos Sapiens es un proyecto independiente, literario e informativo, que busca ser un espacio para la reflexión. Un personaje de ficción lee la actualidad de Chile y el mundo, la comenta con opinión propia y conversa con quien quiera pensarla.</p>
     <p>Las noticias vienen de los medios citados, con enlace a la nota original. Los comentarios son opinión de Kairos, y Kairos es una inteligencia artificial: puede equivocarse. No guardamos tus conversaciones.</p>
     <p>Lo crea Pau, con <a href="https://palanka.cl" rel="noopener">Palanka Estudio</a>. Su hermano es <a href="https://michitarot.cl" rel="noopener">Michi Tarot</a>.</p>
-  </section>
-
-  <section class="diario" id="visitas" aria-labelledby="visitasTitulo" style="margin-top: 2.5rem" hidden>
-    <h2 class="diario-titulo" id="visitasTitulo">Libro de visitas</h2>
-    <p class="diario-nota">Mensajes y saludos que deja la gente que pasa por aquí.</p>
-    <ul class="visitas-lista" id="visitasLista"></ul>
-    <p class="diario-otra"><a href="visitas.html">Leerlo y dejar un saludo →</a></p>
   </section>
 
   <p class="propina" id="propina" hidden><a id="propinaLink" href="#" target="_blank" rel="noopener">☕ Tu propina es mi sueldo</a></p>
