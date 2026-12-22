@@ -15,6 +15,8 @@
 //   POST / con { system: string, messages: [{ role: "user"|"assistant", content: string }] }
 //   → 200 { text }  |  4xx/5xx { error }
 
+import { armarBorrador, guardarBorrador, leerBorrador, leerPublicado, prepararPublicacion, claveCorrecta } from "./diario.js";
+
 const MODELO_POR_DEFECTO = "@cf/deepseek-ai/deepseek-v4.1-flash-1017";
 const LARGO_MAXIMO_SYSTEM = 20000;
 const LARGO_MAXIMO_MENSAJE = 4000;
@@ -32,7 +34,7 @@ function origenesPermitidos(env) {
 function cabecerasCors(origen) {
   return {
     "Access-Control-Allow-Origin": origen,
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type",
     "Access-Control-Max-Age": "86400",
     Vary: "Origin",
@@ -196,7 +198,50 @@ async function atenderEncuesta(env, datos, origen) {
   return responder({ ok: true, codigo }, 200, origen);
 }
 
+// ---------- El diario de Kairos (worker/diario.js) ----------
+
+async function atenderDiarioAdmin(env, datos, origen) {
+  if (!claveCorrecta(datos?.clave, env.DIARIO_CLAVE)) return responder({ error: "clave-incorrecta" }, 401, origen);
+  const fecha = hoyEnChile();
+  if (datos.accion === "ver") {
+    return responder({ fecha, borrador: await leerBorrador(env, fecha), publicado: await leerPublicado(env) }, 200, origen);
+  }
+  if (datos.accion === "armar") {
+    // Volver a armar gasta una llamada al modelo: a lo más 3 veces al día.
+    const clave = `diario:armados:${fecha}`;
+    const hechos = Number(await env.CONTADORES.get(clave)) || 0;
+    if (hechos >= 3) return responder({ error: "sin-cupo" }, 429, origen);
+    await env.CONTADORES.put(clave, String(hechos + 1), { expirationTtl: 60 * 60 * 48 });
+    const borrador = await armarBorrador(env, fecha);
+    await guardarBorrador(env, borrador);
+    return responder({ fecha, borrador }, 200, origen);
+  }
+  if (datos.accion === "publicar") {
+    const publicacion = prepararPublicacion(await leerBorrador(env, datos.fecha || fecha), datos.elegidas);
+    if (!publicacion) return responder({ error: "pedido-invalido" }, 400, origen);
+    publicacion.publicado = new Date().toISOString();
+    await env.CONTADORES.put("diario:publicado", JSON.stringify(publicacion));
+    return responder({ ok: true, publicado: publicacion }, 200, origen);
+  }
+  if (datos.accion === "despublicar") {
+    await env.CONTADORES.delete("diario:publicado");
+    return responder({ ok: true }, 200, origen);
+  }
+  return responder({ error: "pedido-invalido" }, 400, origen);
+}
+
+// Cron de la mañana (wrangler.jsonc, "triggers"): deja el borrador listo para Pau.
+async function armarDiarioDeHoy(env) {
+  const fecha = hoyEnChile();
+  if (await leerBorrador(env, fecha)) return;
+  await guardarBorrador(env, await armarBorrador(env, fecha));
+}
+
 export default {
+  async scheduled(evento, env, ctx) {
+    ctx.waitUntil(armarDiarioDeHoy(env));
+  },
+
   async fetch(request, env) {
     const origen = request.headers.get("Origin") || "";
     const permitido = origenesPermitidos(env).includes(origen);
@@ -206,6 +251,12 @@ export default {
       return new Response(null, { status: 204, headers: cabecerasCors(origen) });
     }
     if (!permitido) return responder({ error: "origen-no-permitido" }, 403);
+    const ruta = new URL(request.url).pathname;
+    if (request.method === "GET" && ruta === "/diario") {
+      const publicado = await leerPublicado(env).catch(() => null);
+      if (!publicado) return responder({ error: "sin-diario" }, 404, origen);
+      return responder(publicado, 200, origen);
+    }
     if (request.method !== "POST") return responder({ error: "solo-post" }, 405, origen);
 
     let datos;
@@ -214,7 +265,8 @@ export default {
     } catch {
       return responder({ error: "pedido-invalido" }, 400, origen);
     }
-    if (new URL(request.url).pathname === "/encuesta") return atenderEncuesta(env, datos, origen);
+    if (ruta === "/encuesta") return atenderEncuesta(env, datos, origen);
+    if (ruta === "/diario/admin") return atenderDiarioAdmin(env, datos, origen);
 
     const pedido = validarPedido(datos);
     if (!pedido) return responder({ error: "pedido-invalido" }, 400, origen);

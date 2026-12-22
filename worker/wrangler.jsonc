@@ -6,6 +6,10 @@
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
   "preview_urls": false,
+  // El diario de Kairos: arma el borrador a las 9:30 UTC (6:30 en Chile en verano,
+  // 5:30 en invierno). Pau lo revisa y publica en diario-admin.html.
+  // La clave de esa página es el secreto DIARIO_CLAVE: npx wrangler secret put DIARIO_CLAVE
+  "triggers": { "crons": ["30 9 * * *"] },
   // Workers AI: el modelo corre en la misma cuenta de Cloudflare, sin API key.
   "ai": { "binding": "AI" },
   // Contador del tope diario. Wrangler lo crea solo en el primer deploy.

@@ -1,0 +1,319 @@
+// El diario de Kairos (Pau, 22-12-2026): cada mañana el Worker lee los feeds de varios
+// medios, Kairos elige entre 6 y 8 noticias variadas y las comenta como crítico de la
+// actualidad. Queda como BORRADOR: Pau lo revisa en diario-admin.html (saca, edita y
+// publica). Hasta que publica, el sitio muestra el último diario aprobado.
+//
+// Reglas (detalle en el doc "El diario de Kairos"):
+// - El enlace, el medio y la fecha los pone el código desde el feed, nunca el modelo.
+// - Los hechos salen solo del titular y el resumen del medio.
+// - Una cita entre comillas que no esté tal cual en la fuente bota la noticia.
+// - No se copia la nota: titular propio, una o dos frases y el enlace.
+//
+// Se guarda en el KV CONTADORES: `diario:borrador:AAAA-MM-DD` y `diario:publicado`.
+// No guarda nada de quien lee.
+
+// Feeds. El que falle o no tenga notas del día se ignora sin romper el resto.
+// Google Noticias filtrado por sitio sirve para medios sin feed propio: dice de qué medio
+// viene cada nota (<source>) y enlaza a ella.
+const GN = (sitio) =>
+  `https://news.google.com/rss/search?q=site:${sitio}+when:1d&hl=es-419&gl=CL&ceid=CL:es-419`;
+const LT = (seccion) => `https://www.latercera.com/arc/outboundfeeds/rss/category/${seccion}/?outputType=xml`;
+
+export const FUENTES = [
+  { medio: "CIPER", url: "https://www.ciperchile.cl/feed/", seccion: "chile" },
+  { medio: "Radio Bío Bío", url: GN("biobiochile.cl"), seccion: "chile" },
+  { medio: "24horas", url: GN("24horas.cl"), seccion: "chile" },
+  { medio: "La Tercera", url: LT("nacional"), seccion: "chile" },
+  { medio: "La Tercera", url: LT("mundo"), seccion: "mundo" },
+  { medio: "La Tercera", url: LT("pulso"), seccion: "economia" },
+  { medio: "La Tercera", url: LT("tendencias"), seccion: "ciencia" },
+  { medio: "La Tercera", url: LT("culto"), seccion: "cultura" },
+  { medio: "El Mostrador", url: GN("elmostrador.cl"), seccion: "chile" },
+  { medio: "The Clinic", url: "https://www.theclinic.cl/feed/", seccion: "chile" },
+  { medio: "El Desconcierto", url: GN("eldesconcierto.cl"), seccion: "chile" },
+  { medio: "Interferencia", url: GN("interferencia.cl"), seccion: "chile" },
+  { medio: "El Ciudadano", url: "https://www.elciudadano.com/feed/", seccion: "chile" },
+  { medio: "Radio Universidad de Chile", url: "https://radio.uchile.cl/feed/", seccion: "chile" },
+  { medio: "Resumen", url: GN("resumen.cl"), seccion: "chile" },
+  { medio: "BBC Mundo", url: "https://feeds.bbci.co.uk/mundo/rss.xml", seccion: "mundo" },
+  { medio: "Diario Financiero", url: GN("df.cl"), seccion: "economia" },
+];
+
+export const SECCIONES = ["chile", "mundo", "economia", "ciencia", "cultura", "curiosidades"];
+const POR_FUENTE = 6;
+const LARGO_RESUMEN = 320;
+const PLAZO_FEED_MS = 8000;
+const PLAZO_MODELO_MS = 90000;
+const MINIMO = 3;
+const MAXIMO = 8;
+
+// ---------- Leer feeds ----------
+
+const ENTIDADES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
+
+export function limpiarTexto(html) {
+  return String(html ?? "")
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => {
+      if (e[0] === "#") {
+        const n = e[1].toLowerCase() === "x" ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
+        return Number.isFinite(n) ? String.fromCodePoint(n) : m;
+      }
+      return ENTIDADES[e.toLowerCase()] ?? m;
+    })
+    .replace(/<[^>]*>/g, " ") // por si el resumen venía con HTML escapado
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function etiqueta(bloque, nombre) {
+  const m = bloque.match(new RegExp(`<${nombre}(?:\\s[^>]*)?>([\\s\\S]*?)</${nombre}>`, "i"));
+  return m ? m[1] : "";
+}
+
+function recortar(texto, largo) {
+  if (texto.length <= largo) return texto;
+  const corte = texto.slice(0, largo);
+  return corte.slice(0, Math.max(corte.lastIndexOf(" "), largo - 40)).trim() + "…";
+}
+
+// RSS (<item>) y Atom (<entry>). Devuelve [{ titulo, enlace, resumen, fecha, medio? }].
+export function leerFeed(xml) {
+  const notas = [];
+  const bloques = xml.match(/<(item|entry)[\s>][\s\S]*?<\/\1>/gi) || [];
+  for (const b of bloques) {
+    const titulo = limpiarTexto(etiqueta(b, "title"));
+    let enlace = limpiarTexto(etiqueta(b, "link"));
+    if (!enlace) {
+      const atom = b.match(/<link[^>]*href="([^"]+)"/i);
+      enlace = atom ? atom[1].replace(/&amp;/g, "&") : "";
+    }
+    const resumen = limpiarTexto(
+      etiqueta(b, "description") || etiqueta(b, "summary") || etiqueta(b, "media:description") || etiqueta(b, "content"),
+    );
+    const fechaTexto = limpiarTexto(etiqueta(b, "pubDate") || etiqueta(b, "published") || etiqueta(b, "updated") || etiqueta(b, "dc:date"));
+    const fecha = fechaTexto ? new Date(fechaTexto) : null;
+    const medio = limpiarTexto(etiqueta(b, "source"));
+    if (!titulo || !/^https:\/\//.test(enlace)) continue;
+    notas.push({
+      titulo: recortar(titulo, 200),
+      enlace,
+      resumen: recortar(resumen === titulo ? "" : resumen, LARGO_RESUMEN),
+      fecha: fecha && !Number.isNaN(fecha.getTime()) ? fecha.toISOString() : null,
+      medio: medio || null,
+    });
+  }
+  return notas;
+}
+
+async function bajarFeed(fuente) {
+  const control = new AbortController();
+  const t = setTimeout(() => control.abort(), PLAZO_FEED_MS);
+  try {
+    const r = await fetch(fuente.url, {
+      signal: control.signal,
+      headers: { "User-Agent": "KairosSapiens/1.0 (+https://palankaspa.github.io/kairos-sapiens/)", Accept: "application/rss+xml, application/atom+xml, application/xml, text/xml" },
+    });
+    if (!r.ok) return [];
+    return leerFeed(await r.text());
+  } catch {
+    return [];
+  } finally {
+    clearTimeout(t);
+  }
+}
+
+// Junta las notas de las últimas 30 horas, sin repetir enlace ni titular.
+export async function recolectar(ahora = new Date(), fuentes = FUENTES, bajar = bajarFeed) {
+  const resultados = await Promise.all(fuentes.map((f) => bajar(f).then((notas) => [f, notas])));
+  const vistas = new Set();
+  const candidatas = [];
+  for (const [fuente, notas] of resultados) {
+    let usadas = 0;
+    for (const n of notas) {
+      if (usadas >= POR_FUENTE) break;
+      if (n.fecha && ahora - new Date(n.fecha) > 30 * 3600 * 1000) continue;
+      const llave = n.titulo.toLowerCase().replace(/\W+/g, " ").slice(0, 60);
+      if (vistas.has(n.enlace) || vistas.has(llave)) continue;
+      vistas.add(n.enlace);
+      vistas.add(llave);
+      // En Google Noticias el título trae " - Medio" al final: se saca.
+      const medio = n.medio || fuente.medio;
+      const titulo = n.titulo.endsWith(` - ${medio}`) ? n.titulo.slice(0, -(medio.length + 3)) : n.titulo;
+      candidatas.push({ ...n, titulo, medio, seccion: fuente.seccion });
+      usadas++;
+    }
+  }
+  return candidatas.map((c, i) => ({ id: i + 1, ...c }));
+}
+
+// ---------- Kairos escribe ----------
+
+export const SISTEMA_DIARIO = `Eres Kairos Sapiens, filósofo decadente de internet y crítico de la actualidad chilena. Escribes el diario de la mañana: eliges noticias de una lista y las comentas.
+
+Cómo eliges:
+- Entre 6 y 8 noticias, variadas: a lo más 3 de política; al menos una de mundo, una de ciencia, cultura o economía, y una liviana o curiosa para cerrar.
+- Prefiere temas que importan en la vida diaria de la gente, y los que cubren dos medios distintos.
+- Nada de crónica roja morbosa ni farándula vacía.
+
+Cómo escribes cada una:
+- "titular": tu titular, con tus palabras, máximo 90 caracteres. No copies el del medio.
+- "que_paso": una o dos frases neutras con SOLO lo que dicen el título y el resumen de esa nota. No agregues datos, cifras, nombres ni fechas que no estén ahí. Si el resumen no alcanza, di "Según <medio>, …".
+- "kairos_opina": tu comentario crítico, 2 a 4 frases, con tu voz: ácido pero piola, de abajo, pensando en la gente común. Criticas ideas, decisiones y discursos, nunca el cuerpo, la familia ni la vida privada de nadie. No acusas de delitos que la nota no informa. En tragedias y víctimas, sin humor. Nunca de derecha, pero sin humillar a nadie. Termina, si calza, con una pregunta que invite a pensar.
+- No pongas citas entre comillas salvo que estén tal cual en el título o el resumen.
+- Español de Chile, claro, sin garabatos.
+
+Responde SOLO con JSON, sin texto antes ni después:
+{"noticias":[{"id":<número de la lista>,"seccion":"chile|mundo|economia|ciencia|cultura|curiosidades","titular":"…","que_paso":"…","kairos_opina":"…"}]}`;
+
+export function listaParaElModelo(candidatas) {
+  return candidatas
+    .map((c) => `[${c.id}] ${c.medio} (${c.seccion}) | ${c.titulo}${c.resumen ? ` | ${c.resumen}` : ""}`)
+    .join("\n");
+}
+
+export function leerJson(texto) {
+  if (!texto) return null;
+  const limpio = texto.replace(/^```(?:json)?/i, "").replace(/```\s*$/, "").trim();
+  const ini = limpio.indexOf("{");
+  const fin = limpio.lastIndexOf("}");
+  if (ini < 0 || fin < ini) return null;
+  try {
+    return JSON.parse(limpio.slice(ini, fin + 1));
+  } catch {
+    return null;
+  }
+}
+
+// Citas entre comillas (rectas, curvas o latinas) dentro de un texto.
+export function citas(texto) {
+  const out = [];
+  const re = /"([^"]{4,})"|“([^”]{4,})”|«([^»]{4,})»/g;
+  let m;
+  while ((m = re.exec(texto))) out.push((m[1] || m[2] || m[3]).trim());
+  return out;
+}
+
+const normalizar = (s) => s.toLowerCase().replace(/[“”«»"]/g, "").replace(/\s+/g, " ").trim();
+
+// Revisor automático: devuelve la noticia lista para guardar, o null si no sirve.
+export function revisarNoticia(n, porId) {
+  const fuente = porId.get(Number(n?.id));
+  if (!fuente) return null;
+  const titular = typeof n.titular === "string" ? n.titular.trim() : "";
+  const quePaso = typeof n.que_paso === "string" ? n.que_paso.trim() : "";
+  const opina = typeof n.kairos_opina === "string" ? n.kairos_opina.trim() : "";
+  if (!titular || !quePaso || !opina) return null;
+  if (titular.length > 140 || quePaso.length > 500 || opina.length > 900) return null;
+  const original = normalizar(`${fuente.titulo} ${fuente.resumen}`);
+  for (const c of citas(`${titular} ${quePaso} ${opina}`)) {
+    if (!original.includes(normalizar(c))) return null;
+  }
+  if (/https?:\/\//i.test(`${titular} ${quePaso} ${opina}`)) return null;
+  return {
+    id: fuente.id,
+    seccion: SECCIONES.includes(n.seccion) ? n.seccion : fuente.seccion,
+    titular,
+    quePaso,
+    opina,
+    // Lo que sigue sale del feed, no del modelo:
+    medio: fuente.medio,
+    enlace: fuente.enlace,
+    fecha: fuente.fecha,
+    tituloOriginal: fuente.titulo,
+  };
+}
+
+async function pedirDiario(env, candidatas) {
+  let t;
+  const plazo = new Promise((r) => (t = setTimeout(() => r(null), PLAZO_MODELO_MS)));
+  try {
+    const pedido = env.AI.run(env.MODELO || "@cf/deepseek-ai/deepseek-v4.1-flash-1017", {
+      messages: [
+        { role: "system", content: SISTEMA_DIARIO },
+        { role: "user", content: `Noticias de hoy:\n${listaParaElModelo(candidatas)}` },
+      ],
+      temperature: 0.6,
+      reasoning_effort: "none",
+      max_completion_tokens: 3000,
+    }).then((c) => c?.choices?.[0]?.message?.content ?? c?.response ?? null);
+    return await Promise.race([pedido, plazo]);
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(t);
+  }
+}
+
+export async function armarBorrador(env, fecha, ahora = new Date(), deps = {}) {
+  const candidatas = await (deps.recolectar || recolectar)(ahora);
+  if (candidatas.length < MINIMO) return { fecha, estado: "sin-noticias", noticias: [], candidatas: candidatas.length };
+  const porId = new Map(candidatas.map((c) => [c.id, c]));
+  const datos = leerJson(await (deps.pedir || pedirDiario)(env, candidatas));
+  const vistas = new Set();
+  const noticias = [];
+  for (const n of Array.isArray(datos?.noticias) ? datos.noticias : []) {
+    const ok = revisarNoticia(n, porId);
+    if (!ok || vistas.has(ok.id)) continue;
+    vistas.add(ok.id);
+    noticias.push(ok);
+    if (noticias.length >= MAXIMO) break;
+  }
+  return {
+    fecha,
+    estado: noticias.length >= MINIMO ? "listo" : "fallo-modelo",
+    noticias,
+    candidatas: candidatas.length,
+    creado: ahora.toISOString(),
+  };
+}
+
+// ---------- Guardar y publicar ----------
+
+const CLAVE_BORRADOR = (fecha) => `diario:borrador:${fecha}`;
+const CLAVE_PUBLICADO = "diario:publicado";
+
+export async function leerBorrador(env, fecha) {
+  const t = await env.CONTADORES.get(CLAVE_BORRADOR(fecha));
+  return t ? JSON.parse(t) : null;
+}
+
+export async function guardarBorrador(env, borrador) {
+  await env.CONTADORES.put(CLAVE_BORRADOR(borrador.fecha), JSON.stringify(borrador), { expirationTtl: 60 * 60 * 24 * 7 });
+}
+
+export async function leerPublicado(env) {
+  const t = await env.CONTADORES.get(CLAVE_PUBLICADO);
+  return t ? JSON.parse(t) : null;
+}
+
+// Pau manda la lista final: qué noticias quedan (por id del borrador), en qué orden, y
+// si cambió el titular o el comentario. Enlace, medio y fecha siguen siendo los del feed.
+export function prepararPublicacion(borrador, elegidas) {
+  if (!borrador || !Array.isArray(elegidas) || elegidas.length === 0 || elegidas.length > MAXIMO) return null;
+  const porId = new Map(borrador.noticias.map((n) => [n.id, n]));
+  const final = [];
+  const vistas = new Set();
+  for (const e of elegidas) {
+    const base = porId.get(Number(e?.id));
+    if (!base || vistas.has(base.id)) return null;
+    vistas.add(base.id);
+    const titular = typeof e.titular === "string" && e.titular.trim() ? e.titular.trim() : base.titular;
+    const opina = typeof e.opina === "string" && e.opina.trim() ? e.opina.trim() : base.opina;
+    const quePaso = typeof e.quePaso === "string" && e.quePaso.trim() ? e.quePaso.trim() : base.quePaso;
+    if (titular.length > 140 || quePaso.length > 500 || opina.length > 900) return null;
+    final.push({ ...base, titular, quePaso, opina });
+  }
+  return { fecha: borrador.fecha, noticias: final };
+}
+
+// Comparación de la clave sin atajos de tiempo.
+export function claveCorrecta(dada, real) {
+  if (typeof dada !== "string" || typeof real !== "string" || real.length < 12) return false;
+  const a = new TextEncoder().encode(dada);
+  const b = new TextEncoder().encode(real);
+  let dif = a.length ^ b.length;
+  for (let i = 0; i < b.length; i++) dif |= (a[i] ?? 0) ^ b[i];
+  return dif === 0;
+}
