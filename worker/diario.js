@@ -38,6 +38,10 @@ export const FUENTES = [
   { medio: "Revista Rosa", url: GN("revistarosa.cl"), seccion: "cultura", independiente: true },
   { medio: "Fast Check CL", url: GN("fastcheck.cl"), seccion: "chile", independiente: true },
   { medio: "Mapuexpress", url: GN("mapuexpress.org"), seccion: "chile", independiente: true },
+  // Programas independientes en YouTube (feed del canal o de la lista). Descabelladas es
+  // semanal, así que se le aceptan videos de hasta 8 días.
+  { medio: "Turno", url: "https://www.youtube.com/feeds/videos.xml?channel_id=UCoMBIlBDtaxuqUfTLzV6PDQ", seccion: "chile", independiente: true },
+  { medio: "Descabelladas (UChile TV)", url: "https://www.youtube.com/feeds/videos.xml?playlist_id=PLdQsPIV5nH-zx7ZN9CDFktKaq9wnEVRCz", seccion: "cultura", independiente: true, ventanaHoras: 8 * 24 },
   // Independientes, regionales
   { medio: "Resumen (Concepción)", url: GN("resumen.cl"), seccion: "chile", independiente: true },
   { medio: "Sabes (Biobío)", url: GN("sabes.cl"), seccion: "chile", independiente: true },
@@ -154,7 +158,7 @@ export async function recolectar(ahora = new Date(), fuentes = FUENTES, bajar = 
     let usadas = 0;
     for (const n of notas) {
       if (usadas >= POR_FUENTE) break;
-      if (n.fecha && ahora - new Date(n.fecha) > 30 * 3600 * 1000) continue;
+      if (n.fecha && ahora - new Date(n.fecha) > (fuente.ventanaHoras || 30) * 3600 * 1000) continue;
       const llave = n.titulo.toLowerCase().replace(/\W+/g, " ").slice(0, 60);
       if (vistas.has(n.enlace) || vistas.has(llave)) continue;
       vistas.add(n.enlace);

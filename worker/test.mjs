@@ -135,6 +135,11 @@ assert.equal(await crearRegalo({ TOPE_REGALOS_DIARIO: "5", CONTADORES: kv() }), 
   assert.ok(FUENTES.filter((f) => f.independiente).length >= 15);
   assert.ok(FUENTES.every((f) => /^https:\/\//.test(f.url)));
 
+  // Ventana más larga para programas semanales
+  const vieja = [{ titulo: "Capítulo semanal", enlace: "https://www.youtube.com/watch?v=1", resumen: "", fecha: "2026-12-18T12:00:00Z", medio: null }];
+  assert.equal((await recolectar(ahora, [{ medio: "S", url: "s", seccion: "cultura", ventanaHoras: 192 }], async () => vieja)).length, 1);
+  assert.equal((await recolectar(ahora, [{ medio: "S", url: "s", seccion: "cultura" }], async () => vieja)).length, 0);
+
   const porId = new Map(cand.map((c) => [c.id, c]));
   const buena = { id: 1, seccion: "chile", titular: "Menos horas", que_paso: "El Senado aprobó la rebaja.", kairos_opina: "Dijo “Es un avance”. ¿Para quién?" };
   const ok = revisarNoticia(buena, porId);
