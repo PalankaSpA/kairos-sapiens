@@ -97,6 +97,11 @@
   .conversar-btn { margin-top: 0.3rem; background: transparent; border: 1px solid var(--accent-dim); color: var(--accent); font-family: 'DM Mono', monospace; font-size: 0.8rem; padding: 0.5rem 0.9rem; cursor: pointer; }
   .conversar-btn:hover { background: var(--glow); }
   .diario-otra { text-align: center; margin-top: 1rem; font-size: 0.95rem; }
+  /* Libro de visitas (visitas.html): los últimos 3 mensajes, js/muro-portada.js */
+  .visitas-lista { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; }
+  .visita { background: rgba(20, 20, 20, 0.88); border: 1px solid var(--border); padding: 0.7rem 1rem; font-size: 1.02rem; line-height: 1.5; overflow-wrap: anywhere; }
+  html.tema-pixel .visita { background: rgba(28, 25, 34, 0.92); border: 3px solid var(--border); }
+  .visita-quien { font-size: 0.85rem; color: var(--text-dim); }
   .noticia-elegida { display: flex; gap: 0.6rem; align-items: flex-start; justify-content: space-between; border: 1px solid var(--accent-dim); padding: 0.6rem 0.8rem; margin-bottom: 1.2rem; font-size: 0.95rem; color: var(--text); }
   .noticia-elegida[hidden] { display: none; }
   .noticia-quitar { background: none; border: none; color: var(--accent); cursor: pointer; font-size: 1rem; padding: 0 0.2rem; }
@@ -1028,6 +1033,13 @@
     <button class="enter-btn" onclick="startChat()">entrar →</button>
   </div>
 
+  <section class="diario" id="visitas" aria-labelledby="visitasTitulo" style="margin-top: 2.5rem" hidden>
+    <h2 class="diario-titulo" id="visitasTitulo">Libro de visitas</h2>
+    <p class="diario-nota">Mensajes y saludos que deja la gente que pasa por aquí.</p>
+    <ul class="visitas-lista" id="visitasLista"></ul>
+    <p class="diario-otra"><a href="visitas.html">Leerlo y dejar un saludo →</a></p>
+  </section>
+
   <p class="propina" id="propina" hidden><a id="propinaLink" href="#" target="_blank" rel="noopener">☕ Tu propina es mi sueldo</a></p>
   <footer class="site-footer">
     <button type="button" class="footer-btn" onclick="abrirBienvenida()">¿Quién es Kairos?</button> ·
@@ -1101,6 +1113,7 @@
 </div>
 
 <script src="js/ayuda.js"></script>
+<script src="js/muro-portada.js" defer></script>
 <script>
 const STATES = {
   default: {

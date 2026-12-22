@@ -16,6 +16,7 @@
 //   → 200 { text }  |  4xx/5xx { error }
 
 import { armarBorrador, guardarBorrador, leerBorrador, leerPublicado, prepararPublicacion, claveCorrecta } from "./diario.js";
+import { atenderMuro, leerMuro, limpiarMuro } from "./muro.js";
 
 const MODELO_POR_DEFECTO = "@cf/deepseek-ai/deepseek-v4.1-flash-1017";
 const LARGO_MAXIMO_SYSTEM = 20000;
@@ -240,6 +241,7 @@ async function armarDiarioDeHoy(env) {
 export default {
   async scheduled(evento, env, ctx) {
     ctx.waitUntil(armarDiarioDeHoy(env));
+    ctx.waitUntil(limpiarMuro(env));
   },
 
   async fetch(request, env) {
@@ -257,6 +259,10 @@ export default {
       if (!publicado) return responder({ error: "sin-diario" }, 404, origen);
       return responder(publicado, 200, origen);
     }
+    if (request.method === "GET" && ruta === "/muro") {
+      const r = await leerMuro(env, new URL(request.url)).catch(() => null);
+      return r ? responder(r.cuerpo, r.estado, origen) : responder({ error: "muro-caido" }, 503, origen);
+    }
     if (request.method !== "POST") return responder({ error: "solo-post" }, 405, origen);
 
     let datos;
@@ -267,6 +273,15 @@ export default {
     }
     if (ruta === "/encuesta") return atenderEncuesta(env, datos, origen);
     if (ruta === "/diario/admin") return atenderDiarioAdmin(env, datos, origen);
+    if (ruta === "/muro" || ruta.startsWith("/muro/")) {
+      // El muro (worker/muro.js) usa la misma clave de revisión que el diario.
+      const r = await atenderMuro(ruta, env, datos, {
+        ip: request.headers.get("CF-Connecting-IP") || "",
+        dia: hoyEnChile(),
+        claveOk: claveCorrecta(datos?.clave, env.DIARIO_CLAVE),
+      }).catch(() => null);
+      return r ? responder(r.cuerpo, r.estado, origen) : responder({ error: "muro-caido" }, 503, origen);
+    }
 
     const pedido = validarPedido(datos);
     if (!pedido) return responder({ error: "pedido-invalido" }, 400, origen);
