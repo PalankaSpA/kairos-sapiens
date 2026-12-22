@@ -1,7 +1,7 @@
 // Pruebas del Worker sin Cloudflare: node worker/test.mjs
 import assert from "node:assert/strict";
 import worker, { validarPedido, reservarLlamada, hoyEnChile, validarEncuesta, crearRegalo } from "./index.js";
-import { leerFeed, recolectar, revisarNoticia, citas, leerJson, armarBorrador, prepararPublicacion, claveCorrecta } from "./diario.js";
+import { FUENTES, listaParaElModelo, leerFeed, recolectar, revisarNoticia, citas, leerJson, armarBorrador, prepararPublicacion, claveCorrecta } from "./diario.js";
 
 const kv = () => {
   const m = new Map();
@@ -125,6 +125,15 @@ assert.equal(await crearRegalo({ TOPE_REGALOS_DIARIO: "5", CONTADORES: kv() }), 
     [{ titulo: "Algo en el mundo - Diario Z", enlace: "https://z.cl/1", resumen: "", fecha: null, medio: "Diario Z" },
      { titulo: "Aprueban ley de 40 horas & más", enlace: "https://otro.cl/rep", resumen: "", fecha: null, medio: null }]);
   assert.deepEqual(cand.map((c) => [c.id, c.medio, c.titulo]), [[1, "Medio", "Aprueban ley de 40 horas & más"], [2, "Diario Z", "Algo en el mundo"]]);
+
+  // Una de cada medio por vuelta y a lo más 4 por medio
+  const muchas = (pre) => Array.from({ length: 6 }, (_, i) => ({ titulo: `${pre} nota ${i}`, enlace: `https://${pre}.cl/${i}`, resumen: "", fecha: null, medio: null }));
+  const rr = await recolectar(ahora, [{ medio: "A", url: "a", seccion: "chile", independiente: true }, { medio: "B", url: "b", seccion: "mundo" }], async (f) => muchas(f.url));
+  assert.deepEqual(rr.slice(0, 4).map((c) => c.medio), ["A", "B", "A", "B"]);
+  assert.equal(rr.length, 8);
+  assert.match(listaParaElModelo(rr.slice(0, 1)), /^\[1\] A, independiente \(chile\)/);
+  assert.ok(FUENTES.filter((f) => f.independiente).length >= 15);
+  assert.ok(FUENTES.every((f) => /^https:\/\//.test(f.url)));
 
   const porId = new Map(cand.map((c) => [c.id, c]));
   const buena = { id: 1, seccion: "chile", titular: "Menos horas", que_paso: "El Senado aprobó la rebaja.", kairos_opina: "Dijo “Es un avance”. ¿Para quién?" };

@@ -19,8 +19,33 @@ const GN = (sitio) =>
   `https://news.google.com/rss/search?q=site:${sitio}+when:1d&hl=es-419&gl=CL&ceid=CL:es-419`;
 const LT = (seccion) => `https://www.latercera.com/arc/outboundfeeds/rss/category/${seccion}/?outputType=xml`;
 
+// independiente: medio sin dueño de un gran grupo económico (Pau, 22-12: "todos los de
+// Chile que sean independientes"). Kairos les da preferencia. Los que no tienen feed propio
+// conocido se leen por Google Noticias filtrado a su sitio.
 export const FUENTES = [
-  { medio: "CIPER", url: "https://www.ciperchile.cl/feed/", seccion: "chile" },
+  // Independientes, nacionales
+  { medio: "CIPER", url: "https://www.ciperchile.cl/feed/", seccion: "chile", independiente: true },
+  { medio: "Interferencia", url: GN("interferencia.cl"), seccion: "chile", independiente: true },
+  { medio: "El Desconcierto", url: GN("eldesconcierto.cl"), seccion: "chile", independiente: true },
+  { medio: "El Ciudadano", url: "https://www.elciudadano.com/feed/", seccion: "chile", independiente: true },
+  { medio: "El Mostrador", url: GN("elmostrador.cl"), seccion: "chile", independiente: true },
+  { medio: "The Clinic", url: "https://www.theclinic.cl/feed/", seccion: "chile", independiente: true },
+  { medio: "Radio Universidad de Chile", url: "https://radio.uchile.cl/feed/", seccion: "chile", independiente: true },
+  { medio: "Radio JGM", url: GN("radiojgm.uchile.cl"), seccion: "chile", independiente: true },
+  { medio: "El Clarín de Chile", url: GN("elclarin.cl"), seccion: "chile", independiente: true },
+  { medio: "La Voz de los que Sobran", url: GN("lavozdelosquesobran.cl"), seccion: "chile", independiente: true },
+  { medio: "El Periodista", url: GN("elperiodista.cl"), seccion: "chile", independiente: true },
+  { medio: "Revista Rosa", url: GN("revistarosa.cl"), seccion: "cultura", independiente: true },
+  { medio: "Fast Check CL", url: GN("fastcheck.cl"), seccion: "chile", independiente: true },
+  { medio: "Mapuexpress", url: GN("mapuexpress.org"), seccion: "chile", independiente: true },
+  // Independientes, regionales
+  { medio: "Resumen (Concepción)", url: GN("resumen.cl"), seccion: "chile", independiente: true },
+  { medio: "Sabes (Biobío)", url: GN("sabes.cl"), seccion: "chile", independiente: true },
+  { medio: "El Regionalista (Antofagasta)", url: GN("regionalista.cl"), seccion: "chile", independiente: true },
+  { medio: "La Voz de Maipú", url: GN("lavozdemaipu.cl"), seccion: "chile", independiente: true },
+  { medio: "La Voz de Pucón", url: GN("lavozdepucon.cl"), seccion: "chile", independiente: true },
+  { medio: "Radio Placeres (Valparaíso)", url: GN("radioplaceres.cl"), seccion: "chile", independiente: true },
+  // Otros, para comparar y para lo que los independientes no cubren
   { medio: "Radio Bío Bío", url: GN("biobiochile.cl"), seccion: "chile" },
   { medio: "24horas", url: GN("24horas.cl"), seccion: "chile" },
   { medio: "La Tercera", url: LT("nacional"), seccion: "chile" },
@@ -28,19 +53,13 @@ export const FUENTES = [
   { medio: "La Tercera", url: LT("pulso"), seccion: "economia" },
   { medio: "La Tercera", url: LT("tendencias"), seccion: "ciencia" },
   { medio: "La Tercera", url: LT("culto"), seccion: "cultura" },
-  { medio: "El Mostrador", url: GN("elmostrador.cl"), seccion: "chile" },
-  { medio: "The Clinic", url: "https://www.theclinic.cl/feed/", seccion: "chile" },
-  { medio: "El Desconcierto", url: GN("eldesconcierto.cl"), seccion: "chile" },
-  { medio: "Interferencia", url: GN("interferencia.cl"), seccion: "chile" },
-  { medio: "El Ciudadano", url: "https://www.elciudadano.com/feed/", seccion: "chile" },
-  { medio: "Radio Universidad de Chile", url: "https://radio.uchile.cl/feed/", seccion: "chile" },
-  { medio: "Resumen", url: GN("resumen.cl"), seccion: "chile" },
   { medio: "BBC Mundo", url: "https://feeds.bbci.co.uk/mundo/rss.xml", seccion: "mundo" },
   { medio: "Diario Financiero", url: GN("df.cl"), seccion: "economia" },
 ];
 
 export const SECCIONES = ["chile", "mundo", "economia", "ciencia", "cultura", "curiosidades"];
-const POR_FUENTE = 6;
+const POR_FUENTE = 4;
+const MAXIMO_CANDIDATAS = 90; // para que el pedido al modelo no se haga gigante
 const LARGO_RESUMEN = 320;
 const PLAZO_FEED_MS = 8000;
 const PLAZO_MODELO_MS = 90000;
@@ -128,8 +147,10 @@ async function bajarFeed(fuente) {
 export async function recolectar(ahora = new Date(), fuentes = FUENTES, bajar = bajarFeed) {
   const resultados = await Promise.all(fuentes.map((f) => bajar(f).then((notas) => [f, notas])));
   const vistas = new Set();
-  const candidatas = [];
+  const porFuente = [];
   for (const [fuente, notas] of resultados) {
+    const propias = [];
+    porFuente.push(propias);
     let usadas = 0;
     for (const n of notas) {
       if (usadas >= POR_FUENTE) break;
@@ -141,8 +162,15 @@ export async function recolectar(ahora = new Date(), fuentes = FUENTES, bajar = 
       // En Google Noticias el título trae " - Medio" al final: se saca.
       const medio = n.medio || fuente.medio;
       const titulo = n.titulo.endsWith(` - ${medio}`) ? n.titulo.slice(0, -(medio.length + 3)) : n.titulo;
-      candidatas.push({ ...n, titulo, medio, seccion: fuente.seccion });
+      propias.push({ ...n, titulo, medio, seccion: fuente.seccion, independiente: Boolean(fuente.independiente) });
       usadas++;
+    }
+  }
+  // Una de cada medio por vuelta, para que ninguno se coma la lista.
+  const candidatas = [];
+  for (let vuelta = 0; vuelta < POR_FUENTE && candidatas.length < MAXIMO_CANDIDATAS; vuelta++) {
+    for (const propias of porFuente) {
+      if (propias[vuelta] && candidatas.length < MAXIMO_CANDIDATAS) candidatas.push(propias[vuelta]);
     }
   }
   return candidatas.map((c, i) => ({ id: i + 1, ...c }));
@@ -155,6 +183,7 @@ export const SISTEMA_DIARIO = `Eres Kairos Del Río, filósofo decadente de inte
 Cómo eliges:
 - Entre 6 y 8 noticias, variadas: a lo más 3 de política; al menos una de mundo, una de ciencia, cultura o economía, y una liviana o curiosa para cerrar.
 - Prefiere temas que importan en la vida diaria de la gente, y los que cubren dos medios distintos.
+- Al menos la mitad de las noticias que elijas tienen que venir de medios marcados "independiente", y si calza, alguna de regiones.
 - Nada de crónica roja morbosa ni farándula vacía.
 
 Cómo escribes cada una:
@@ -169,7 +198,7 @@ Responde SOLO con JSON, sin texto antes ni después:
 
 export function listaParaElModelo(candidatas) {
   return candidatas
-    .map((c) => `[${c.id}] ${c.medio} (${c.seccion}) | ${c.titulo}${c.resumen ? ` | ${c.resumen}` : ""}`)
+    .map((c) => `[${c.id}] ${c.medio}${c.independiente ? ", independiente" : ""} (${c.seccion}) | ${c.titulo}${c.resumen ? ` | ${c.resumen}` : ""}`)
     .join("\n");
 }
 
