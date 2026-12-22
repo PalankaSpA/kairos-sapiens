@@ -208,9 +208,28 @@ assert.equal(await crearRegalo({ TOPE_REGALOS_DIARIO: "5", CONTADORES: kv() }), 
   assert.equal(ed.CONTADORES.m.get(`llamadas:${hoyEnChile()}`), undefined);
 }
 
+// ---------- Contadores ----------
+{
+  const puntos = [];
+  const ec = env({ ENCUESTA: { writeDataPoint: (d) => puntos.push(d) } });
+  const ir = (ruta, cuerpo) => worker.fetch(new Request(`https://kairos-proxy.example${ruta}`, {
+    method: "POST", headers: { Origin: "https://palankaspa.github.io", "Content-Type": "application/json" }, body: JSON.stringify(cuerpo) }), ec);
+  let j = await (await ir("/contadores", { visita: true })).json();
+  assert.equal(j.visitas, 1);
+  j = await (await ir("/contadores", {})).json();
+  assert.equal(j.visitas, 1);
+  assert.deepEqual(j.votos, { gabinete: 0, otro: 0 });
+  j = await (await ir("/contadores/voto", { opcion: "gabinete" })).json();
+  assert.equal(j.votos.gabinete, 1);
+  assert.equal((await ir("/contadores/voto", { opcion: "<script>" })).status, 400);
+  await ir("/contadores/voto", { opcion: "otro", otro: "  días sin agua en Petorca  " });
+  assert.deepEqual(puntos[0].blobs, ["días sin agua en Petorca"]);
+  assert.equal(ec.CONTADORES.m.get(`llamadas:${hoyEnChile()}`), undefined);
+}
+
 // Sin console.log en el Worker
 import { readFileSync } from "node:fs";
-for (const archivo of ["./index.js", "./diario.js"]) {
+for (const archivo of ["./index.js", "./diario.js", "./contadores.js"]) {
   assert.ok(!/console\./.test(readFileSync(new URL(archivo, import.meta.url), "utf8")), archivo);
 }
 

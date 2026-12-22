@@ -15,6 +15,7 @@
 //   POST / con { system: string, messages: [{ role: "user"|"assistant", content: string }] }
 //   → 200 { text }  |  4xx/5xx { error }
 
+import { atenderContadores, atenderVoto } from "./contadores.js";
 import { armarBorrador, guardarBorrador, leerBorrador, leerPublicado, prepararPublicacion, claveCorrecta } from "./diario.js";
 
 const MODELO_POR_DEFECTO = "@cf/deepseek-ai/deepseek-v4.1-flash-1017";
@@ -267,6 +268,11 @@ export default {
     }
     if (ruta === "/encuesta") return atenderEncuesta(env, datos, origen);
     if (ruta === "/diario/admin") return atenderDiarioAdmin(env, datos, origen);
+    if (ruta === "/contadores") return responder(await atenderContadores(env, datos), 200, origen);
+    if (ruta === "/contadores/voto") {
+      const r = await atenderVoto(env, datos);
+      return r ? responder(r, 200, origen) : responder({ error: "pedido-invalido" }, 400, origen);
+    }
 
     const pedido = validarPedido(datos);
     if (!pedido) return responder({ error: "pedido-invalido" }, 400, origen);

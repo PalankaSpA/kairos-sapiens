@@ -98,6 +98,30 @@
   .noticia-elegida[hidden] { display: none; }
   .noticia-quitar { background: none; border: none; color: var(--accent); cursor: pointer; font-size: 1rem; padding: 0 0.2rem; }
 
+  /* Contadores de la portada */
+  .contadores { max-width: 44rem; margin: 0 auto 2rem; }
+  .contadores-titulo { font-weight: 400; font-size: 1.2rem; color: var(--accent); text-align: center; margin-bottom: 0.8rem; }
+  .contadores-grilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0.8rem; }
+  .contador { background: rgba(20, 20, 20, 0.88); border: 1px solid var(--border); padding: 0.9rem 1rem; }
+  html.tema-pixel .contador, html.tema-pixel .encuesta-contador { background: rgba(28, 25, 34, 0.92); border: 3px solid var(--border); }
+  .contador-numero { font-size: 1.6rem; color: var(--accent); line-height: 1.2; }
+  .contador-que { font-size: 1rem; color: var(--text); margin: 0.2rem 0 0.4rem; line-height: 1.4; }
+  .contador-fuente { font-size: 0.82rem; color: var(--text-dim); line-height: 1.4; }
+  .contador-fuente a { color: var(--accent); }
+  .encuesta-contador { margin-top: 0.8rem; background: rgba(20, 20, 20, 0.88); border: 1px solid var(--border); padding: 0.9rem 1rem; }
+  .encuesta-contador fieldset { border: none; display: flex; flex-direction: column; gap: 0.4rem; }
+  .encuesta-contador legend { color: var(--text); font-size: 1.05rem; margin-bottom: 0.4rem; }
+  .encuesta-contador label { color: var(--text); display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+  .encuesta-contador input[type=text] { background: var(--surface2); border: 1px solid var(--border); color: var(--text); padding: 0.3rem 0.5rem; font: inherit; font-size: 0.95rem; }
+  .encuesta-contador-resultado { color: var(--text-dim); font-size: 0.9rem; margin-top: 0.5rem; }
+  @media (max-width: 40rem) {
+    .contadores-grilla { grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+    .contador { padding: 0.6rem 0.7rem; }
+    .contador-numero { font-size: 1.2rem; }
+    .contador-que { font-size: 0.88rem; }
+    .contador-fuente { font-size: 0.75rem; }
+  }
+
   /* Grain overlay */
   body::before {
     content: '';
@@ -997,6 +1021,41 @@
 
 <div class="portada">
 <main class="col-diario" id="principal">
+  <section class="contadores" aria-labelledby="contadoresTitulo">
+    <h2 class="contadores-titulo" id="contadoresTitulo">Los contadores de Kairos</h2>
+    <div class="contadores-grilla">
+      <div class="contador">
+        <p class="contador-numero">6,5 a 8,5 millones</p>
+        <p class="contador-que">de litros de solución ácida al Mapocho, solo en el primer derrame de Los Bronces (Anglo American)</p>
+        <p class="contador-fuente">Estimación de Greenpeace, según <a href="https://www.reporteminero.cl/noticia/noticias/2026/12/greenpeace-revocacion-permiso-ambiental-los-bronces-anglo-american" target="_blank" rel="noopener">Reporte Minero</a> (18-12-2026). El total todavía no se conoce.</p>
+      </div>
+      <div class="contador">
+        <p class="contador-numero">64</p>
+        <p class="contador-que">autoridades han dejado el gobierno de Kast: 5 ministros, 9 subsecretarios, 47 seremis y 3 delegados</p>
+        <p class="contador-fuente">Según <a href="https://renunciaskast.cl/" target="_blank" rel="noopener">RenunciasKast.cl</a>, de Danilo Herrera, con cada caso enlazado a la prensa (al 17-12-2026).</p>
+      </div>
+      <div class="contador">
+        <p class="contador-numero" id="contadorVisitas">…</p>
+        <p class="contador-que">visitas a este sucucho</p>
+        <p class="contador-fuente">Contamos visitas, no personas: no sabemos quién eres.</p>
+      </div>
+      <div class="contador">
+        <p class="contador-numero">$0</p>
+        <p class="contador-que">en donaciones para Kairos</p>
+        <p class="contador-fuente">Es el monto real: todavía no hay cómo donar. Ni para un café me alcanza.</p>
+      </div>
+    </div>
+    <form class="encuesta-contador" id="encuestaContador">
+      <fieldset>
+        <legend>¿Qué contador te gustaría ver aquí?</legend>
+        <label><input type="radio" name="contadorVoto" value="gabinete"> Cambios de gabinete de Kast</label>
+        <label><input type="radio" name="contadorVoto" value="otro"> Otro: <input type="text" id="contadorOtro" maxlength="80" aria-label="¿Cuál otro contador?" placeholder="¿cuál?"></label>
+      </fieldset>
+      <button type="submit" class="conversar-btn">Votar</button>
+      <p class="encuesta-contador-resultado" id="contadorResultado" role="status"></p>
+    </form>
+  </section>
+
   <section class="diario" id="diario" aria-labelledby="diarioTitulo">
     <h2 class="diario-titulo" id="diarioTitulo">El diario de Kairos</h2>
     <p class="diario-fecha" id="diarioFecha"></p>
@@ -1667,6 +1726,46 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && document.getElementById('panelChat').classList.contains('abierto') && !document.querySelector('dialog[open]')) abrirPanelChat(false);
 });
 
+// ---------- Contadores de la portada (Pau, 22-12) ----------
+const VOTO_KEY = 'kairos_voto_contador';
+const NOMBRES_VOTO = { gabinete: 'cambios de gabinete', otro: 'otros' };
+function mostrarVotos(votos) {
+  const total = Object.values(votos).reduce((a, b) => a + b, 0) || 1;
+  document.getElementById('contadorResultado').textContent = 'Van: ' +
+    Object.entries(votos).map(([k, v]) => `${NOMBRES_VOTO[k] || k} ${Math.round(v * 100 / total)}%`).join(', ') + '. Gracias por votar.';
+}
+async function cargarContadores() {
+  const nueva = !sessionStorage.getItem('kairos_visita');
+  try {
+    const r = await fetch(PROXY_URL + 'contadores', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ visita: nueva }) });
+    if (!r.ok) throw new Error();
+    const d = await r.json();
+    sessionStorage.setItem('kairos_visita', '1');
+    document.getElementById('contadorVisitas').textContent = d.visitas.toLocaleString('es-CL');
+    if (leerLocal(VOTO_KEY, '')) { document.getElementById('encuestaContador').querySelector('fieldset').disabled = true; mostrarVotos(d.votos); }
+  } catch (e) {
+    document.getElementById('contadorVisitas').textContent = '—';
+  }
+}
+document.getElementById('encuestaContador').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const elegido = document.querySelector('input[name=contadorVoto]:checked');
+  const salida = document.getElementById('contadorResultado');
+  if (!elegido) { salida.textContent = 'Elige una opción primero.'; return; }
+  if (leerLocal(VOTO_KEY, '')) { salida.textContent = 'Ya votaste desde este dispositivo.'; return; }
+  try {
+    const r = await fetch(PROXY_URL + 'contadores/voto', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ opcion: elegido.value, otro: document.getElementById('contadorOtro').value }) });
+    if (!r.ok) throw new Error();
+    guardarLocal(VOTO_KEY, elegido.value);
+    document.getElementById('encuestaContador').querySelector('fieldset').disabled = true;
+    mostrarVotos((await r.json()).votos);
+  } catch (e) { salida.textContent = 'No se pudo votar. Prueba de nuevo en un rato.'; }
+});
+document.getElementById('contadorOtro').addEventListener('focus', () => {
+  document.querySelector('input[name=contadorVoto][value=otro]').checked = true;
+});
+
 // ---------- El diario de Kairos ----------
 // Lo arma el Worker cada mañana y lo publica Pau. Si no hay diario, la sección no aparece.
 let diarioDeHoy = null;
@@ -2276,6 +2375,7 @@ if (leerLocal(BIENVENIDA_KEY, '') !== BIENVENIDA_VERSION) abrirBienvenida();
 iniciarSetup();
 pintarSombraPixel();
 cargarDiario();
+cargarContadores();
 document.getElementById('momentoLabel').textContent = `¿Cómo encuentra Kairos ${momentoDelDia()}?`;
 if (leerLocal(CONSENT_KEY, '') === CONSENT_VERSION) document.getElementById('consentInput').checked = true;
 </script>
