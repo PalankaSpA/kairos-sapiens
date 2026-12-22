@@ -28,3 +28,18 @@ sitio no cambia. El contador (KV) se crea solo en el primer deploy.
 ```
 node worker/test.mjs
 ```
+
+## El diario de Kairos
+
+Cada mañana (cron `30 9 * * *` UTC, 6:30 en Chile en verano) el Worker lee los feeds de
+`diario.js`, Kairos elige y comenta entre 6 y 8 noticias, y deja un borrador. Pau lo revisa
+en `diario-admin.html` (sacar, editar, ordenar, publicar). El sitio muestra el último
+diario publicado (`GET /diario`).
+
+Antes del primer deploy con el diario, crear la clave de la página de revisión (una frase
+larga, de 12 caracteres o más):
+
+    npx wrangler secret put DIARIO_CLAVE
+
+Para probar sin esperar la mañana: entrar a `diario-admin.html` y apretar "Armar de nuevo"
+(máximo 3 veces al día; cada vez es una llamada al modelo).

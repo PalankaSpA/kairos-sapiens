@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Diario de Kairos · revisión</title>
+<meta name="theme-color" content="#12101a">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #12101a; color: #ece4d8; font-family: system-ui, sans-serif; line-height: 1.5; }
+  main { max-width: 44rem; margin: 0 auto; padding: 1.2rem 1rem 6rem; }
+  h1 { color: #d4b273; font-size: 1.5rem; margin: 0.5rem 0 1rem; }
+  label { display: block; font-size: 0.85rem; color: #b8afa2; margin: 0.6rem 0 0.2rem; }
+  input[type=password], textarea { width: 100%; background: #1c1922; color: #ece4d8; border: 1px solid #463f52; padding: 0.5rem; font: inherit; }
+  textarea { resize: vertical; }
+  button { background: #24202c; color: #d4b273; border: 1px solid #8a7048; padding: 0.55rem 0.9rem; font: inherit; cursor: pointer; }
+  button.principal { background: #d4b273; color: #12101a; font-weight: 600; }
+  button:disabled { opacity: 0.5; cursor: default; }
+  button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible { outline: 2px solid #d4b273; outline-offset: 2px; }
+  a { color: #d4b273; }
+  .fila { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; margin: 0.8rem 0; }
+  .estado { color: #b8afa2; font-size: 0.95rem; }
+  .noticia { border: 1px solid #463f52; padding: 0.8rem; margin: 0.8rem 0; background: #1c1922; }
+  .noticia.fuera { border-style: dashed; background: #12101a; }
+  .noticia.fuera textarea { color: #948d9e; }
+  .original { font-size: 0.85rem; color: #b8afa2; }
+  .barra { position: fixed; left: 0; right: 0; bottom: 0; background: #12101a; border-top: 1px solid #463f52; padding: 0.7rem 1rem; }
+  .barra .fila { max-width: 44rem; margin: 0 auto; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Diario de Kairos: revisión de la mañana</h1>
+  <p class="estado">Página privada para Pau. Revisa cada noticia, saca las que no quieras, corrige lo que haga falta y publica. Hasta que publiques, el sitio muestra el último diario aprobado.</p>
+
+  <form id="entrar" class="fila">
+    <label for="clave" style="width:100%">Clave</label>
+    <input type="password" id="clave" autocomplete="current-password" required style="flex:1">
+    <button type="submit">Ver borrador</button>
+  </form>
+
+  <p class="estado" id="estado" role="status"></p>
+  <div id="lista"></div>
+</main>
+
+<div class="barra" id="barra" hidden>
+  <div class="fila">
+    <button type="button" class="principal" id="publicar">Publicar el diario</button>
+    <button type="button" id="rearmar">Armar de nuevo</button>
+    <button type="button" id="despublicar">Esconder el diario</button>
+  </div>
+</div>
+
+<script>
+const PROXY_URL = 'https://kairos-proxy.rojasgpaulina.workers.dev/';
+const $ = (id) => document.getElementById(id);
+let borrador = null;
+
+function clave() { return sessionStorage.getItem('kairos_diario_clave') || ''; }
+
+async function pedir(accion, extra = {}) {
+  const r = await fetch(PROXY_URL + 'diario/admin', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ clave: clave(), accion, ...extra }),
+  });
+  const datos = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(datos.error || 'error');
+  return datos;
+}
+
+const MENSAJES = {
+  'clave-incorrecta': 'La clave no calza.',
+  'sin-cupo': 'Ya se armó 3 veces hoy. Mañana sale otro.',
+  'pedido-invalido': 'Algo no cuadró: revisa que haya al menos una noticia marcada.',
+};
+
+function avisar(texto) { $('estado').textContent = texto; }
+
+function campo(etiqueta, valor, filas, max) {
+  const id = 'c' + Math.random().toString(36).slice(2);
+  const envoltura = document.createElement('div');
+  const l = document.createElement('label');
+  l.htmlFor = id;
+  l.textContent = etiqueta;
+  const t = document.createElement('textarea');
+  t.id = id;
+  t.rows = filas;
+  t.maxLength = max;
+  t.value = valor;
+  envoltura.append(l, t);
+  return [envoltura, t];
+}
+
+function pintar() {
+  const lista = $('lista');
+  lista.textContent = '';
+  if (!borrador || borrador.noticias.length === 0) {
+    const motivo = !borrador ? 'Todavía no hay borrador de hoy.' :
+      borrador.estado === 'sin-noticias' ? 'Los medios no trajeron suficientes notas.' : 'El modelo no respondió bien.';
+    avisar(motivo + ' Puedes armarlo de nuevo.');
+    $('barra').hidden = false;
+    $('publicar').disabled = true;
+    return;
+  }
+  $('publicar').disabled = false;
+  borrador.noticias.forEach((n, i) => {
+    const caja = document.createElement('article');
+    caja.className = 'noticia';
+    caja.dataset.id = n.id;
+
+    const fila = document.createElement('div');
+    fila.className = 'fila';
+    const incluir = document.createElement('input');
+    incluir.type = 'checkbox';
+    incluir.checked = true;
+    incluir.id = 'inc' + n.id;
+    incluir.addEventListener('change', () => caja.classList.toggle('fuera', !incluir.checked));
+    const li = document.createElement('label');
+    li.htmlFor = incluir.id;
+    li.style.margin = '0';
+    li.textContent = `Publicar (${i + 1} · ${n.seccion})`;
+    const subir = document.createElement('button');
+    subir.type = 'button';
+    subir.textContent = '↑';
+    subir.setAttribute('aria-label', 'Subir esta noticia');
+    subir.addEventListener('click', () => { const prev = caja.previousElementSibling; if (prev) lista.insertBefore(caja, prev); });
+    fila.append(incluir, li, subir);
+
+    const original = document.createElement('p');
+    original.className = 'original';
+    original.append('Nota original: ');
+    const a = document.createElement('a');
+    a.href = n.enlace;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = `${n.medio}: ${n.tituloOriginal}`;
+    original.appendChild(a);
+
+    const [c1, titular] = campo('Titular de Kairos', n.titular, 2, 140);
+    const [c2, quePaso] = campo('Qué pasó (solo lo que dice la nota)', n.quePaso, 3, 500);
+    const [c3, opina] = campo('Kairos opina', n.opina, 5, 900);
+    titular.dataset.campo = 'titular';
+    quePaso.dataset.campo = 'quePaso';
+    opina.dataset.campo = 'opina';
+    caja.append(fila, original, c1, c2, c3);
+    lista.appendChild(caja);
+  });
+  $('barra').hidden = false;
+  avisar(`Borrador del ${borrador.fecha}: ${borrador.noticias.length} noticias, elegidas entre ${borrador.candidatas} notas de los medios.`);
+}
+
+async function ver() {
+  avisar('Cargando…');
+  try {
+    const d = await pedir('ver');
+    borrador = d.borrador;
+    pintar();
+    if (d.publicado) avisar($('estado').textContent + ` Publicado ahora: el del ${d.publicado.fecha}.`);
+  } catch (e) { avisar(MENSAJES[e.message] || 'No se pudo conectar. Prueba de nuevo.'); }
+}
+
+$('entrar').addEventListener('submit', (ev) => {
+  ev.preventDefault();
+  sessionStorage.setItem('kairos_diario_clave', $('clave').value);
+  ver();
+});
+
+$('rearmar').addEventListener('click', async () => {
+  if (!confirm('¿Armar el borrador de nuevo? Se pierden los cambios que no publicaste.')) return;
+  avisar('Kairos está leyendo los diarios… puede tardar un minuto.');
+  try { borrador = (await pedir('armar')).borrador; pintar(); }
+  catch (e) { avisar(MENSAJES[e.message] || 'No se pudo armar. Prueba de nuevo.'); }
+});
+
+$('publicar').addEventListener('click', async () => {
+  const elegidas = [...document.querySelectorAll('#lista .noticia')]
+    .filter((c) => c.querySelector('input[type=checkbox]').checked)
+    .map((c) => {
+      const e = { id: Number(c.dataset.id) };
+      c.querySelectorAll('textarea').forEach((t) => { e[t.dataset.campo] = t.value; });
+      return e;
+    });
+  try {
+    await pedir('publicar', { fecha: borrador.fecha, elegidas });
+    avisar(`Publicado: ${elegidas.length} noticias. Ya se ve en Kairos.`);
+  } catch (e) { avisar(MENSAJES[e.message] || 'No se pudo publicar. Prueba de nuevo.'); }
+});
+
+$('despublicar').addEventListener('click', async () => {
+  if (!confirm('¿Esconder el diario del sitio? Kairos queda solo con la conversación hasta que publiques otro.')) return;
+  try { await pedir('despublicar'); avisar('Diario escondido.'); }
+  catch (e) { avisar(MENSAJES[e.message] || 'No se pudo. Prueba de nuevo.'); }
+});
+
+if (clave()) { $('clave').value = clave(); ver(); }
+</script>
+</body>
+</html>
