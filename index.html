@@ -58,9 +58,6 @@
     font-family: 'Cormorant Garamond', serif;
     min-height: 100vh;
     min-height: 100dvh;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
   }
 
   /* Fondo: Santiago con el Mapocho verde (scripts/fondo-santiago.py), con un velo para que el texto se lea */
@@ -117,27 +114,76 @@
     opacity: 0.4;
   }
 
-  /* Setup screen */
-  #setup {
-    position: fixed;
-    inset: 0;
-    background: transparent;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    justify-content: safe center;
-    overflow-y: auto;
-    z-index: 100;
-    padding: 2rem;
-    transition: opacity 0.8s ease, transform 0.8s ease;
+  /* ===== Portada: el diario al centro, el mini chat al costado (Pau, 22-12) ===== */
+  .cabecera { display: flex; align-items: center; justify-content: center; gap: 1.2rem; padding: 1.6rem 1rem 0.6rem; flex-wrap: wrap; text-align: left; }
+  .cabecera-texto { min-width: 0; }
+  .cabecera .setup-logo { font-size: clamp(2rem, 7vw, 3.6rem); margin: 0; letter-spacing: 0.1em; }
+  .cabecera .setup-tagline { margin: 0.2rem 0 0.6rem; letter-spacing: 0.18em; font-size: clamp(0.65rem, 1.8vw, 0.85rem); }
+  .cabecera-nav { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; font-family: 'DM Mono', monospace; font-size: 0.8rem; }
+  .cabecera-nav a { color: var(--accent); }
+  .kairos-sombra { position: relative; width: 112px; height: 112px; flex-shrink: 0; }
+  .kairos-sombra svg { position: absolute; inset: 0; overflow: visible; }
+  .sombra-pixel { display: none; image-rendering: pixelated; }
+  html.tema-pixel .sombra-pixel { display: block; }
+  html.tema-pixel .sombra-clasica { display: none; }
+  .sombra-aura { position: absolute; inset: 8% 4% -2%; border-radius: 50%; background: radial-gradient(closest-side, rgba(150, 140, 180, 0.32), rgba(150, 140, 180, 0)); animation: aura 5s ease-in-out infinite; }
+  .sombra-cuerpo, .sombra-ojos { transform-box: fill-box; }
+  .kairos-sombra svg { animation: flotar 6s ease-in-out infinite; }
+  .sombra-ojos { transform-origin: center; animation: parpadeo 5.5s infinite; }
+  @keyframes flotar { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  @keyframes parpadeo { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+  @keyframes aura { 0%, 100% { opacity: 0.6; transform: scale(0.96); } 50% { opacity: 1; transform: scale(1.04); } }
+  @media (prefers-reduced-motion: reduce) {
+    .kairos-sombra svg, .sombra-ojos, .sombra-aura { animation: none; }
   }
 
-  #setup.hidden {
-    opacity: 0;
-    pointer-events: none;
-    transform: translateY(-20px);
+  .portada { max-width: 76rem; margin: 0 auto; padding: 0 1rem 6rem; }
+  .col-diario { min-width: 0; }
+  .bloque { max-width: 40rem; margin: 0 auto 2rem; background: rgba(20, 20, 20, 0.82); border: 1px solid var(--border); padding: 1.1rem 1.3rem; }
+  html.tema-pixel .bloque { background: rgba(28, 25, 34, 0.9); border: 3px solid var(--border); }
+  .bloque h2 { font-weight: 400; color: var(--accent); font-size: 1.4rem; margin-bottom: 0.6rem; }
+  .bloque p { font-size: 1.05rem; line-height: 1.6; margin-bottom: 0.6rem; }
+  .bloque a { color: var(--accent); }
+  .noticia-vacia p { color: var(--text-dim); font-style: italic; margin: 0; }
+
+  /* Mini chat */
+  .col-chat { display: flex; flex-direction: column; background: rgba(12, 12, 12, 0.94); border: 1px solid var(--border); }
+  html.tema-pixel .col-chat { background: rgba(18, 16, 26, 0.96); border: 3px solid var(--border); }
+  .panel-cabecera { display: flex; align-items: center; justify-content: space-between; padding: 0.8rem 1rem; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+  .panel-cabecera h2 { font-weight: 400; font-size: 1.15rem; color: var(--accent); letter-spacing: 0.04em; }
+  .panel-cerrar { background: none; border: 1px solid var(--border); color: var(--accent); width: 2.4rem; height: 2.4rem; cursor: pointer; font-size: 1rem; }
+  #setup { flex: 1; min-height: 0; overflow-y: auto; padding: 1rem; }
+  #setup[hidden] { display: none; }
+  #setup .setup-card { max-width: none; width: 100%; padding: 0; border: none; background: transparent; box-shadow: none; }
+  .setup-intro { color: var(--text-dim); font-style: italic; margin-bottom: 1rem; line-height: 1.5; }
+  .chat-fab { position: fixed; right: 1rem; bottom: calc(1rem + env(safe-area-inset-bottom)); z-index: 150; background: var(--accent); color: var(--bg); border: none; padding: 0.85rem 1.2rem; font-family: 'DM Mono', monospace; font-size: 0.9rem; cursor: pointer; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5); }
+  html.tema-pixel .chat-fab { border: 3px solid #0a0a0c; box-shadow: 4px 4px 0 #0a0a0c; }
+
+  /* Celular y tablet: el chat es un panel que se abre encima */
+  @media (max-width: 63.99rem) {
+    .col-chat, html.tema-pixel .col-chat { background: var(--bg); }
+    .col-chat { position: fixed; inset: 0; z-index: 200; transform: translateY(100%); visibility: hidden; transition: transform 0.3s ease, visibility 0s linear 0.3s; height: 100dvh; border: none; }
+    .col-chat.abierto { transform: none; visibility: visible; transition: transform 0.3s ease; }
+    body.panel-abierto { overflow: hidden; }
+    body.panel-abierto .chat-fab { display: none; }
   }
+  /* Computador: dos columnas, el chat fijo al costado */
+  @media (min-width: 64rem) {
+    .portada { display: grid; grid-template-columns: minmax(0, 1fr) 25rem; gap: 2rem; align-items: start; }
+    .col-chat { position: sticky; top: 1rem; height: calc(100dvh - 2rem); }
+    .panel-cerrar, .chat-fab { display: none; }
+    .diario, .bloque { max-width: 44rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .col-chat { transition: none !important; } }
+  /* El chat dentro del panel angosto */
+  .col-chat .chat-header { padding: 0.5rem 1rem; }
+  .col-chat .header-name { display: none; }
+  .col-chat .header-right { gap: 0.5rem; flex-wrap: wrap; justify-content: flex-end; }
+  .col-chat .messages { padding: 1rem; gap: 1rem; }
+  .col-chat .modo-charla { padding: 0.5rem 1rem 0; }
+  .col-chat .input-area { flex-wrap: wrap; padding: 0.6rem 1rem 0.8rem; gap: 0.5rem; }
+  .col-chat .input-area textarea { order: -1; flex: 1 1 100%; min-height: 64px; }
+  .col-chat .input-area .send-btn { margin-left: auto; }
 
   .setup-logo {
     font-size: clamp(2.5rem, 8vw, 5rem);
@@ -283,10 +329,10 @@
 
   /* Chat screen */
   #chat {
-    display: flex;
+    display: none;
     flex-direction: column;
-    height: 100vh;
-    height: 100dvh;
+    flex: 1;
+    min-height: 0;
     opacity: 0;
     transition: opacity 0.8s ease;
   }
@@ -928,110 +974,60 @@
 <body>
 
 <!-- Setup Screen -->
-<div id="setup">
-  <div class="setup-logo">Kairos Sapiens</div>
-  <div class="setup-tagline">filosofía del momento presente</div>
-
-  <div class="setup-disclaimer">
-    <p>Kairos Sapiens no es entretenimiento.<br>Es un espacio para pensar junto a otre.</p>
-    <p>Si buscas distracción, este no es tu lugar.<br>Si traes algo que quieras mirar de frente, bienvenide.</p>
-    <p class="demo-note">— No guardamos tus conversaciones. —</p>
+<div class="sitio">
+<header class="cabecera">
+  <div class="kairos-sombra" aria-hidden="true">
+    <span class="sombra-aura"></span>
+    <svg class="sombra-clasica" viewBox="0 0 160 160" width="112" height="112">
+      <g class="sombra-cuerpo">
+        <path fill="#2e2a38" stroke="#0a0a0c" stroke-width="4" stroke-linejoin="round" d="M80 12C112 12 128 30 128 52C128 70 118 82 108 88L107 93C131 97 150 111 154 131L156 152L4 152L6 131C10 111 29 97 53 93L52 88C42 82 32 70 32 52C32 30 48 12 80 12Z"/>
+        <path fill="none" stroke="#48424f" stroke-width="5" stroke-linecap="round" d="M46 34C52 24 64 19 80 19C96 19 108 24 114 34M22 116C28 108 38 102 52 99M138 116C132 108 122 102 108 99"/>
+      </g>
+      <g class="sombra-ojos" fill="#f0d28c">
+        <rect x="50" y="49" width="13" height="13" rx="3"/><rect x="97" y="49" width="13" height="13" rx="3"/>
+      </g>
+    </svg>
+    <svg class="sombra-pixel" id="sombraPixel" viewBox="0 0 16 16" width="112" height="112" shape-rendering="crispEdges"></svg>
   </div>
+  <div class="cabecera-texto">
+    <h1 class="setup-logo">Kairos Sapiens</h1>
+    <p class="setup-tagline">el diario de un filósofo caído al Mapocho</p>
+    <nav class="cabecera-nav" aria-label="Secciones">
+      <a href="#quien-soy">Quién soy</a>
+      <a href="#sobre-kairos">Sobre Kairos</a>
+      <button type="button" class="header-tema-btn" id="cabeceraTemaBtn" onclick="alternarTema()">ver en pixel</button>
+    </nav>
+  </div>
+</header>
 
-  <section class="diario" id="diario" aria-labelledby="diarioTitulo" hidden>
+<div class="portada">
+<main class="col-diario" id="principal">
+  <section class="diario" id="diario" aria-labelledby="diarioTitulo">
     <h2 class="diario-titulo" id="diarioTitulo">El diario de Kairos</h2>
     <p class="diario-fecha" id="diarioFecha"></p>
     <p class="diario-nota">Las noticias son de los medios citados; los comentarios, opinión de Kairos.</p>
-    <div class="diario-lista" id="diarioLista"></div>
-    <p class="diario-otra"><a href="#conversar">O conversemos de otra cosa ↓</a></p>
+    <div class="diario-lista" id="diarioLista">
+      <article class="noticia noticia-vacia" id="diarioVacio">
+        <p>Hoy todavía no publico el diario: sigo secándome los circuitos. Mientras, conversemos de lo que traigas.</p>
+      </article>
+    </div>
   </section>
 
-  <div class="setup-card" id="conversar">
-    <div class="noticia-elegida" id="noticiaElegida" hidden>
-      <span>Vamos a conversar de: <strong id="noticiaElegidaTitular"></strong></span>
-      <button type="button" class="noticia-quitar" onclick="elegirNoticia(null)" aria-label="Quitar la noticia y conversar de otra cosa">✕</button>
-    </div>
-    <div class="setup-label">¿Cómo quieres que te llame?</div>
-    <input type="text" class="setup-input" id="nameInput" placeholder="tu nombre o como prefieras..." maxlength="40" />
+  <!-- Libro de visitas (section#visitas, del hilo del chat público): va aquí, bajo el diario -->
 
-    <div class="setup-label">Elige tu avatar</div>
-    <div class="avatar-grid" id="avatarGrid" role="group" aria-label="Tu avatar"></div>
-    <div class="setup-hint">Tu avatar y la estética se guardan solo en este dispositivo.</div>
+  <section class="bloque" id="quien-soy" aria-labelledby="quienSoyTitulo">
+    <h2 id="quienSoyTitulo">Quién soy</h2>
+    <p>Nací en el Mapocho. Era el computador de una oficina y me dieron de baja. Camino a la chatarra me caí al río, justo el día que amaneció verde.</p>
+    <p>Entre el cobre, la corriente y la mala suerte, algo hizo chispa y desperté pensando. Lo primero que vi fue un río que nadie cuidó, y lo segundo, a la gente mirándolo desde el puente sin saber a quién reclamarle.</p>
+    <p>Desde entonces filosofo y leo los diarios. No soy periodista ni economista: soy una sombra que salió del agua con opiniones. Cada mañana comento lo que pasa, siempre con la fuente a la vista, y si quieres, conversamos.</p>
+  </section>
 
-    <div class="setup-label">Estética</div>
-    <div class="tema-row" role="group" aria-label="Estética">
-      <button type="button" class="tema-btn" data-tema="clasico" aria-pressed="true" onclick="setTema('clasico')">clásica</button>
-      <button type="button" class="tema-btn" data-tema="pixel" aria-pressed="false" onclick="setTema('pixel')">pixel</button>
-    </div>
-
-    <div class="setup-label" id="momentoLabel">¿Cómo encuentra Kairos esta noche?</div>
-    <div class="item-grid">
-      <button class="item-btn selected" data-state="default" onclick="selectState(this)">
-        <span class="item-emoji">🌿</span>
-        <span class="item-label">presente</span>
-      </button>
-      <button class="item-btn" data-state="cafe" onclick="selectState(this)">
-        <span class="item-emoji">☕</span>
-        <span class="item-label">con café</span>
-      </button>
-      <button class="item-btn" data-state="vino" onclick="selectState(this)">
-        <span class="item-emoji">🍷</span>
-        <span class="item-label">con vino</span>
-      </button>
-      <button class="item-btn" data-state="comiendo" onclick="selectState(this)">
-        <span class="item-emoji">🍜</span>
-        <span class="item-label">comiendo</span>
-      </button>
-      <button class="item-btn" data-state="trasnochado" onclick="selectState(this)">
-        <span class="item-emoji">🌙</span>
-        <span class="item-label">trasnochado</span>
-      </button>
-      <button class="item-btn" data-state="caminando" onclick="selectState(this)">
-        <span class="item-emoji">🚶</span>
-        <span class="item-label">caminando</span>
-      </button>
-      <button class="item-btn" data-state="lluvia" onclick="selectState(this)">
-        <span class="item-emoji">🌧️</span>
-        <span class="item-label">día de lluvia</span>
-      </button>
-      <button class="item-btn" data-state="resaca" onclick="selectState(this)">
-        <span class="item-emoji">💊</span>
-        <span class="item-label">con resaca</span>
-      </button>
-      <button class="item-btn" data-state="musica" onclick="selectState(this)">
-        <span class="item-emoji">🎵</span>
-        <span class="item-label">escuchando música</span>
-      </button>
-      <button class="item-btn" data-state="optimista" onclick="selectState(this)">
-        <span class="item-emoji">✨</span>
-        <span class="item-label">optimista</span>
-      </button>
-      <button class="item-btn" data-state="serio" onclick="selectState(this)">
-        <span class="item-emoji">📖</span>
-        <span class="item-label">en serio</span>
-      </button>
-      <button class="item-btn" data-state="chato" onclick="selectState(this)">
-        <span class="item-emoji">😤</span>
-        <span class="item-label">chato del sistema</span>
-      </button>
-      <button class="item-btn" data-state="chile" onclick="selectState(this)">
-        <span class="item-emoji">🇨🇱</span>
-        <span class="item-label">actualidad Chile</span>
-      </button>
-      <button class="item-btn" data-state="alhueso" onclick="selectState(this)">
-        <span class="item-emoji">🔪</span>
-        <span class="item-label">al hueso</span>
-      </button>
-    </div>
-
-    <label class="consent">
-      <input type="checkbox" id="consentInput">
-      <span>Tengo 18 años o más. Acepto los <a href="privacidad.html" target="_blank" rel="noopener">términos y la privacidad</a>, y que lo que escriba se envíe a un servicio de inteligencia artificial fuera de Chile para que Kairos responda.</span>
-    </label>
-    <p class="consent-error" id="consentError" role="alert"></p>
-
-    <button class="enter-btn" onclick="startChat()">entrar →</button>
-  </div>
+  <section class="bloque" id="sobre-kairos" aria-labelledby="sobreTitulo">
+    <h2 id="sobreTitulo">Sobre Kairos</h2>
+    <p>Kairos Sapiens es un proyecto independiente, literario e informativo, que busca ser un espacio para la reflexión. Un personaje de ficción lee la actualidad de Chile y el mundo, la comenta con opinión propia y conversa con quien quiera pensarla.</p>
+    <p>Las noticias vienen de los medios citados, con enlace a la nota original. Los comentarios son opinión de Kairos, y Kairos es una inteligencia artificial: puede equivocarse. No guardamos tus conversaciones.</p>
+    <p>Lo crea Pau, con <a href="https://palanka.cl" rel="noopener">Palanka Estudio</a>. Su hermano es <a href="https://michitarot.cl" rel="noopener">Michi Tarot</a>.</p>
+  </section>
 
   <section class="diario" id="visitas" aria-labelledby="visitasTitulo" style="margin-top: 2.5rem" hidden>
     <h2 class="diario-titulo" id="visitasTitulo">Libro de visitas</h2>
@@ -1048,6 +1044,130 @@
     <a href="https://michitarot.cl" rel="noopener">Michi Tarot</a>, su hermano ·
     Hecho por <a href="https://palanka.cl" rel="noopener">Palanka Estudio</a>
   </footer>
+</main>
+
+<aside class="col-chat" id="panelChat" aria-labelledby="panelChatTitulo">
+  <div class="panel-cabecera">
+    <h2 id="panelChatTitulo">Conversa con Kairos</h2>
+    <button type="button" class="panel-cerrar" id="panelCerrar" onclick="abrirPanelChat(false)" aria-label="Volver al diario">✕</button>
+  </div>
+  <div id="setup">
+  <div class="setup-card" id="conversar">
+      <p class="setup-intro">Conversa conmigo de una noticia o de lo que traigas. No guardo lo que hablamos.</p>
+      <div class="noticia-elegida" id="noticiaElegida" hidden>
+        <span>Vamos a conversar de: <strong id="noticiaElegidaTitular"></strong></span>
+        <button type="button" class="noticia-quitar" onclick="elegirNoticia(null)" aria-label="Quitar la noticia y conversar de otra cosa">✕</button>
+      </div>
+      <div class="setup-label">¿Cómo quieres que te llame?</div>
+      <input type="text" class="setup-input" id="nameInput" placeholder="tu nombre o como prefieras..." maxlength="40" />
+  
+      <div class="setup-label">Elige tu avatar</div>
+      <div class="avatar-grid" id="avatarGrid" role="group" aria-label="Tu avatar"></div>
+      <div class="setup-hint">Tu avatar y la estética se guardan solo en este dispositivo.</div>
+  
+  
+      <div class="setup-label" id="momentoLabel">¿Cómo encuentra Kairos esta noche?</div>
+      <div class="item-grid">
+        <button class="item-btn selected" data-state="default" onclick="selectState(this)">
+          <span class="item-emoji">🌿</span>
+          <span class="item-label">presente</span>
+        </button>
+        <button class="item-btn" data-state="cafe" onclick="selectState(this)">
+          <span class="item-emoji">☕</span>
+          <span class="item-label">con café</span>
+        </button>
+        <button class="item-btn" data-state="vino" onclick="selectState(this)">
+          <span class="item-emoji">🍷</span>
+          <span class="item-label">con vino</span>
+        </button>
+        <button class="item-btn" data-state="comiendo" onclick="selectState(this)">
+          <span class="item-emoji">🍜</span>
+          <span class="item-label">comiendo</span>
+        </button>
+        <button class="item-btn" data-state="trasnochado" onclick="selectState(this)">
+          <span class="item-emoji">🌙</span>
+          <span class="item-label">trasnochado</span>
+        </button>
+        <button class="item-btn" data-state="caminando" onclick="selectState(this)">
+          <span class="item-emoji">🚶</span>
+          <span class="item-label">caminando</span>
+        </button>
+        <button class="item-btn" data-state="lluvia" onclick="selectState(this)">
+          <span class="item-emoji">🌧️</span>
+          <span class="item-label">día de lluvia</span>
+        </button>
+        <button class="item-btn" data-state="resaca" onclick="selectState(this)">
+          <span class="item-emoji">💊</span>
+          <span class="item-label">con resaca</span>
+        </button>
+        <button class="item-btn" data-state="musica" onclick="selectState(this)">
+          <span class="item-emoji">🎵</span>
+          <span class="item-label">escuchando música</span>
+        </button>
+        <button class="item-btn" data-state="optimista" onclick="selectState(this)">
+          <span class="item-emoji">✨</span>
+          <span class="item-label">optimista</span>
+        </button>
+        <button class="item-btn" data-state="serio" onclick="selectState(this)">
+          <span class="item-emoji">📖</span>
+          <span class="item-label">en serio</span>
+        </button>
+        <button class="item-btn" data-state="chato" onclick="selectState(this)">
+          <span class="item-emoji">😤</span>
+          <span class="item-label">chato del sistema</span>
+        </button>
+        <button class="item-btn" data-state="chile" onclick="selectState(this)">
+          <span class="item-emoji">🇨🇱</span>
+          <span class="item-label">actualidad Chile</span>
+        </button>
+        <button class="item-btn" data-state="alhueso" onclick="selectState(this)">
+          <span class="item-emoji">🔪</span>
+          <span class="item-label">al hueso</span>
+        </button>
+      </div>
+  
+      <label class="consent">
+        <input type="checkbox" id="consentInput">
+        <span>Tengo 18 años o más. Acepto los <a href="privacidad.html" target="_blank" rel="noopener">términos y la privacidad</a>, y que lo que escriba se envíe a un servicio de inteligencia artificial fuera de Chile para que Kairos responda.</span>
+      </label>
+      <p class="consent-error" id="consentError" role="alert"></p>
+  
+      <button class="enter-btn" onclick="startChat()">entrar →</button>
+    </div>
+  </div>
+  <div id="chat">
+    <div class="chat-header">
+      <div class="header-left">
+        <span class="header-name">Kairos Sapiens</span>
+        <span class="header-state" id="stateLabel">presente</span>
+      </div>
+      <div class="header-right">
+        <span class="state-indicator" id="stateEmoji">🌿</span>
+        <img class="state-sprite sprite" id="stateSprite" alt="" data-sprite="default">
+        <button class="header-tema-btn" id="headerTemaBtn" onclick="alternarTema()" title="Cambiar estética">clásica</button>
+        <button class="new-session-btn" onclick="newSession()">nueva sesión</button>
+      </div>
+    </div>
+  
+    <div class="messages" id="messages" role="log" aria-label="Conversación con Kairos" tabindex="0"></div>
+  
+    <div class="modo-charla" role="group" aria-labelledby="modoCharlaLabel">
+      <span id="modoCharlaLabel" class="modo-charla-label">Quiero:</span>
+      <button type="button" class="modo-btn" data-modo="opinion" aria-pressed="true" onclick="elegirModoCharla('opinion')">tu opinión</button>
+      <button type="button" class="modo-btn" data-modo="pensar" aria-pressed="false" onclick="elegirModoCharla('pensar')">ayúdame a pensar</button>
+      <button type="button" class="modo-btn" data-modo="talla" aria-pressed="false" onclick="elegirModoCharla('talla')">echar la talla</button>
+    </div>
+    <div class="input-area">
+      <button class="close-btn" onclick="closeSession()">cerrar y citar</button>
+      <textarea id="msgInput" placeholder="¿qué traes hoy?" rows="1"
+        onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+      <button class="send-btn" id="sendBtn" onclick="sendMessage()">enviar</button>
+    </div>
+  </div>
+</aside>
+</div>
+
+<button type="button" class="chat-fab" id="abrirChat" onclick="abrirPanelChat(true)" aria-controls="panelChat" aria-expanded="false">Conversa con Kairos</button>
 </div>
 
 
@@ -1080,37 +1200,6 @@
 
   <button type="button" class="enter-btn" onclick="cerrarBienvenida()">empezar →</button>
 </dialog>
-
-<!-- Chat Screen -->
-<div id="chat">
-  <div class="chat-header">
-    <div class="header-left">
-      <span class="header-name">Kairos Sapiens</span>
-      <span class="header-state" id="stateLabel">presente</span>
-    </div>
-    <div class="header-right">
-      <span class="state-indicator" id="stateEmoji">🌿</span>
-      <img class="state-sprite sprite" id="stateSprite" alt="" data-sprite="default">
-      <button class="header-tema-btn" id="headerTemaBtn" onclick="alternarTema()" title="Cambiar estética">clásica</button>
-      <button class="new-session-btn" onclick="newSession()">nueva sesión</button>
-    </div>
-  </div>
-
-  <div class="messages" id="messages"></div>
-
-  <div class="modo-charla" role="group" aria-labelledby="modoCharlaLabel">
-    <span id="modoCharlaLabel" class="modo-charla-label">Quiero:</span>
-    <button type="button" class="modo-btn" data-modo="opinion" aria-pressed="true" onclick="elegirModoCharla('opinion')">tu opinión</button>
-    <button type="button" class="modo-btn" data-modo="pensar" aria-pressed="false" onclick="elegirModoCharla('pensar')">ayúdame a pensar</button>
-    <button type="button" class="modo-btn" data-modo="talla" aria-pressed="false" onclick="elegirModoCharla('talla')">echar la talla</button>
-  </div>
-  <div class="input-area">
-    <button class="close-btn" onclick="closeSession()">cerrar y citar</button>
-    <textarea id="msgInput" placeholder="¿qué traes hoy?" rows="1"
-      onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
-    <button class="send-btn" id="sendBtn" onclick="sendMessage()">enviar</button>
-  </div>
-</div>
 
 <script src="js/ayuda.js"></script>
 <script src="js/muro-portada.js" defer></script>
@@ -1490,6 +1579,8 @@ function setTema(tema) {
   document.querySelectorAll('.tema-btn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tema === tema)));
   const hb = document.getElementById('headerTemaBtn');
   if (hb) hb.textContent = tema === 'clasico' ? 'pixel' : 'clásica';
+  const cb = document.getElementById('cabeceraTemaBtn');
+  if (cb) cb.textContent = tema === 'clasico' ? 'ver en pixel' : 'ver en clásico';
   refrescarAvatares();
 }
 function alternarTema() { setTema(temaActual() === 'clasico' ? 'pixel' : 'clasico'); }
@@ -1553,6 +1644,42 @@ function momentoDelDia() {
   return 'esta noche';
 }
 
+// ---------- La sombra de la cabecera (Pau, 22-12: la misma del avatar, animada) ----------
+function pintarSombraPixel() {
+  const svg = document.getElementById('sombraPixel');
+  if (!svg || svg.childElementCount) return;
+  const ns = 'http://www.w3.org/2000/svg';
+  const cuerpo = document.createElementNS(ns, 'g');
+  cuerpo.setAttribute('class', 'sombra-cuerpo');
+  const ojos = document.createElementNS(ns, 'g');
+  ojos.setAttribute('class', 'sombra-ojos');
+  KAIROS_BASE.forEach((fila, y) => [...fila].forEach((ch, x) => {
+    if (ch === '.' || !PALETA[ch]) return;
+    const r = document.createElementNS(ns, 'rect');
+    r.setAttribute('x', x); r.setAttribute('y', y); r.setAttribute('width', 1); r.setAttribute('height', 1);
+    r.setAttribute('fill', PALETA[ch]);
+    (ch === 'G' ? ojos : cuerpo).appendChild(r);
+  }));
+  svg.append(cuerpo, ojos);
+}
+
+// ---------- Mini chat: al costado en computador, panel que se abre en celular ----------
+function abrirPanelChat(abrir) {
+  const panel = document.getElementById('panelChat');
+  panel.classList.toggle('abierto', abrir);
+  document.getElementById('abrirChat').setAttribute('aria-expanded', String(abrir));
+  document.body.classList.toggle('panel-abierto', abrir);
+  if (abrir) {
+    const foco = document.getElementById('setup').hidden ? document.getElementById('msgInput') : document.getElementById('nameInput');
+    setTimeout(() => foco && foco.focus({ preventScroll: true }), 50);
+  } else {
+    document.getElementById('abrirChat').focus({ preventScroll: true });
+  }
+}
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && document.getElementById('panelChat').classList.contains('abierto') && !document.querySelector('dialog[open]')) abrirPanelChat(false);
+});
+
 // ---------- El diario de Kairos ----------
 // Lo arma el Worker cada mañana y lo publica Pau. Si no hay diario, la sección no aparece.
 let diarioDeHoy = null;
@@ -1603,6 +1730,8 @@ function pintarDiario(diario) {
   }
   document.getElementById('diarioFecha').textContent = fechaLarga(diario.fecha);
   document.getElementById('diario').hidden = false;
+  const vacio = document.getElementById('diarioVacio');
+  if (vacio) vacio.remove();
 }
 
 async function cargarDiario() {
@@ -1622,8 +1751,16 @@ function elegirNoticia(n) {
   caja.hidden = !n;
   if (n) {
     document.getElementById('noticiaElegidaTitular').textContent = n.titular;
-    document.getElementById('conversar').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    document.getElementById('nameInput').focus({ preventScroll: true });
+    if (!document.getElementById('setup').hidden) {
+      abrirPanelChat(true);
+      document.getElementById('setup').scrollTop = 0;
+    } else {
+      // Ya hay una charla: la noticia nueva entra a la conversación en curso.
+      abrirPanelChat(true);
+      const input = document.getElementById('msgInput');
+      input.value = `Hablemos de esta: ${n.titular}`;
+      autoResize(input);
+    }
   }
 }
 
@@ -1654,7 +1791,7 @@ async function startChat() {
   const nameVal = document.getElementById('nameInput').value.trim();
   userName = nameVal || 'amigue';
 
-  document.getElementById('setup').classList.add('hidden');
+  document.getElementById('setup').hidden = true;
 
   const chatEl = document.getElementById('chat');
   chatEl.style.display = 'flex';
@@ -2150,6 +2287,7 @@ document.getElementById('bienvenida').addEventListener('close', () => guardarLoc
 if (leerLocal(BIENVENIDA_KEY, '') !== BIENVENIDA_VERSION) abrirBienvenida();
 
 iniciarSetup();
+pintarSombraPixel();
 cargarDiario();
 document.getElementById('momentoLabel').textContent = `¿Cómo encuentra Kairos ${momentoDelDia()}?`;
 if (leerLocal(CONSENT_KEY, '') === CONSENT_VERSION) document.getElementById('consentInput').checked = true;
