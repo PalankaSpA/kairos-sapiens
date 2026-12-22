@@ -1,7 +1,7 @@
 // Pruebas del Worker sin Cloudflare: node worker/test.mjs
 import assert from "node:assert/strict";
 import worker, { validarPedido, reservarLlamada, hoyEnChile, validarEncuesta, crearRegalo } from "./index.js";
-import { FUENTES, listaParaElModelo, leerFeed, recolectar, revisarNoticia, citas, leerJson, armarBorrador, prepararPublicacion, claveCorrecta } from "./diario.js";
+import { FUENTES, listaParaElModelo, feedDePodcast, leerFeed, recolectar, revisarNoticia, citas, leerJson, armarBorrador, prepararPublicacion, claveCorrecta } from "./diario.js";
 
 const kv = () => {
   const m = new Map();
@@ -133,12 +133,26 @@ assert.equal(await crearRegalo({ TOPE_REGALOS_DIARIO: "5", CONTADORES: kv() }), 
   assert.equal(rr.length, 8);
   assert.match(listaParaElModelo(rr.slice(0, 1)), /^\[1\] A, independiente \(chile\)/);
   assert.ok(FUENTES.filter((f) => f.independiente).length >= 15);
-  assert.ok(FUENTES.every((f) => /^https:\/\//.test(f.url)));
+  assert.ok(FUENTES.every((f) => f.podcast || /^https:\/\//.test(f.url)));
 
   // Ventana más larga para programas semanales
   const vieja = [{ titulo: "Capítulo semanal", enlace: "https://www.youtube.com/watch?v=1", resumen: "", fecha: "2026-12-18T12:00:00Z", medio: null }];
   assert.equal((await recolectar(ahora, [{ medio: "S", url: "s", seccion: "cultura", ventanaHoras: 192 }], async () => vieja)).length, 1);
   assert.equal((await recolectar(ahora, [{ medio: "S", url: "s", seccion: "cultura" }], async () => vieja)).length, 0);
+
+  // Podcasts: feed por nombre exacto, guardado en KV
+  {
+    const kvp = kv();
+    let busquedas = 0;
+    const apple = async (url) => (busquedas++, { ok: true, json: async () => ({ results: [
+      { collectionName: "32 Minutos Fans", feedUrl: "https://falso.cl/rss" },
+      { collectionName: "32 MINUTOS", feedUrl: "https://anchor.fm/s/32/podcast/rss" } ] }) });
+    assert.equal(await feedDePodcast("32 Minutos", { CONTADORES: kvp }, apple), "https://anchor.fm/s/32/podcast/rss");
+    assert.equal(await feedDePodcast("32 Minutos", { CONTADORES: kvp }, apple), "https://anchor.fm/s/32/podcast/rss");
+    assert.equal(busquedas, 1);
+    assert.equal(await feedDePodcast("Expediente Mónica", { CONTADORES: kv() }, apple), null);
+  }
+  assert.match(listaParaElModelo([{ id: 1, medio: "P", independiente: true, formato: "podcast", seccion: "chile", titulo: "T", resumen: "" }]), /P, independiente, podcast/);
 
   const porId = new Map(cand.map((c) => [c.id, c]));
   const buena = { id: 1, seccion: "chile", titular: "Menos horas", que_paso: "El Senado aprobó la rebaja.", kairos_opina: "Dijo “Es un avance”. ¿Para quién?" };
