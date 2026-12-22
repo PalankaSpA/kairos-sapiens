@@ -63,6 +63,21 @@
     overflow: hidden;
   }
 
+  /* Fondo: Santiago con el Mapocho verde (scripts/fondo-santiago.py), con un velo para que el texto se lea */
+  body {
+    background:
+      linear-gradient(rgba(10, 10, 10, 0.70), rgba(10, 10, 10, 0.86)),
+      url("img/fondo-clasico.webp") center 70% / cover no-repeat fixed,
+      var(--bg);
+  }
+  html.tema-pixel body {
+    background:
+      linear-gradient(rgba(18, 16, 26, 0.66), rgba(18, 16, 26, 0.84)),
+      url("img/fondo-pixel.png") center 70% / cover no-repeat fixed,
+      var(--bg);
+    image-rendering: pixelated;
+  }
+
   /* Grain overlay */
   body::before {
     content: '';
@@ -78,7 +93,7 @@
   #setup {
     position: fixed;
     inset: 0;
-    background: var(--bg);
+    background: transparent;
     display: flex;
     flex-direction: column;
     align-items: center;
