@@ -218,7 +218,7 @@ assert.equal(await crearRegalo({ TOPE_REGALOS_DIARIO: "5", CONTADORES: kv() }), 
   assert.equal(j.visitas, 1);
   j = await (await ir("/contadores", {})).json();
   assert.equal(j.visitas, 1);
-  assert.deepEqual(j.votos, { gabinete: 0, otro: 0 });
+  assert.deepEqual(j.votos, { gabinete: 0, renuncias: 0, otro: 0 });
   j = await (await ir("/contadores/voto", { opcion: "gabinete" })).json();
   assert.equal(j.votos.gabinete, 1);
   assert.equal((await ir("/contadores/voto", { opcion: "<script>" })).status, 400);

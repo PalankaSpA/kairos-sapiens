@@ -1029,7 +1029,8 @@
         <p class="contador-que">de litros de solución ácida al Mapocho, solo en el primer derrame de Los Bronces (Anglo American)</p>
         <p class="contador-fuente">Estimación de Greenpeace, según <a href="https://www.reporteminero.cl/noticia/noticias/2026/12/greenpeace-revocacion-permiso-ambiental-los-bronces-anglo-american" target="_blank" rel="noopener">Reporte Minero</a> (18-12-2026). El total todavía no se conoce.</p>
       </div>
-      <div class="contador">
+      <!-- Escondido hasta que Danilo Herrera dé permiso (Pau le escribe cuando la página esté lista). -->
+      <div class="contador" hidden>
         <p class="contador-numero">64</p>
         <p class="contador-que">autoridades han dejado el gobierno de Kast: 5 ministros, 9 subsecretarios, 47 seremis y 3 delegados</p>
         <p class="contador-fuente">Según <a href="https://renunciaskast.cl/" target="_blank" rel="noopener">RenunciasKast.cl</a>, de Danilo Herrera, con cada caso enlazado a la prensa (al 17-12-2026).</p>
@@ -1049,6 +1050,7 @@
       <fieldset>
         <legend>¿Qué contador te gustaría ver aquí?</legend>
         <label><input type="radio" name="contadorVoto" value="gabinete"> Cambios de gabinete de Kast</label>
+        <label><input type="radio" name="contadorVoto" value="renuncias"> Renuncias en el gobierno de Kast</label>
         <label><input type="radio" name="contadorVoto" value="otro"> Otro: <input type="text" id="contadorOtro" maxlength="80" aria-label="¿Cuál otro contador?" placeholder="¿cuál?"></label>
       </fieldset>
       <button type="submit" class="conversar-btn">Votar</button>
@@ -1728,7 +1730,7 @@ document.addEventListener('keydown', (e) => {
 
 // ---------- Contadores de la portada (Pau, 22-12) ----------
 const VOTO_KEY = 'kairos_voto_contador';
-const NOMBRES_VOTO = { gabinete: 'cambios de gabinete', otro: 'otros' };
+const NOMBRES_VOTO = { gabinete: 'cambios de gabinete', renuncias: 'renuncias', otro: 'otros' };
 function mostrarVotos(votos) {
   const total = Object.values(votos).reduce((a, b) => a + b, 0) || 1;
   document.getElementById('contadorResultado').textContent = 'Van: ' +

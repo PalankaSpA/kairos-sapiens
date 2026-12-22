@@ -3,7 +3,7 @@
 // identificadores. Los números son aproximados (KV no suma exacto si dos escriben a la vez).
 // Lo que se escribe en "otro" va a Analytics Engine (como la encuesta), nunca se muestra.
 
-export const OPCIONES_VOTO = ["gabinete", "otro"];
+export const OPCIONES_VOTO = ["gabinete", "renuncias", "otro"];
 const CLAVE_VISITAS = "contador:visitas";
 const claveVoto = (op) => `contador:voto:${op}`;
 
