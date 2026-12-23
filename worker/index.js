@@ -112,7 +112,9 @@ async function pedirAlModelo(env, system, messages) {
       reasoning_effort: "none",
       max_completion_tokens: TOKENS_SALIDA,
     }).then((cuerpo) => {
-      const contenido = cuerpo?.choices?.[0]?.message?.content ?? cuerpo?.response;
+      let contenido = cuerpo?.choices?.[0]?.message?.content ?? cuerpo?.response;
+      // A veces el modelo deja pasar un token especial (<|endoftext|>): se corta ahí.
+      if (typeof contenido === "string") contenido = contenido.split("<|")[0];
       return typeof contenido === "string" && contenido.trim() ? contenido.trim() : null;
     });
     return await Promise.race([pedido, plazo]);

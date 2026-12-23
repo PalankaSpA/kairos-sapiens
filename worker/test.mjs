@@ -46,6 +46,10 @@ r = await pedir(env(), { metodo: "OPTIONS" });
 assert.equal(r.status, 204);
 assert.equal(r.headers.get("Access-Control-Allow-Origin"), "https://palankaspa.github.io");
 
+// Token especial colado: se corta
+r = await pedir(env({ AI: { run: async () => ({ response: "Hola, humano.<|endoftext|>basura" }) } }));
+assert.deepEqual(await r.json(), { text: "Hola, humano." });
+
 // Respuesta normal
 const e = env();
 r = await pedir(e);
@@ -131,6 +135,8 @@ assert.equal(await crearRegalo({ TOPE_REGALOS_DIARIO: "5", CONTADORES: kv() }), 
   const rr = await recolectar(ahora, [{ medio: "A", url: "a", seccion: "chile", independiente: true }, { medio: "B", url: "b", seccion: "mundo" }], async (f) => muchas(f.url));
   assert.deepEqual(rr.slice(0, 4).map((c) => c.medio), ["A", "B", "A", "B"]);
   assert.equal(rr.length, 8);
+  const pipe = await recolectar(ahora, [{ medio: "Interferencia", url: "i", seccion: "chile" }], async () => [{ titulo: "Algo", enlace: "https://i.cl/1", resumen: "", fecha: null, medio: "Interferencia |" }]);
+  assert.equal(pipe[0].medio, "Interferencia");
   assert.match(listaParaElModelo(rr.slice(0, 1)), /^\[1\] A, independiente \(chile\)/);
   assert.ok(FUENTES.filter((f) => f.independiente).length >= 15);
   assert.ok(FUENTES.every((f) => f.podcast || /^https:\/\//.test(f.url)));

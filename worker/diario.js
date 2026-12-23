@@ -32,12 +32,10 @@ export const FUENTES = [
   { medio: "The Clinic", url: "https://www.theclinic.cl/feed/", seccion: "chile", independiente: true },
   { medio: "Radio Universidad de Chile", url: "https://radio.uchile.cl/feed/", seccion: "chile", independiente: true },
   { medio: "Radio JGM", url: GN("radiojgm.uchile.cl"), seccion: "chile", independiente: true },
-  { medio: "El Clarín de Chile", url: GN("elclarin.cl"), seccion: "chile", independiente: true },
-  { medio: "La Voz de los que Sobran", url: GN("lavozdelosquesobran.cl"), seccion: "chile", independiente: true },
+  { medio: "El Clarín de Chile", url: GN("elclarin.cl"), seccion: "chile", independiente: true }, 
   { medio: "El Periodista", url: GN("elperiodista.cl"), seccion: "chile", independiente: true },
   { medio: "Revista Rosa", url: GN("revistarosa.cl"), seccion: "cultura", independiente: true },
-  { medio: "Fast Check CL", url: GN("fastcheck.cl"), seccion: "chile", independiente: true },
-  { medio: "Mapuexpress", url: GN("mapuexpress.org"), seccion: "chile", independiente: true },
+  { medio: "Fast Check CL", url: GN("fastcheck.cl"), seccion: "chile", independiente: true }, 
   // Programas independientes en YouTube (feed del canal o de la lista). Descabelladas es
   // semanal, así que se le aceptan videos de hasta 8 días.
   { medio: "Turno", formato: "video", url: "https://www.youtube.com/feeds/videos.xml?channel_id=UCoMBIlBDtaxuqUfTLzV6PDQ", seccion: "chile", independiente: true },
@@ -54,8 +52,7 @@ export const FUENTES = [
   { medio: "Sabes (Biobío)", url: GN("sabes.cl"), seccion: "chile", independiente: true },
   { medio: "El Regionalista (Antofagasta)", url: GN("regionalista.cl"), seccion: "chile", independiente: true },
   { medio: "La Voz de Maipú", url: GN("lavozdemaipu.cl"), seccion: "chile", independiente: true },
-  { medio: "La Voz de Pucón", url: GN("lavozdepucon.cl"), seccion: "chile", independiente: true },
-  { medio: "Radio Placeres (Valparaíso)", url: GN("radioplaceres.cl"), seccion: "chile", independiente: true },
+  { medio: "La Voz de Pucón", url: GN("lavozdepucon.cl"), seccion: "chile", independiente: true }, 
   // Otros, para comparar y para lo que los independientes no cubren
   { medio: "Radio Bío Bío", url: GN("biobiochile.cl"), seccion: "chile" },
   { medio: "24horas", url: GN("24horas.cl"), seccion: "chile" },
@@ -198,7 +195,7 @@ export async function recolectar(ahora = new Date(), fuentes = FUENTES, bajar = 
       vistas.add(n.enlace);
       vistas.add(llave);
       // En Google Noticias el título trae " - Medio" al final: se saca.
-      const medio = n.medio || fuente.medio;
+      const medio = (n.medio || fuente.medio).replace(/[\s|·–-]+$/, "").trim() || fuente.medio;
       const titulo = n.titulo.endsWith(` - ${medio}`) ? n.titulo.slice(0, -(medio.length + 3)) : n.titulo;
       propias.push({ ...n, titulo, medio, seccion: fuente.seccion, independiente: Boolean(fuente.independiente), formato: fuente.formato || "nota" });
       usadas++;
@@ -221,6 +218,7 @@ export const SISTEMA_DIARIO = `Eres Kairos Del Río, filósofo decadente de inte
 Cómo eliges:
 - Entre 6 y 8 noticias, variadas: a lo más 3 de política; al menos una de mundo, una de ciencia, cultura o economía, y una liviana o curiosa para cerrar.
 - Prefiere temas que importan en la vida diaria de la gente, y los que cubren dos medios distintos.
+- A lo más 2 noticias del mismo tema: si un tema domina el día, elige las dos mejores y busca variedad en el resto.
 - Al menos la mitad de las noticias que elijas tienen que venir de medios marcados "independiente", y si calza, alguna de regiones.
 - Nada de crónica roja morbosa ni farándula vacía.
 
@@ -305,7 +303,10 @@ async function pedirDiario(env, candidatas) {
       temperature: 0.6,
       reasoning_effort: "none",
       max_completion_tokens: 3000,
-    }).then((c) => c?.choices?.[0]?.message?.content ?? c?.response ?? null);
+    }).then((c) => {
+      const t = c?.choices?.[0]?.message?.content ?? c?.response ?? null;
+      return typeof t === "string" ? t.split("<|")[0] : null;
+    });
     return await Promise.race([pedido, plazo]);
   } catch {
     return null;
