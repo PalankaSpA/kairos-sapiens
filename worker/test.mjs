@@ -283,3 +283,39 @@ for (const archivo of ["./index.js", "./diario.js", "./contadores.js"]) {
 }
 
 console.log("ok: todas las pruebas del Worker pasan");
+
+// ---------- Tarrito y sin publicidad (worker/donar.js) ----------
+{
+  const { crearPago, contarPago, estadoDonaciones, montoValido } = await import("./donar.js");
+  const kv = new Map();
+  const envD = { CONTADORES: { get: async (k) => kv.get(k) ?? null, put: async (k, v) => void kv.set(k, v) }, DIARIO_CLAVE: "clave-larga-123" };
+  // Apagado sin token
+  assert.equal((await crearPago(envD, { tipo: "tarrito", monto: 1000 }, "https://kairos.palanka.cl", "x")).estado, 503);
+  assert.deepEqual((await estadoDonaciones(envD, "2026-12-23")).tarrito, []);
+  envD.MP_ACCESS_TOKEN = "tok";
+  assert.equal(montoValido("tarrito", 300), false);
+  assert.equal(montoValido("sin-publicidad", 1000), true);
+  assert.equal((await crearPago(envD, { tipo: "tarrito", monto: 777 }, "s", "x")).estado, 400);
+  // La venta sin publicidad sigue apagada hasta SIN_PUBLICIDAD_ABIERTA
+  assert.equal((await crearPago(envD, { tipo: "sin-publicidad", monto: 1000 }, "s", "x")).estado, 503);
+  let enviado;
+  const fPref = async (u, init) => { enviado = JSON.parse(init.body); return new Response(JSON.stringify({ init_point: "https://mp/pagar" })); };
+  const r1 = await crearPago(envD, { tipo: "tarrito", monto: 3000 }, "https://kairos.palanka.cl", "https://w/donar/aviso", fPref);
+  assert.equal(r1.cuerpo.url, "https://mp/pagar");
+  assert.equal(enviado.items[0].unit_price, 3000);
+  assert.ok(enviado.external_reference.startsWith("kairos-tarrito:"));
+  assert.equal(enviado.back_urls.success, "https://kairos.palanka.cl/?pago=volvio");
+  // Confirmar: cuenta una sola vez, exige referencia y estado aprobado
+  const pago = (o) => async () => new Response(JSON.stringify({ status: "approved", currency_id: "CLP", transaction_amount: 3000, external_reference: enviado.external_reference, payer: { email: "no@se.lee" }, ...o }));
+  assert.equal((await contarPago(envD, "123", "kairos-tarrito:otra", "2026-12-23", pago())).estado, 404);
+  assert.equal((await contarPago(envD, "123", enviado.external_reference, "2026-12-23", pago({ status: "pending" }))).estado, 409);
+  assert.equal((await contarPago(envD, "123", enviado.external_reference, "2026-12-23", pago({ transaction_amount: 10 }))).estado, 404);
+  assert.equal((await contarPago(envD, "123", enviado.external_reference, "2026-12-23", pago())).estado, 200);
+  assert.equal((await contarPago(envD, "123", undefined, "2026-12-23", pago())).estado, 200);
+  assert.equal((await estadoDonaciones(envD, "2026-12-30")).total, 3000);
+  assert.equal((await contarPago(envD, "124", undefined, "2026-12-23", pago({ external_reference: "churito:abc" }))).estado, 404);
+  assert.ok(![...kv.values()].some((v) => String(v).includes("no@se.lee")));
+  assert.equal((await contarPago(envD, "abc", undefined, "2026-12-23", pago())).estado, 400);
+  console.log("ok: tarrito");
+}
+
