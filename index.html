@@ -886,6 +886,11 @@
   .noticia .que-paso p { margin: 0.4rem 0 0; font-size: 0.98rem; color: var(--text); }
   .noticia .conversar-link { background: none; border: none; padding: 0.3rem 0; min-height: 2.75rem; font-family: 'DM Mono', monospace; font-size: 0.82rem; color: var(--accent); text-decoration: underline; cursor: pointer; }
   .noticia h3 { font-weight: 600; }
+  .noticia .compartir-btn { margin-left: 1rem; }
+  .compartir-menu { display: inline-flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-left: 0.6rem; font-family: 'DM Mono', monospace; font-size: 0.8rem; }
+  .compartir-menu a, .compartir-menu button { color: var(--accent); background: none; border: 1px solid var(--accent-dim); padding: 0.35rem 0.6rem; min-height: 2.75rem; display: inline-flex; align-items: center; font: inherit; cursor: pointer; text-decoration: none; }
+  .compartir-aviso { color: var(--text-dim); }
+  .tarrito-texto .compartir-btn { background: none; border: none; padding: 0; min-height: 1.5rem; font-family: 'DM Mono', monospace; font-size: 0.85rem; color: var(--accent); text-decoration: underline; cursor: pointer; }
 </style>
 <style>
   /* ===== Fuente pixel (SIL OFL, servida desde el propio sitio) ===== */
@@ -1292,6 +1297,7 @@
   <p class="propina" id="propina" hidden><a id="propinaLink" href="#" target="_blank" rel="noopener">☕ Tu propina es mi sueldo</a></p>
   <footer class="site-footer">
     <button type="button" class="footer-btn" onclick="abrirBienvenida()">¿Quién es Kairos?</button> ·
+    <button type="button" class="footer-btn compartir-btn" onclick="compartirCausa(this)">Compartir Kairos ↗</button> ·
     <a href="ayuda.html">Líneas de ayuda</a> ·
     <a href="privacidad.html">Privacidad y términos</a> ·
     <a href="https://michitarot.cl" rel="noopener">Michi Tarot</a>, su hermano ·
@@ -1487,6 +1493,7 @@
         <button type="button" class="conversar-btn" id="tarritoSinPublicidad">Un mes sin publicidad · $1.000</button>
       </div>
       <p class="tarrito-texto tarrito-estado" id="tarritoEstado" role="status"></p>
+      <p class="tarrito-texto">¿Sin monedas? Compartir también ayuda: <button type="button" class="conversar-link compartir-btn" onclick="compartirCausa(this)">Compartir el sucucho ↗</button></p>
       <div class="energia" id="energia" hidden>
         <p class="tarrito-texto"><strong>Energía de Kairos hoy, para todos</strong></p>
         <p class="cupo" id="energiaCupo"></p>
@@ -2118,6 +2125,42 @@ function crear(tag, clase, texto) {
   return el;
 }
 
+// ---------- Compartir (Pau, 23-12-2026) ----------
+// En el celular abre el menú de compartir del teléfono; en el computador muestra
+// WhatsApp y copiar. No hay botones de redes que rastreen: solo enlaces.
+const SITIO_KAIROS = 'https://kairos.palanka.cl/';
+async function compartir({ titulo, texto, url }, boton) {
+  if (navigator.share) {
+    try { await navigator.share({ title: titulo, text: texto, url }); } catch (e) { /* lo cerró */ }
+    return;
+  }
+  const abierto = boton.nextElementSibling;
+  if (abierto && abierto.classList.contains('compartir-menu')) { abierto.remove(); boton.setAttribute('aria-expanded', 'false'); return; }
+  const menu = crear('span', 'compartir-menu');
+  const wa = crear('a', null, 'WhatsApp');
+  wa.href = 'https://wa.me/?text=' + encodeURIComponent(texto + ' ' + url);
+  wa.target = '_blank';
+  wa.rel = 'noopener';
+  const copiar = crear('button', null, 'Copiar');
+  copiar.type = 'button';
+  const aviso = crear('span', 'compartir-aviso');
+  aviso.setAttribute('role', 'status');
+  copiar.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(texto + ' ' + url); aviso.textContent = 'Copiado.'; }
+    catch (e) { aviso.textContent = 'No pude copiar.'; }
+  });
+  menu.append(wa, copiar, aviso);
+  boton.after(menu);
+  boton.setAttribute('aria-expanded', 'true');
+}
+function compartirCausa(boton) {
+  compartir({
+    titulo: 'Kairos Del Río',
+    texto: 'Encontré un rincón escondido de internet: Kairos Del Río, un filósofo caído al Mapocho que comenta las noticias de Chile con la fuente a la vista. Si te gusta, pásalo o échale una moneda a su tarrito.',
+    url: SITIO_KAIROS,
+  }, boton);
+}
+
 function pintarDiario(diario) {
   const lista = document.getElementById('diarioLista');
   const lead = document.getElementById('diarioLead');
@@ -2154,11 +2197,20 @@ function pintarDiario(diario) {
     btn.type = 'button';
     btn.addEventListener('click', () => elegirNoticia(n));
     art.appendChild(btn);
+    const compartirBtn = crear('button', 'conversar-link compartir-btn', 'Compartir ↗');
+    compartirBtn.type = 'button';
+    compartirBtn.setAttribute('aria-label', 'Compartir esta noticia: ' + n.titular);
+    compartirBtn.addEventListener('click', () => compartir({
+      titulo: n.titular,
+      texto: `${n.titular}\n\nKairos opina: ${n.opina}\n\nFuente: ${n.medio} ${n.enlace}\n\nLo leí en el Diario de Kairos:`,
+      url: SITIO_KAIROS,
+    }, compartirBtn));
+    art.appendChild(compartirBtn);
     // La primera va de titular, junto a la foto del Mapocho; su opinión, la fuente y el
     // botón bajan a todo el ancho, debajo de la foto.
     if (i === 0) {
       lead.appendChild(art);
-      leadOpina.append(opina, que, fuente, btn);
+      leadOpina.append(opina, que, fuente, btn, compartirBtn);
     } else lista.appendChild(art);
   });
   document.getElementById('diarioFecha').textContent = fechaLarga(diario.fecha) + (diario.nombreEdicion ? ' · ' + diario.nombreEdicion : '');
