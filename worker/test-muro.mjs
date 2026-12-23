@@ -66,7 +66,8 @@ for (const t of ["Feliz 2027 a todes", "son las 18:30 del 24/12", "gané 1.000.0
 for (const AI of [modelo("dudoso"), { run: async () => { throw new Error("x"); } }, { run: async () => ({ response: 'ok {"veredicto":"ok"} y más' }) }, { run: async () => null }]) {
   const env = entorno({ AI });
   assert.equal((await pedir(env, "/muro", mensaje())).estado, "espera");
-  assert.equal((await pedir(env, "/muro")).mensajes.length, 0);
+  const r = await pedir(env, "/muro");
+  assert.deepEqual([r.mensajes.length, r.porRevisar], [0, 1]);
 }
 {
   const env = entorno({ AI: modelo("no") });
@@ -103,13 +104,15 @@ for (const AI of [modelo("dudoso"), { run: async () => { throw new Error("x"); }
   assert.equal((await pedir(env, "/muro")).mensajes.length, 1);
   await pedir(env, "/muro/reportar", { id: m.id, llave: llave("c") });
   assert.equal((await pedir(env, "/muro")).mensajes.length, 0);
+  assert.equal((await pedir(env, "/muro")).porRevisar, 1);
   let v = await pedir(env, "/muro/admin", { clave: CLAVE, accion: "ver" });
   assert.deepEqual([v.escondidos.length, v.escondidos[0].reportes, v.hoy], [1, 2, 1]);
   await pedir(env, "/muro/admin", { clave: CLAVE, accion: "aprobar", id: m.id });
   for (const c of ["d", "e", "f"]) await pedir(env, "/muro/reportar", { id: m.id, llave: llave(c) });
   assert.equal((await pedir(env, "/muro")).mensajes.length, 1);
   await pedir(env, "/muro/admin", { clave: CLAVE, accion: "esconder", id: m.id });
-  assert.equal((await pedir(env, "/muro")).mensajes.length, 0);
+  const r = await pedir(env, "/muro");
+  assert.deepEqual([r.mensajes.length, r.porRevisar], [0, 0]); // lo escondió Pau: no hay nada que avisar
   await pedir(env, "/muro/admin", { clave: CLAVE, accion: "borrar", id: m.id });
   assert.equal(filas(env).length, 0);
   assert.equal(env.MURO.db.prepare("SELECT count(*) n FROM reportes").get().n, 0);

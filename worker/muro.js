@@ -186,7 +186,13 @@ export async function leerMuro(env, url, ahora = Date.now()) {
     )
     .bind(limiteDeEdad(ahora), antes, POR_PAGINA + 1)
     .all();
-  return ok({ estado: await estadoDelMuro(db), mensajes: results.slice(0, POR_PAGINA), hayMas: results.length > POR_PAGINA });
+  // Solo el número de los que esperan (dudosos o escondidos por reportes): es lo que mira la
+  // revisión diaria para avisarle a Pau. El contenido se ve recién en visitas-admin.html.
+  const { n: porRevisar } = await db
+    .prepare("SELECT count(*) AS n FROM mensajes WHERE creado >= ? AND (estado = 'espera' OR (estado = 'escondido' AND revisado = 0))")
+    .bind(limiteDeEdad(ahora))
+    .first();
+  return ok({ estado: await estadoDelMuro(db), porRevisar, mensajes: results.slice(0, POR_PAGINA), hayMas: results.length > POR_PAGINA });
 }
 
 async function publicar(env, datos, dia, ahora) {
@@ -299,7 +305,7 @@ async function administrar(env, datos, dia, ahora) {
   if (typeof id !== "string" || !ID.test(id)) return mal(400, "pedido-invalido");
   if (accion === "aprobar")
     await db.prepare("UPDATE mensajes SET estado = 'visible', revisado = 1 WHERE id = ?").bind(id).run();
-  else if (accion === "esconder") await db.prepare("UPDATE mensajes SET estado = 'escondido' WHERE id = ?").bind(id).run();
+  else if (accion === "esconder") await db.prepare("UPDATE mensajes SET estado = 'escondido', revisado = 1 WHERE id = ?").bind(id).run();
   else if (accion === "borrar") await db.batch(borrarConReportes(db, id));
   else return mal(400, "pedido-invalido");
   return ok({ ok: true });

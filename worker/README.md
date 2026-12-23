@@ -34,7 +34,7 @@ node worker/test-muro.mjs
 ## El diario de Kairos
 
 Cada mañana (cron `30 9 * * *` UTC, 6:30 en Chile en verano) el Worker lee los feeds de
-`diario.js`, Kairos elige y comenta entre 6 y 8 noticias, y deja un borrador. Pau lo revisa
+`diario.js`, Kairos elige y comenta entre 6 y 8 noticias, y lo publica solo si salió bien (al menos 3 noticias revisadas; si no, queda el de ayer). Pau puede corregirlo después
 en `diario-admin.html` (sacar, editar, ordenar, publicar). El sitio muestra el último
 diario publicado (`GET /diario`).
 

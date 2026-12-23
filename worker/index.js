@@ -16,7 +16,7 @@
 //   → 200 { text }  |  4xx/5xx { error }
 
 import { atenderContadores, atenderVoto } from "./contadores.js";
-import { armarBorrador, guardarBorrador, leerBorrador, leerPublicado, prepararPublicacion, claveCorrecta } from "./diario.js";
+import { armarBorrador, guardarBorrador, leerBorrador, leerPublicado, prepararPublicacion, publicacionAutomatica, claveCorrecta } from "./diario.js";
 import { atenderMuro, leerMuro, limpiarMuro } from "./muro.js";
 
 const MODELO_POR_DEFECTO = "@cf/deepseek-ai/deepseek-v4.1-flash-1017";
@@ -218,7 +218,8 @@ async function atenderDiarioAdmin(env, datos, origen) {
     await env.CONTADORES.put(clave, String(hechos + 1), { expirationTtl: 60 * 60 * 48 });
     const borrador = await armarBorrador(env, fecha);
     await guardarBorrador(env, borrador);
-    return responder({ fecha, borrador }, 200, origen);
+    const publicado = await publicarSolo(env, borrador);
+    return responder({ fecha, borrador, publicado }, 200, origen);
   }
   if (datos.accion === "publicar") {
     const publicacion = prepararPublicacion(await leerBorrador(env, datos.fecha || fecha), datos.elegidas);
@@ -227,6 +228,11 @@ async function atenderDiarioAdmin(env, datos, origen) {
     await env.CONTADORES.put("diario:publicado", JSON.stringify(publicacion));
     return responder({ ok: true, publicado: publicacion }, 200, origen);
   }
+  if (datos.accion === "publicar-todo") {
+    const publicado = await publicarSolo(env, await leerBorrador(env, datos.fecha || fecha));
+    if (!publicado) return responder({ error: "pedido-invalido" }, 400, origen);
+    return responder({ ok: true, publicado }, 200, origen);
+  }
   if (datos.accion === "despublicar") {
     await env.CONTADORES.delete("diario:publicado");
     return responder({ ok: true }, 200, origen);
@@ -234,11 +240,21 @@ async function atenderDiarioAdmin(env, datos, origen) {
   return responder({ error: "pedido-invalido" }, 400, origen);
 }
 
-// Cron de la mañana (wrangler.jsonc, "triggers"): deja el borrador listo para Pau.
+// Publica el borrador entero si salió bien; si no, queda el diario anterior.
+async function publicarSolo(env, borrador) {
+  const pub = publicacionAutomatica(borrador);
+  if (!pub) return null;
+  await env.CONTADORES.put("diario:publicado", JSON.stringify(pub));
+  return pub;
+}
+
+// Cron de la mañana (wrangler.jsonc, "triggers"): arma el diario y lo publica solo.
 async function armarDiarioDeHoy(env) {
   const fecha = hoyEnChile();
   if (await leerBorrador(env, fecha)) return;
-  await guardarBorrador(env, await armarBorrador(env, fecha));
+  const borrador = await armarBorrador(env, fecha);
+  await guardarBorrador(env, borrador);
+  await publicarSolo(env, borrador);
 }
 
 export default {

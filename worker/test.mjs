@@ -1,7 +1,7 @@
 // Pruebas del Worker sin Cloudflare: node worker/test.mjs
 import assert from "node:assert/strict";
 import worker, { validarPedido, reservarLlamada, hoyEnChile, validarEncuesta, crearRegalo } from "./index.js";
-import { FUENTES, listaParaElModelo, feedDePodcast, leerFeed, recolectar, revisarNoticia, citas, leerJson, armarBorrador, prepararPublicacion, claveCorrecta } from "./diario.js";
+import { FUENTES, listaParaElModelo, feedDePodcast, leerFeed, recolectar, revisarNoticia, citas, leerJson, armarBorrador, prepararPublicacion, publicacionAutomatica, claveCorrecta } from "./diario.js";
 
 const kv = () => {
   const m = new Map();
@@ -137,6 +137,11 @@ assert.equal(await crearRegalo({ TOPE_REGALOS_DIARIO: "5", CONTADORES: kv() }), 
   assert.equal(rr.length, 8);
   const pipe = await recolectar(ahora, [{ medio: "Interferencia", url: "i", seccion: "chile" }], async () => [{ titulo: "Algo", enlace: "https://i.cl/1", resumen: "", fecha: null, medio: "Interferencia |" }]);
   assert.equal(pipe[0].medio, "Interferencia");
+  const filtro = await recolectar(ahora, [{ medio: "32 Minutos", url: "y", seccion: "chile", soloTitulos: /^32 minutos/i }], async () => [
+    { titulo: "El Panel Clandestino #4", enlace: "https://y/1", resumen: "", fecha: null },
+    { titulo: "32 MINUTOS 2026 / Con alguien", enlace: "https://y/2", resumen: "", fecha: null },
+  ]);
+  assert.deepEqual(filtro.map((c) => c.enlace), ["https://y/2"]);
   assert.match(listaParaElModelo(rr.slice(0, 1)), /^\[1\] A, independiente \(chile\)/);
   assert.ok(FUENTES.filter((f) => f.independiente).length >= 15);
   assert.ok(FUENTES.every((f) => f.podcast || /^https:\/\//.test(f.url)));
@@ -187,6 +192,11 @@ assert.equal(await crearRegalo({ TOPE_REGALOS_DIARIO: "5", CONTADORES: kv() }), 
   const pub = prepararPublicacion(b, [{ id: 2, opina: "Editado por Pau", enlace: "https://malo.cl" }, { id: 1 }]);
   assert.deepEqual(pub.noticias.map((n) => [n.id, n.opina, n.enlace]), [[2, "Editado por Pau", "https://m.cl/2"], [1, "Opino.", "https://m.cl/1"]]);
   assert.equal(prepararPublicacion(b, [{ id: 7 }]), null);
+  const auto = publicacionAutomatica({ ...b, estado: "listo" });
+  assert.equal(auto.noticias.length, b.noticias.length);
+  assert.equal(auto.automatico, true);
+  assert.equal(publicacionAutomatica({ ...b, estado: "fallo-modelo" }), null);
+  assert.equal(publicacionAutomatica({ ...b, estado: "sin-noticias", noticias: [] }), null);
   assert.equal(prepararPublicacion(b, []), null);
   assert.equal(claveCorrecta("clave-larga-123", "clave-larga-123"), true);
   assert.equal(claveCorrecta("clave-larga-12", "clave-larga-123"), false);
