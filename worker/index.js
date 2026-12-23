@@ -16,7 +16,7 @@
 //   → 200 { text }  |  4xx/5xx { error }
 
 import { atenderContadores, atenderVoto, atenderFuente, leerSugerencias } from "./contadores.js";
-import { armarBorrador, guardarBorrador, leerBorrador, leerPublicado, prepararPublicacion, publicacionAutomatica, claveCorrecta } from "./diario.js";
+import { armarBorrador, guardarBorrador, leerBorrador, leerPublicado, prepararPublicacion, publicacionAutomatica, claveCorrecta, EDICIONES, EDICION_INICIAL, unirEdicion, edicionPorCron, edicionPorHora, archivar, leerIndice, leerEdicion } from "./diario.js";
 import { atenderMuro, leerMuro, limpiarMuro } from "./muro.js";
 
 const MODELO_POR_DEFECTO = "@cf/deepseek-ai/deepseek-v4.1-flash-1017";
@@ -207,8 +207,9 @@ async function atenderEncuesta(env, datos, origen) {
 async function atenderDiarioAdmin(env, datos, origen) {
   if (!claveCorrecta(datos?.clave, env.DIARIO_CLAVE)) return responder({ error: "clave-incorrecta" }, 401, origen);
   const fecha = hoyEnChile();
+  const edicion = EDICIONES[datos.edicion] ? datos.edicion : edicionPorHora();
   if (datos.accion === "ver") {
-    return responder({ fecha, borrador: await leerBorrador(env, fecha), publicado: await leerPublicado(env), sugerencias: await leerSugerencias(env) }, 200, origen);
+    return responder({ fecha, edicion, borrador: await leerBorrador(env, fecha, edicion), publicado: await leerPublicado(env), sugerencias: await leerSugerencias(env) }, 200, origen);
   }
   if (datos.accion === "armar") {
     // Volver a armar gasta una llamada al modelo: a lo más 3 veces al día.
@@ -216,20 +217,23 @@ async function atenderDiarioAdmin(env, datos, origen) {
     const hechos = Number(await env.CONTADORES.get(clave)) || 0;
     if (hechos >= 3) return responder({ error: "sin-cupo" }, 429, origen);
     await env.CONTADORES.put(clave, String(hechos + 1), { expirationTtl: 60 * 60 * 48 });
-    const borrador = await armarBorrador(env, fecha);
+    const borrador = await armarBorrador(env, fecha, new Date(), {}, edicion, await enlacesYaPublicados(env, fecha, edicion), minimoDe(edicion));
     await guardarBorrador(env, borrador);
     const publicado = await publicarSolo(env, borrador);
-    return responder({ fecha, borrador, publicado }, 200, origen);
+    return responder({ fecha, edicion, borrador, publicado }, 200, origen);
   }
   if (datos.accion === "publicar") {
-    const publicacion = prepararPublicacion(await leerBorrador(env, datos.fecha || fecha), datos.elegidas);
+    const publicacion = prepararPublicacion(await leerBorrador(env, datos.fecha || fecha, edicion), datos.elegidas);
     if (!publicacion) return responder({ error: "pedido-invalido" }, 400, origen);
     publicacion.publicado = new Date().toISOString();
-    await env.CONTADORES.put("diario:publicado", JSON.stringify(publicacion));
-    return responder({ ok: true, publicado: publicacion }, 200, origen);
+    const base = EDICIONES[publicacion.edicion]?.crece;
+    const final = base ? unirEdicion(publicacion, await leerEdicion(env, `${publicacion.fecha}:${base}`).catch(() => null)) : publicacion;
+    await env.CONTADORES.put("diario:publicado", JSON.stringify(final));
+    await archivar(env, final);
+    return responder({ ok: true, publicado: final }, 200, origen);
   }
   if (datos.accion === "publicar-todo") {
-    const publicado = await publicarSolo(env, await leerBorrador(env, datos.fecha || fecha));
+    const publicado = await publicarSolo(env, await leerBorrador(env, datos.fecha || fecha, edicion));
     if (!publicado) return responder({ error: "pedido-invalido" }, 400, origen);
     return responder({ ok: true, publicado }, 200, origen);
   }
@@ -240,27 +244,46 @@ async function atenderDiarioAdmin(env, datos, origen) {
   return responder({ error: "pedido-invalido" }, 400, origen);
 }
 
-// Publica el borrador entero si salió bien; si no, queda el diario anterior.
+// Publica el borrador entero si salió bien; si no, queda el diario anterior. La edición
+// que crece (media mañana) se publica junto a la que contiene.
 async function publicarSolo(env, borrador) {
-  const pub = publicacionAutomatica(borrador);
+  let pub = publicacionAutomatica(borrador);
   if (!pub) return null;
+  const base = EDICIONES[pub.edicion]?.crece;
+  if (base) pub = unirEdicion(pub, await leerEdicion(env, `${pub.fecha}:${base}`).catch(() => null));
   await env.CONTADORES.put("diario:publicado", JSON.stringify(pub));
+  await archivar(env, pub);
   return pub;
 }
 
-// Cron de la mañana (wrangler.jsonc, "triggers"): arma el diario y lo publica solo.
-async function armarDiarioDeHoy(env) {
+// Las ediciones de más tarde no repiten las noticias que ya salieron hoy.
+async function enlacesYaPublicados(env, fecha, edicion) {
+  const enlaces = new Set();
+  for (const id of Object.keys(EDICIONES)) {
+    if (id === edicion) break;
+    const ed = await leerEdicion(env, `${fecha}:${id}`).catch(() => null);
+    for (const n of ed?.noticias || []) enlaces.add(n.enlace);
+  }
+  return enlaces;
+}
+
+// Lo nuevo de media mañana puede ser poco: basta 1 noticia, porque se suma a lo de antes.
+const minimoDe = (edicion) => (EDICIONES[edicion]?.crece ? 1 : undefined);
+
+// Crons (wrangler.jsonc, "triggers"): cada uno arma su edición y la publica sola.
+async function armarDiarioDeHoy(env, edicion) {
   const fecha = hoyEnChile();
-  if (await leerBorrador(env, fecha)) return;
-  const borrador = await armarBorrador(env, fecha);
+  if (await leerBorrador(env, fecha, edicion)) return;
+  const borrador = await armarBorrador(env, fecha, new Date(), {}, edicion, await enlacesYaPublicados(env, fecha, edicion), minimoDe(edicion));
   await guardarBorrador(env, borrador);
   await publicarSolo(env, borrador);
 }
 
 export default {
   async scheduled(evento, env, ctx) {
-    ctx.waitUntil(armarDiarioDeHoy(env));
-    ctx.waitUntil(limpiarMuro(env));
+    const edicion = edicionPorCron(evento?.cron);
+    ctx.waitUntil(armarDiarioDeHoy(env, edicion));
+    if (edicion === EDICION_INICIAL) ctx.waitUntil(limpiarMuro(env));
   },
 
   async fetch(request, env) {
@@ -273,7 +296,15 @@ export default {
     }
     if (!permitido) return responder({ error: "origen-no-permitido" }, 403);
     const ruta = new URL(request.url).pathname;
+    if (request.method === "GET" && ruta === "/diario/archivo") {
+      return responder({ ediciones: await leerIndice(env) }, 200, origen);
+    }
     if (request.method === "GET" && ruta === "/diario") {
+      const ed = new URL(request.url).searchParams.get("ed");
+      if (ed) {
+        const vieja = await leerEdicion(env, ed).catch(() => null);
+        return vieja ? responder(vieja, 200, origen) : responder({ error: "sin-diario" }, 404, origen);
+      }
       const publicado = await leerPublicado(env).catch(() => null);
       if (!publicado) return responder({ error: "sin-diario" }, 404, origen);
       return responder(publicado, 200, origen);

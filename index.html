@@ -999,6 +999,15 @@
     background: var(--surface); color: var(--text); border: 1px solid var(--accent-dim);
     padding: 1.5rem 1.3rem;
   }
+  .ediciones { margin-top: 0.5rem; }
+  .ediciones-btn { font: inherit; font-family: 'DM Mono', monospace; font-size: 0.78rem; background: none; color: var(--accent); border: 1px solid var(--accent-dim); border-radius: 999px; padding: 0.45rem 0.9rem; min-height: 2.75rem; cursor: pointer; margin: 0.15rem; }
+  .ediciones-btn:hover, .ediciones-btn:focus-visible, .ediciones-btn[aria-expanded=true] { background: var(--accent); color: var(--bg); }
+  .ediciones-lista { list-style: none; padding: 0; margin: 0.5rem auto 0; max-width: 32rem; max-height: 16rem; overflow-y: auto; text-align: left; border: 1px solid var(--accent-dim); border-radius: 8px; }
+  .ediciones-lista li + li { border-top: 1px solid var(--accent-dim); }
+  .ediciones-lista button { font: inherit; width: 100%; text-align: left; background: none; border: 0; color: var(--text); padding: 0.6rem 0.8rem; min-height: 2.75rem; cursor: pointer; }
+  .ediciones-lista button:hover, .ediciones-lista button:focus-visible { background: rgba(201,169,110,0.15); }
+  .ediciones-lista .ed-cuando { display: block; font-family: 'DM Mono', monospace; font-size: 0.72rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.08em; }
+  .noticia-nueva { display: inline-block; margin-left: 0.4rem; font-size: 0.7rem; padding: 0.05rem 0.4rem; border-radius: 4px; background: var(--accent); color: var(--bg, #111); font-family: 'DM Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; }
   .diario-intro { font-size: 1.05rem; color: var(--text); margin: 0.2rem 0 0.4rem; font-style: italic; }
   .bienvenida::backdrop { background: rgba(0, 0, 0, 0.45); }
   .bienvenida h2 { font-weight: 300; font-size: 1.8rem; color: var(--accent); margin-bottom: 0.8rem; }
@@ -1105,6 +1114,11 @@
       <h2 class="diario-titulo" id="diarioTitulo">El Diario de Kairos</h2>
       <p class="diario-fecha" id="diarioFecha"></p>
       <p class="diario-intro">Tú que encontraste este rincón: esto es lo que te guardé hoy, con lo que pienso de cada cosa.</p>
+      <div class="ediciones">
+        <button type="button" class="ediciones-btn" id="edicionesBtn" aria-expanded="false" aria-controls="edicionesLista" hidden>Ediciones anteriores</button>
+        <button type="button" class="ediciones-btn" id="edicionHoyBtn" hidden>← Volver a la última</button>
+        <ul class="ediciones-lista" id="edicionesLista" hidden></ul>
+      </div>
     </header>
     <div class="hoja-lead">
       <div class="hoja-lead-texto" id="diarioLead">
@@ -1891,7 +1905,7 @@ document.getElementById('contadorOtro').addEventListener('focus', () => {
 });
 
 // ---------- El diario de Kairos ----------
-// Lo arma el Worker cada mañana y lo publica Pau. Si no hay diario, la sección no aparece.
+// Lo arma y publica el Worker tres veces al día (madrugada, media mañana y noche).
 let diarioDeHoy = null;
 let noticiaElegida = null;
 const NOMBRES_SECCION = { chile: 'Chile', mundo: 'Mundo', economia: 'Economía', ciencia: 'Ciencia', cultura: 'Cultura', curiosidades: 'Curiosidades' };
@@ -1916,7 +1930,10 @@ function pintarDiario(diario) {
   lead.textContent = '';
   diario.noticias.forEach((n, i) => {
     const art = crear('article', 'noticia');
-    art.appendChild(crear('div', 'noticia-seccion', NOMBRES_SECCION[n.seccion] || n.seccion));
+    const seccion = crear('div', 'noticia-seccion', NOMBRES_SECCION[n.seccion] || n.seccion);
+    // En la edición de media mañana, lo que se sumó desde la madrugada.
+    if (n.nueva) seccion.appendChild(crear('span', 'noticia-nueva', 'Nuevo'));
+    art.appendChild(seccion);
     art.appendChild(crear('h3', null, n.titular));
     const que = crear('p');
     que.appendChild(crear('span', 'rotulo', 'Qué pasó'));
@@ -1941,7 +1958,7 @@ function pintarDiario(diario) {
     // La primera va de titular, junto a la foto del Mapocho.
     (i === 0 ? lead : lista).appendChild(art);
   });
-  document.getElementById('diarioFecha').textContent = fechaLarga(diario.fecha);
+  document.getElementById('diarioFecha').textContent = fechaLarga(diario.fecha) + (diario.nombreEdicion ? ' · ' + diario.nombreEdicion : '');
   document.getElementById('diario').hidden = false;
   const vacio = document.getElementById('diarioVacio');
   if (vacio) vacio.remove();
@@ -1955,8 +1972,62 @@ async function cargarDiario() {
     if (!Array.isArray(d.noticias) || d.noticias.length === 0) return;
     diarioDeHoy = d;
     pintarDiario(d);
+    cargarEdiciones();
   } catch (e) { /* sin diario: queda solo la conversación */ }
 }
+
+// ---------- Ediciones anteriores ----------
+// El Worker guarda cada edición 90 días (madrugada, media mañana y noche).
+async function cargarEdiciones() {
+  try {
+    const r = await fetch(PROXY_URL + 'diario/archivo');
+    if (!r.ok) return;
+    const { ediciones } = await r.json();
+    const actual = diarioDeHoy && `${diarioDeHoy.fecha}:${diarioDeHoy.edicion}`;
+    const otras = (ediciones || []).filter((e) => e.clave !== actual);
+    if (otras.length === 0) return;
+    const lista = document.getElementById('edicionesLista');
+    lista.textContent = '';
+    for (const e of otras) {
+      const li = crear('li');
+      const b = crear('button');
+      b.type = 'button';
+      b.appendChild(crear('span', 'ed-cuando', fechaLarga(e.fecha) + (e.nombre ? ' · ' + e.nombre : '')));
+      b.appendChild(document.createTextNode(e.titular || 'Sin titular'));
+      b.addEventListener('click', () => verEdicion(e.clave));
+      li.appendChild(b);
+      lista.appendChild(li);
+    }
+    document.getElementById('edicionesBtn').hidden = false;
+  } catch (e) { /* sin archivo: queda solo la de hoy */ }
+}
+
+function mostrarListaEdiciones(abrir) {
+  document.getElementById('edicionesLista').hidden = !abrir;
+  document.getElementById('edicionesBtn').setAttribute('aria-expanded', String(abrir));
+}
+
+async function verEdicion(clave) {
+  try {
+    const r = await fetch(PROXY_URL + 'diario?ed=' + encodeURIComponent(clave));
+    if (!r.ok) throw new Error();
+    const d = await r.json();
+    pintarDiario(d);
+    mostrarListaEdiciones(false);
+    document.getElementById('edicionHoyBtn').hidden = false;
+    document.getElementById('diarioTitulo').scrollIntoView({ block: 'start' });
+    document.getElementById('edicionHoyBtn').focus();
+  } catch (e) { /* si falla, se queda la que estaba */ }
+}
+
+document.getElementById('edicionesBtn').addEventListener('click', () => {
+  mostrarListaEdiciones(document.getElementById('edicionesLista').hidden);
+});
+document.getElementById('edicionHoyBtn').addEventListener('click', () => {
+  if (diarioDeHoy) pintarDiario(diarioDeHoy);
+  document.getElementById('edicionHoyBtn').hidden = true;
+  document.getElementById('edicionesBtn').focus();
+});
 
 function elegirNoticia(n) {
   noticiaElegida = n;

@@ -69,6 +69,51 @@ export const FUENTES = [
   { medio: "Diario Financiero", url: GN("df.cl"), seccion: "economia" },
 ];
 
+// Ediciones del día (Pau, 23-12-2026: Turno y otros publican pasadas las 7:30). Las horas
+// van en UTC en wrangler.jsonc ("triggers"); en verano Chile es UTC-3 (8:15 y 20:00) y en
+// invierno UTC-4 (7:15 y 19:00). Para sumar una edición: agregarla aquí y su cron allá.
+export const EDICIONES = {
+  madrugada: { nombre: "Edición de la madrugada", cron: "30 9 * * *", nota: "" },
+  // La de media mañana es la misma de la madrugada, que crece: suma lo nuevo arriba
+  // (Turno y otros publican pasadas las 7:30) y deja abajo lo que ya estaba.
+  mediamanana: {
+    nombre: "Edición de media mañana",
+    cron: "0 13 * * *",
+    crece: "madrugada",
+    nota: "Es la actualización de media mañana: lo que ya salió temprano no está en la lista, así que elige solo lo nuevo de la mañana.",
+  },
+  noche: {
+    nombre: "Edición de la noche",
+    cron: "0 23 * * *",
+    nota: "Es la edición de la noche, el cierre del día: lo que ya salió hoy no está en la lista. Prefiere lo que pasó en la tarde, y tus comentarios van más cansados y filosóficos, como quien mira el río al final de la jornada.",
+  },
+};
+export const EDICION_INICIAL = "madrugada";
+
+export function edicionPorCron(cron) {
+  return Object.keys(EDICIONES).find((id) => EDICIONES[id].cron === cron) || EDICION_INICIAL;
+}
+
+// Para la página de revisión: qué edición toca según la hora de Chile.
+export function edicionPorHora(ahora = new Date()) {
+  const hora = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "America/Santiago", hour: "2-digit", hourCycle: "h23" }).format(ahora));
+  if (hora >= 19) return "noche";
+  if (hora >= 10) return "mediamanana";
+  return "madrugada";
+}
+
+// Une la edición que crece: lo nuevo arriba (marcado), lo de antes abajo.
+export function unirEdicion(nueva, anterior, maximo = 12) {
+  const vistos = new Set();
+  const lista = [];
+  for (const n of [...(nueva?.noticias || []).map((x) => ({ ...x, nueva: true })), ...(anterior?.noticias || []).map((x) => ({ ...x, nueva: false }))]) {
+    if (vistos.has(n.enlace)) continue;
+    vistos.add(n.enlace);
+    lista.push(n);
+  }
+  return { ...nueva, noticias: lista.slice(0, maximo) };
+}
+
 export const SECCIONES = ["chile", "mundo", "economia", "ciencia", "cultura", "curiosidades"];
 const POR_FUENTE = 4;
 const MAXIMO_CANDIDATAS = 90; // para que el pedido al modelo no se haga gigante
@@ -297,14 +342,14 @@ export function revisarNoticia(n, porId) {
   };
 }
 
-async function pedirDiario(env, candidatas) {
+async function pedirDiario(env, candidatas, nota = "") {
   let t;
   const plazo = new Promise((r) => (t = setTimeout(() => r(null), PLAZO_MODELO_MS)));
   try {
     const pedido = env.AI.run(env.MODELO || "@cf/deepseek-ai/deepseek-v4.1-flash-1017", {
       messages: [
         { role: "system", content: SISTEMA_DIARIO },
-        { role: "user", content: `Noticias de hoy:\n${listaParaElModelo(candidatas)}` },
+        { role: "user", content: `${nota ? nota + "\n\n" : ""}Noticias de hoy:\n${listaParaElModelo(candidatas)}` },
       ],
       temperature: 0.6,
       reasoning_effort: "none",
@@ -321,11 +366,13 @@ async function pedirDiario(env, candidatas) {
   }
 }
 
-export async function armarBorrador(env, fecha, ahora = new Date(), deps = {}) {
-  const candidatas = await (deps.recolectar || ((a) => recolectar(a, FUENTES, (f) => bajarFeed(f, env))))(ahora);
-  if (candidatas.length < MINIMO) return { fecha, estado: "sin-noticias", noticias: [], candidatas: candidatas.length };
+export async function armarBorrador(env, fecha, ahora = new Date(), deps = {}, edicion = EDICION_INICIAL, evitar = new Set(), minimo = MINIMO) {
+  const todas = await (deps.recolectar || ((a) => recolectar(a, FUENTES, (f) => bajarFeed(f, env))))(ahora);
+  // La edición de la noche no repite lo que ya salió en la de la mañana.
+  const candidatas = todas.filter((c) => !evitar.has(c.enlace));
+  if (candidatas.length < minimo) return { fecha, edicion, estado: "sin-noticias", noticias: [], candidatas: candidatas.length };
   const porId = new Map(candidatas.map((c) => [c.id, c]));
-  const datos = leerJson(await (deps.pedir || pedirDiario)(env, candidatas));
+  const datos = leerJson(await (deps.pedir || pedirDiario)(env, candidatas, EDICIONES[edicion]?.nota || ""));
   const vistas = new Set();
   const noticias = [];
   for (const n of Array.isArray(datos?.noticias) ? datos.noticias : []) {
@@ -338,7 +385,8 @@ export async function armarBorrador(env, fecha, ahora = new Date(), deps = {}) {
   }
   return {
     fecha,
-    estado: noticias.length >= MINIMO ? "listo" : "fallo-modelo",
+    edicion,
+    estado: noticias.length >= minimo ? "listo" : "fallo-modelo",
     noticias,
     candidatas: candidatas.length,
     creado: ahora.toISOString(),
@@ -347,16 +395,19 @@ export async function armarBorrador(env, fecha, ahora = new Date(), deps = {}) {
 
 // ---------- Guardar y publicar ----------
 
-const CLAVE_BORRADOR = (fecha) => `diario:borrador:${fecha}`;
+const CLAVE_BORRADOR = (fecha, edicion = EDICION_INICIAL) => `diario:borrador:${fecha}:${edicion}`;
+const CLAVE_ARCHIVO = (fecha, edicion) => `diario:archivo:${fecha}:${edicion}`;
+const CLAVE_INDICE = "diario:archivo:indice";
+const DIAS_ARCHIVO = 90;
 const CLAVE_PUBLICADO = "diario:publicado";
 
-export async function leerBorrador(env, fecha) {
-  const t = await env.CONTADORES.get(CLAVE_BORRADOR(fecha));
+export async function leerBorrador(env, fecha, edicion = EDICION_INICIAL) {
+  const t = await env.CONTADORES.get(CLAVE_BORRADOR(fecha, edicion));
   return t ? JSON.parse(t) : null;
 }
 
 export async function guardarBorrador(env, borrador) {
-  await env.CONTADORES.put(CLAVE_BORRADOR(borrador.fecha), JSON.stringify(borrador), { expirationTtl: 60 * 60 * 24 * 7 });
+  await env.CONTADORES.put(CLAVE_BORRADOR(borrador.fecha, borrador.edicion || EDICION_INICIAL), JSON.stringify(borrador), { expirationTtl: 60 * 60 * 24 * 7 });
 }
 
 export async function leerPublicado(env) {
@@ -381,7 +432,8 @@ export function prepararPublicacion(borrador, elegidas) {
     if (titular.length > 140 || quePaso.length > 500 || opina.length > 900) return null;
     final.push({ ...base, titular, quePaso, opina });
   }
-  return { fecha: borrador.fecha, noticias: final };
+  const edicion = borrador.edicion || EDICION_INICIAL;
+  return { fecha: borrador.fecha, edicion, nombreEdicion: EDICIONES[edicion]?.nombre || "", noticias: final };
 }
 
 // Pau (23-12-2026): "nada de revisión, que suba nomás". Un borrador "listo" (al menos
@@ -391,6 +443,41 @@ export function publicacionAutomatica(borrador, ahora = new Date()) {
   if (borrador?.estado !== "listo") return null;
   const pub = prepararPublicacion(borrador, borrador.noticias.map((n) => ({ id: n.id })));
   return pub ? { ...pub, publicado: ahora.toISOString(), automatico: true } : null;
+}
+
+// ---------- Ediciones anteriores ----------
+// Cada edición publicada queda guardada 90 días, con un índice corto para el botón
+// "Ediciones anteriores" de la portada.
+export async function archivar(env, pub) {
+  if (!pub?.fecha) return;
+  const edicion = pub.edicion || EDICION_INICIAL;
+  const ttl = { expirationTtl: 60 * 60 * 24 * DIAS_ARCHIVO };
+  await env.CONTADORES.put(CLAVE_ARCHIVO(pub.fecha, edicion), JSON.stringify(pub), ttl);
+  const indice = await leerIndice(env);
+  const clave = `${pub.fecha}:${edicion}`;
+  const nuevo = [{ clave, fecha: pub.fecha, edicion, nombre: EDICIONES[edicion]?.nombre || "", titular: pub.noticias?.[0]?.titular || "" }]
+    // La edición que crece reemplaza en la lista a la que contiene.
+    .concat(indice.filter((x) => x.clave !== clave && x.clave !== `${pub.fecha}:${EDICIONES[edicion]?.crece}`))
+    .sort((a, b) => b.clave.localeCompare(a.clave))
+    .slice(0, DIAS_ARCHIVO * Object.keys(EDICIONES).length);
+  await env.CONTADORES.put(CLAVE_INDICE, JSON.stringify(nuevo));
+}
+
+export async function leerIndice(env) {
+  try {
+    const t = await env.CONTADORES.get(CLAVE_INDICE);
+    const lista = t ? JSON.parse(t) : [];
+    return Array.isArray(lista) ? lista : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function leerEdicion(env, clave) {
+  if (!/^\d{4}-\d{2}-\d{2}:[a-z]+$/.test(clave || "")) return null;
+  const [fecha, edicion] = clave.split(":");
+  const t = await env.CONTADORES.get(CLAVE_ARCHIVO(fecha, edicion));
+  return t ? JSON.parse(t) : null;
 }
 
 // Comparación de la clave sin atajos de tiempo.
