@@ -31,6 +31,30 @@ export const META_CAFECITOS = 25000;
 const PREFIJO = { tarrito: "kairos-tarrito:", "sin-publicidad": "kairos-sinpub:" };
 
 export const claveMes = (mes) => `donaciones:${mes}`;
+
+// Cada peso que entra libera conversaciones para todos, ese mismo día (Pau, 23-12-2026:
+// "si alguien dona se liberan más"). $1.000 = 120 llamadas al modelo (unas 8 a 17
+// conversaciones), que cuestan ~USD 0,15. Borrador para Pau.
+export const LLAMADAS_POR_1000 = 120;
+export const claveExtra = (dia) => `extra:${dia}`;
+export const llamadasLiberadas = (monto) => Math.round((monto * LLAMADAS_POR_1000) / 1000);
+
+export async function leerExtra(env, dia) {
+  try {
+    return Number(await env.CONTADORES.get(claveExtra(dia))) || 0;
+  } catch {
+    return 0;
+  }
+}
+
+async function sumarExtra(env, dia, llamadas) {
+  try {
+    const actual = await leerExtra(env, dia);
+    await env.CONTADORES.put(claveExtra(dia), String(actual + llamadas), { expirationTtl: 60 * 60 * 72 });
+  } catch {
+    // Sin KV no se suma el regalo; el pago igual quedó contado en el mes.
+  }
+}
 const mesDe = (dia) => dia.slice(0, 7);
 
 function referenciaNueva(tipo) {
@@ -148,6 +172,7 @@ export async function contarPago(env, pago, referencia, dia, f = fetch) {
     const clave = claveMes(mesDe(dia));
     const total = (Number(await env.CONTADORES.get(clave)) || 0) + p.transaction_amount;
     await env.CONTADORES.put(clave, String(total));
+    await sumarExtra(env, dia, llamadasLiberadas(p.transaction_amount));
   }
   return { estado: 200, cuerpo: { ok: true, tipo, monto: p.transaction_amount } };
 }

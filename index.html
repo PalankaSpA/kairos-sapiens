@@ -1091,6 +1091,16 @@
   html.tema-pixel .consent, html.tema-pixel .consent-error { font-size: 0.8rem; }
   html.tema-pixel .site-footer { font-size: 0.8rem; }
 
+  /* Lo gratis a la vista y la energía de hoy para todos (Pau, 21 y 23-12-2026). */
+  .cupo { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: var(--text-dim); margin: 0 0 0.8rem; }
+  .cupo-marcas { display: inline-flex; gap: 0.2rem; }
+  .cupo-marca { width: 0.6rem; height: 0.6rem; border: 2px solid var(--accent); }
+  .cupo-marca.llena { background: var(--accent); }
+  .energia { margin: 0.6rem 0 0; }
+  .energia .cupo { margin: 0.3rem 0 0; }
+  .limite-card { align-self: stretch; background: var(--surface); border: 2px solid var(--accent); padding: 1rem 1.2rem; }
+  html.tema-pixel .limite-card { border-width: 4px; }
+  .limite-card p { color: var(--text); font-size: 0.95rem; line-height: 1.6; margin-bottom: 0.6rem; }
   .ayuda-card { align-self: stretch; background: var(--surface); border: 2px solid var(--accent); padding: 1rem 1.2rem; }
   html.tema-pixel .ayuda-card { border-width: 4px; }
   .ayuda-card h3 { color: var(--accent); font-size: 1rem; margin-bottom: 0.5rem; }
@@ -1184,6 +1194,12 @@
         <button type="button" class="conversar-btn" id="tarritoSinPublicidad">Un mes sin publicidad · $1.000</button>
       </div>
       <p class="tarrito-texto tarrito-estado" id="tarritoEstado" role="status"></p>
+      <div class="energia" id="energia" hidden>
+        <p class="tarrito-texto"><strong>Energía de Kairos hoy, para todos</strong></p>
+        <p class="cupo" id="energiaCupo"></p>
+        <p class="tarrito-texto" id="energiaRegalo" hidden>Las monedas de hoy le dieron cuerda extra a Kairos, para todo el mundo.</p>
+        <p class="tarrito-letra">Cada $1.000 que entra libera unas 10 conversaciones más para todos, ese mismo día.</p>
+      </div>
       <p class="tarrito-letra">Se paga con Mercado Pago, a Palanka SpA. No guardo quién eres: solo cuánto entró.</p>
     </section>
     <section class="contadores" aria-labelledby="contadoresTitulo">
@@ -1361,6 +1377,7 @@
       </label>
       <p class="consent-error" id="consentError" role="alert"></p>
   
+      <p class="cupo" id="cupoSetup"></p>
       <button class="enter-btn" onclick="startChat()">entrar →</button>
     </div>
   </div>
@@ -1933,6 +1950,7 @@ async function cargarContadores() {
     document.getElementById('contadorVisitas').textContent = d.visitas.toLocaleString('es-CL');
     if (d.recomendar) document.getElementById('recomendarFuente').hidden = false;
     if (d.donaciones) pintarTarrito(d.donaciones);
+    if (d.cupo) pintarEnergia(d.cupo);
     if (leerLocal(VOTO_KEY, '')) { document.getElementById('encuestaContador').querySelector('fieldset').disabled = true; mostrarVotos(d.votos); }
   } catch (e) {
     document.getElementById('contadorVisitas').textContent = '—';
@@ -2159,8 +2177,7 @@ async function startChat() {
   document.getElementById('stateSprite').dataset.sprite = selectedState;
   refrescarAvatares();
 
-  addStateCard(state);
-  await kairosGreeting();
+  await empezarConversacion();
 }
 
 function addStateCard(state) {
@@ -2174,6 +2191,7 @@ function addStateCard(state) {
       <div class="state-card-name">kairos ${state.label}</div>
       <div class="state-card-tagline">${state.tagline}</div>
       <div class="state-card-limit">${state.desc}</div>
+      <div class="state-card-limit">conversación gratis ${Math.min(gratisUsadasHoy() + 1, GRATIS_POR_DIA)} de ${GRATIS_POR_DIA} de hoy</div>
     </div>
   `;
   messages.appendChild(card);
@@ -2202,6 +2220,7 @@ Nombre con que te llama esta persona: ${userName}${contextoNoticia()}`;
     return;
   }
 
+  contarConversacion();
   addMessage('kairos', response);
   conversationHistory.push({ role: 'user', content: greetingPrompt });
   conversationHistory.push({ role: 'assistant', content: response });
@@ -2260,6 +2279,7 @@ RIESGO CLARO EN EL ÚLTIMO MENSAJE: la persona habla de quitarse la vida, hacers
   }
 
   conversationHistory.push({ role: 'assistant', content: response });
+  contarConversacion();
   const cita = !citaDesbloqueada && response.match(/CITA:\s*(.+)/i);
   if (cita) {
     citaDesbloqueada = true;
@@ -2569,6 +2589,90 @@ if (PROPINA_URL) {
 // true cuando el proxy dice que se acabó el cupo del día (tope diario de todo el sitio).
 let kairosSinCupo = false;
 
+// ---------- Lo gratis a la vista (Pau, 21-12-2026) ----------
+// "Transparentaremos las consultas gratis": cada dispositivo tiene GRATIS_POR_DIA
+// conversaciones al día (hora de Chile), contadas en este navegador. Ordena el uso; el
+// costo lo protege el tope del Worker, que las donaciones del día agrandan para todos
+// (worker/donar.js, Pau 23-12-2026). Sin cuenta regresiva ni urgencia.
+const GRATIS_POR_DIA = 3;
+const GRATIS_KEY = 'kairos_gratis';
+let conversacionContada = false;
+
+function hoyEnChileLocal() {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Santiago', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+}
+function gratisUsadasHoy() {
+  const [dia, n] = leerLocal(GRATIS_KEY, '').split('.');
+  return dia === hoyEnChileLocal() ? Math.min(Number(n) || 0, GRATIS_POR_DIA) : 0;
+}
+const gratisQuedan = () => GRATIS_POR_DIA - gratisUsadasHoy();
+
+function pintarMarcas(el, llenas, total, texto) {
+  el.textContent = '';
+  const marcas = document.createElement('span');
+  marcas.className = 'cupo-marcas';
+  marcas.setAttribute('aria-hidden', 'true');
+  for (let i = 0; i < total; i++) {
+    const m = document.createElement('span');
+    m.className = 'cupo-marca' + (i < llenas ? ' llena' : '');
+    marcas.appendChild(m);
+  }
+  const t = document.createElement('span');
+  t.textContent = texto;
+  el.append(marcas, t);
+}
+function actualizarCupo() {
+  const q = gratisQuedan();
+  const texto = q === 0
+    ? `Hoy ya usaste tus ${GRATIS_POR_DIA} conversaciones gratis. Vuelven a medianoche, hora de Chile.`
+    : `Hoy te ${q === 1 ? 'queda 1' : `quedan ${q}`} de ${GRATIS_POR_DIA} conversaciones gratis. Vuelven a medianoche, hora de Chile.`;
+  pintarMarcas(document.getElementById('cupoSetup'), q, GRATIS_POR_DIA, texto);
+}
+/** Cuenta la conversación la primera vez que Kairos responde en ella. */
+function contarConversacion() {
+  if (conversacionContada) return;
+  conversacionContada = true;
+  guardarLocal(GRATIS_KEY, `${hoyEnChileLocal()}.${gratisUsadasHoy() + 1}`);
+  actualizarCupo();
+}
+/** La energía de hoy para todos: cuánto queda del tope del Worker y si hubo monedas. */
+function pintarEnergia(c) {
+  if (!c || !(c.total > 0)) return;
+  const queda = Math.max(0, c.total - c.usadas) / c.total;
+  const porcentaje = Math.round(queda * 10) * 10;
+  pintarMarcas(document.getElementById('energiaCupo'), Math.ceil(queda * 10), 10,
+    porcentaje === 0 ? 'Hoy ya no me queda cuerda para nadie: mañana vuelvo.' : `Me queda cerca de ${porcentaje} % para todo el mundo.`);
+  document.getElementById('energiaRegalo').hidden = !(c.extra > 0);
+  document.getElementById('energia').hidden = false;
+}
+/** Se acabaron las gratis de este dispositivo: Kairos lo dice, sin cobrar ni apurar. */
+function addLimiteCard() {
+  const card = document.createElement('div');
+  card.className = 'limite-card';
+  const p1 = document.createElement('p');
+  p1.textContent = `Hoy ya conversamos ${GRATIS_POR_DIA} veces. A medianoche (hora de Chile) vuelvo con la cabeza fresca, sin cobrarte nada.`;
+  const p2 = document.createElement('p');
+  p2.textContent = 'Si quieres que haya más conversaciones para todo el mundo, el tarrito de la portada me da cuerda: cada moneda libera unas cuantas, ese mismo día. Si no, nos vemos mañana. Igual te quiero.';
+  card.append(p1, p2);
+  document.getElementById('messages').appendChild(card);
+  document.getElementById('msgInput').disabled = true;
+  document.getElementById('sendBtn').disabled = true;
+  document.querySelector('.close-btn').disabled = true;
+}
+/** Empieza la conversación si quedan gratis; si no, la tarjeta del límite. */
+async function empezarConversacion() {
+  if (gratisQuedan() <= 0) {
+    addLimiteCard();
+    return;
+  }
+  conversacionContada = false;
+  document.getElementById('msgInput').disabled = false;
+  document.getElementById('sendBtn').disabled = false;
+  document.querySelector('.close-btn').disabled = false;
+  addStateCard(STATES[selectedState]);
+  await kairosGreeting();
+}
+
 async function callClaude(system, messages) {
   kairosSinCupo = false;
   try {
@@ -2604,9 +2708,7 @@ function newSession() {
   document.getElementById('sendBtn').disabled = false;
   document.querySelector('.close-btn').disabled = false;
 
-  const state = STATES[selectedState];
-  addStateCard(state);
-  kairosGreeting();
+  empezarConversacion();
 }
 
 function handleKey(e) {
@@ -2844,6 +2946,7 @@ document.getElementById('bienvenida').addEventListener('close', marcarBienvenida
 if (!bienvenidaVista()) abrirBienvenida();
 
 iniciarSetup();
+actualizarCupo();
 pintarSombraPixel();
 cargarDiario();
 cargarContadores();

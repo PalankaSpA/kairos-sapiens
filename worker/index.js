@@ -17,7 +17,7 @@
 
 import { atenderContadores, atenderVoto, atenderFuente, leerSugerencias } from "./contadores.js";
 import { armarBorrador, guardarBorrador, leerBorrador, leerPublicado, prepararPublicacion, publicacionAutomatica, claveCorrecta, EDICIONES, EDICION_INICIAL, unirEdicion, edicionPorCron, edicionPorHora, archivar, leerIndice, leerEdicion } from "./diario.js";
-import { crearPago, contarPago, estadoDonaciones } from "./donar.js";
+import { crearPago, contarPago, estadoDonaciones, leerExtra } from "./donar.js";
 import { atenderMuro, leerMuro, limpiarMuro } from "./muro.js";
 
 const MODELO_POR_DEFECTO = "@cf/deepseek-ai/deepseek-v4.1-flash-1017";
@@ -87,16 +87,34 @@ export function validarPedido(datos) {
  */
 export async function reservarLlamada(env, ahora = new Date()) {
   const tope = Number(env.TOPE_DIARIO) || 0;
-  if (tope <= 0) return false;
-  if (!env.CONTADORES) return true;
-  const clave = `llamadas:${hoyEnChile(ahora)}`;
+  if (!env.CONTADORES) return tope > 0;
+  const dia = hoyEnChile(ahora);
+  const clave = `llamadas:${dia}`;
   try {
     const usadas = Number(await env.CONTADORES.get(clave)) || 0;
-    if (usadas >= tope) return false;
+    // Lo que liberaron las donaciones de hoy se suma al tope (Pau, 23-12-2026).
+    const extra = await leerExtra(env, dia);
+    if (usadas >= tope + extra) return false;
     await env.CONTADORES.put(clave, String(usadas + 1), { expirationTtl: 60 * 60 * 48 });
     return true;
   } catch {
     return true;
+  }
+}
+
+/**
+ * El cupo común de hoy (Pau, 23-12-2026: "si alguien dona se liberan más"): cuántas
+ * llamadas van, el total del día (tope + lo liberado) y lo liberado por donaciones.
+ * Lo lee la portada desde /contadores.
+ */
+export async function estadoCupo(env, dia) {
+  const tope = Number(env.TOPE_DIARIO) || 0;
+  try {
+    const usadas = Number(await env.CONTADORES.get(`llamadas:${dia}`)) || 0;
+    const extra = await leerExtra(env, dia);
+    return { usadas: Math.min(usadas, tope + extra), total: tope + extra, extra };
+  } catch {
+    return null;
   }
 }
 
@@ -346,6 +364,7 @@ export default {
     if (ruta === "/contadores") {
       const c = await atenderContadores(env, datos);
       c.donaciones = await estadoDonaciones(env, hoyEnChile()).catch(() => null);
+      c.cupo = await estadoCupo(env, hoyEnChile());
       return responder(c, 200, origen);
     }
     if (ruta === "/donar") {

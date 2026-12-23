@@ -316,6 +316,16 @@ console.log("ok: todas las pruebas del Worker pasan");
   assert.equal((await contarPago(envD, "124", undefined, "2026-12-23", pago({ external_reference: "churito:abc" }))).estado, 404);
   assert.ok(![...kv.values()].some((v) => String(v).includes("no@se.lee")));
   assert.equal((await contarPago(envD, "abc", undefined, "2026-12-23", pago())).estado, 400);
+  // Lo donado libera llamadas para todos ese día, una sola vez por pago (Pau, 23-12-2026)
+  const { llamadasLiberadas, claveExtra } = await import("./donar.js");
+  assert.equal(kv.get(claveExtra("2026-12-23")), String(llamadasLiberadas(3000)));
+  const { reservarLlamada: reservar, estadoCupo } = await import("./index.js");
+  const envC = { ...envD, TOPE_DIARIO: "1" };
+  const dia23 = new Date("2026-12-23T15:00:00Z");
+  for (let i = 0; i < 1 + llamadasLiberadas(3000); i++) assert.equal(await reservar(envC, dia23), true);
+  assert.equal(await reservar(envC, dia23), false);
+  assert.deepEqual(await estadoCupo(envC, "2026-12-23"), { usadas: 1 + llamadasLiberadas(3000), total: 1 + llamadasLiberadas(3000), extra: llamadasLiberadas(3000) });
+  assert.deepEqual(await estadoCupo(envC, "2026-12-24"), { usadas: 0, total: 1, extra: 0 });
   console.log("ok: tarrito");
 }
 
