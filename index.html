@@ -141,7 +141,7 @@
   .hoja-lead { display: grid; gap: 0.8rem; grid-template-columns: minmax(0, 1fr); }
   .hoja-lead .noticia, html.tema-pixel .hoja-lead .noticia { background: none; border: none; padding: 0; }
   .hoja-lead .noticia h3 { font-size: clamp(1.5rem, 5.5vw, 2.1rem); line-height: 1.15; }
-  .hoja-foto { margin: 0; order: -1; }
+  .hoja-foto { margin: 0; order: -1; position: relative; }
   /* La opinión del titular va bajo la foto, a todo el ancho (Pau, 23-12-2026). */
   .hoja-lead-opina { grid-column: 1 / -1; min-width: 0; }
   .hoja-lead-opina:empty { display: none; }
@@ -150,6 +150,14 @@
   html.tema-pixel .hoja-foto img { image-rendering: pixelated; border: 3px solid var(--border); }
   .hoja-foto .foto-pixel, html.tema-pixel .hoja-foto .foto-clasica { display: none; }
   html.tema-pixel .hoja-foto .foto-pixel { display: block; }
+  /* Animación de dos cuadros (Pau, 23-12-2026): el brillo del Mapocho y los gatos que
+     pestañean. Cuadros fijos, sin fundidos, y nada si la persona pidió menos movimiento. */
+  html.tema-pixel .hoja-foto .foto-rio-2 { position: absolute; top: 0; left: 0; animation: rio-cuadros 1.8s steps(1, end) infinite; }
+  @keyframes rio-cuadros { 0% { opacity: 0; } 50% { opacity: 1; } }
+  .bola-cuadros { position: relative; display: block; }
+  .bola-cuadros .bola-2 { position: absolute; top: 0; left: 0; margin: 0.2rem 0 0; opacity: 0; animation: bola-cuadros 5s steps(1, end) infinite; z-index: 1; }
+  @keyframes bola-cuadros { 0% { opacity: 0; } 78% { opacity: 1; } 90% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .hoja-foto .foto-rio-2, .bola-cuadros .bola-2 { animation: none; opacity: 0; } }
   .hoja-foto figcaption { font-size: 0.75rem; color: var(--text-dim); margin-top: 0.3rem; font-style: italic; }
   .hoja .contadores { margin: 0; max-width: none; border-top: 1px solid var(--border); padding-top: 0.6rem; }
   .hoja-resto { min-width: 0; }
@@ -232,13 +240,16 @@
   html.tema-pixel .sombra-clasica { display: none; }
   .sombra-aura { position: absolute; inset: 8% 4% -2%; border-radius: 50%; background: radial-gradient(closest-side, rgba(150, 140, 180, 0.32), rgba(150, 140, 180, 0)); animation: aura 5s ease-in-out infinite; }
   .sombra-cuerpo, .sombra-ojos { transform-box: fill-box; }
+  /* Respira en dos cuadros (Pau, 23-12-2026) */
+  .kairos-sombra { transform-origin: 50% 100%; animation: respirar 3.6s steps(1, end) infinite; }
+  @keyframes respirar { 0% { transform: none; } 50% { transform: scale(1.03, 1.06); } }
   .kairos-sombra svg { animation: flotar 6s ease-in-out infinite; }
   .sombra-ojos { transform-origin: center; animation: parpadeo 5.5s infinite; }
   @keyframes flotar { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
   @keyframes parpadeo { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
   @keyframes aura { 0%, 100% { opacity: 0.6; transform: scale(0.96); } 50% { opacity: 1; transform: scale(1.04); } }
   @media (prefers-reduced-motion: reduce) {
-    .kairos-sombra svg, .sombra-ojos, .sombra-aura { animation: none; }
+    .kairos-sombra, .kairos-sombra svg, .sombra-ojos, .sombra-aura { animation: none; }
   }
 
   .portada { max-width: 76rem; margin: 0 auto; padding: 0 1rem 6rem; }
@@ -833,7 +844,8 @@
   .tarrito-esquina { position: fixed; z-index: 140; left: 0; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; gap: 0.3rem; background: var(--accent); border: 2px solid #0a0a0c; border-left: none; padding: 0.5rem 0.35rem; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5); }
   html.tema-pixel .tarrito-esquina { border-width: 3px; box-shadow: 4px 4px 0 #0a0a0c; }
   .tarrito-esquina-btn { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; background: none; border: none; padding: 0.2rem; cursor: pointer; color: var(--accent); font-family: 'DM Mono', monospace; }
-  .tarrito-esquina svg { width: 40px; height: 45px; image-rendering: pixelated; transform-origin: 50% 100%; }
+  .tarrito-esquina svg { width: 40px; height: 45px; image-rendering: pixelated; transform-origin: 50% 100%; animation: tarrito-tambaleo 2.4s steps(1, end) infinite; }
+  @keyframes tarrito-tambaleo { 0% { transform: none; } 70% { transform: rotate(-4deg); } 85% { transform: rotate(3deg); } }
   .tarrito-esquina .tarrito-moneda { opacity: 0; }
   .tarrito-cartel { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 0.72rem; font-weight: 700; line-height: 1.2; letter-spacing: 0.08em; text-transform: uppercase; color: var(--bg); }
   .tarrito-cartel br { display: none; }
@@ -1278,6 +1290,7 @@
       <figure class="hoja-foto">
         <img class="foto-clasica" src="img/fondo-clasico.webp" width="1920" height="1080" alt="Ilustración de Santiago al atardecer: la cordillera, el cerro San Cristóbal y el río Mapocho teñido de verde.">
         <img class="foto-pixel" src="img/fondo-pixel.png" width="320" height="180" alt="La misma ilustración de Santiago y el Mapocho verde, en pixel art.">
+        <img class="foto-pixel foto-rio-2" src="img/fondo-pixel-2.png" width="320" height="180" alt="" aria-hidden="true">
         <figcaption>El Mapocho verde. Ilustración del sucucho.</figcaption>
       </figure>
       <div class="noticia hoja-lead-opina" id="diarioLeadOpina"></div>
@@ -1286,7 +1299,7 @@
     <article class="noticia noticia-horoscopo">
       <div class="noticia-seccion">✦ El oráculo ✦</div>
       <h3>No hay horóscopo: hay gatos</h3>
-      <img class="horoscopo-bola" src="img/michis-bola.png" width="640" height="360" loading="lazy" alt="Pixel art: Michidamus, un gato gris, y Melisa, una gata naranja con capa verde y su monito al hombro, miran una bola de cristal que brilla en una mesa, bajo la luna.">
+      <span class="bola-cuadros"><img class="horoscopo-bola bola-2" src="img/michis-bola-2.png" width="640" height="360" loading="lazy" alt="" aria-hidden="true"><img class="horoscopo-bola" src="img/michis-bola.png" width="640" height="360" loading="lazy" alt="Pixel art: Michidamus, un gato gris, y Melisa, una gata naranja con capa verde y su monito al hombro, miran una bola de cristal que brilla en una mesa, bajo la luna."></span>
       <p>La bola anda turbia esta noche. Michidamus la mira y se niega a predecir nada, por principio. Melisa sí te lee las cartas, con más cariño que yo.</p>
       <a class="conversar-btn" href="https://michitarot.cl" rel="noopener">Consultar a los michis →</a>
     </article>
