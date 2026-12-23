@@ -2904,7 +2904,7 @@ async function irAPagar(tipo, monto) {
   } catch (e) { estado.textContent = 'No pude abrir el pago. Prueba de nuevo en un rato.'; }
 }
 document.getElementById('tarritoSinPublicidad').addEventListener('click', () => irAPagar('sin-publicidad', 1000));
-// Vuelta desde Mercado Pago: ?pago=volvio&payment_id=…&external_reference=…
+// Vuelta desde Mercado Pago: ?pago=volvio&ref=… (la referencia la pone el Worker).
 async function volverDelPago() {
   const q = new URLSearchParams(location.search);
   if (!q.has('pago')) return;
@@ -2912,13 +2912,12 @@ async function volverDelPago() {
   const estado = document.getElementById('tarritoEstado');
   const ir = () => document.getElementById('tarrito').scrollIntoView({ block: 'center' });
   if (q.get('pago') === 'no') { estado.textContent = 'El pago no pasó. No se cobró nada.'; ir(); return; }
-  const pago = q.get('payment_id') || q.get('collection_id');
-  const referencia = q.get('external_reference');
-  if (!pago || !referencia) return;
+  const referencia = q.get('ref') || q.get('external_reference');
+  if (!referencia) return;
   estado.textContent = 'Revisando el pago…';
   ir();
   try {
-    const r = await fetch(PROXY_URL + 'donar/confirmar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pago, referencia }) });
+    const r = await fetch(PROXY_URL + 'donar/confirmar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ referencia }) });
     const d = await r.json().catch(() => ({}));
     if (r.status === 409) { estado.textContent = 'Mercado Pago todavía lo está procesando. Cuando se apruebe, suma solo.'; return; }
     if (!r.ok) throw new Error();
