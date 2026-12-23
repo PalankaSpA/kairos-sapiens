@@ -10,7 +10,8 @@ que no tenía tope y aceptaba pedidos de cualquier lado.
 - Modelo: DeepSeek V4.1 Flash en Workers AI (`MODELO`), sin API key: usa la cuenta de
   Cloudflare con Workers Paid, la misma de Melisa. Cloudflare retira modelos con fecha:
   si Kairos deja de responder siempre, revisar primero eso.
-- No guarda ni registra nada de la conversación.
+- No guarda ni registra nada de la conversación. Lo único que guarda de la gente es lo que
+  deja en la encuesta y en el muro, que es público.
 
 ## Publicarlo (desde el computador)
 
@@ -27,6 +28,7 @@ sitio no cambia. El contador (KV) se crea solo en el primer deploy.
 
 ```
 node worker/test.mjs
+node worker/test-muro.mjs
 ```
 
 ## El diario de Kairos
@@ -43,3 +45,20 @@ larga, de 12 caracteres o más):
 
 Para probar sin esperar la mañana: entrar a `diario-admin.html` y apretar "Armar de nuevo"
 (máximo 3 veces al día; cada vez es una llamada al modelo).
+
+## El libro de visitas (por dentro, "muro")
+
+Mensajes cortos entre la gente (`visitas.html`, código en `muro.js`, spec en `specs/muro.md`).
+Se guardan en D1 (`kairos-muro`) y se borran a los 30 días, con el mismo cron del diario.
+
+- La base se crea sola en el primer `npx wrangler deploy` (wrangler 4.45 o posterior;
+  `npx wrangler@latest deploy` si reclama). Las tablas las crea el Worker.
+- Usa la misma clave del diario (`DIARIO_CLAVE`).
+- **Parte en prueba:** `visitas.html` funciona, pero la portada no lo muestra. Se abre, se pausa
+  y se revisa lo dudoso en `visitas-admin.html`.
+- `MURO_MODO`: `filtro` (lo limpio sale solo) o `aprobacion` (todo espera a Pau).
+- `TOPE_MURO_DIARIO`: 200 mensajes al día, aparte del tope de conversaciones.
+- Un mensaje con 2 reportes se esconde solo, salvo que Pau ya lo haya aprobado.
+
+Antes de abrirlo, probar en `visitas.html` un mensaje bueno, uno con teléfono y uno pesado: el
+filtro de verdad (el modelo) solo se puede probar con el Worker publicado.

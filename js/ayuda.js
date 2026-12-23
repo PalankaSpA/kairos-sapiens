@@ -96,5 +96,6 @@ const LINEAS_AYUDA = [
   ] }
 ];
 
-window.KairosAyuda = { detectarRiesgo, LINEAS_AYUDA };
+// globalThis: lo usan el sitio y el Worker (worker/muro.js).
+globalThis.KairosAyuda = { detectarRiesgo, LINEAS_AYUDA };
 })();

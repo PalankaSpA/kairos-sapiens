@@ -96,6 +96,14 @@
   a.conversar-btn { display: inline-block; text-decoration: none; }
   .noticia-horoscopo { margin-top: 1rem; }
   .diario-otra { text-align: center; margin-top: 1rem; font-size: 0.95rem; }
+  /* Libro de visitas (visitas.html): los últimos 3 mensajes, js/muro-portada.js */
+  .bloque[hidden] { display: none; }
+  .bloque .visita p { margin: 0; }
+  .visitas-mas { margin: 0.9rem 0 0 !important; }
+  .visitas-lista { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; }
+  .visita { background: rgba(20, 20, 20, 0.88); border: 1px solid var(--border); padding: 0.7rem 1rem; font-size: 1.02rem; line-height: 1.5; overflow-wrap: anywhere; }
+  html.tema-pixel .visita { background: rgba(28, 25, 34, 0.92); border: 3px solid var(--border); }
+  .bloque .visita-quien { font-size: 0.85rem; color: var(--text-dim); }
   .noticia-elegida { display: flex; gap: 0.6rem; align-items: flex-start; justify-content: space-between; border: 1px solid var(--accent-dim); padding: 0.6rem 0.8rem; margin-bottom: 1.2rem; font-size: 0.95rem; color: var(--text); }
   .noticia-elegida[hidden] { display: none; }
   .noticia-quitar { background: none; border: none; color: var(--accent); cursor: pointer; font-size: 1rem; padding: 0 0.2rem; }
@@ -1077,7 +1085,12 @@
     </article>
   </section>
 
-  <!-- Libro de visitas (section#visitas, del hilo del chat público): va aquí, bajo el diario -->
+  <section class="bloque" id="visitas" aria-labelledby="visitasTitulo" hidden>
+    <h2 id="visitasTitulo">Libro de visitas</h2>
+    <p>Mensajes y saludos que deja la gente que pasa por aquí.</p>
+    <ul class="visitas-lista" id="visitasLista"></ul>
+    <p class="visitas-mas"><a href="visitas.html">Leerlo y dejar un saludo →</a></p>
+  </section>
 
   <section class="bloque" id="quien-soy" aria-labelledby="quienSoyTitulo">
     <h2 id="quienSoyTitulo">Quién soy</h2>
@@ -1259,6 +1272,7 @@
 </dialog>
 
 <script src="js/ayuda.js"></script>
+<script src="js/muro-portada.js" defer></script>
 <script>
 const STATES = {
   default: {

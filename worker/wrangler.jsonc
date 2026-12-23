@@ -19,6 +19,12 @@
     // para Melisa. Se escribe solo `codigo:MICHI-…` con 1 crédito.
     { "binding": "MICHI_CODIGOS", "id": "ID_DEL_KV_DE_MICHI" }
   ],
+  // El libro de visitas (muro.js). Wrangler crea la base solo en el primer deploy, y el
+  // Worker crea las tablas la primera vez que se usa.
+  "d1_databases": [{ "binding": "MURO", "database_name": "kairos-muro" }],
+  // Envíos por conexión en el muro: 6 por minuto. No es 3 porque en el celular mucha gente
+  // comparte la misma IP. Requiere wrangler 4.36 o posterior.
+  "ratelimits": [{ "name": "MURO_LIMITE", "namespace_id": "2212", "simple": { "limit": 6, "period": 60 } }],
   // Encuesta anónima del final de la conversación (solo lo que escribe la persona).
   "analytics_engine_datasets": [{ "binding": "ENCUESTA", "dataset": "kairos_encuesta" }],
   "vars": {
@@ -29,6 +35,12 @@
     "ORIGENES_PERMITIDOS": "https://kairos.palanka.cl,https://palankaspa.github.io,http://localhost:8000",
     // Códigos de regalo para Melisa por día, para que nadie los acapare.
     "TOPE_REGALOS_DIARIO": "20",
+    // Mensajes del muro por día (cada uno es una llamada corta al filtro), aparte del tope
+    // de conversaciones.
+    "TOPE_MURO_DIARIO": "200",
+    // "filtro": lo limpio sale al tiro y lo dudoso espera a Pau (Pau, 22-12-2026).
+    // "aprobacion": todo espera a Pau.
+    "MURO_MODO": "filtro",
     "MODELO": "@cf/deepseek-ai/deepseek-v4.1-flash-1017"
   }
 }
