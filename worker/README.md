@@ -33,10 +33,21 @@ node worker/test-muro.mjs
 
 ## El diario de Kairos
 
-Cada mañana (cron `30 9 * * *` UTC, 6:30 en Chile en verano) el Worker lee los feeds de
-`diario.js`, Kairos elige y comenta entre 6 y 8 noticias, y lo publica solo si salió bien (al menos 3 noticias revisadas; si no, queda el de ayer). Pau puede corregirlo después
-en `diario-admin.html` (sacar, editar, ordenar, publicar). El sitio muestra el último
-diario publicado (`GET /diario`).
+Tres ediciones al día (`EDICIONES` en `diario.js`; crons en UTC en `wrangler.jsonc`):
+
+| Edición | Chile (verano) | Qué trae |
+|---|---|---|
+| Madrugada | 6:30 | Entre 6 y 8 noticias comentadas |
+| Media mañana | 10:00 | La de la madrugada, con lo nuevo arriba (marcado "Nuevo"; ahí entran Turno y los que publican pasadas las 7:30) |
+| Noche | 20:00 | Solo lo nuevo del día, con un Kairos más cansado y filosófico |
+
+En invierno (UTC-4) todo sale una hora antes. Para sumar una edición, se agrega a
+`EDICIONES` y su cron a `wrangler.jsonc`.
+
+Cada edición se publica sola si salió bien (al menos 3 noticias revisadas, o 1 nueva en la
+de media mañana); si no, queda la anterior. Pau puede corregirla después en
+`diario-admin.html`. El sitio muestra la última publicada (`GET /diario`), y cada edición
+queda 90 días en el archivo: `GET /diario/archivo` (lista) y `GET /diario?ed=AAAA-MM-DD:edicion`.
 
 Antes del primer deploy con el diario, crear la clave de la página de revisión (una frase
 larga, de 12 caracteres o más):

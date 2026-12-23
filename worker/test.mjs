@@ -1,7 +1,7 @@
 // Pruebas del Worker sin Cloudflare: node worker/test.mjs
 import assert from "node:assert/strict";
 import worker, { validarPedido, reservarLlamada, hoyEnChile, validarEncuesta, crearRegalo } from "./index.js";
-import { FUENTES, listaParaElModelo, feedDePodcast, leerFeed, recolectar, revisarNoticia, citas, leerJson, armarBorrador, prepararPublicacion, publicacionAutomatica, claveCorrecta } from "./diario.js";
+import { FUENTES, listaParaElModelo, feedDePodcast, leerFeed, recolectar, revisarNoticia, citas, leerJson, armarBorrador, prepararPublicacion, publicacionAutomatica, claveCorrecta, EDICIONES, edicionPorCron, edicionPorHora, unirEdicion } from "./diario.js";
 
 const kv = () => {
   const m = new Map();
@@ -217,8 +217,8 @@ assert.equal(await crearRegalo({ TOPE_REGALOS_DIARIO: "5", CONTADORES: kv() }), 
     body: metodo === "POST" ? JSON.stringify(cuerpo) : undefined }), ed);
   assert.equal((await ir("/diario", null, "GET")).status, 404);
   assert.equal((await ir("/diario/admin", { clave: "mala", accion: "ver" })).status, 401);
-  ed.CONTADORES.m.set(`diario:borrador:${hoyEnChile()}`, JSON.stringify({ ...b, fecha: hoyEnChile() }));
-  r = await ir("/diario/admin", { clave: "clave-larga-123", accion: "publicar", elegidas: [{ id: 3 }, { id: 1 }] });
+  ed.CONTADORES.m.set(`diario:borrador:${hoyEnChile()}:madrugada`, JSON.stringify({ ...b, fecha: hoyEnChile() }));
+  r = await ir("/diario/admin", { clave: "clave-larga-123", accion: "publicar", edicion: "madrugada", elegidas: [{ id: 3 }, { id: 1 }] });
   assert.equal(r.status, 200);
   r = await ir("/diario", null, "GET");
   const publicado = await r.json();
@@ -227,6 +227,28 @@ assert.equal(await crearRegalo({ TOPE_REGALOS_DIARIO: "5", CONTADORES: kv() }), 
   assert.equal((await ir("/diario", null, "GET").then((x) => x)).status, 200);
   await ir("/diario/admin", { clave: "clave-larga-123", accion: "despublicar" });
   assert.equal((await ir("/diario", null, "GET")).status, 404);
+  // Ediciones: cron → edición, la de media mañana crece, archivo
+  assert.equal(edicionPorCron("0 13 * * *"), "mediamanana");
+  assert.equal(edicionPorCron("0 23 * * *"), "noche");
+  assert.equal(edicionPorCron("raro"), "madrugada");
+  assert.equal(edicionPorHora(new Date("2026-12-23T10:00:00Z")), "madrugada");
+  assert.equal(edicionPorHora(new Date("2026-12-23T14:00:00Z")), "mediamanana");
+  assert.equal(edicionPorHora(new Date("2026-12-23T23:30:00Z")), "noche");
+  for (const id of Object.keys(EDICIONES)) assert.ok(EDICIONES[id].nombre && EDICIONES[id].cron);
+  const unida = unirEdicion({ fecha: "x", noticias: [{ enlace: "n1" }, { enlace: "a1" }] }, { noticias: [{ enlace: "a1" }, { enlace: "a2" }] });
+  assert.deepEqual(unida.noticias.map((n) => [n.enlace, n.nueva]), [["n1", true], ["a1", true], ["a2", false]]);
+  r = await ir("/diario/admin", { clave: "clave-larga-123", accion: "publicar", edicion: "madrugada", elegidas: [{ id: 3 }, { id: 1 }] });
+  const indice = await (await ir("/diario/archivo", null, "GET")).json();
+  assert.equal(indice.ediciones[0].clave, `${hoyEnChile()}:madrugada`);
+  ed.CONTADORES.m.set(`diario:borrador:${hoyEnChile()}:mediamanana`, JSON.stringify({ ...b, fecha: hoyEnChile(), edicion: "mediamanana" }));
+  r = await ir("/diario/admin", { clave: "clave-larga-123", accion: "publicar", edicion: "mediamanana", elegidas: [{ id: 2 }] });
+  const crecida = (await r.json()).publicado;
+  assert.equal(crecida.edicion, "mediamanana");
+  assert.deepEqual(crecida.noticias.map((n) => [n.id, n.nueva]), [[2, true], [3, false], [1, false]]);
+  const indice2 = await (await ir("/diario/archivo", null, "GET")).json();
+  assert.deepEqual(indice2.ediciones.map((x) => x.edicion), ["mediamanana"]);
+  assert.equal((await ir(`/diario?ed=${hoyEnChile()}:mediamanana`, null, "GET")).status, 200);
+  assert.equal((await ir("/diario?ed=../malo", null, "GET")).status, 404);
   // El diario no gasta del tope de conversaciones
   assert.equal(ed.CONTADORES.m.get(`llamadas:${hoyEnChile()}`), undefined);
 }

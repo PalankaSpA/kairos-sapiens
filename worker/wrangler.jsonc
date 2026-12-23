@@ -6,12 +6,13 @@
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
   "preview_urls": false,
-  // El diario de Kairos: se arma y se publica solo a las 9:30 UTC (6:30 en Chile en verano,
-  // 5:30 en invierno). Pau corrige después en diario-admin.html si quiere.
+  // El diario de Kairos: tres ediciones que se arman y publican solas (EDICIONES en diario.js):
+  // madrugada 9:30, media mañana 13:00 y noche 23:00 UTC (6:30, 10:00 y 20:00 en Chile en
+  // verano; una hora antes en invierno). Pau corrige después en diario-admin.html si quiere.
   // Se publica solo desde GitHub (Workers Builds, raíz `worker`): el deploy command cambia
   // ID_DEL_KV_DE_MICHI por la variable de build MICHI_KV_ID antes de `npx wrangler deploy`.
   // La clave de esa página es el secreto DIARIO_CLAVE: npx wrangler secret put DIARIO_CLAVE
-  "triggers": { "crons": ["30 9 * * *"] },
+  "triggers": { "crons": ["30 9 * * *", "0 13 * * *", "0 23 * * *"] },
   // Workers AI: el modelo corre en la misma cuenta de Cloudflare, sin API key.
   "ai": { "binding": "AI" },
   // Contador del tope diario. Wrangler lo crea solo en el primer deploy.
