@@ -357,3 +357,11 @@ console.log("ok: todas las pruebas del Worker pasan");
   for (const m of ["ADN Radio", "Chilevisión Noticias", "CNN Chile", "Radio Bío Bío"]) assert.ok(FUENTES.some((f) => f.medio === m), m);
   console.log("ok: fuentes");
 }
+{
+  const { enTandas } = await import("./diario.js");
+  let activos = 0, maximo = 0;
+  const r = await enTandas([1, 2, 3, 4, 5, 6, 7], 3, async (x) => { activos++; maximo = Math.max(maximo, activos); await new Promise((ok) => setTimeout(ok, 5)); activos--; return x * 2; });
+  assert.deepEqual(r, [2, 4, 6, 8, 10, 12, 14]);
+  assert.equal(maximo, 3);
+  console.log("ok: tandas");
+}

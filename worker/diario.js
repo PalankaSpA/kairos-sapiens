@@ -13,6 +13,8 @@
 // No guarda nada de quien lee.
 
 // Feeds. El que falle o no tenga notas del día se ignora sin romper el resto.
+// 23-12-2026: Google Noticias le responde 503 al Worker casi siempre, así que cada medio
+// prueba primero su feed propio (lista de direcciones, en orden) y Google queda al final.
 // Google Noticias filtrado por sitio sirve para medios sin feed propio: dice de qué medio
 // viene cada nota (<source>) y enlaza a ella.
 const GN = (sitio) =>
@@ -25,17 +27,17 @@ const LT = (seccion) => `https://www.latercera.com/arc/outboundfeeds/rss/categor
 export const FUENTES = [
   // Independientes, nacionales
   { medio: "CIPER", url: "https://www.ciperchile.cl/feed/", seccion: "chile", independiente: true },
-  { medio: "Interferencia", url: GN("interferencia.cl"), seccion: "chile", independiente: true },
-  { medio: "El Desconcierto", url: GN("eldesconcierto.cl"), seccion: "chile", independiente: true },
+  { medio: "Interferencia", url: ["https://interferencia.cl/rss.xml", "https://interferencia.cl/feed", GN("interferencia.cl")], seccion: "chile", independiente: true },
+  { medio: "El Desconcierto", url: ["https://www.eldesconcierto.cl/feed", GN("eldesconcierto.cl")], seccion: "chile", independiente: true },
   { medio: "El Ciudadano", url: "https://www.elciudadano.com/feed/", seccion: "chile", independiente: true },
-  { medio: "El Mostrador", url: GN("elmostrador.cl"), seccion: "chile", independiente: true },
+  { medio: "El Mostrador", url: ["https://www.elmostrador.cl/feed/", GN("elmostrador.cl")], seccion: "chile", independiente: true },
   { medio: "The Clinic", url: "https://www.theclinic.cl/feed/", seccion: "chile", independiente: true },
   { medio: "Radio Universidad de Chile", url: "https://radio.uchile.cl/feed/", seccion: "chile", independiente: true },
-  { medio: "Radio JGM", url: GN("radiojgm.uchile.cl"), seccion: "chile", independiente: true },
-  { medio: "El Clarín de Chile", url: GN("elclarin.cl"), seccion: "chile", independiente: true }, 
-  { medio: "El Periodista", url: GN("elperiodista.cl"), seccion: "chile", independiente: true },
-  { medio: "Revista Rosa", url: GN("revistarosa.cl"), seccion: "cultura", independiente: true },
-  { medio: "Fast Check CL", url: GN("fastcheck.cl"), seccion: "chile", independiente: true }, 
+  { medio: "Radio JGM", url: ["https://radiojgm.uchile.cl/feed/", GN("radiojgm.uchile.cl")], seccion: "chile", independiente: true },
+  { medio: "El Clarín de Chile", url: ["https://www.elclarin.cl/feed/", GN("elclarin.cl")], seccion: "chile", independiente: true }, 
+  { medio: "El Periodista", url: ["https://www.elperiodista.cl/feed/", GN("elperiodista.cl")], seccion: "chile", independiente: true },
+  { medio: "Revista Rosa", url: ["https://www.revistarosa.cl/feed/", GN("revistarosa.cl")], seccion: "cultura", independiente: true },
+  { medio: "Fast Check CL", url: ["https://www.fastcheck.cl/feed/", GN("fastcheck.cl")], seccion: "chile", independiente: true }, 
   // Programas independientes en YouTube (feed del canal o de la lista). Descabelladas es
   // semanal, así que se le aceptan videos de hasta 8 días.
   // r/chile (Pau, 23-12-2026: "hay noticias en Reddit"): lo más votado del día, como pista de
@@ -47,30 +49,32 @@ export const FUENTES = [
   // podcasts de Apple y queda guardado 30 días; si el nombre no calza exacto, no se usa.
   // No está en Apple: se lee su canal de YouTube, que mezcla otros programas; solo entran los "32 MINUTOS…".
   { medio: "32 Minutos", formato: "video", url: "https://www.youtube.com/feeds/videos.xml?channel_id=UCgqIfmViyoaHRUcPtCkvDtQ", soloTitulos: /^32 minutos/i, seccion: "chile", independiente: true, ventanaHoras: 4 * 24 },
-  { medio: "Lo Que Importa (Daniel Matamala)", formato: "podcast", podcast: "Lo Que Importa con Daniel Matamala", seccion: "chile", independiente: true, ventanaHoras: 8 * 24 },
+  // Pau, 23-12-2026. Su feed directo (Casa Editorial Lo Que Importa, en Spotify for
+  // Creators): el directorio de Apple no responde al Worker.
+  { medio: "Lo Que Importa (Daniel Matamala)", formato: "podcast", url: "https://anchor.fm/s/110684f50/podcast/rss", seccion: "chile", independiente: true, ventanaHoras: 8 * 24 },
   { medio: "Democracia en LSD", formato: "podcast", podcast: "Democracia en LSD", seccion: "chile", independiente: true, ventanaHoras: 8 * 24 },
   { medio: "Radar CIPER", formato: "podcast", podcast: "Radar CIPER", seccion: "chile", independiente: true, ventanaHoras: 8 * 24 },
   { medio: "Expediente Mónica", formato: "podcast", podcast: "Expediente Mónica, el podcast de Mónica González", seccion: "chile", independiente: true, ventanaHoras: 8 * 24 },
   // Independientes, regionales
-  { medio: "Resumen (Concepción)", url: GN("resumen.cl"), seccion: "chile", independiente: true },
-  { medio: "Sabes (Biobío)", url: GN("sabes.cl"), seccion: "chile", independiente: true },
-  { medio: "El Regionalista (Antofagasta)", url: GN("regionalista.cl"), seccion: "chile", independiente: true },
-  { medio: "La Voz de Maipú", url: GN("lavozdemaipu.cl"), seccion: "chile", independiente: true },
-  { medio: "La Voz de Pucón", url: GN("lavozdepucon.cl"), seccion: "chile", independiente: true }, 
+  { medio: "Resumen (Concepción)", url: ["https://resumen.cl/feed", GN("resumen.cl")], seccion: "chile", independiente: true },
+  { medio: "Sabes (Biobío)", url: ["https://sabes.cl/feed/", GN("sabes.cl")], seccion: "chile", independiente: true },
+  { medio: "El Regionalista (Antofagasta)", url: ["https://www.regionalista.cl/feed/", GN("regionalista.cl")], seccion: "chile", independiente: true },
+  { medio: "La Voz de Maipú", url: ["https://lavozdemaipu.cl/feed/", GN("lavozdemaipu.cl")], seccion: "chile", independiente: true },
+  { medio: "La Voz de Pucón", url: ["https://lavozdepucon.cl/feed/", GN("lavozdepucon.cl")], seccion: "chile", independiente: true }, 
   // Otros, para comparar y para lo que los independientes no cubren
-  { medio: "Radio Bío Bío", url: GN("biobiochile.cl"), seccion: "chile" },
-  { medio: "24horas", url: GN("24horas.cl"), seccion: "chile" },
+  { medio: "Radio Bío Bío", url: ["https://www.biobiochile.cl/static/rss/lo-ultimo.xml", "https://www.biobiochile.cl/feed/", GN("biobiochile.cl")], seccion: "chile" },
+  { medio: "24horas", url: ["https://www.24horas.cl/rss", "https://www.24horas.cl/feed", GN("24horas.cl")], seccion: "chile" },
   // Pau, 23-12-2026: sumar ADN, Chilevisión y CNN Chile (Bío Bío ya estaba).
-  { medio: "ADN Radio", url: GN("adnradio.cl"), seccion: "chile" },
-  { medio: "Chilevisión Noticias", url: GN("chvnoticias.cl"), seccion: "chile" },
-  { medio: "CNN Chile", url: GN("cnnchile.com"), seccion: "chile" },
+  { medio: "ADN Radio", url: ["https://www.adnradio.cl/arc/outboundfeeds/rss/?outputType=xml", GN("adnradio.cl")], seccion: "chile" },
+  { medio: "Chilevisión Noticias", url: ["https://www.chvnoticias.cl/arc/outboundfeeds/rss/?outputType=xml", "https://www.chvnoticias.cl/feed/", GN("chvnoticias.cl")], seccion: "chile" },
+  { medio: "CNN Chile", url: ["https://www.cnnchile.com/feed/", GN("cnnchile.com")], seccion: "chile" },
   { medio: "La Tercera", url: LT("nacional"), seccion: "chile" },
   { medio: "La Tercera", url: LT("mundo"), seccion: "mundo" },
   { medio: "La Tercera", url: LT("pulso"), seccion: "economia" },
   { medio: "La Tercera", url: LT("tendencias"), seccion: "ciencia" },
   { medio: "La Tercera", url: LT("culto"), seccion: "cultura" },
   { medio: "BBC Mundo", url: "https://feeds.bbci.co.uk/mundo/rss.xml", seccion: "mundo" },
-  { medio: "Diario Financiero", url: GN("df.cl"), seccion: "economia" },
+  { medio: "Diario Financiero", url: ["https://www.df.cl/noticias/site/list/port/rss.xml", GN("df.cl")], seccion: "economia" },
 ];
 
 // Ediciones del día (Pau, 23-12-2026: Turno y otros publican pasadas las 7:30). Las horas
@@ -122,7 +126,17 @@ export const SECCIONES = ["chile", "mundo", "economia", "ciencia", "cultura", "c
 const POR_FUENTE = 4;
 const MAXIMO_CANDIDATAS = 90; // para que el pedido al modelo no se haga gigante
 const LARGO_RESUMEN = 320;
-const PLAZO_FEED_MS = 8000;
+const PLAZO_FEED_MS = 6000;
+// Un Worker abre pocas conexiones a la vez: las demás esperan, y el plazo corría igual.
+// Por eso se bajan de a pocas.
+const FEEDS_A_LA_VEZ = 5;
+export async function enTandas(lista, n, fn) {
+  const salida = new Array(lista.length);
+  let i = 0;
+  const trabajar = async () => { while (i < lista.length) { const j = i++; salida[j] = await fn(lista[j], j); } };
+  await Promise.all(Array.from({ length: Math.min(n, lista.length) }, trabajar));
+  return salida;
+}
 const PLAZO_MODELO_MS = 90000;
 const MINIMO = 3;
 const MAXIMO = 8;
@@ -210,17 +224,26 @@ export async function feedDePodcast(nombre, env, buscar = fetch) {
 }
 
 async function bajarFeed(fuente, env, info = {}) {
-  if (fuente.podcast) {
+  if (fuente.podcast && !fuente.url) {
     const url = await feedDePodcast(fuente.podcast, env);
     if (!url) { info.estado = "podcast-no-hallado"; return []; }
     fuente = { ...fuente, url };
   }
+  const urls = [].concat(fuente.url);
+  for (let k = 0; k < urls.length; k++) {
+    const notas = await bajarUno(urls[k], info);
+    if (notas.length) { info.via = k; return notas; }
+  }
+  return [];
+}
+
+async function bajarUno(url, info) {
   const control = new AbortController();
   const t = setTimeout(() => control.abort(), PLAZO_FEED_MS);
   try {
-    const r = await fetch(fuente.url, {
+    const r = await fetch(url, {
       signal: control.signal,
-      headers: { "User-Agent": "KairosSapiens/1.0 (+https://palankaspa.github.io/kairos-sapiens/)", Accept: "application/rss+xml, application/atom+xml, application/xml, text/xml" },
+      headers: { "User-Agent": "KairosSapiens/1.0 (+https://kairos.palanka.cl/)", Accept: "application/rss+xml, application/atom+xml, application/xml, text/xml" },
     });
     info.estado = r.status;
     if (!r.ok) return [];
@@ -237,18 +260,18 @@ async function bajarFeed(fuente, env, info = {}) {
 // leer, dilo"). Solo cuenta: no guarda titulares. Queda 6 horas en KV, para que nadie
 // pueda hacer que el Worker baje 50 feeds en cada visita.
 export async function estadoFuentes(env, ahora = new Date(), bajar = (f, info) => bajarFeed(f, env, info)) {
-  const clave = "diario:fuentes:v2";
+  const clave = "diario:fuentes:v3";
   try {
     const guardado = await env.CONTADORES?.get(clave, "json");
     if (guardado) return guardado;
   } catch { /* se calcula */ }
-  const fuentes = await Promise.all(FUENTES.map(async (f) => {
+  const fuentes = await enTandas(FUENTES, FEEDS_A_LA_VEZ, async (f) => {
     const info = {};
     const notas = await bajar(f, info).catch(() => []);
     const ventana = (f.ventanaHoras || 30) * 3600 * 1000;
     const recientes = notas.filter((n) => (!f.soloTitulos || f.soloTitulos.test(n.titulo)) && (!n.fecha || ahora - new Date(n.fecha) <= ventana)).length;
-    return { medio: f.medio, seccion: f.seccion, notas: notas.length, recientes, estado: info.estado ?? null };
-  }));
+    return { medio: f.medio, seccion: f.seccion, notas: notas.length, recientes, estado: info.estado ?? null, via: info.via ?? null };
+  });
   const estado = { revisado: ahora.toISOString(), fuentes };
   try { await env.CONTADORES?.put(clave, JSON.stringify(estado), { expirationTtl: 6 * 3600 }); } catch { /* da igual */ }
   return estado;
@@ -256,7 +279,7 @@ export async function estadoFuentes(env, ahora = new Date(), bajar = (f, info) =
 
 // Junta las notas de las últimas 30 horas, sin repetir enlace ni titular.
 export async function recolectar(ahora = new Date(), fuentes = FUENTES, bajar = bajarFeed) {
-  const resultados = await Promise.all(fuentes.map((f) => bajar(f).then((notas) => [f, notas])));
+  const resultados = await enTandas(fuentes, FEEDS_A_LA_VEZ, (f) => bajar(f).catch(() => []).then((notas) => [f, notas]));
   const vistas = new Set();
   const porFuente = [];
   for (const [fuente, notas] of resultados) {
