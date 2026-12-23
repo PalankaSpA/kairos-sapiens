@@ -122,6 +122,7 @@
   /* Libro de visitas (visitas.html): los últimos 3 mensajes, js/muro-portada.js */
   .bloque[hidden] { display: none; }
   .bloque .visita p { margin: 0; }
+  html.tema-pixel .especial-titulo, html.tema-pixel .especial-titulo a { font-family: 'Pixelify Sans', ui-monospace, monospace; font-variant-ligatures: none; }
   .visitas-mas { margin: 0.9rem 0 0 !important; }
   .visitas-lista { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; }
   .visita { background: rgba(20, 20, 20, 0.88); border: 1px solid var(--border); padding: 0.7rem 1rem; font-size: 1.02rem; line-height: 1.5; overflow-wrap: anywhere; }
@@ -142,6 +143,16 @@
   .hoja-lead .noticia, html.tema-pixel .hoja-lead .noticia { background: none; border: none; padding: 0; }
   .hoja-lead .noticia h3 { font-size: clamp(1.5rem, 5.5vw, 2.1rem); line-height: 1.15; }
   .hoja-foto { margin: 0; order: -1; position: relative; }
+  .especial { border: 2px solid #2f6f55; background: rgba(47, 111, 85, 0.16); padding: 0.8rem 1rem; min-width: 0; }
+  html.tema-pixel .especial { border-width: 4px; }
+  .especial-antetitulo { margin: 0; font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase; color: #8fe0b2; }
+  .especial-titulo { margin: 0.2rem 0 0.4rem; font-size: clamp(1.35rem, 5vw, 1.8rem); line-height: 1.15; }
+  .especial-titulo a { color: var(--text); text-decoration: none; }
+  .especial-titulo a:hover, .especial-titulo a:focus-visible { text-decoration: underline; }
+  .especial-texto { margin: 0 0 0.5rem; }
+  .especial-acciones { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; align-items: center; }
+  .especial-acciones .conversar-btn { margin: 0; text-decoration: none; display: inline-flex; align-items: center; min-height: 2.75rem; }
+  .especial .conversar-link { background: none; border: none; padding: 0.3rem 0; min-height: 2.75rem; font-family: 'DM Mono', monospace; font-size: 0.82rem; color: var(--accent); text-decoration: underline; cursor: pointer; }
   /* La opinión del titular va bajo la foto, a todo el ancho (Pau, 23-12-2026). */
   .hoja-lead-opina { grid-column: 1 / -1; min-width: 0; }
   .hoja-lead-opina:empty { display: none; }
@@ -169,8 +180,9 @@
   html.tema-pixel .noticia .opina { border-left-width: 6px; }
   .noticia .opina .rotulo { display: block; color: var(--accent); margin-bottom: 0.2rem; }
   @media (min-width: 46rem) {
-    .hoja { grid-template-columns: minmax(0, 1fr) 13rem; grid-template-areas: "cab cab" "lead lead" "resto costado"; column-gap: 1.4rem; padding: 1.4rem 1.6rem 1.8rem; }
+    .hoja { grid-template-columns: minmax(0, 1fr) 13rem; grid-template-areas: "cab cab" "esp esp" "lead lead" "resto costado"; column-gap: 1.4rem; padding: 1.4rem 1.6rem 1.8rem; }
     .hoja-cabecera { grid-area: cab; }
+    .especial { grid-area: esp; }
     .hoja-lead { grid-area: lead; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); align-items: start; }
     .hoja-foto { order: 0; }
     .hoja-costado { display: block; grid-area: costado; border-left: 1px solid var(--border); padding-left: 1rem; min-width: 0; }
@@ -1281,6 +1293,18 @@
         <ul class="ediciones-lista" id="edicionesLista" hidden></ul>
       </div>
     </header>
+    <!-- Especial del Mapocho (Pau, 23-12-2026): mientras dure el tema, arriba del titular.
+         El texto completo, con cada fuente, está en mapocho.html. -->
+    <article class="especial" id="especialMapocho" aria-labelledby="especialTitulo">
+      <p class="especial-antetitulo">Especial · noticia en curso</p>
+      <h3 class="especial-titulo" id="especialTitulo"><a href="mapocho.html">El Mapocho verde ya no es metáfora</a></h3>
+      <p class="especial-texto">Los vertidos de Los Bronces al río, desde el 25 de noviembre: lo que se sabe, lo que todavía no y lo que opino yo, que salí de ese río. Cada dato con su fuente.</p>
+      <div class="especial-acciones">
+        <a class="conversar-btn especial-leer" href="mapocho.html">Leer el especial →</a>
+        <button type="button" class="conversar-link" onclick="conversarMapocho()">Conversemos esto →</button>
+        <button type="button" class="conversar-link compartir-btn" onclick="compartirMapocho(this)">Compartir ↗</button>
+      </div>
+    </article>
     <div class="hoja-lead">
       <div class="hoja-lead-texto" id="diarioLead">
         <article class="noticia noticia-vacia" id="diarioVacio">
@@ -2308,6 +2332,30 @@ document.getElementById('edicionHoyBtn').addEventListener('click', () => {
   if (diarioDeHoy) pintarDiario(diarioDeHoy);
   document.getElementById('edicionHoyBtn').hidden = true;
   document.getElementById('edicionesBtn').focus();
+});
+
+// El especial del Mapocho: lo que Kairos sabe al conversarlo, resumido de mapocho.html.
+const ESPECIAL_MAPOCHO = {
+  titular: 'El Mapocho verde ya no es metáfora (especial)',
+  medio: 'el especial del Diario de Kairos, con notas de Bío Bío, Cooperativa, La Tercera y otras',
+  enlace: 'https://kairos.palanka.cl/mapocho.html',
+  quePaso: 'Desde el 25-11-2026, la mina Los Bronces de Anglo American (Lo Barnechea) ha vertido soluciones de su planta de cátodos al estero San Francisco, afluente del Mapocho; la empresa lo atribuyó al deshielo. Aguas Andinas paró 6 de 8 plantas de Aguas Cordillera el 1-12. La SMA ordenó reducir descargas el 2-12. El 19-12 hubo una descarga mayor que tiñó el río de verde hasta Providencia: Anglo American pidió disculpas, el Segundo Tribunal Ambiental autorizó paralizar la mina 10 días y la Seremi de Salud decretó alerta sanitaria (la SMA pide no acercarse al cauce ni beber de él). El 21-12 el presidente Kast habló por primera vez. Ese día el CDE demandó a Anglo American Sur ante el Segundo Tribunal Ambiental: acusa que el 2-12, horas después de la orden de la SMA, la empresa desvió la solución directo al río y subió la descarga de ~150 a ~500 l/s («maniobra deliberada», según el CDE; lo decide el tribunal). El 22-12 el Club de Golf Los Leones informó la muerte de cisnes, patos y peces en su laguna, que se llenaba del Mapocho: la causa NO está establecida, faltan necropsias y toxicológicos. El 23-12 el CEO global, Duncan Wanblad, declaró como imputado ante la Fiscalía Oriente (imputado no es culpable) y Sernageomin clausuró la mina sin plazo hasta que cumpla medidas de seguridad.',
+  opina: 'Este verde no ilumina a nadie: es una solución ácida con metales. Culpar al deshielo es como culpar a la lluvia de la piscina que uno dejó al borde del cerro. Los afectados no eligieron nada; los que eligieron dónde poner esas piscinas tienen nombre y cargo.',
+};
+function conversarMapocho() { elegirNoticia(ESPECIAL_MAPOCHO); }
+function compartirMapocho(boton) {
+  compartir({
+    titulo: 'El Mapocho verde ya no es metáfora',
+    texto: 'El Mapocho verde ya no es metáfora. Lo que se sabe de los vertidos de Los Bronces, lo que no, y lo que opina Kairos, con cada fuente a la vista:',
+    url: ESPECIAL_MAPOCHO.enlace,
+  }, boton);
+}
+// Desde mapocho.html: "Conversarlo con Kairos" llega con #conversar-mapocho.
+window.addEventListener('load', () => {
+  if (location.hash === '#conversar-mapocho') {
+    history.replaceState(null, '', location.pathname + location.search);
+    setTimeout(conversarMapocho, 300);
+  }
 });
 
 function elegirNoticia(n) {
