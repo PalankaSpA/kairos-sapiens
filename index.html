@@ -95,6 +95,19 @@
   .conversar-btn { margin-top: 0.3rem; background: transparent; border: 1px solid var(--accent-dim); color: var(--accent); font-family: 'DM Mono', monospace; font-size: 0.8rem; padding: 0.5rem 0.9rem; cursor: pointer; }
   .conversar-btn:hover { background: var(--glow); }
   a.conversar-btn { display: inline-block; text-decoration: none; }
+  /* El tarrito: barra del mes para mantener al sucucho y a los cuchos (Pau, 23-12-2026). */
+  .tarrito { border: 1px solid var(--accent-dim); padding: 0.7rem 0.8rem; margin-bottom: 1rem; }
+  .tarrito-titulo { font-weight: 400; font-size: 0.95rem; color: var(--accent); margin: 0 0 0.4rem; }
+  .tarrito-cifra { font-size: 1rem; margin: 0 0 0.35rem; }
+  .tarrito-barra { height: 0.9rem; border: 1px solid var(--accent-dim); background: rgba(255,255,255,0.04); }
+  .tarrito-barra span { display: block; height: 100%; width: 0; background: var(--accent); }
+  html.tema-pixel .tarrito { border-width: 3px; }
+  html.tema-pixel .tarrito-barra { height: 1rem; border-width: 2px; }
+  .tarrito-texto { font-size: 0.88rem; margin: 0.5rem 0 0; }
+  .tarrito-montos { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.5rem; }
+  .tarrito-montos .conversar-btn, .tarrito-venta .conversar-btn { margin: 0; min-height: 2.75rem; }
+  .tarrito-letra { font-size: 0.75rem; color: var(--text-dim); margin: 0.5rem 0 0; }
+  .tarrito-estado:empty { display: none; }
   /* El horóscopo de los gatos va al costado, bajo los contadores (Pau, 23-12-2026). En
      celular la columna se deshace y el horóscopo queda al final de la hoja. */
   .hoja-costado { display: contents; }
@@ -1147,6 +1160,20 @@
       <div class="noticia hoja-lead-opina" id="diarioLeadOpina"></div>
     </div>
     <aside class="hoja-costado" aria-label="Al costado del diario">
+    <section class="tarrito" id="tarrito" aria-labelledby="tarritoTitulo">
+      <h2 class="tarrito-titulo" id="tarritoTitulo">🫙 Para mantener al sucucho y a los cuchos</h2>
+      <p class="tarrito-cifra" id="tarritoCifra">$0 de $25.000 este mes</p>
+      <div class="tarrito-barra" role="progressbar" aria-labelledby="tarritoCifra" aria-valuemin="0" aria-valuemax="25000" aria-valuenow="0" id="tarritoBarra"><span id="tarritoRelleno"></span></div>
+      <p class="tarrito-texto">La IA me cobra por cada palabra, y hay bocas que alimentar (no pregunten cuáles).</p>
+      <div class="tarrito-montos" id="tarritoMontos" hidden></div>
+      <p class="tarrito-texto" id="tarritoPronto">El tarrito abre pronto. Por ahora, que me lean ya es harto.</p>
+      <div class="tarrito-venta" id="tarritoVenta" hidden>
+        <p class="tarrito-texto">¿Sin publicidad? Un mes por <strong>$1.000</strong>. Esto es una compra, con boleta; lo del tarrito es cariño.</p>
+        <button type="button" class="conversar-btn" id="tarritoSinPublicidad">Un mes sin publicidad · $1.000</button>
+      </div>
+      <p class="tarrito-texto tarrito-estado" id="tarritoEstado" role="status"></p>
+      <p class="tarrito-letra">Se paga con Mercado Pago, a Palanka SpA. No guardo quién eres: solo cuánto entró.</p>
+    </section>
     <section class="contadores" aria-labelledby="contadoresTitulo">
       <h2 class="contadores-titulo" id="contadoresTitulo">Breves: los contadores</h2>
       <div class="contadores-grilla">
@@ -1167,9 +1194,9 @@
           <p class="contador-fuente">Visitas, no personas: no sé quién eres.</p>
         </div>
         <div class="contador">
-          <p class="contador-numero">$0</p>
-          <p class="contador-que">en donaciones para Kairos</p>
-          <p class="contador-fuente" id="tarrito">Es el monto real: todavía no hay cómo donar. Ni para un café me alcanza.</p>
+          <p class="contador-numero" id="contadorDonaciones">$0</p>
+          <p class="contador-que">en el tarrito este mes</p>
+          <p class="contador-fuente" id="contadorDonacionesNota">Es el monto real. Ni para un café me alcanza.</p>
         </div>
       </div>
       <form class="encuesta-contador" id="encuestaContador">
@@ -1379,7 +1406,7 @@
   <div class="bienvenida-acciones">
     <button type="button" class="enter-btn" onclick="cerrarBienvenida()">ver mi sitio →</button>
     <button type="button" class="bienvenida-sec" onclick="cerrarBienvenida('quien-soy')">ver mi historia</button>
-    <button type="button" class="bienvenida-sec" onclick="abrirTarrito()">🫙 mi tarrito: $0 (ni pa un café)</button>
+    <button type="button" class="bienvenida-sec" id="bienvenidaTarrito" onclick="abrirTarrito()">🫙 mi tarrito: $0 (ni pa un café)</button>
   </div>
 
   <div id="bienvenidaInstalar" hidden>
@@ -1887,6 +1914,7 @@ async function cargarContadores() {
     sessionStorage.setItem('kairos_visita', '1');
     document.getElementById('contadorVisitas').textContent = d.visitas.toLocaleString('es-CL');
     if (d.recomendar) document.getElementById('recomendarFuente').hidden = false;
+    if (d.donaciones) pintarTarrito(d.donaciones);
     if (leerLocal(VOTO_KEY, '')) { document.getElementById('encuestaContador').querySelector('fieldset').disabled = true; mostrarVotos(d.votos); }
   } catch (e) {
     document.getElementById('contadorVisitas').textContent = '—';
@@ -2595,11 +2623,83 @@ function cerrarBienvenida(irA) {
     destino.focus({ preventScroll: true });
   }
 }
-// Sin enlace de pago todavía, el tarrito lleva al contador de donaciones en $0.
+// El tarrito de la bienvenida lleva a la barra del mes.
 function abrirTarrito() {
   if (PROPINA_URL) { window.open(PROPINA_URL, '_blank', 'noopener'); return; }
   cerrarBienvenida('tarrito');
 }
+// ---------- El tarrito (worker/donar.js) ----------
+// La barra del mes, el aporte voluntario y la venta de un mes sin publicidad. El pago es
+// en Mercado Pago; a la vuelta se le pide al Worker que confirme, y recién ahí suma.
+const pesos = (n) => '$' + Number(n || 0).toLocaleString('es-CL');
+const SIN_PUBLICIDAD_KEY = 'kairos_sin_publicidad';
+function pintarTarrito(d) {
+  const meta = d.meta || 25000;
+  const total = d.total || 0;
+  document.getElementById('tarritoCifra').textContent = `${pesos(total)} de ${pesos(meta)} este mes`;
+  const barra = document.getElementById('tarritoBarra');
+  barra.setAttribute('aria-valuemax', String(meta));
+  barra.setAttribute('aria-valuenow', String(Math.min(total, meta)));
+  document.getElementById('tarritoRelleno').style.width = Math.min(100, total * 100 / meta) + '%';
+  document.getElementById('contadorDonaciones').textContent = pesos(total);
+  if (total > 0) {
+    document.getElementById('contadorDonacionesNota').textContent = 'Lo que entró al tarrito y por quitar la publicidad este mes.';
+    document.getElementById('bienvenidaTarrito').textContent = `🫙 mi tarrito: ${pesos(total)} este mes`;
+  }
+  const montos = document.getElementById('tarritoMontos');
+  montos.textContent = '';
+  for (const m of d.tarrito || []) {
+    const b = crear('button', 'conversar-btn', pesos(m));
+    b.type = 'button';
+    b.setAttribute('aria-label', `Poner ${pesos(m)} en el tarrito`);
+    b.addEventListener('click', () => irAPagar('tarrito', m));
+    montos.appendChild(b);
+  }
+  montos.hidden = !(d.tarrito && d.tarrito.length);
+  document.getElementById('tarritoPronto').hidden = !montos.hidden;
+  document.getElementById('tarritoVenta').hidden = !d.sinPublicidad;
+}
+async function irAPagar(tipo, monto) {
+  const estado = document.getElementById('tarritoEstado');
+  estado.textContent = 'Te llevo a Mercado Pago…';
+  try {
+    const r = await fetch(PROXY_URL + 'donar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tipo, monto }) });
+    const d = await r.json();
+    if (!r.ok || !d.url) throw new Error();
+    location.href = d.url;
+  } catch (e) { estado.textContent = 'No pude abrir el pago. Prueba de nuevo en un rato.'; }
+}
+document.getElementById('tarritoSinPublicidad').addEventListener('click', () => irAPagar('sin-publicidad', 1000));
+// Vuelta desde Mercado Pago: ?pago=volvio&payment_id=…&external_reference=…
+async function volverDelPago() {
+  const q = new URLSearchParams(location.search);
+  if (!q.has('pago')) return;
+  history.replaceState(null, '', location.pathname + location.hash);
+  const estado = document.getElementById('tarritoEstado');
+  const ir = () => document.getElementById('tarrito').scrollIntoView({ block: 'center' });
+  if (q.get('pago') === 'no') { estado.textContent = 'El pago no pasó. No se cobró nada.'; ir(); return; }
+  const pago = q.get('payment_id') || q.get('collection_id');
+  const referencia = q.get('external_reference');
+  if (!pago || !referencia) return;
+  estado.textContent = 'Revisando el pago…';
+  ir();
+  try {
+    const r = await fetch(PROXY_URL + 'donar/confirmar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pago, referencia }) });
+    const d = await r.json().catch(() => ({}));
+    if (r.status === 409) { estado.textContent = 'Mercado Pago todavía lo está procesando. Cuando se apruebe, suma solo.'; return; }
+    if (!r.ok) throw new Error();
+    if (d.tipo === 'sin-publicidad') {
+      const hasta = new Date(Date.now() + 31 * 864e5);
+      try { localStorage.setItem(SIN_PUBLICIDAD_KEY, hasta.toISOString()); } catch (e) { /* sin almacenamiento */ }
+      estado.textContent = `Listo: sin publicidad en este dispositivo hasta el ${hasta.toLocaleDateString('es-CL', { day: 'numeric', month: 'long' })}. Gracias por comprar en el sucucho.`;
+    } else {
+      estado.textContent = `Gracias. ${pesos(d.monto)} al tarrito: hoy ceno caliente, y no soy el único.`;
+    }
+    cargarContadores();
+  } catch (e) { estado.textContent = 'No pude confirmar el pago. Si te cobraron, igual llegó: escríbele a Pau a hola@palanka.cl.'; }
+}
+volverDelPago();
+
 // Pau (23-12-2026): la bienvenida aparece en cada visita, no solo la primera vez.
 // Se recuerda solo mientras la pestaña está abierta, para no repetirla al recargar.
 function marcarBienvenidaVista() {

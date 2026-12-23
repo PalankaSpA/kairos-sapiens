@@ -17,6 +17,7 @@
 
 import { atenderContadores, atenderVoto, atenderFuente, leerSugerencias } from "./contadores.js";
 import { armarBorrador, guardarBorrador, leerBorrador, leerPublicado, prepararPublicacion, publicacionAutomatica, claveCorrecta, EDICIONES, EDICION_INICIAL, unirEdicion, edicionPorCron, edicionPorHora, archivar, leerIndice, leerEdicion } from "./diario.js";
+import { crearPago, contarPago, estadoDonaciones } from "./donar.js";
 import { atenderMuro, leerMuro, limpiarMuro } from "./muro.js";
 
 const MODELO_POR_DEFECTO = "@cf/deepseek-ai/deepseek-v4.1-flash-1017";
@@ -287,6 +288,16 @@ export default {
   },
 
   async fetch(request, env) {
+    // Aviso de Mercado Pago (worker/donar.js): llega sin Origin. Igual se le pregunta a
+    // Mercado Pago por el pago, así que un aviso falso no suma nada.
+    if (request.method === "POST" && new URL(request.url).pathname === "/donar/aviso") {
+      const url = new URL(request.url);
+      const cuerpo = await request.json().catch(() => ({}));
+      const id = cuerpo?.data?.id || url.searchParams.get("data.id") || url.searchParams.get("id");
+      const tipo = cuerpo?.type || cuerpo?.topic || url.searchParams.get("type") || url.searchParams.get("topic");
+      if (tipo === "payment" && id) await contarPago(env, id, undefined, hoyEnChile()).catch(() => null);
+      return new Response(null, { status: 200 });
+    }
     const origen = request.headers.get("Origin") || "";
     const permitido = origenesPermitidos(env).includes(origen);
 
@@ -332,7 +343,20 @@ export default {
       }).catch(() => null);
       return r ? responder(r.cuerpo, r.estado, origen) : responder({ error: "muro-caido" }, 503, origen);
     }
-    if (ruta === "/contadores") return responder(await atenderContadores(env, datos), 200, origen);
+    if (ruta === "/contadores") {
+      const c = await atenderContadores(env, datos);
+      c.donaciones = await estadoDonaciones(env, hoyEnChile()).catch(() => null);
+      return responder(c, 200, origen);
+    }
+    if (ruta === "/donar") {
+      const r = await crearPago(env, datos, origen, `${new URL(request.url).origin}/donar/aviso`);
+      return responder(r.cuerpo, r.estado, origen);
+    }
+    if (ruta === "/donar/confirmar") {
+      if (typeof datos?.referencia !== "string") return responder({ error: "pedido-invalido" }, 400, origen);
+      const r = await contarPago(env, datos.pago, datos.referencia, hoyEnChile());
+      return responder(r.cuerpo, r.estado, origen);
+    }
     if (ruta === "/contadores/voto") {
       const r = await atenderVoto(env, datos);
       return r ? responder(r, 200, origen) : responder({ error: "pedido-invalido" }, 400, origen);

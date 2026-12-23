@@ -73,3 +73,25 @@ Se guardan en D1 (`kairos-muro`) y se borran a los 30 días, con el mismo cron d
 
 Antes de abrirlo, probar en `visitas.html` un mensaje bueno, uno con teléfono y uno pesado: el
 filtro de verdad (el modelo) solo se puede probar con el Worker publicado.
+
+## El tarrito y "un mes sin publicidad" (`donar.js`)
+
+Barra del mes en la portada ("Para mantener al sucucho y a los cuchos"), meta en
+`META_MES`. Se paga con Mercado Pago (Checkout Pro, cuenta de Palanka SpA):
+
+- **Tarrito:** aporte voluntario de $1.000, $3.000 o $5.000 (`MONTOS_TARRITO`).
+- **Un mes sin publicidad:** venta de $1.000, con boleta. Apagada hasta que haya
+  publicidad: se prende con la variable `SIN_PUBLICIDAD_ABIERTA = "1"`.
+
+Todo queda apagado mientras no exista el secreto `MP_ACCESS_TOKEN`. Para prenderlo:
+
+1. En Mercado Pago (cuenta de Palanka): Tus integraciones → crear aplicación (Checkout
+   Pro) → Credenciales de producción → copiar el **Access Token** (empieza con `APP_USR-`).
+2. En Cloudflare: Workers → kairos-proxy → Settings → Variables and Secrets → Add →
+   tipo **Secret**, nombre `MP_ACCESS_TOKEN`, pegar el token → Deploy. (No pegarlo en
+   ningún chat ni en el repo.)
+3. Probar con un aporte de $1.000 y ver que la barra suba.
+
+Mercado Pago avisa cada pago a `/donar/aviso`; igual el Worker le pregunta por el pago
+antes de sumarlo, así que un aviso falso no cuenta. Se guarda el total del mes
+(`donaciones:AAAA-MM`) y una huella de cada pago, nada de quien pagó.
