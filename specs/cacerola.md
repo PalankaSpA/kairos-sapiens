@@ -1,6 +1,6 @@
 # Spec: la cacerola (aviso de cada mañana)
 
-**Estado: borrador, espera el sí de Pau.** Pedido (Pau, 23-12-2026): "tenemos que hacerle un newsletter útil", "una alerta algo, pa que la gente lo vea todas las mañanas", "que diga que se entere: quiero que tenga una cacerola para avisar".
+**Estado: construida y escondida (`cacerola.html`), espera la prueba en teléfonos y el sí de Pau para abrirla.** El 23-12-2026 el coordinador eligió partir con el aviso al celular; Pau todavía no lo confirma. Pedido (Pau, 23-12-2026): "tenemos que hacerle un newsletter útil", "una alerta algo, pa que la gente lo vea todas las mañanas", "que diga que se entere: quiero que tenga una cacerola para avisar".
 
 ## 1. Problema y alcance
 
@@ -9,7 +9,7 @@ El diario de Kairos sale todos los días, pero solo lo ve quien se acuerda de en
 **Entra**
 - Una notificación al día, "¡Que se entere la gente!", con la noticia del día y su medio, una frase de Kairos y, **solo si el diario trae uno**, un dato útil (algo gratis, un plazo, un corte, un trámite).
 - Al tocarla se abre el diario.
-- Una cajita en la portada con la cacerola pixel y el botón para activarla. Suena a cacerola **al tocar el botón**, nunca sola (ya suena el tarrito).
+- Una cajita en la portada con la cacerola pixel y el botón para activarla. Suena a cacerola al tocar el botón y, esporádicamente, por turnos con el tarrito (Pau, 23-12-2026: "ruidito de cacerola esporádico"). Nunca suenan juntos, y el botón ♪ silencia los dos.
 - Apagarla desde la misma cajita, con un toque.
 - En iPhone, los pasos para agregar Kairos a la pantalla de inicio.
 
@@ -30,7 +30,7 @@ El diario de Kairos sale todos los días, pero solo lo ve quien se acuerda de en
 1. **Texto del aviso.** Al armar la edición de la madrugada, Kairos entrega además `aviso: { id, frase, dato_id, dato }`. Las dos `id` tienen que ser noticias que ya pasaron el revisor; el medio lo pone el código. Si el aviso falla la revisión, se usa el titular de la primera noticia, sin dato. No suma llamadas al modelo.
 2. **Suscripción.** `POST /avisos` y `POST /avisos/borrar` en `kairos-proxy`. Solo se aceptan direcciones de los servicios de Google, Apple, Mozilla y Microsoft, con límite por conexión y un tope total de suscripciones.
 3. **Guardado.** Tabla nueva `avisos` en la D1 que ya existe: dirección de notificación, sus dos llaves, el día en que se activó y el último día avisado (para CA-04). Hace falta porque sin esa dirección no hay a quién avisar.
-4. **Envío.** Crons a las 11:00 y 12:00 UTC; solo sigue el que cae a las 8 en Chile. Mensajes cifrados (Web Push con VAPID), en tandas.
+4. **Envío.** Crons a las 11:00 y 12:00 UTC; solo sigue el que cae a las 8 en Chile. Mensajes cifrados (Web Push con VAPID), en tandas. Cada tanda se marca antes de mandar: nadie recibe dos, y un envío que falla no se reintenta ese día.
 5. **Sitio.** `sw.js` nuevo, que solo muestra el aviso y abre el diario: no guarda páginas, así nadie queda con una versión vieja. La cajita va en la portada, coordinada con lo que se está cambiando ahí.
 
 **Privacidad (Ley 21.719).** Es lo primero que Kairos guardaría de un dispositivo. No es nombre ni correo, pero identifica a ese navegador, así que se trata como dato personal: se pide con un toque, se usa solo para el aviso y se borra al apagarlo. `privacidad.html` tiene que decirlo **antes** de abrirlo, incluido que el mensaje pasa cifrado por Google, Apple, Mozilla o Microsoft.
@@ -42,9 +42,11 @@ El diario de Kairos sale todos los días, pero solo lo ve quien se acuerda de en
 - En algunos teléfonos el texto largo se corta: la noticia va primero y el dato útil después.
 - A las 8:00 todavía no está Turno, que entra en la edición de las 10:00.
 
+- La clave con que se firman los avisos la crea el Worker y queda en la D1, en vez de un secreto que Pau tendría que cargar.
+
 ## 4. Preguntas pendientes
 
-1. ¿Aviso al celular, correo o los dos? Propuesta: partir con el aviso.
+1. ¿Aviso al celular, correo o los dos? Se partió con el aviso; el correo queda para después.
 2. ¿También sábados, domingos y feriados? Propuesta: sí, "todas las mañanas".
 
 ## 5. Comparación con el correo
@@ -54,7 +56,7 @@ El diario de Kairos sale todos los días, pero solo lo ve quien se acuerda de en
 | Qué hace la persona | Un toque. En iPhone, antes agrega Kairos a la pantalla de inicio | Escribe su correo y lo confirma |
 | Qué guardamos | La dirección de notificación de ese navegador | Su correo |
 | Costo de envío | $0 por mensaje; cabe en el Workers Paid que ya se paga | Cloudflare: 3.000 al mes incluidos (unas 100 personas a diario), después USD 0,35 por mil. Con 1.000 personas, unos USD 9,5 al mes |
-| Trabajo extra | Cargar una clave en Cloudflare, una vez | Dominio de envío, confirmación, baja en cada correo y cuidar que no caiga en spam |
+| Trabajo extra | Ninguno | Dominio de envío, confirmación, baja en cada correo y cuidar que no caiga en spam |
 
 Fuentes, revisadas el 23-12-2026: [Apple, web push](https://developer.apple.com/documentation/usernotifications/sending-web-push-notifications-in-web-apps-and-browsers), [Apple, sonido propio](https://developer.apple.com/forums/thread/736399), [Cloudflare, precio del correo](https://developers.cloudflare.com/email-service/platform/pricing/), [Cloudflare, límite de envíos](https://developers.cloudflare.com/changelog/post/2026-02-11-subrequests-limit/).
 

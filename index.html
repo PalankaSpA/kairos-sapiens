@@ -6,6 +6,7 @@
 <title>Kairos Del Río · el diario de un filósofo caído al Mapocho</title>
 <meta name="description" content="Kairos Del Río comenta cada mañana las noticias de Chile y el mundo, con la fuente a la vista, y conversa contigo sobre ellas.">
 <meta name="theme-color" content="#0d0d0d">
+<link rel="stylesheet" href="css/cacerola.css">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Kairos">
@@ -1191,7 +1192,7 @@
       <span class="tarrito-cartel">Su propina<br>es mi sueldo</span>
     </button>
     <div class="tarrito-esquina-mini">
-      <button type="button" id="tarritoSonidoBtn" onclick="alternarSonidoTarrito()" aria-pressed="false" aria-label="Silenciar el tarrito" title="Silenciar el tarrito">♪</button>
+      <button type="button" id="tarritoSonidoBtn" onclick="alternarSonidoTarrito()" aria-pressed="false" aria-label="Silenciar los ruiditos" title="Silenciar los ruiditos">♪</button>
       <button type="button" onclick="cerrarTarritoEsquina()" aria-label="Cerrar el tarrito" title="Cerrar el tarrito">×</button>
     </div>
   </div>
@@ -1226,6 +1227,8 @@
       <div class="noticia hoja-lead-opina" id="diarioLeadOpina"></div>
     </div>
     <aside class="hoja-costado" aria-label="Al costado del diario">
+    <!-- La cacerola: aviso de cada mañana. La llena y la muestra js/cacerola.js cuando está abierta. -->
+    <section class="cacerola" id="cacerola" aria-labelledby="cacerolaTitulo" hidden></section>
     <section class="tarrito" id="tarrito" aria-labelledby="tarritoTitulo">
       <h2 class="tarrito-titulo" id="tarritoTitulo">🫙 Para mantener al sucucho y a los cuchos</h2>
       <p class="tarrito-cifra" id="tarritoCifra">Para que se pague solo: $0 de $25.000 este mes</p>
@@ -1496,6 +1499,7 @@
 
 <script src="js/ayuda.js"></script>
 <script src="js/muro-portada.js" defer></script>
+<script src="js/cacerola.js" defer></script>
 <script>
 const STATES = {
   default: {
@@ -3028,7 +3032,7 @@ function pintarSonidoTarrito() {
   if (!b) return;
   const silencio = tarritoSilencio();
   b.setAttribute('aria-pressed', silencio ? 'true' : 'false');
-  const texto = silencio ? 'Devolverle el sonido al tarrito' : 'Silenciar el tarrito';
+  const texto = silencio ? 'Devolver los ruiditos' : 'Silenciar los ruiditos';
   b.setAttribute('aria-label', texto); b.title = texto;
 }
 function cerrarTarritoEsquina() {
@@ -3046,8 +3050,12 @@ function cerrarTarritoEsquina() {
   pintarSonidoTarrito();
   const marcar = () => { tarritoTocaron = true; };
   ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, marcar, { once: true, capture: true }));
+  // Por turnos con la cacerola (Pau, 23-12-2026: "ruidito de cacerola esporádico"): suena
+  // uno u otro, nunca juntos. Si la cacerola no está en la portada, el turno es del tarrito.
+  let turno = 0;
   setInterval(() => {
     if (document.hidden || caja.hidden) return;
+    if (turno++ % 2 && window.Cacerola && window.Cacerola.turno(tarritoTocaron)) return;
     sacudirTarrito();
     sonarMonedas(false);
   }, 25000);

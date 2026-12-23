@@ -1,0 +1,20 @@
+/* La cacerola (js/cacerola.js): en la portada y en cacerola.html. Usa los colores del sitio. */
+.cacerola { border: 1px solid var(--accent-dim); padding: 0.8rem; margin-bottom: 1rem; display: flex; gap: 0.9rem; align-items: flex-start; }
+.cacerola[hidden], .cacerola [hidden] { display: none; }
+html.tema-pixel .cacerola { border-width: 3px; }
+.cacerola-dibujo { width: 72px; height: 72px; flex-shrink: 0; image-rendering: pixelated; transform-origin: 50% 100%; }
+.cacerola-cuerpo { min-width: 0; }
+.cacerola-titulo { font-weight: 400; font-size: 1.05rem; color: var(--accent); margin: 0 0 0.3rem; }
+.cacerola p, .cacerola ol { font-size: 0.9rem; line-height: 1.5; margin: 0 0 0.6rem; }
+.cacerola ol { padding-left: 1.3rem; }
+.cacerola .cacerola-letra { font-size: 0.78rem; color: var(--text-dim); margin: 0.6rem 0 0; }
+.cacerola-letra a { color: var(--accent); }
+.cacerola-estado:empty { display: none; }
+.cacerola-btn { min-height: 2.75rem; padding: 0.5rem 0.9rem; font: inherit; font-size: 0.95rem; cursor: pointer; background: var(--accent); color: #12101a; border: 1px solid var(--accent); }
+.cacerola-btn.suave { background: transparent; color: var(--accent); }
+.cacerola-btn:disabled { opacity: 0.6; cursor: default; }
+.cacerola-btn:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.cacerola-botones { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.cacerola.suena .cacerola-dibujo { animation: cacerola-golpe 1s ease-in-out; }
+@keyframes cacerola-golpe { 0%, 40%, 100% { transform: none; } 10%, 30%, 55%, 70%, 85% { transform: translateY(2px) rotate(-3deg); } 20%, 62%, 78% { transform: rotate(2deg); } }
+@media (prefers-reduced-motion: reduce) { .cacerola.suena .cacerola-dibujo { animation: none; } }

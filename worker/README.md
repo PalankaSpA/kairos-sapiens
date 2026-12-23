@@ -29,6 +29,7 @@ sitio no cambia. El contador (KV) se crea solo en el primer deploy.
 ```
 node worker/test.mjs
 node worker/test-muro.mjs
+node worker/test-avisos.mjs
 ```
 
 ## El diario de Kairos
@@ -56,6 +57,23 @@ larga, de 12 caracteres o más):
 
 Para probar sin esperar la mañana: entrar a `diario-admin.html` y apretar "Armar de nuevo"
 (máximo 3 veces al día; cada vez es una llamada al modelo).
+
+## La cacerola (`avisos.js`, `push.js`)
+
+Un aviso al día, a las 8:00 de Chile, con la noticia del día y, si hay, un dato útil. Spec en
+`specs/cacerola.md`. El texto lo escribe Kairos al armar la edición de la madrugada; si ese día
+no se publicó diario, no sale aviso.
+
+- **Crons:** 11:00 y 12:00 UTC. Solo manda el que cae a las 8:00 en Chile (verano o invierno).
+- **Clave de envío:** la crea el Worker solo, la primera vez, y queda en la base (`avisos_clave`).
+  No hay que cargar nada. Si se borra, todos tienen que volver a activar la cacerola.
+- **Parte en prueba:** está solo en `cacerola.html`, que tiene un botón para mandarse el aviso de
+  hoy. Para mostrarla en la portada, `AVISOS_ABIERTOS` pasa a `"1"` en `wrangler.jsonc`.
+- **Ruidito:** en la portada suena por turnos con el tarrito, y el botón ♪ silencia los dos.
+- `TOPE_AVISOS`: cuántos dispositivos pueden activarla (3.000).
+
+Antes de abrirla, probar en un Android y en un iPhone (en iPhone, agregando `cacerola.html` a la
+pantalla de inicio).
 
 ## El libro de visitas (por dentro, "muro")
 

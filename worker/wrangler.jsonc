@@ -12,7 +12,8 @@
   // Se publica solo desde GitHub (Workers Builds, raíz `worker`): el deploy command cambia
   // ID_DEL_KV_DE_MICHI por la variable de build MICHI_KV_ID antes de `npx wrangler deploy`.
   // La clave de esa página es el secreto DIARIO_CLAVE: npx wrangler secret put DIARIO_CLAVE
-  "triggers": { "crons": ["30 9 * * *", "0 13 * * *", "0 23 * * *"] },
+  // 11:00 y 12:00 UTC son la cacerola (avisos.js): solo manda el que cae a las 8:00 en Chile.
+  "triggers": { "crons": ["30 9 * * *", "0 13 * * *", "0 23 * * *", "0 11 * * *", "0 12 * * *"] },
   // Workers AI: el modelo corre en la misma cuenta de Cloudflare, sin API key.
   "ai": { "binding": "AI" },
   // Contador del tope diario. Wrangler lo crea solo en el primer deploy.
@@ -41,6 +42,10 @@
     // Mensajes del muro por día (cada uno es una llamada corta al filtro), aparte del tope
     // de conversaciones.
     "TOPE_MURO_DIARIO": "200",
+    // La cacerola (avisos.js). "1" la muestra en la portada; con otro valor solo está en
+    // cacerola.html, para probarla. TOPE_AVISOS: cuántos dispositivos pueden activarla.
+    "AVISOS_ABIERTOS": "0",
+    "TOPE_AVISOS": "3000",
     // "filtro": lo limpio sale al tiro y lo dudoso espera a Pau (Pau, 22-12-2026).
     // "aprobacion": todo espera a Pau.
     "MURO_MODO": "filtro",

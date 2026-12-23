@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es" class="tema-pixel">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>La cacerola · Kairos Del Río</title>
+<meta name="description" content="Un aviso cada mañana a las 8:00 con la noticia del día.">
+<!-- Página de prueba: nadie llega sin el enlace. Tiene su propio manifest para que en iPhone el
+     ícono de la pantalla de inicio abra esta página y no la portada, donde está escondida. -->
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#12101a">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/cacerola-192.png">
+<link rel="manifest" href="cacerola.webmanifest">
+<link rel="stylesheet" href="css/cacerola.css">
+<style>
+  @font-face { font-family: 'Pixelify Sans'; src: url('fonts/pixelify-sans-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+  :root { --accent: #d4b273; --accent-dim: #8a6f43; --text: #ece4d8; --text-dim: #b8afa2; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #12101a; color: var(--text); font-family: 'Pixelify Sans', ui-monospace, monospace; line-height: 1.6; }
+  main { max-width: 34rem; margin: 0 auto; padding: 2rem 1.2rem 4rem; }
+  h1 { color: var(--accent); font-weight: 400; font-size: 2rem; margin: 1rem 0; }
+  a { color: var(--accent); }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <a href="./">← ir al diario de Kairos</a>
+  <h1>La cacerola</h1>
+  <section class="cacerola" id="cacerola" aria-labelledby="cacerolaTitulo" data-prueba hidden></section>
+  <noscript><p>La cacerola necesita JavaScript para avisarte.</p></noscript>
+</main>
+<script src="js/cacerola.js"></script>
+</body>
+</html>
