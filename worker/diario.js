@@ -209,10 +209,10 @@ export async function feedDePodcast(nombre, env, buscar = fetch) {
   }
 }
 
-async function bajarFeed(fuente, env) {
+async function bajarFeed(fuente, env, info = {}) {
   if (fuente.podcast) {
     const url = await feedDePodcast(fuente.podcast, env);
-    if (!url) return [];
+    if (!url) { info.estado = "podcast-no-hallado"; return []; }
     fuente = { ...fuente, url };
   }
   const control = new AbortController();
@@ -222,9 +222,11 @@ async function bajarFeed(fuente, env) {
       signal: control.signal,
       headers: { "User-Agent": "KairosSapiens/1.0 (+https://palankaspa.github.io/kairos-sapiens/)", Accept: "application/rss+xml, application/atom+xml, application/xml, text/xml" },
     });
+    info.estado = r.status;
     if (!r.ok) return [];
     return leerFeed(await r.text());
-  } catch {
+  } catch (e) {
+    info.estado = e?.name === "AbortError" ? "plazo" : "error";
     return [];
   } finally {
     clearTimeout(t);
@@ -234,17 +236,18 @@ async function bajarFeed(fuente, env) {
 // Cuántas notas trae cada fuente ahora (Pau, 23-12-2026: "si alguna fuente no se puede
 // leer, dilo"). Solo cuenta: no guarda titulares. Queda 6 horas en KV, para que nadie
 // pueda hacer que el Worker baje 50 feeds en cada visita.
-export async function estadoFuentes(env, ahora = new Date(), bajar = (f) => bajarFeed(f, env)) {
-  const clave = "diario:fuentes";
+export async function estadoFuentes(env, ahora = new Date(), bajar = (f, info) => bajarFeed(f, env, info)) {
+  const clave = "diario:fuentes:v2";
   try {
     const guardado = await env.CONTADORES?.get(clave, "json");
     if (guardado) return guardado;
   } catch { /* se calcula */ }
   const fuentes = await Promise.all(FUENTES.map(async (f) => {
-    const notas = await bajar(f).catch(() => []);
+    const info = {};
+    const notas = await bajar(f, info).catch(() => []);
     const ventana = (f.ventanaHoras || 30) * 3600 * 1000;
     const recientes = notas.filter((n) => (!f.soloTitulos || f.soloTitulos.test(n.titulo)) && (!n.fecha || ahora - new Date(n.fecha) <= ventana)).length;
-    return { medio: f.medio, seccion: f.seccion, notas: notas.length, recientes };
+    return { medio: f.medio, seccion: f.seccion, notas: notas.length, recientes, estado: info.estado ?? null };
   }));
   const estado = { revisado: ahora.toISOString(), fuentes };
   try { await env.CONTADORES?.put(clave, JSON.stringify(estado), { expirationTtl: 6 * 3600 }); } catch { /* da igual */ }
