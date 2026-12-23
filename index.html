@@ -498,6 +498,13 @@
   }
 
   .new-session-btn:hover { color: var(--accent); border-color: var(--accent-dim); }
+  /* Bajar la conversación (Pau, 23-12-2026): se arma en el navegador, Kairos no guarda nada. */
+  .guardar-fila { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; padding: 0.5rem 1rem; border-bottom: 1px solid var(--border); font-size: 0.85rem; color: var(--text-dim); }
+  .guardar-fila[hidden] { display: none; }
+  .guardar-fila .conversar-btn, .despedida-tarrito .conversar-btn { margin: 0; min-height: 2.75rem; }
+  .despedida-tarrito { align-self: stretch; border: 1px dashed var(--accent-dim); padding: 0.8rem 1rem; font-size: 0.95rem; }
+  .despedida-tarrito p { margin: 0 0 0.5rem; }
+  .despedida-tarrito div { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 
   /* Messages */
   .messages {
@@ -945,6 +952,7 @@
   html.tema-pixel .quote-label,
   html.tema-pixel .quote-attribution,
   html.tema-pixel .divider-text { letter-spacing: 0.08em; font-size: 0.8rem; }
+  html.tema-pixel .quote-label { color: var(--accent); }
   html.tema-pixel .item-label, html.tema-pixel .avatar-btn span { font-size: 0.7rem; letter-spacing: 0.04em; }
   html.tema-pixel .setup-disclaimer p { font-style: normal; }
   html.tema-pixel .setup-disclaimer .demo-note,
@@ -1366,8 +1374,14 @@
         <span class="state-indicator" id="stateEmoji">🌿</span>
         <img class="state-sprite sprite" id="stateSprite" alt="" data-sprite="default">
         <button class="header-tema-btn" id="headerTemaBtn" onclick="alternarTema()" title="Cambiar estética">clásica</button>
+        <button class="new-session-btn" id="guardarBtn" onclick="mostrarGuardar()" aria-expanded="false" aria-controls="guardarFila">guardar</button>
         <button class="new-session-btn" onclick="newSession()">nueva sesión</button>
       </div>
+    </div>
+    <div class="guardar-fila" id="guardarFila" hidden>
+      <span>Bajar esta conversación a tu dispositivo:</span>
+      <button type="button" class="conversar-btn" onclick="bajarTexto()">en texto (.txt)</button>
+      <button type="button" class="conversar-btn" onclick="bajarImagen()">como imagen</button>
     </div>
   
     <div class="messages" id="messages" role="log" aria-label="Conversación con Kairos" tabindex="0"></div>
@@ -2337,7 +2351,106 @@ Nombre con que te llama esta persona: ${userName}${contextoNoticia()}`;
   document.getElementById('msgInput').disabled = true;
   document.getElementById('sendBtn').disabled = true;
   document.querySelector('.close-btn').disabled = true;
+  addDespedidaTarrito();
   addEncuestaCard();
+}
+
+// Al cerrar (idea de Pau, 23-12-2026): la mano abierta, sin signo de pregunta, y la opción
+// de llevarse la conversación. Si la persona habló de algo que duele, no hay tarrito.
+function addDespedidaTarrito() {
+  const card = document.createElement('div');
+  card.className = 'despedida-tarrito';
+  const p = document.createElement('p');
+  p.textContent = ayudaMostrada
+    ? 'Si quieres, llévate esta conversación. Yo no la guardo.'
+    : 'Si quieres que siga conversando con gente como tú, hay un tarrito. Y si quieres, llévate esta conversación: yo no la guardo.';
+  const fila = document.createElement('div');
+  const botones = [['en texto (.txt)', bajarTexto], ['como imagen', bajarImagen]];
+  if (!ayudaMostrada) botones.push(['ver el tarrito', () => { abrirPanelChat(false); cerrarBienvenida('tarrito'); }]);
+  for (const [t, fn] of botones) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'conversar-btn'; b.textContent = t;
+    b.addEventListener('click', fn);
+    fila.appendChild(b);
+  }
+  card.append(p, fila);
+  const messages = document.getElementById('messages');
+  messages.appendChild(card);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function mostrarGuardar() {
+  const fila = document.getElementById('guardarFila');
+  fila.hidden = !fila.hidden;
+  document.getElementById('guardarBtn').setAttribute('aria-expanded', String(!fila.hidden));
+}
+
+function nombreArchivo(ext) {
+  const d = new Date();
+  const f = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  return `conversacion-kairos-${f}.${ext}`;
+}
+
+function bajar(blob, nombre) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = nombre;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
+function bajarTexto() {
+  if (!transcripcion.length) return;
+  const fecha = new Date().toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' });
+  const cuerpo = transcripcion.map((m) => `${m.quien}:\n${m.texto}`).join('\n\n');
+  const texto = `Conversación con Kairos Del Río (${fecha})\nkairos.palanka.cl\n\n${cuerpo}\n\n—\nKairos es una inteligencia artificial y no guardó esta conversación: esta copia es solo tuya.\n`;
+  bajar(new Blob([texto], { type: 'text/plain;charset=utf-8' }), nombreArchivo('txt'));
+}
+
+// La imagen se dibuja en un canvas, en el navegador. Largo máximo: lo que quepa en 16.000 px.
+function bajarImagen() {
+  if (!transcripcion.length) return;
+  const ancho = 1080, margen = 64, anchoTexto = ancho - margen * 2;
+  const c = document.createElement('canvas');
+  const ctx = c.getContext('2d');
+  const fuenteTexto = '32px Georgia, "Times New Roman", serif';
+  const fuenteNombre = '24px "DM Mono", ui-monospace, monospace';
+  const envolver = (texto) => {
+    ctx.font = fuenteTexto;
+    const lineas = [];
+    for (const parrafo of String(texto).split('\n')) {
+      let linea = '';
+      for (const palabra of parrafo.split(/\s+/)) {
+        const prueba = linea ? linea + ' ' + palabra : palabra;
+        if (ctx.measureText(prueba).width > anchoTexto && linea) { lineas.push(linea); linea = palabra; } else linea = prueba;
+      }
+      lineas.push(linea);
+    }
+    return lineas;
+  };
+  const bloques = transcripcion.map((m) => ({ ...m, lineas: envolver(m.texto) }));
+  let alto = 220 + bloques.reduce((t, b) => t + 50 + b.lineas.length * 46 + 30, 0) + 120;
+  alto = Math.min(alto, 16000);
+  c.width = ancho; c.height = alto;
+  const estilo = getComputedStyle(document.documentElement);
+  const fondo = estilo.getPropertyValue('--bg').trim() || '#0d0d0d';
+  const oro = estilo.getPropertyValue('--accent').trim() || '#c9a96e';
+  const texto = estilo.getPropertyValue('--text').trim() || '#e8e0d4';
+  ctx.fillStyle = fondo; ctx.fillRect(0, 0, ancho, alto);
+  ctx.strokeStyle = oro; ctx.lineWidth = 4; ctx.strokeRect(20, 20, ancho - 40, alto - 40);
+  ctx.fillStyle = oro; ctx.font = '56px Georgia, serif'; ctx.fillText('Kairos Del Río', margen, 120);
+  ctx.font = fuenteNombre; ctx.fillStyle = texto;
+  ctx.fillText('una conversación en el sucucho · ' + new Date().toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' }), margen, 165);
+  let y = 230;
+  for (const b of bloques) {
+    if (y > alto - 160) { ctx.fillStyle = oro; ctx.font = fuenteNombre; ctx.fillText('… (sigue en el .txt)', margen, y); break; }
+    ctx.font = fuenteNombre; ctx.fillStyle = oro; ctx.fillText(b.quien.toUpperCase(), margen, y);
+    y += 46; ctx.font = fuenteTexto; ctx.fillStyle = texto;
+    for (const l of b.lineas) { if (y > alto - 120) break; ctx.fillText(l, margen, y); y += 46; }
+    y += 34;
+  }
+  ctx.font = fuenteNombre; ctx.fillStyle = oro; ctx.fillText('kairos.palanka.cl', margen, alto - 56);
+  c.toBlob((blob) => blob && bajar(blob, nombreArchivo('png')), 'image/png');
 }
 
 let ayudaMostrada = false;
@@ -2363,6 +2476,7 @@ function addAyudaCard() {
 }
 
 function addQuoteCard(text, desbloqueada = false) {
+  transcripcion.push({ quien: 'Kairos Del Río', texto: `«${text}» (${desbloqueada ? 'cita desbloqueada' : 'frase del día'})` });
   const messages = document.getElementById('messages');
   const card = document.createElement('div');
   card.className = 'quote-card';
@@ -2385,7 +2499,11 @@ function copyQuote(text, btn) {
   });
 }
 
+// Lo que se ve en el chat, para bajarlo (sin los avisos internos al modelo).
+let transcripcion = [];
+
 function addMessage(role, text) {
+  transcripcion.push({ quien: role === 'kairos' ? 'Kairos Del Río' : (userName || 'Tú'), texto: text });
   const messages = document.getElementById('messages');
   const msg = document.createElement('div');
   msg.className = `message ${role}`;
@@ -2474,6 +2592,7 @@ function newSession() {
   if (isLoading) return;
   if (conversacionEnCurso() && !confirm('¿Empezar de nuevo? Esta conversación se borra.')) return;
   ayudaMostrada = false;
+  transcripcion = [];
   document.getElementById('messages').innerHTML = '';
   conversationHistory = [];
   sessionClosed = false;
