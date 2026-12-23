@@ -108,6 +108,43 @@
   .noticia-elegida[hidden] { display: none; }
   .noticia-quitar { background: none; border: none; color: var(--accent); cursor: pointer; font-size: 1rem; padding: 0 0.2rem; }
 
+
+  /* La portada como hoja de diario (Pau, 23-12-2026) */
+  .hoja { max-width: 60rem; background: rgba(16, 15, 14, 0.9); border: 1px solid var(--accent-dim); padding: 1rem 1rem 1.4rem; display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
+  html.tema-pixel .hoja { background: rgba(20, 18, 28, 0.94); border: 4px solid var(--accent-dim); }
+  .hoja-cabecera { text-align: center; border-bottom: 3px double var(--accent-dim); padding-bottom: 0.7rem; }
+  .hoja-antetitulo { font-family: 'DM Mono', monospace; font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-dim); }
+  .hoja .diario-titulo { font-size: clamp(1.8rem, 7vw, 2.8rem); margin: 0.2rem 0; }
+  .hoja-lead { display: grid; gap: 0.8rem; grid-template-columns: minmax(0, 1fr); }
+  .hoja-lead .noticia, html.tema-pixel .hoja-lead .noticia { background: none; border: none; padding: 0; }
+  .hoja-lead .noticia h3 { font-size: clamp(1.5rem, 5.5vw, 2.1rem); line-height: 1.15; }
+  .hoja-foto { margin: 0; order: -1; }
+  .hoja-foto img { width: 100%; height: auto; display: block; border: 1px solid var(--border); }
+  html.tema-pixel .hoja-foto img { image-rendering: pixelated; border: 3px solid var(--border); }
+  .hoja-foto .foto-pixel, html.tema-pixel .hoja-foto .foto-clasica { display: none; }
+  html.tema-pixel .hoja-foto .foto-pixel { display: block; }
+  .hoja-foto figcaption { font-size: 0.75rem; color: var(--text-dim); margin-top: 0.3rem; font-style: italic; }
+  .hoja .contadores { margin: 0; max-width: none; border-top: 1px solid var(--border); padding-top: 0.6rem; }
+  .hoja-resto { min-width: 0; }
+  .hoja .diario-lista .noticia, html.tema-pixel .hoja .diario-lista .noticia { background: none; border: none; border-top: 1px solid var(--border); padding: 0.9rem 0 0.2rem; }
+  html.tema-pixel .hoja .diario-lista .noticia { border-top: 3px solid var(--border); }
+  /* La opinión de Kairos, destacada y con su sombra */
+  .noticia .opina { position: relative; font-style: normal; font-size: 1.1rem; line-height: 1.55; color: var(--kairos); background: rgba(201, 169, 110, 0.08); border-left: 4px solid var(--accent); padding: 0.7rem 0.8rem 0.7rem 3.4rem; min-height: 3.4rem; }
+  .noticia .opina::before { content: ""; position: absolute; left: 0.6rem; top: 0.7rem; width: 2.2rem; height: 2.2rem; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 160'%3E%3Cpath fill='%232e2a38' stroke='%23c9a96e' stroke-width='6' d='M80 12C112 12 128 30 128 52C128 70 118 82 108 88L107 93C131 97 150 111 154 131L156 152L4 152L6 131C10 111 29 97 53 93L52 88C42 82 32 70 32 52C32 30 48 12 80 12Z'/%3E%3Crect x='50' y='49' width='13' height='13' rx='3' fill='%23f0d28c'/%3E%3Crect x='97' y='49' width='13' height='13' rx='3' fill='%23f0d28c'/%3E%3C/svg%3E") center / contain no-repeat; }
+  html.tema-pixel .noticia .opina { border-left-width: 6px; }
+  .noticia .opina .rotulo { display: block; color: var(--accent); margin-bottom: 0.2rem; }
+  @media (min-width: 46rem) {
+    .hoja { grid-template-columns: minmax(0, 1fr) 13rem; grid-template-areas: "cab cab" "lead lead" "resto costado"; column-gap: 1.4rem; padding: 1.4rem 1.6rem 1.8rem; }
+    .hoja-cabecera { grid-area: cab; }
+    .hoja-lead { grid-area: lead; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); align-items: start; }
+    .hoja-foto { order: 0; }
+    .hoja .contadores { grid-area: costado; border-top: none; border-left: 1px solid var(--border); padding: 0 0 0 1rem; }
+    .hoja-resto { grid-area: resto; }
+    .hoja .contadores-grilla { grid-template-columns: 1fr; }
+    .hoja .contadores-titulo { text-align: left; }
+  }
+  @media (min-width: 64rem) { .portada .diario.hoja { max-width: none; } }
+
   /* Contadores de la portada (Pau, 23-12: más chiquitos, la encuesta igual) */
   .contadores { max-width: 44rem; margin: 0 auto 1.4rem; }
   .contadores-titulo { font-weight: 400; font-size: 0.95rem; color: var(--accent); text-align: center; margin-bottom: 0.5rem; }
@@ -739,6 +776,16 @@
     margin-top: 0.1rem;
   }
 
+  /* En el celular la cabecera se achica para que el diario quede arriba */
+  @media (max-width: 40rem) {
+    html .cabecera { flex-wrap: nowrap; gap: 0.7rem; padding: 0.8rem 1rem 0.5rem; justify-content: flex-start; }
+    html .kairos-sombra { width: 64px; height: 64px; }
+    html .kairos-sombra svg { width: 64px; height: 64px; }
+    .cabecera .setup-logo { font-size: 1.6rem; letter-spacing: 0.05em; }
+    .cabecera .setup-tagline { font-size: 0.62rem; letter-spacing: 0.08em; margin-bottom: 0.3rem; }
+    .cabecera-nav { gap: 0.7rem; font-size: 0.72rem; }
+    .hoja { padding: 0.8rem 0.8rem 1.2rem; }
+  }
 </style>
 <style>
   /* ===== Fuente pixel (SIL OFL, servida desde el propio sitio) ===== */
@@ -1051,60 +1098,73 @@
 
 <div class="portada">
 <main class="col-diario" id="principal">
-  <section class="contadores" aria-labelledby="contadoresTitulo">
-    <h2 class="contadores-titulo" id="contadoresTitulo">Los contadores de Kairos</h2>
-    <div class="contadores-grilla">
-      <div class="contador">
-        <p class="contador-numero">6,5 a 8,5 millones</p>
-        <p class="contador-que">litros de solución ácida al Mapocho, en el primer derrame de Anglo American</p>
-        <p class="contador-fuente">Estimación de Greenpeace, vía <a href="https://www.reporteminero.cl/noticia/noticias/2026/12/greenpeace-revocacion-permiso-ambiental-los-bronces-anglo-american" target="_blank" rel="noopener">Reporte Minero</a> (18-12). El total aún no se conoce.</p>
-      </div>
-      <!-- Escondido hasta que Danilo Herrera dé permiso (Pau le escribe cuando la página esté lista). -->
-      <div class="contador" hidden>
-        <p class="contador-numero">64</p>
-        <p class="contador-que">autoridades han dejado el gobierno de Kast: 5 ministros, 9 subsecretarios, 47 seremis y 3 delegados</p>
-        <p class="contador-fuente">Según <a href="https://renunciaskast.cl/" target="_blank" rel="noopener">RenunciasKast.cl</a>, de Danilo Herrera, con cada caso enlazado a la prensa (al 17-12-2026).</p>
-      </div>
-      <div class="contador">
-        <p class="contador-numero" id="contadorVisitas">…</p>
-        <p class="contador-que">visitas a este sucucho</p>
-        <p class="contador-fuente">Visitas, no personas: no sé quién eres.</p>
-      </div>
-      <div class="contador">
-        <p class="contador-numero">$0</p>
-        <p class="contador-que">en donaciones para Kairos</p>
-        <p class="contador-fuente" id="tarrito">Es el monto real: todavía no hay cómo donar. Ni para un café me alcanza.</p>
-      </div>
-    </div>
-    <form class="encuesta-contador" id="encuestaContador">
-      <fieldset>
-        <legend>¿Qué contador te gustaría ver aquí?</legend>
-        <label><input type="radio" name="contadorVoto" value="gabinete"> Cambios de gabinete</label>
-        <label><input type="radio" name="contadorVoto" value="renuncias"> Renuncias en el gobierno</label>
-        <label><input type="radio" name="contadorVoto" value="otro"> Otro: <input type="text" id="contadorOtro" maxlength="80" aria-label="¿Cuál otro contador?" placeholder="¿cuál?"></label>
-      </fieldset>
-      <button type="submit" class="conversar-btn">Votar</button>
-      <p class="encuesta-contador-resultado" id="contadorResultado" role="status"></p>
-    </form>
-    <form class="encuesta-contador" id="recomendarFuente" hidden>
-      <label for="fuenteRecomendada">¿Qué medio de noticias me recomiendas leer?</label>
-      <div class="recomendar-fila">
-        <input type="text" id="fuenteRecomendada" maxlength="120" placeholder="nombre o enlace">
-        <button type="submit" class="conversar-btn">Recomendar</button>
-      </div>
-      <p class="encuesta-contador-resultado" id="fuenteResultado" role="status"></p>
-    </form>
-  </section>
 
-  <section class="diario" id="diario" aria-labelledby="diarioTitulo">
-    <h2 class="diario-titulo" id="diarioTitulo">El diario de Kairos</h2>
-    <p class="diario-fecha" id="diarioFecha"></p>
-    <p class="diario-intro">Tú que encontraste este rincón: esto es lo que te guardé hoy, con lo que pienso de cada cosa.</p>
+  <section class="diario hoja" id="diario" aria-labelledby="diarioTitulo">
+    <header class="hoja-cabecera">
+      <p class="hoja-antetitulo">Edición del sucucho</p>
+      <h2 class="diario-titulo" id="diarioTitulo">El Diario de Kairos</h2>
+      <p class="diario-fecha" id="diarioFecha"></p>
+      <p class="diario-intro">Tú que encontraste este rincón: esto es lo que te guardé hoy, con lo que pienso de cada cosa.</p>
+    </header>
+    <div class="hoja-lead">
+      <div class="hoja-lead-texto" id="diarioLead">
+        <article class="noticia noticia-vacia" id="diarioVacio">
+          <p>Hoy todavía no publico el diario: sigo secándome los circuitos. Mientras, conversemos de lo que traigas.</p>
+        </article>
+      </div>
+      <figure class="hoja-foto">
+        <img class="foto-clasica" src="img/fondo-clasico.webp" width="1920" height="1080" alt="Ilustración de Santiago al atardecer: la cordillera, el cerro San Cristóbal y el río Mapocho teñido de verde.">
+        <img class="foto-pixel" src="img/fondo-pixel.png" width="320" height="180" alt="La misma ilustración de Santiago y el Mapocho verde, en pixel art.">
+        <figcaption>El Mapocho verde. Ilustración del sucucho.</figcaption>
+      </figure>
+    </div>
+    <section class="contadores" aria-labelledby="contadoresTitulo">
+      <h2 class="contadores-titulo" id="contadoresTitulo">Breves: los contadores</h2>
+      <div class="contadores-grilla">
+        <div class="contador">
+          <p class="contador-numero">6,5 a 8,5 millones</p>
+          <p class="contador-que">litros de solución ácida al Mapocho, en el primer derrame de Anglo American</p>
+          <p class="contador-fuente">Estimación de Greenpeace, vía <a href="https://www.reporteminero.cl/noticia/noticias/2026/12/greenpeace-revocacion-permiso-ambiental-los-bronces-anglo-american" target="_blank" rel="noopener">Reporte Minero</a> (18-12). El total aún no se conoce.</p>
+        </div>
+        <!-- Escondido hasta que Danilo Herrera dé permiso (Pau le escribe cuando la página esté lista). -->
+        <div class="contador" hidden>
+          <p class="contador-numero">64</p>
+          <p class="contador-que">autoridades han dejado el gobierno de Kast: 5 ministros, 9 subsecretarios, 47 seremis y 3 delegados</p>
+          <p class="contador-fuente">Según <a href="https://renunciaskast.cl/" target="_blank" rel="noopener">RenunciasKast.cl</a>, de Danilo Herrera, con cada caso enlazado a la prensa (al 17-12-2026).</p>
+        </div>
+        <div class="contador">
+          <p class="contador-numero" id="contadorVisitas">…</p>
+          <p class="contador-que">visitas a este sucucho</p>
+          <p class="contador-fuente">Visitas, no personas: no sé quién eres.</p>
+        </div>
+        <div class="contador">
+          <p class="contador-numero">$0</p>
+          <p class="contador-que">en donaciones para Kairos</p>
+          <p class="contador-fuente" id="tarrito">Es el monto real: todavía no hay cómo donar. Ni para un café me alcanza.</p>
+        </div>
+      </div>
+      <form class="encuesta-contador" id="encuestaContador">
+        <fieldset>
+          <legend>¿Qué contador te gustaría ver aquí?</legend>
+          <label><input type="radio" name="contadorVoto" value="gabinete"> Cambios de gabinete</label>
+          <label><input type="radio" name="contadorVoto" value="renuncias"> Renuncias en el gobierno</label>
+          <label><input type="radio" name="contadorVoto" value="otro"> Otro: <input type="text" id="contadorOtro" maxlength="80" aria-label="¿Cuál otro contador?" placeholder="¿cuál?"></label>
+        </fieldset>
+        <button type="submit" class="conversar-btn">Votar</button>
+        <p class="encuesta-contador-resultado" id="contadorResultado" role="status"></p>
+      </form>
+      <form class="encuesta-contador" id="recomendarFuente" hidden>
+        <label for="fuenteRecomendada">¿Qué medio de noticias me recomiendas leer?</label>
+        <div class="recomendar-fila">
+          <input type="text" id="fuenteRecomendada" maxlength="120" placeholder="nombre o enlace">
+          <button type="submit" class="conversar-btn">Recomendar</button>
+        </div>
+        <p class="encuesta-contador-resultado" id="fuenteResultado" role="status"></p>
+      </form>
+    </section>
+    <div class="hoja-resto">
     <p class="diario-nota">Las noticias son de los medios citados; los comentarios, opinión de Kairos.</p>
     <div class="diario-lista" id="diarioLista">
-      <article class="noticia noticia-vacia" id="diarioVacio">
-        <p>Hoy todavía no publico el diario: sigo secándome los circuitos. Mientras, conversemos de lo que traigas.</p>
-      </article>
     </div>
     <article class="noticia noticia-horoscopo">
       <div class="noticia-seccion">Horóscopo</div>
@@ -1112,6 +1172,7 @@
       <p>Un diario como la gente pondría aquí el horóscopo. Yo no le creo a los astros, pero sí a dos gatos que leen el tarot en Michi Tarot: Michidamus, que por principio se niega a predecir nada, y Melisa, que es bastante más amable que yo. Si no fuera por esos gatos, ya me habría vuelto loque.</p>
       <a class="conversar-btn" href="https://michitarot.cl" rel="noopener">Ir a Michi Tarot →</a>
     </article>
+    </div>
   </section>
 
   <section class="bloque" id="visitas" aria-labelledby="visitasTitulo" hidden>
@@ -1850,8 +1911,10 @@ function crear(tag, clase, texto) {
 
 function pintarDiario(diario) {
   const lista = document.getElementById('diarioLista');
+  const lead = document.getElementById('diarioLead');
   lista.textContent = '';
-  for (const n of diario.noticias) {
+  lead.textContent = '';
+  diario.noticias.forEach((n, i) => {
     const art = crear('article', 'noticia');
     art.appendChild(crear('div', 'noticia-seccion', NOMBRES_SECCION[n.seccion] || n.seccion));
     art.appendChild(crear('h3', null, n.titular));
@@ -1875,8 +1938,9 @@ function pintarDiario(diario) {
     btn.type = 'button';
     btn.addEventListener('click', () => elegirNoticia(n));
     art.appendChild(btn);
-    lista.appendChild(art);
-  }
+    // La primera va de titular, junto a la foto del Mapocho.
+    (i === 0 ? lead : lista).appendChild(art);
+  });
   document.getElementById('diarioFecha').textContent = fechaLarga(diario.fecha);
   document.getElementById('diario').hidden = false;
   const vacio = document.getElementById('diarioVacio');
