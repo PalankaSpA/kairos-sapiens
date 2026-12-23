@@ -43,6 +43,12 @@
 
   <p class="estado" id="estado" role="status"></p>
   <div id="lista"></div>
+
+  <section id="sugerencias" hidden aria-labelledby="sugerenciasTitulo">
+    <h2 id="sugerenciasTitulo">Lo que recomienda la gente</h2>
+    <p class="estado">Medios de noticias que te recomiendan y contadores que les gustaría ver (las últimas 100, de los últimos 3 meses). No entran solos al diario: si te gusta un medio, pídeme sumarlo.</p>
+    <ul id="sugerenciasLista"></ul>
+  </section>
 </main>
 
 <div class="barra" id="barra" hidden>
@@ -152,12 +158,25 @@ function pintar() {
   avisar(`Borrador del ${borrador.fecha}: ${borrador.noticias.length} noticias, elegidas entre ${borrador.candidatas} notas de los medios.`);
 }
 
+function pintarSugerencias(lista) {
+  const ul = $('sugerenciasLista');
+  ul.textContent = '';
+  for (const x of lista) {
+    const li = document.createElement('li');
+    li.textContent = `${x.dia} · ${x.tipo === 'fuente' ? 'Medio' : 'Contador'}: ${x.texto}`;
+    ul.appendChild(li);
+  }
+  if (!lista.length) { const li = document.createElement('li'); li.textContent = 'Todavía nadie recomienda nada.'; ul.appendChild(li); }
+  $('sugerencias').hidden = false;
+}
+
 async function ver() {
   avisar('Cargando…');
   try {
     const d = await pedir('ver');
     borrador = d.borrador;
     pintar();
+    pintarSugerencias(d.sugerencias || []);
     if (d.publicado) avisar($('estado').textContent + ` Publicado ahora: el del ${d.publicado.fecha}.`);
   } catch (e) { avisar(MENSAJES[e.message] || 'No se pudo conectar. Prueba de nuevo.'); }
 }

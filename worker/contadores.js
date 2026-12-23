@@ -1,7 +1,9 @@
 // Contadores de la portada (Pau, 22-12-2026): visitas del sitio y la encuesta de qué
 // contador le gustaría ver a la gente. Solo números en el KV CONTADORES: ni IP, ni
 // identificadores. Los números son aproximados (KV no suma exacto si dos escriben a la vez).
-// Lo que se escribe en "otro" va a Analytics Engine (como la encuesta), nunca se muestra.
+// Lo que se escribe en "otro" y los medios que recomienda la gente quedan en una lista corta
+// en el KV (las últimas 100, 90 días), solo el texto y el día, para que Pau las lea en
+// diario-admin.html. Nunca se muestran en el sitio ni entran solas al diario.
 
 export const OPCIONES_VOTO = ["gabinete", "renuncias", "otro"];
 const CLAVE_VISITAS = "contador:visitas";
@@ -32,7 +34,8 @@ async function votos(env) {
 // POST /contadores { visita: bool } → { visitas, votos }
 export async function atenderContadores(env, datos) {
   const visitas = datos?.visita === true ? await sumar(env, CLAVE_VISITAS) : await leerNumero(env, CLAVE_VISITAS);
-  return { visitas, votos: await votos(env) };
+  // recomendar: avisa al sitio que este Worker ya recibe medios recomendados.
+  return { visitas, votos: await votos(env), recomendar: true };
 }
 
 // POST /contadores/voto { opcion, otro? } → { votos } | null si no vale
@@ -41,10 +44,37 @@ export async function atenderVoto(env, datos) {
   if (!OPCIONES_VOTO.includes(opcion)) return null;
   await sumar(env, claveVoto(opcion));
   const otro = typeof datos.otro === "string" ? datos.otro.trim().slice(0, 80) : "";
-  if (opcion === "otro" && otro) {
-    try {
-      env.ENCUESTA?.writeDataPoint({ indexes: ["contador"], blobs: [otro], doubles: [1] });
-    } catch { /* da igual */ }
-  }
+  if (opcion === "otro" && otro) await anotarSugerencia(env, "contador", otro);
   return { votos: await votos(env) };
+}
+
+// POST /contadores/fuente { fuente } → { ok } | null si viene vacía (Pau, 23-12-2026:
+// "fuentes de noticias que nos recomiendan"). Solo el texto, a Analytics Engine (3 meses),
+// para que Pau las revise. Nunca entra sola al diario ni se muestra en el sitio.
+export async function atenderFuente(env, datos, hoy) {
+  const fuente = typeof datos?.fuente === "string" ? datos.fuente.replace(/\s+/g, " ").trim().slice(0, 120) : "";
+  if (fuente.length < 2) return null;
+  await anotarSugerencia(env, "fuente", fuente, hoy);
+  return { ok: true };
+}
+
+const CLAVE_SUGERENCIAS = "contador:sugerencias";
+const MAXIMO_SUGERENCIAS = 100;
+
+export async function leerSugerencias(env) {
+  try {
+    const t = await env.CONTADORES.get(CLAVE_SUGERENCIAS);
+    const lista = t ? JSON.parse(t) : [];
+    return Array.isArray(lista) ? lista : [];
+  } catch {
+    return [];
+  }
+}
+
+async function anotarSugerencia(env, tipo, texto, hoy = new Date().toISOString().slice(0, 10)) {
+  const lista = await leerSugerencias(env);
+  lista.unshift({ tipo, texto, dia: hoy });
+  try {
+    await env.CONTADORES.put(CLAVE_SUGERENCIAS, JSON.stringify(lista.slice(0, MAXIMO_SUGERENCIAS)), { expirationTtl: 60 * 60 * 24 * 90 });
+  } catch { /* si KV falla, se pierde esta y nada más */ }
 }

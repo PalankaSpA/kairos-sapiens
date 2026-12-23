@@ -239,7 +239,11 @@ assert.equal(await crearRegalo({ TOPE_REGALOS_DIARIO: "5", CONTADORES: kv() }), 
   assert.equal(j.votos.gabinete, 1);
   assert.equal((await ir("/contadores/voto", { opcion: "<script>" })).status, 400);
   await ir("/contadores/voto", { opcion: "otro", otro: "  días sin agua en Petorca  " });
-  assert.deepEqual(puntos[0].blobs, ["días sin agua en Petorca"]);
+  assert.equal((await ir("/contadores/fuente", { fuente: "  " })).status, 400);
+  assert.equal((await ir("/contadores/fuente", { fuente: "  El Siglo   y Radio Bío Bío " })).status, 200);
+  const sug = JSON.parse(ec.CONTADORES.m.get("contador:sugerencias"));
+  assert.deepEqual(sug.map((x) => [x.tipo, x.texto]), [["fuente", "El Siglo y Radio Bío Bío"], ["contador", "días sin agua en Petorca"]]);
+  assert.equal(puntos.length, 0);
   assert.equal(ec.CONTADORES.m.get(`llamadas:${hoyEnChile()}`), undefined);
 }
 

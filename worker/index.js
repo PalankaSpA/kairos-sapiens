@@ -15,7 +15,7 @@
 //   POST / con { system: string, messages: [{ role: "user"|"assistant", content: string }] }
 //   → 200 { text }  |  4xx/5xx { error }
 
-import { atenderContadores, atenderVoto } from "./contadores.js";
+import { atenderContadores, atenderVoto, atenderFuente, leerSugerencias } from "./contadores.js";
 import { armarBorrador, guardarBorrador, leerBorrador, leerPublicado, prepararPublicacion, publicacionAutomatica, claveCorrecta } from "./diario.js";
 import { atenderMuro, leerMuro, limpiarMuro } from "./muro.js";
 
@@ -208,7 +208,7 @@ async function atenderDiarioAdmin(env, datos, origen) {
   if (!claveCorrecta(datos?.clave, env.DIARIO_CLAVE)) return responder({ error: "clave-incorrecta" }, 401, origen);
   const fecha = hoyEnChile();
   if (datos.accion === "ver") {
-    return responder({ fecha, borrador: await leerBorrador(env, fecha), publicado: await leerPublicado(env) }, 200, origen);
+    return responder({ fecha, borrador: await leerBorrador(env, fecha), publicado: await leerPublicado(env), sugerencias: await leerSugerencias(env) }, 200, origen);
   }
   if (datos.accion === "armar") {
     // Volver a armar gasta una llamada al modelo: a lo más 3 veces al día.
@@ -304,6 +304,10 @@ export default {
     if (ruta === "/contadores") return responder(await atenderContadores(env, datos), 200, origen);
     if (ruta === "/contadores/voto") {
       const r = await atenderVoto(env, datos);
+      return r ? responder(r, 200, origen) : responder({ error: "pedido-invalido" }, 400, origen);
+    }
+    if (ruta === "/contadores/fuente") {
+      const r = await atenderFuente(env, datos, hoyEnChile());
       return r ? responder(r, 200, origen) : responder({ error: "pedido-invalido" }, 400, origen);
     }
 
