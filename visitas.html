@@ -12,8 +12,8 @@
 <script>
   // Misma estética que index.html (se elige allá o aquí, solo en este dispositivo).
   (function () {
-    var tema = 'clasico';
-    try { tema = localStorage.getItem('kairos_tema') || 'clasico'; } catch (e) {}
+    var tema = 'pixel';
+    try { tema = localStorage.getItem('kairos_tema') || 'pixel'; } catch (e) {}
     document.documentElement.classList.add(tema === 'pixel' ? 'tema-pixel' : 'tema-clasico');
   })();
   function cargarFuentesClasicas() {

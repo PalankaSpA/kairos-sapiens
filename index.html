@@ -19,8 +19,8 @@
 <script>
   // Estética elegida (solo en este dispositivo). Clásica por defecto (Pau, 19-12-2026).
   (function () {
-    var tema = 'clasico';
-    try { tema = localStorage.getItem('kairos_tema') || 'clasico'; } catch (e) {}
+    var tema = 'pixel'; // Pau (23-12-2026): pixel por defecto
+    try { tema = localStorage.getItem('kairos_tema') || 'pixel'; } catch (e) {}
     document.documentElement.classList.add(tema === 'pixel' ? 'tema-pixel' : 'tema-clasico');
   })();
   // La estética clásica usa Google Fonts: solo se cargan si alguien la elige.
@@ -125,6 +125,11 @@
   .encuesta-contador label { color: var(--text); display: flex; gap: 0.35rem; align-items: center; flex-wrap: wrap; }
   .encuesta-contador input[type=text] { background: var(--surface2); border: 1px solid var(--border); color: var(--text); padding: 0.2rem 0.4rem; font: inherit; font-size: 0.85rem; width: 9rem; }
   .encuesta-contador button { font-size: 0.75rem; padding: 0.35rem 0.7rem; }
+  .encuesta-contador input[type=radio] { width: 1.4rem; height: 1.4rem; margin: 0; }
+  #recomendarFuente label { display: block; margin-bottom: 0.3rem; }
+  #recomendarFuente[hidden] { display: none; }
+  .recomendar-fila { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .recomendar-fila input { flex: 1; min-width: 8rem; background: var(--surface2); border: 1px solid var(--border); color: var(--text); padding: 0.2rem 0.4rem; font: inherit; font-size: 0.85rem; }
   .encuesta-contador-resultado { color: var(--text-dim); font-size: 0.8rem; margin-top: 0.3rem; }
   @media (max-width: 40rem) {
     .contadores-grilla { gap: 0.3rem; }
@@ -978,7 +983,10 @@
   }
   .instalar-btn:hover, .instalar-btn:focus-visible { border-color: var(--accent); }
   html.tema-pixel .bienvenida { border: 4px solid var(--accent-dim); }
-  html.tema-pixel .bienvenida p { font-size: 1rem; }
+  html.tema-pixel .bienvenida p { font-size: 0.88rem; line-height: 1.45; }
+  html.tema-pixel .bienvenida h2 { font-size: 1.3rem; margin-bottom: 0.6rem; }
+  html.tema-pixel .bienvenida .bienvenida-acciones { margin-top: 0.8rem; }
+  html.tema-pixel .bienvenida .enter-btn, html.tema-pixel .bienvenida-sec { padding-top: 0.55rem; padding-bottom: 0.55rem; }
   .footer-btn { background: none; border: none; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; padding: 0; }
   .propina { margin-top: 1.5rem; text-align: center; }
   .propina a { display: inline-block; border: 1px solid var(--accent-dim); color: var(--accent); padding: 0.6rem 1.2rem;
@@ -1077,6 +1085,14 @@
       </fieldset>
       <button type="submit" class="conversar-btn">Votar</button>
       <p class="encuesta-contador-resultado" id="contadorResultado" role="status"></p>
+    </form>
+    <form class="encuesta-contador" id="recomendarFuente" hidden>
+      <label for="fuenteRecomendada">¿Qué medio de noticias me recomiendas leer?</label>
+      <div class="recomendar-fila">
+        <input type="text" id="fuenteRecomendada" maxlength="120" placeholder="nombre o enlace">
+        <button type="submit" class="conversar-btn">Recomendar</button>
+      </div>
+      <p class="encuesta-contador-resultado" id="fuenteResultado" role="status"></p>
     </form>
   </section>
 
@@ -1261,11 +1277,11 @@
 
   <div class="bienvenida-label" id="bienvenidaTemaLabel">Primero, elige cómo verme</div>
   <div class="tema-row" role="group" aria-labelledby="bienvenidaTemaLabel">
-    <button type="button" class="tema-btn" data-tema="clasico" aria-pressed="true" onclick="setTema('clasico')">
-      <span class="tema-muestra tema-muestra-clasica">Clásica</span>
-    </button>
-    <button type="button" class="tema-btn" data-tema="pixel" aria-pressed="false" onclick="setTema('pixel')">
+    <button type="button" class="tema-btn" data-tema="pixel" aria-pressed="true" onclick="setTema('pixel')">
       <span class="tema-muestra tema-muestra-pixel">Pixel</span>
+    </button>
+    <button type="button" class="tema-btn" data-tema="clasico" aria-pressed="false" onclick="setTema('clasico')">
+      <span class="tema-muestra tema-muestra-clasica">Clásica</span>
     </button>
   </div>
 
@@ -1775,6 +1791,7 @@ async function cargarContadores() {
     const d = await r.json();
     sessionStorage.setItem('kairos_visita', '1');
     document.getElementById('contadorVisitas').textContent = d.visitas.toLocaleString('es-CL');
+    if (d.recomendar) document.getElementById('recomendarFuente').hidden = false;
     if (leerLocal(VOTO_KEY, '')) { document.getElementById('encuestaContador').querySelector('fieldset').disabled = true; mostrarVotos(d.votos); }
   } catch (e) {
     document.getElementById('contadorVisitas').textContent = '—';
@@ -1794,6 +1811,19 @@ document.getElementById('encuestaContador').addEventListener('submit', async (ev
     document.getElementById('encuestaContador').querySelector('fieldset').disabled = true;
     mostrarVotos((await r.json()).votos);
   } catch (e) { salida.textContent = 'No se pudo votar. Prueba de nuevo en un rato.'; }
+});
+document.getElementById('recomendarFuente').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const campo = document.getElementById('fuenteRecomendada');
+  const salida = document.getElementById('fuenteResultado');
+  const fuente = campo.value.trim();
+  if (fuente.length < 2) { salida.textContent = 'Escribe el nombre del medio primero.'; return; }
+  try {
+    const r = await fetch(PROXY_URL + 'contadores/fuente', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fuente }) });
+    if (!r.ok) throw new Error();
+    campo.value = '';
+    salida.textContent = 'Anotado. Lo voy a leer con calma (y con café).';
+  } catch (e) { salida.textContent = 'No se pudo enviar. Prueba de nuevo en un rato.'; }
 });
 document.getElementById('contadorOtro').addEventListener('focus', () => {
   document.querySelector('input[name=contadorVoto][value=otro]').checked = true;
