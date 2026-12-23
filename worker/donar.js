@@ -6,16 +6,17 @@
 // Las dos suman a la barra del mes ("donaciones:AAAA-MM").
 //
 // Flujo, sin cuentas ni correos:
-//   1. POST /donar { tipo, monto } crea el pago (Checkout Pro) con una referencia al azar
-//      y devuelve a dónde ir a pagar.
-//   2. Mercado Pago vuelve a kairos.palanka.cl con el número de pago y la referencia, y el
-//      sitio llama a POST /donar/confirmar. Además Mercado Pago avisa a /donar/aviso, para
+//   1. POST /donar { tipo, monto } crea la orden (Checkout Pro, API de Orders) con una
+//      referencia al azar y devuelve a dónde ir a pagar.
+//   2. Mercado Pago vuelve a kairos.palanka.cl con la referencia, y el sitio llama a
+//      POST /donar/confirmar. Además Mercado Pago avisa a /donar/aviso, para
 //      que el pago cuente aunque la persona cierre la pestaña.
 //   3. El Worker le pregunta a Mercado Pago si el pago está aprobado, en pesos, por un
 //      monto válido y con referencia de Kairos, y recién ahí lo suma. Cada pago cuenta una
 //      sola vez (huella HMAC del número de pago).
 //
-// Lo que se guarda (KV CONTADORES): el total del mes y la huella de cada pago contado.
+// Lo que se guarda (KV CONTADORES): el total del mes, la huella de cada orden contada y,
+// por 3 días, qué orden corresponde a cada referencia.
 // Nada de quien pagó: Mercado Pago responde con su nombre y correo, y eso no se lee.
 
 const API_MP = "https://api.mercadopago.com";
@@ -80,7 +81,7 @@ const abierto = (env, tipo) =>
 function pedirMP(env, ruta, init = {}, f = fetch) {
   return f(`${API_MP}${ruta}`, {
     ...init,
-    headers: { Authorization: `Bearer ${env.MP_ACCESS_TOKEN}`, "Content-Type": "application/json" },
+    headers: { Authorization: `Bearer ${env.MP_ACCESS_TOKEN}`, "Content-Type": "application/json", ...(init.headers || {}) },
     signal: AbortSignal.timeout(PLAZO_MP_MS),
   });
 }
@@ -111,68 +112,96 @@ export async function estadoDonaciones(env, dia) {
 }
 
 // POST /donar { tipo, monto } → { url }
+// Usa la API de Orders de Mercado Pago (Checkout Pro). La de Preferences está por
+// descontinuarse (aviso en el panel de Mercado Pago, 23-12-2026).
+const claveRef = (ref) => `donacion:ref:${ref}`;
 export async function crearPago(env, datos, sitio, avisoUrl, f = fetch) {
   const tipo = datos?.tipo;
   const monto = datos?.monto;
   if (!PREFIJO[tipo] || !montoValido(tipo, monto)) return { estado: 400, cuerpo: { error: "pedido-invalido" } };
   if (!abierto(env, tipo)) return { estado: 503, cuerpo: { error: "donar-apagado" } };
   const venta = tipo === "sin-publicidad";
+  const ref = referenciaNueva(tipo);
+  const vuelta = `${sitio}/?pago=volvio&ref=${encodeURIComponent(ref)}`;
   let res;
   try {
-    res = await pedirMP(env, "/checkout/preferences", {
+    res = await pedirMP(env, "/v1/orders", {
       method: "POST",
+      headers: { "X-Idempotency-Key": ref },
       body: JSON.stringify({
+        type: "online",
+        processing_mode: "automatic",
+        external_reference: ref,
+        total_amount: String(monto),
+        currency: "CLP",
+        description: venta ? "Kairos sin publicidad por un mes" : "Una moneda para el tarrito de Kairos",
         items: [{
-          id: venta ? "kairos-sin-publicidad-1-mes" : `kairos-tarrito-${monto}`,
           title: venta ? "Kairos sin publicidad por un mes" : "Una moneda para el tarrito de Kairos",
+          external_code: venta ? "kairos-sin-publicidad-1-mes" : `kairos-tarrito-${monto}`,
+          unit_price: String(monto),
           quantity: 1,
-          currency_id: "CLP",
-          unit_price: monto,
         }],
-        back_urls: { success: `${sitio}/?pago=volvio`, pending: `${sitio}/?pago=volvio`, failure: `${sitio}/?pago=no` },
-        auto_return: "approved",
-        external_reference: referenciaNueva(tipo),
-        notification_url: avisoUrl,
-        statement_descriptor: "KAIROS",
+        config: {
+          online: {
+            success_url: vuelta,
+            pending_url: vuelta,
+            failure_url: `${sitio}/?pago=no`,
+            auto_return: "approved",
+            callback_url: avisoUrl,
+          },
+        },
       }),
     }, f);
   } catch {
     return { estado: 502, cuerpo: { error: "mercado-pago-caido" } };
   }
   if (!res.ok) return { estado: 502, cuerpo: { error: "mercado-pago-caido" } };
-  const pref = await res.json().catch(() => null);
-  const url = pref?.init_point;
-  if (typeof url !== "string" || !url.startsWith("https://")) return { estado: 502, cuerpo: { error: "mercado-pago-caido" } };
+  const orden = await res.json().catch(() => null);
+  const url = orden?.checkout_url;
+  if (typeof url !== "string" || !url.startsWith("https://") || !orden?.id) return { estado: 502, cuerpo: { error: "mercado-pago-caido" } };
+  // Para confirmar a la vuelta: la referencia (que viaja solo a quien pagó) apunta a la orden.
+  await env.CONTADORES.put(claveRef(ref), String(orden.id), { expirationTtl: 60 * 60 * 24 * 3 });
   return { estado: 200, cuerpo: { url } };
 }
 
-// Pregunta por el pago y, si vale, lo suma una vez. referencia: la que trajo la persona
-// (en /donar/confirmar tiene que calzar); en el aviso de Mercado Pago basta que sea de Kairos.
-export async function contarPago(env, pago, referencia, dia, f = fetch) {
+// POST /donar/confirmar { referencia }: busca la orden de esa referencia y la cuenta.
+export async function confirmarPago(env, referencia, dia, f = fetch) {
+  if (!tipoDeReferencia(referencia)) return { estado: 400, cuerpo: { error: "pedido-invalido" } };
+  const id = await env.CONTADORES.get(claveRef(referencia));
+  if (!id) return { estado: 404, cuerpo: { error: "pago-invalido" } };
+  return contarPago(env, id, referencia, dia, f);
+}
+
+const PENDIENTES = ["created", "action_required", "processing", "open", "in_process"];
+
+// Pregunta por la orden y, si está pagada, la suma una vez. referencia: la que trajo la
+// persona (tiene que calzar); en el aviso de Mercado Pago basta que sea de Kairos.
+export async function contarPago(env, orden, referencia, dia, f = fetch) {
   if (!env.MP_ACCESS_TOKEN) return { estado: 503, cuerpo: { error: "donar-apagado" } };
-  if (!/^\d{1,20}$/.test(String(pago || ""))) return { estado: 400, cuerpo: { error: "pedido-invalido" } };
+  if (!/^[A-Za-z0-9_-]{1,64}$/.test(String(orden || ""))) return { estado: 400, cuerpo: { error: "pedido-invalido" } };
   let res;
   try {
-    res = await pedirMP(env, `/v1/payments/${pago}`, {}, f);
+    res = await pedirMP(env, `/v1/orders/${orden}`, {}, f);
   } catch {
     return { estado: 502, cuerpo: { error: "mercado-pago-caido" } };
   }
   if (res.status === 404) return { estado: 404, cuerpo: { error: "pago-invalido" } };
   if (!res.ok) return { estado: 502, cuerpo: { error: "mercado-pago-caido" } };
-  const p = await res.json().catch(() => null);
-  const tipo = tipoDeReferencia(p?.external_reference);
-  if (!tipo || (referencia !== undefined && p.external_reference !== referencia)) return { estado: 404, cuerpo: { error: "pago-invalido" } };
-  if (["pending", "in_process", "authorized"].includes(p.status)) return { estado: 409, cuerpo: { error: "pago-pendiente" } };
-  if (p.status !== "approved" || p.currency_id !== "CLP" || !montoValido(tipo, p.transaction_amount)) {
+  const o = await res.json().catch(() => null);
+  const tipo = tipoDeReferencia(o?.external_reference);
+  if (!tipo || (referencia !== undefined && o.external_reference !== referencia)) return { estado: 404, cuerpo: { error: "pago-invalido" } };
+  if (PENDIENTES.includes(o.status)) return { estado: 409, cuerpo: { error: "pago-pendiente" } };
+  const monto = Number(o.total_paid_amount ?? o.total_amount);
+  if (o.status !== "processed" || o.currency !== "CLP" || !montoValido(tipo, monto) || Number(o.total_amount) !== monto) {
     return { estado: 404, cuerpo: { error: "pago-invalido" } };
   }
-  const h = await huella(env, pago);
+  const h = await huella(env, orden);
   if (!(await env.CONTADORES.get(h))) {
     await env.CONTADORES.put(h, "1", { expirationTtl: 60 * 60 * 24 * 400 });
     const clave = claveMes(mesDe(dia));
-    const total = (Number(await env.CONTADORES.get(clave)) || 0) + p.transaction_amount;
+    const total = (Number(await env.CONTADORES.get(clave)) || 0) + monto;
     await env.CONTADORES.put(clave, String(total));
-    await sumarExtra(env, dia, llamadasLiberadas(p.transaction_amount));
+    await sumarExtra(env, dia, llamadasLiberadas(monto));
   }
-  return { estado: 200, cuerpo: { ok: true, tipo, monto: p.transaction_amount } };
+  return { estado: 200, cuerpo: { ok: true, tipo, monto } };
 }

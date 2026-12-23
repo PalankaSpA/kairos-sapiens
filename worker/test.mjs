@@ -298,24 +298,31 @@ console.log("ok: todas las pruebas del Worker pasan");
   assert.equal((await crearPago(envD, { tipo: "tarrito", monto: 777 }, "s", "x")).estado, 400);
   // La venta sin publicidad sigue apagada hasta SIN_PUBLICIDAD_ABIERTA
   assert.equal((await crearPago(envD, { tipo: "sin-publicidad", monto: 1000 }, "s", "x")).estado, 503);
-  let enviado;
-  const fPref = async (u, init) => { enviado = JSON.parse(init.body); return new Response(JSON.stringify({ init_point: "https://mp/pagar" })); };
-  const r1 = await crearPago(envD, { tipo: "tarrito", monto: 3000 }, "https://kairos.palanka.cl", "https://w/donar/aviso", fPref);
+  let enviado, cabeceras, rutaMP;
+  const fOrden = async (u, init) => { rutaMP = u; cabeceras = init.headers; enviado = JSON.parse(init.body); return new Response(JSON.stringify({ id: "ORD01ABC", checkout_url: "https://mp/pagar" })); };
+  const r1 = await crearPago(envD, { tipo: "tarrito", monto: 3000 }, "https://kairos.palanka.cl", "https://w/donar/aviso", fOrden);
   assert.equal(r1.cuerpo.url, "https://mp/pagar");
-  assert.equal(enviado.items[0].unit_price, 3000);
+  assert.ok(rutaMP.endsWith("/v1/orders"));
+  assert.equal(cabeceras["X-Idempotency-Key"], enviado.external_reference);
+  assert.equal(enviado.total_amount, "3000");
+  assert.equal(enviado.currency, "CLP");
   assert.ok(enviado.external_reference.startsWith("kairos-tarrito:"));
-  assert.equal(enviado.back_urls.success, "https://kairos.palanka.cl/?pago=volvio");
-  // Confirmar: cuenta una sola vez, exige referencia y estado aprobado
-  const pago = (o) => async () => new Response(JSON.stringify({ status: "approved", currency_id: "CLP", transaction_amount: 3000, external_reference: enviado.external_reference, payer: { email: "no@se.lee" }, ...o }));
-  assert.equal((await contarPago(envD, "123", "kairos-tarrito:otra", "2026-12-23", pago())).estado, 404);
-  assert.equal((await contarPago(envD, "123", enviado.external_reference, "2026-12-23", pago({ status: "pending" }))).estado, 409);
-  assert.equal((await contarPago(envD, "123", enviado.external_reference, "2026-12-23", pago({ transaction_amount: 10 }))).estado, 404);
-  assert.equal((await contarPago(envD, "123", enviado.external_reference, "2026-12-23", pago())).estado, 200);
-  assert.equal((await contarPago(envD, "123", undefined, "2026-12-23", pago())).estado, 200);
+  assert.ok(enviado.config.online.success_url.startsWith("https://kairos.palanka.cl/?pago=volvio&ref="));
+  assert.equal(enviado.config.online.callback_url, "https://w/donar/aviso");
+  const ref = enviado.external_reference;
+  // Confirmar: cuenta una sola vez, exige referencia y orden pagada
+  const { confirmarPago } = await import("./donar.js");
+  const orden = (o) => async () => new Response(JSON.stringify({ id: "ORD01ABC", status: "processed", status_detail: "accredited", currency: "CLP", total_amount: "3000", total_paid_amount: "3000", external_reference: ref, payer: { email: "no@se.lee" }, ...o }));
+  assert.equal((await confirmarPago(envD, "kairos-tarrito:otra", "2026-12-23", orden())).estado, 404);
+  assert.equal((await confirmarPago(envD, ref, "2026-12-23", orden({ status: "action_required" }))).estado, 409);
+  assert.equal((await confirmarPago(envD, ref, "2026-12-23", orden({ total_amount: "10", total_paid_amount: "10" }))).estado, 404);
+  assert.equal((await confirmarPago(envD, ref, "2026-12-23", orden({ currency: "USD" }))).estado, 404);
+  assert.equal((await confirmarPago(envD, ref, "2026-12-23", orden())).estado, 200);
+  assert.equal((await contarPago(envD, "ORD01ABC", undefined, "2026-12-23", orden())).estado, 200);
   assert.equal((await estadoDonaciones(envD, "2026-12-30")).total, 3000);
-  assert.equal((await contarPago(envD, "124", undefined, "2026-12-23", pago({ external_reference: "churito:abc" }))).estado, 404);
+  assert.equal((await contarPago(envD, "ORD02", undefined, "2026-12-23", orden({ external_reference: "churito:abc" }))).estado, 404);
   assert.ok(![...kv.values()].some((v) => String(v).includes("no@se.lee")));
-  assert.equal((await contarPago(envD, "abc", undefined, "2026-12-23", pago())).estado, 400);
+  assert.equal((await contarPago(envD, "../x", undefined, "2026-12-23", orden())).estado, 400);
   // Lo donado libera llamadas para todos ese día, una sola vez por pago (Pau, 23-12-2026)
   const { llamadasLiberadas, claveExtra } = await import("./donar.js");
   assert.equal(kv.get(claveExtra("2026-12-23")), String(llamadasLiberadas(3000)));

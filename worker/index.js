@@ -17,7 +17,7 @@
 
 import { atenderContadores, atenderVoto, atenderFuente, leerSugerencias } from "./contadores.js";
 import { armarBorrador, guardarBorrador, leerBorrador, leerPublicado, prepararPublicacion, publicacionAutomatica, claveCorrecta, EDICIONES, EDICION_INICIAL, unirEdicion, edicionPorCron, edicionPorHora, archivar, leerIndice, leerEdicion } from "./diario.js";
-import { crearPago, contarPago, estadoDonaciones, leerExtra } from "./donar.js";
+import { crearPago, contarPago, confirmarPago, estadoDonaciones, leerExtra } from "./donar.js";
 import { atenderMuro, leerMuro, limpiarMuro } from "./muro.js";
 
 const MODELO_POR_DEFECTO = "@cf/deepseek-ai/deepseek-v4.1-flash-1017";
@@ -313,7 +313,7 @@ export default {
       const cuerpo = await request.json().catch(() => ({}));
       const id = cuerpo?.data?.id || url.searchParams.get("data.id") || url.searchParams.get("id");
       const tipo = cuerpo?.type || cuerpo?.topic || url.searchParams.get("type") || url.searchParams.get("topic");
-      if (tipo === "payment" && id) await contarPago(env, id, undefined, hoyEnChile()).catch(() => null);
+      if ((tipo === "order" || String(tipo || "").startsWith("order")) && id) await contarPago(env, id, undefined, hoyEnChile()).catch(() => null);
       return new Response(null, { status: 200 });
     }
     const origen = request.headers.get("Origin") || "";
@@ -373,7 +373,7 @@ export default {
     }
     if (ruta === "/donar/confirmar") {
       if (typeof datos?.referencia !== "string") return responder({ error: "pedido-invalido" }, 400, origen);
-      const r = await contarPago(env, datos.pago, datos.referencia, hoyEnChile());
+      const r = await confirmarPago(env, datos.referencia, hoyEnChile());
       return responder(r.cuerpo, r.estado, origen);
     }
     if (ruta === "/contadores/voto") {

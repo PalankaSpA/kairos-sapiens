@@ -87,12 +87,13 @@ seguidos: que se pague solo (`META_MES`) y, después, cafecitos para la creadora
 Todo queda apagado mientras no exista el secreto `MP_ACCESS_TOKEN`. Para prenderlo:
 
 1. En Mercado Pago (cuenta de Palanka): Tus integraciones → crear aplicación (Checkout
-   Pro) → Credenciales de producción → copiar el **Access Token** (empieza con `APP_USR-`).
+   Pro) con **Tipo de API: API de Orders** (la de Preferences se va a descontinuar) →
+   Credenciales de producción → copiar el **Access Token** (empieza con `APP_USR-`).
 2. En Cloudflare: Workers → kairos-proxy → Settings → Variables and Secrets → Add →
    tipo **Secret**, nombre `MP_ACCESS_TOKEN`, pegar el token → Deploy. (No pegarlo en
    ningún chat ni en el repo.)
 3. Probar con un aporte de $1.000 y ver que la barra suba.
 
-Mercado Pago avisa cada pago a `/donar/aviso`; igual el Worker le pregunta por el pago
+Se cobra con la API de Orders (`POST /v1/orders`, `GET /v1/orders/{id}`). Mercado Pago avisa cada orden a `/donar/aviso`; igual el Worker le pregunta por el pago
 antes de sumarlo, así que un aviso falso no cuenta. Se guarda el total del mes
 (`donaciones:AAAA-MM`) y una huella de cada pago, nada de quien pagó.
