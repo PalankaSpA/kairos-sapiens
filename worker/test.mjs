@@ -338,3 +338,22 @@ console.log("ok: todas las pruebas del Worker pasan");
   console.log("ok: tarrito");
 }
 
+
+// Estado de las fuentes: cuenta sin guardar titulares, y queda en KV.
+{
+  const { estadoFuentes, FUENTES } = await import("./diario.js");
+  const kv = new Map();
+  const envF = { CONTADORES: { get: async (k, t) => (kv.has(k) ? (t === "json" ? JSON.parse(kv.get(k)) : kv.get(k)) : null), put: async (k, v) => kv.set(k, v) } };
+  const ahora = new Date("2026-12-23T12:00:00Z");
+  let llamadas = 0;
+  const bajar = async (f) => { llamadas++; return f.medio === "CNN Chile" ? [{ titulo: "a", fecha: "2026-12-23T10:00:00Z" }, { titulo: "b", fecha: "2026-12-10T10:00:00Z" }] : []; };
+  const e = await estadoFuentes(envF, ahora, bajar);
+  const cnn = e.fuentes.find((f) => f.medio === "CNN Chile");
+  assert.deepEqual([cnn.notas, cnn.recientes], [2, 1]);
+  assert.equal(e.fuentes.length, FUENTES.length);
+  assert.ok(!JSON.stringify(e).includes('"a"'));
+  await estadoFuentes(envF, ahora, bajar);
+  assert.equal(llamadas, FUENTES.length);
+  for (const m of ["ADN Radio", "Chilevisión Noticias", "CNN Chile", "Radio Bío Bío"]) assert.ok(FUENTES.some((f) => f.medio === m), m);
+  console.log("ok: fuentes");
+}

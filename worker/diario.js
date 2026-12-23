@@ -60,6 +60,10 @@ export const FUENTES = [
   // Otros, para comparar y para lo que los independientes no cubren
   { medio: "Radio Bío Bío", url: GN("biobiochile.cl"), seccion: "chile" },
   { medio: "24horas", url: GN("24horas.cl"), seccion: "chile" },
+  // Pau, 23-12-2026: sumar ADN, Chilevisión y CNN Chile (Bío Bío ya estaba).
+  { medio: "ADN Radio", url: GN("adnradio.cl"), seccion: "chile" },
+  { medio: "Chilevisión Noticias", url: GN("chvnoticias.cl"), seccion: "chile" },
+  { medio: "CNN Chile", url: GN("cnnchile.com"), seccion: "chile" },
   { medio: "La Tercera", url: LT("nacional"), seccion: "chile" },
   { medio: "La Tercera", url: LT("mundo"), seccion: "mundo" },
   { medio: "La Tercera", url: LT("pulso"), seccion: "economia" },
@@ -225,6 +229,26 @@ async function bajarFeed(fuente, env) {
   } finally {
     clearTimeout(t);
   }
+}
+
+// Cuántas notas trae cada fuente ahora (Pau, 23-12-2026: "si alguna fuente no se puede
+// leer, dilo"). Solo cuenta: no guarda titulares. Queda 6 horas en KV, para que nadie
+// pueda hacer que el Worker baje 50 feeds en cada visita.
+export async function estadoFuentes(env, ahora = new Date(), bajar = (f) => bajarFeed(f, env)) {
+  const clave = "diario:fuentes";
+  try {
+    const guardado = await env.CONTADORES?.get(clave, "json");
+    if (guardado) return guardado;
+  } catch { /* se calcula */ }
+  const fuentes = await Promise.all(FUENTES.map(async (f) => {
+    const notas = await bajar(f).catch(() => []);
+    const ventana = (f.ventanaHoras || 30) * 3600 * 1000;
+    const recientes = notas.filter((n) => (!f.soloTitulos || f.soloTitulos.test(n.titulo)) && (!n.fecha || ahora - new Date(n.fecha) <= ventana)).length;
+    return { medio: f.medio, seccion: f.seccion, notas: notas.length, recientes };
+  }));
+  const estado = { revisado: ahora.toISOString(), fuentes };
+  try { await env.CONTADORES?.put(clave, JSON.stringify(estado), { expirationTtl: 6 * 3600 }); } catch { /* da igual */ }
+  return estado;
 }
 
 // Junta las notas de las últimas 30 horas, sin repetir enlace ni titular.

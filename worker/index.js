@@ -16,7 +16,7 @@
 //   → 200 { text }  |  4xx/5xx { error }
 
 import { atenderContadores, atenderVoto, atenderFuente, leerSugerencias } from "./contadores.js";
-import { armarBorrador, guardarBorrador, leerBorrador, leerPublicado, prepararPublicacion, publicacionAutomatica, claveCorrecta, EDICIONES, EDICION_INICIAL, unirEdicion, edicionPorCron, edicionPorHora, archivar, leerIndice, leerEdicion } from "./diario.js";
+import { armarBorrador, guardarBorrador, leerBorrador, leerPublicado, prepararPublicacion, publicacionAutomatica, claveCorrecta, EDICIONES, EDICION_INICIAL, unirEdicion, edicionPorCron, edicionPorHora, archivar, leerIndice, leerEdicion, estadoFuentes } from "./diario.js";
 import { crearPago, contarPago, confirmarPago, estadoDonaciones, leerExtra } from "./donar.js";
 import { atenderMuro, leerMuro, limpiarMuro } from "./muro.js";
 
@@ -325,6 +325,9 @@ export default {
     }
     if (!permitido) return responder({ error: "origen-no-permitido" }, 403);
     const ruta = new URL(request.url).pathname;
+    if (request.method === "GET" && ruta === "/diario/fuentes") {
+      return responder(await estadoFuentes(env), 200, origen);
+    }
     if (request.method === "GET" && ruta === "/diario/archivo") {
       return responder({ ediciones: await leerIndice(env) }, 200, origen);
     }
