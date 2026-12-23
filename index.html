@@ -2391,7 +2391,7 @@ function abrirBienvenida() {
   if (!d.open) d.showModal();
 }
 function cerrarBienvenida(irA) {
-  guardarLocal(BIENVENIDA_KEY, BIENVENIDA_VERSION);
+  marcarBienvenidaVista();
   document.getElementById('bienvenida').close();
   const destino = irA && document.getElementById(irA);
   if (destino) {
@@ -2405,8 +2405,16 @@ function abrirTarrito() {
   if (PROPINA_URL) { window.open(PROPINA_URL, '_blank', 'noopener'); return; }
   cerrarBienvenida('tarrito');
 }
-document.getElementById('bienvenida').addEventListener('close', () => guardarLocal(BIENVENIDA_KEY, BIENVENIDA_VERSION));
-if (leerLocal(BIENVENIDA_KEY, '') !== BIENVENIDA_VERSION) abrirBienvenida();
+// Pau (23-12-2026): la bienvenida aparece en cada visita, no solo la primera vez.
+// Se recuerda solo mientras la pestaña está abierta, para no repetirla al recargar.
+function marcarBienvenidaVista() {
+  try { sessionStorage.setItem(BIENVENIDA_KEY, BIENVENIDA_VERSION); } catch (e) { /* sin almacenamiento */ }
+}
+function bienvenidaVista() {
+  try { return sessionStorage.getItem(BIENVENIDA_KEY) === BIENVENIDA_VERSION; } catch (e) { return false; }
+}
+document.getElementById('bienvenida').addEventListener('close', marcarBienvenidaVista);
+if (!bienvenidaVista()) abrirBienvenida();
 
 iniciarSetup();
 pintarSombraPixel();
