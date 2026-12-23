@@ -137,6 +137,11 @@ assert.equal(await crearRegalo({ TOPE_REGALOS_DIARIO: "5", CONTADORES: kv() }), 
   assert.equal(rr.length, 8);
   const pipe = await recolectar(ahora, [{ medio: "Interferencia", url: "i", seccion: "chile" }], async () => [{ titulo: "Algo", enlace: "https://i.cl/1", resumen: "", fecha: null, medio: "Interferencia |" }]);
   assert.equal(pipe[0].medio, "Interferencia");
+  const filtro = await recolectar(ahora, [{ medio: "32 Minutos", url: "y", seccion: "chile", soloTitulos: /^32 minutos/i }], async () => [
+    { titulo: "El Panel Clandestino #4", enlace: "https://y/1", resumen: "", fecha: null },
+    { titulo: "32 MINUTOS 2026 / Con alguien", enlace: "https://y/2", resumen: "", fecha: null },
+  ]);
+  assert.deepEqual(filtro.map((c) => c.enlace), ["https://y/2"]);
   assert.match(listaParaElModelo(rr.slice(0, 1)), /^\[1\] A, independiente \(chile\)/);
   assert.ok(FUENTES.filter((f) => f.independiente).length >= 15);
   assert.ok(FUENTES.every((f) => f.podcast || /^https:\/\//.test(f.url)));

@@ -42,11 +42,12 @@ export const FUENTES = [
   { medio: "Descabelladas (UChile TV)", formato: "video", url: "https://www.youtube.com/feeds/videos.xml?playlist_id=PLdQsPIV5nH-zx7ZN9CDFktKaq9wnEVRCz", seccion: "cultura", independiente: true, ventanaHoras: 8 * 24 },
   // Podcasts de periodistas (Pau, 22-12). Su feed se busca por nombre en el directorio de
   // podcasts de Apple y queda guardado 30 días; si el nombre no calza exacto, no se usa.
-  { medio: "32 Minutos", formato: "podcast", podcast: "32 Minutos", seccion: "chile", independiente: true, ventanaHoras: 4 * 24 },
+  // No está en Apple: se lee su canal de YouTube, que mezcla otros programas; solo entran los "32 MINUTOS…".
+  { medio: "32 Minutos", formato: "video", url: "https://www.youtube.com/feeds/videos.xml?channel_id=UCgqIfmViyoaHRUcPtCkvDtQ", soloTitulos: /^32 minutos/i, seccion: "chile", independiente: true, ventanaHoras: 4 * 24 },
   { medio: "Lo Que Importa (Daniel Matamala)", formato: "podcast", podcast: "Lo Que Importa con Daniel Matamala", seccion: "chile", independiente: true, ventanaHoras: 8 * 24 },
   { medio: "Democracia en LSD", formato: "podcast", podcast: "Democracia en LSD", seccion: "chile", independiente: true, ventanaHoras: 8 * 24 },
   { medio: "Radar CIPER", formato: "podcast", podcast: "Radar CIPER", seccion: "chile", independiente: true, ventanaHoras: 8 * 24 },
-  { medio: "Expediente Mónica", formato: "podcast", podcast: "Expediente Mónica", seccion: "chile", independiente: true, ventanaHoras: 8 * 24 },
+  { medio: "Expediente Mónica", formato: "podcast", podcast: "Expediente Mónica, el podcast de Mónica González", seccion: "chile", independiente: true, ventanaHoras: 8 * 24 },
   // Independientes, regionales
   { medio: "Resumen (Concepción)", url: GN("resumen.cl"), seccion: "chile", independiente: true },
   { medio: "Sabes (Biobío)", url: GN("sabes.cl"), seccion: "chile", independiente: true },
@@ -189,6 +190,7 @@ export async function recolectar(ahora = new Date(), fuentes = FUENTES, bajar = 
     let usadas = 0;
     for (const n of notas) {
       if (usadas >= POR_FUENTE) break;
+      if (fuente.soloTitulos && !fuente.soloTitulos.test(n.titulo)) continue;
       if (n.fecha && ahora - new Date(n.fecha) > (fuente.ventanaHoras || 30) * 3600 * 1000) continue;
       const llave = n.titulo.toLowerCase().replace(/\W+/g, " ").slice(0, 60);
       if (vistas.has(n.enlace) || vistas.has(llave)) continue;
