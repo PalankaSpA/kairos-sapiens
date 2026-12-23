@@ -822,6 +822,32 @@
     .cabecera-nav { gap: 0.7rem; font-size: 0.72rem; }
     .hoja { padding: 0.8rem 0.8rem 1.2rem; }
   }
+  /* El tarrito de la esquina (Pau, 23-12-2026): cada ~25 s se sacude y suena una vez
+     (solo después del primer toque en la página: así lo exigen los navegadores), y suena
+     al tocarlo y al cerrarlo. Se puede silenciar (♪) o cerrar (×) por esta visita.
+     Sin movimiento si la persona lo pidió. */
+  .cabecera { position: relative; }
+  .tarrito-esquina { position: absolute; top: 0.8rem; right: 1rem; display: flex; flex-direction: column; align-items: center; gap: 0.25rem; }
+  .tarrito-esquina[hidden] { display: none; }
+  .tarrito-esquina-btn { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; background: none; border: none; padding: 0.3rem; cursor: pointer; color: var(--accent); font-family: 'DM Mono', monospace; }
+  .tarrito-esquina svg { image-rendering: pixelated; transform-origin: 50% 100%; }
+  .tarrito-esquina .tarrito-moneda { opacity: 0; }
+  .tarrito-cartel { font-size: 0.62rem; line-height: 1.25; letter-spacing: 0.06em; text-transform: uppercase; text-align: center; background: rgba(10,10,12,0.8); border: 1px solid var(--accent-dim); padding: 0.15rem 0.35rem; }
+  .tarrito-esquina-mini { display: flex; gap: 0.3rem; }
+  .tarrito-esquina-mini button { min-width: 24px; min-height: 24px; background: rgba(10,10,12,0.8); color: var(--accent); border: 1px solid var(--accent-dim); font: 0.8rem/1 'DM Mono', monospace; cursor: pointer; padding: 0 0.3rem; }
+  .tarrito-esquina-mini button[aria-pressed="true"] { text-decoration: line-through; }
+  .tarrito-esquina.sacude svg { animation: tarrito-baile 1.2s ease-in-out; }
+  .tarrito-esquina.sacude .tarrito-moneda { animation: tarrito-moneda 1.2s ease-in; }
+  .tarrito-esquina-btn:hover svg, .tarrito-esquina-btn:focus-visible svg { animation: tarrito-baile 0.9s ease-in-out infinite; }
+  @keyframes tarrito-baile { 0%, 100% { transform: rotate(0); } 15% { transform: rotate(-9deg); } 35% { transform: rotate(8deg); } 55% { transform: rotate(-5deg); } 75% { transform: rotate(3deg); } }
+  @keyframes tarrito-moneda { 0% { transform: translateY(-4px); opacity: 0; } 15% { opacity: 1; } 50% { transform: translateY(6px); opacity: 1; } 60%, 100% { transform: translateY(7px); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .tarrito-esquina svg, .tarrito-esquina .tarrito-moneda, .tarrito-esquina-btn:hover svg, .tarrito-esquina-btn:focus-visible svg { animation: none !important; } }
+  @media (max-width: 40rem) {
+    .tarrito-esquina { position: static; flex-shrink: 0; margin-left: auto; align-self: flex-start; }
+    .tarrito-esquina-btn { padding: 0.1rem; }
+    .tarrito-esquina svg { width: 36px; height: 41px; }
+    .tarrito-cartel { font-size: 0.48rem; padding: 0.1rem 0.2rem; letter-spacing: 0.03em; }
+  }
 </style>
 <style>
   /* ===== Fuente pixel (SIL OFL, servida desde el propio sitio) ===== */
@@ -1149,6 +1175,25 @@
       <a href="#sobre-kairos">Sobre Kairos</a>
       <button type="button" class="header-tema-btn" id="cabeceraTemaBtn" onclick="alternarTema()">ver en pixel</button>
     </nav>
+  </div>
+  <div class="tarrito-esquina" id="tarritoEsquinaCaja">
+    <button type="button" class="tarrito-esquina-btn" id="tarritoEsquina" onclick="tocarTarrito()" aria-label="Su propina es mi sueldo: ir al tarrito">
+      <svg viewBox="0 0 16 18" width="56" height="63" shape-rendering="crispEdges" aria-hidden="true">
+        <g class="tarrito-moneda"><rect x="6" y="0" width="4" height="1" fill="#f0d28c"/><rect x="5" y="1" width="6" height="2" fill="#e0b84f"/><rect x="6" y="3" width="4" height="1" fill="#b8902f"/></g>
+        <rect x="3" y="5" width="10" height="2" fill="#8a6a3a"/><rect x="3" y="5" width="10" height="1" fill="#a8844a"/>
+        <rect x="2" y="7" width="12" height="10" fill="#0a0a0c"/>
+        <rect x="3" y="7" width="10" height="9" fill="#3a4a5a"/>
+        <rect x="3" y="12" width="10" height="4" fill="#5a4a2a"/>
+        <rect x="4" y="13" width="2" height="1" fill="#e0b84f"/><rect x="8" y="12" width="3" height="1" fill="#f0d28c"/><rect x="6" y="14" width="2" height="1" fill="#b8902f"/>
+        <rect x="4" y="8" width="1" height="3" fill="#9fb3c4"/><rect x="11" y="8" width="1" height="1" fill="#9fb3c4"/>
+        <rect x="5" y="9" width="6" height="2" fill="#e8e0d4"/><rect x="6" y="10" width="4" height="0.5" fill="#5a4a2a"/>
+      </svg>
+      <span class="tarrito-cartel">Su propina<br>es mi sueldo</span>
+    </button>
+    <div class="tarrito-esquina-mini">
+      <button type="button" id="tarritoSonidoBtn" onclick="alternarSonidoTarrito()" aria-pressed="false" aria-label="Silenciar el tarrito" title="Silenciar el tarrito">♪</button>
+      <button type="button" onclick="cerrarTarritoEsquina()" aria-label="Cerrar el tarrito" title="Cerrar el tarrito">×</button>
+    </div>
   </div>
 </header>
 
@@ -2933,6 +2978,80 @@ async function volverDelPago() {
 }
 volverDelPago();
 
+// El tarrito de la esquina (Pau, 23-12-2026): suena a monedas (Web Audio, sin archivos).
+// Cada ~25 s se sacude y suena una vez, solo si la página está a la vista, después del
+// primer toque (los navegadores no dejan sonar antes) y si no lo silenciaron. También
+// suena al tocarlo y al cerrarlo. Silencio y cierre se guardan solo en este dispositivo.
+let audioTarrito = null;
+let tarritoTocaron = false;
+const tarritoSilencio = () => localStorage.getItem('kairos_tarrito_silencio') === '1';
+function sonarMonedas(fuerte) {
+  if (tarritoSilencio() || !tarritoTocaron) return;
+  try {
+    audioTarrito = audioTarrito || new (window.AudioContext || window.webkitAudioContext)();
+    const ctx = audioTarrito;
+    if (ctx.state === 'suspended') ctx.resume();
+    const notas = fuerte ? [[1568, 0], [2093, 0.09], [2637, 0.18]] : [[2093, 0], [2637, 0.08]];
+    notas.forEach(([frecuencia, cuando]) => {
+      const osc = ctx.createOscillator();
+      const vol = ctx.createGain();
+      osc.type = 'square';
+      osc.frequency.value = frecuencia;
+      vol.gain.setValueAtTime(fuerte ? 0.06 : 0.03, ctx.currentTime + cuando);
+      vol.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + cuando + 0.16);
+      osc.connect(vol).connect(ctx.destination);
+      osc.start(ctx.currentTime + cuando);
+      osc.stop(ctx.currentTime + cuando + 0.17);
+    });
+  } catch (e) { /* sin audio: el tarrito sigue funcionando */ }
+}
+function sacudirTarrito() {
+  const caja = document.getElementById('tarritoEsquinaCaja');
+  if (!caja || caja.hidden) return;
+  caja.classList.remove('sacude'); void caja.offsetWidth; caja.classList.add('sacude');
+}
+function tocarTarrito() {
+  tarritoTocaron = true;
+  sonarMonedas(true);
+  sacudirTarrito();
+  setTimeout(() => cerrarBienvenida('tarrito'), 350);
+}
+function alternarSonidoTarrito() {
+  tarritoTocaron = true;
+  const silencio = !tarritoSilencio();
+  localStorage.setItem('kairos_tarrito_silencio', silencio ? '1' : '0');
+  pintarSonidoTarrito();
+  if (!silencio) sonarMonedas(false);
+}
+function pintarSonidoTarrito() {
+  const b = document.getElementById('tarritoSonidoBtn');
+  if (!b) return;
+  const silencio = tarritoSilencio();
+  b.setAttribute('aria-pressed', silencio ? 'true' : 'false');
+  const texto = silencio ? 'Devolverle el sonido al tarrito' : 'Silenciar el tarrito';
+  b.setAttribute('aria-label', texto); b.title = texto;
+}
+function cerrarTarritoEsquina() {
+  tarritoTocaron = true;
+  sonarMonedas(false);
+  sessionStorage.setItem('kairos_tarrito_cerrado', '1');
+  document.getElementById('tarritoEsquinaCaja').hidden = true;
+  const logo = document.querySelector('.cabecera .setup-logo');
+  if (logo) { logo.setAttribute('tabindex', '-1'); logo.focus(); }
+}
+(function iniciarTarritoEsquina() {
+  const caja = document.getElementById('tarritoEsquinaCaja');
+  if (!caja) return;
+  if (sessionStorage.getItem('kairos_tarrito_cerrado') === '1') { caja.hidden = true; return; }
+  pintarSonidoTarrito();
+  const marcar = () => { tarritoTocaron = true; };
+  ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, marcar, { once: true, capture: true }));
+  setInterval(() => {
+    if (document.hidden || caja.hidden) return;
+    sacudirTarrito();
+    sonarMonedas(false);
+  }, 25000);
+})();
 // Pau (23-12-2026): la bienvenida aparece en cada visita, no solo la primera vez.
 // Se recuerda solo mientras la pestaña está abierta, para no repetirla al recargar.
 function marcarBienvenidaVista() {
