@@ -76,6 +76,8 @@ export const FUENTES = [
   { medio: "La Tercera", url: LT("tendencias"), seccion: "ciencia" },
   { medio: "La Tercera", url: LT("culto"), seccion: "cultura" },
   { medio: "BBC Mundo", url: "https://feeds.bbci.co.uk/mundo/rss.xml", seccion: "mundo" },
+  // Pau, 23-12-2026: DW en español ("tienen buenos documentales").
+  { medio: "DW en español", url: ["https://rss.dw.com/xml/rss-sp-all", GN("dw.com/es")], seccion: "mundo" },
   { medio: "Diario Financiero", url: ["https://www.df.cl/noticias/site/list/port/rss.xml", GN("df.cl")], seccion: "economia" },
 ];
 
@@ -264,7 +266,7 @@ async function bajarUno(url, info) {
 // leer, dilo"). Solo cuenta: no guarda titulares. Queda 6 horas en KV, para que nadie
 // pueda hacer que el Worker baje 50 feeds en cada visita.
 export async function estadoFuentes(env, ahora = new Date(), bajar = (f, info) => bajarFeed(f, env, info)) {
-  const clave = "diario:fuentes:v5";
+  const clave = "diario:fuentes:v6";
   try {
     const guardado = await env.CONTADORES?.get(clave, "json");
     if (guardado) return guardado;
