@@ -92,9 +92,12 @@ assert.equal(validarEncuesta({ gusta: "x".repeat(900) }).gusta.length, 500);
   assert.equal(r.status, 200);
   assert.match(j.codigo, /^MICHI-[2-9A-HJKMNP-TV-Z]{4}-[2-9A-HJKMNP-TV-Z]{4}$/);
   assert.equal(michi.m.get(`codigo:${j.codigo}`), JSON.stringify({ creditos: 1 }));
-  assert.deepEqual(puntos[0].blobs, ["que opina", "", "", "cafe", ""]);
+  assert.deepEqual(puntos[0].blobs, ["que opina", "", "", "cafe", "", ""]);
   assert.ok(validarEncuesta({ volver: "si" }));
   assert.equal(validarEncuesta({ volver: "quizas" }), null);
+  assert.equal(validarEncuesta({ futuro: ["presidente", "socializar", "otra"] }).futuro, "socializar,presidente");
+  assert.equal(validarEncuesta({ futuro: "presidente" }), null);
+  assert.equal(validarEncuesta({ futuro: ["nada"] }), null);
   // Tope de regalos: la segunda no trae código, pero se guarda igual
   r = await enc({ quisiera: "más modos" });
   assert.deepEqual(await r.json(), { ok: true, codigo: null });
