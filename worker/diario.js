@@ -62,12 +62,14 @@ export const FUENTES = [
   { medio: "La Voz de Maipú", url: ["https://lavozdemaipu.cl/feed/", GN("lavozdemaipu.cl")], seccion: "chile", independiente: true },
   { medio: "La Voz de Pucón", url: ["https://lavozdepucon.cl/feed/", GN("lavozdepucon.cl")], seccion: "chile", independiente: true }, 
   // Otros, para comparar y para lo que los independientes no cubren
-  { medio: "Radio Bío Bío", url: ["https://www.biobiochile.cl/static/rss/nacional.xml", "https://www.biobiochile.cl/static/rss/lo-ultimo.xml", "https://www.biobiochile.cl/feed/", GN("biobiochile.cl")], seccion: "chile" },
-  { medio: "24horas", url: ["https://www.24horas.cl/rss", "https://www.24horas.cl/feed", GN("24horas.cl")], seccion: "chile" },
-  // Pau, 23-12-2026: sumar ADN, Chilevisión y CNN Chile (Bío Bío ya estaba).
+  { medio: "Radio Bío Bío", formato: "video", url: "https://www.youtube.com/feeds/videos.xml?channel_id=UCuvM3c8rmdApmk-g22shZ7w", seccion: "chile" },
+  { medio: "24horas", formato: "video", url: "https://www.youtube.com/feeds/videos.xml?channel_id=UCTXNz3gjAypWp3EhlIATEJQ", seccion: "chile" },
+  // Pau, 23-12-2026: sumar ADN, Chilevisión y CNN Chile (Bío Bío ya estaba). Sus sitios no
+  // dejan leer su feed al Worker, así que Bío Bío, Chilevisión, CNN Chile y 24horas se leen
+  // del feed público de su canal oficial de YouTube.
   { medio: "ADN Radio", url: ["https://www.adnradio.cl/arc/outboundfeeds/rss/?outputType=xml", GN("adnradio.cl")], seccion: "chile" },
-  { medio: "Chilevisión Noticias", url: ["https://www.chvnoticias.cl/arc/outboundfeeds/rss/?outputType=xml", "https://www.chvnoticias.cl/feed/", GN("chvnoticias.cl")], seccion: "chile" },
-  { medio: "CNN Chile", url: ["https://www.cnnchile.com/feed/", GN("cnnchile.com")], seccion: "chile" },
+  { medio: "Chilevisión Noticias", formato: "video", url: "https://www.youtube.com/feeds/videos.xml?channel_id=UCRsUoZYC1ULUspipMRnMhwg", seccion: "chile" },
+  { medio: "CNN Chile", formato: "video", url: "https://www.youtube.com/feeds/videos.xml?channel_id=UCpOAcjJNAp0Y0fhznRrXIJQ", seccion: "chile" },
   { medio: "La Tercera", url: LT("nacional"), seccion: "chile" },
   { medio: "La Tercera", url: LT("mundo"), seccion: "mundo" },
   { medio: "La Tercera", url: LT("pulso"), seccion: "economia" },
@@ -262,7 +264,7 @@ async function bajarUno(url, info) {
 // leer, dilo"). Solo cuenta: no guarda titulares. Queda 6 horas en KV, para que nadie
 // pueda hacer que el Worker baje 50 feeds en cada visita.
 export async function estadoFuentes(env, ahora = new Date(), bajar = (f, info) => bajarFeed(f, env, info)) {
-  const clave = "diario:fuentes:v4";
+  const clave = "diario:fuentes:v5";
   try {
     const guardado = await env.CONTADORES?.get(clave, "json");
     if (guardado) return guardado;
