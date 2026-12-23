@@ -15,6 +15,7 @@
 //   POST / con { system: string, messages: [{ role: "user"|"assistant", content: string }] }
 //   → 200 { text }  |  4xx/5xx { error }
 
+import { atenderContadores, atenderVoto } from "./contadores.js";
 import { armarBorrador, guardarBorrador, leerBorrador, leerPublicado, prepararPublicacion, claveCorrecta } from "./diario.js";
 import { atenderMuro, leerMuro, limpiarMuro } from "./muro.js";
 
@@ -112,7 +113,9 @@ async function pedirAlModelo(env, system, messages) {
       reasoning_effort: "none",
       max_completion_tokens: TOKENS_SALIDA,
     }).then((cuerpo) => {
-      const contenido = cuerpo?.choices?.[0]?.message?.content ?? cuerpo?.response;
+      let contenido = cuerpo?.choices?.[0]?.message?.content ?? cuerpo?.response;
+      // A veces el modelo deja pasar un token especial (<|endoftext|>): se corta ahí.
+      if (typeof contenido === "string") contenido = contenido.split("<|")[0];
       return typeof contenido === "string" && contenido.trim() ? contenido.trim() : null;
     });
     return await Promise.race([pedido, plazo]);
@@ -281,6 +284,11 @@ export default {
         claveOk: claveCorrecta(datos?.clave, env.DIARIO_CLAVE),
       }).catch(() => null);
       return r ? responder(r.cuerpo, r.estado, origen) : responder({ error: "muro-caido" }, 503, origen);
+    }
+    if (ruta === "/contadores") return responder(await atenderContadores(env, datos), 200, origen);
+    if (ruta === "/contadores/voto") {
+      const r = await atenderVoto(env, datos);
+      return r ? responder(r, 200, origen) : responder({ error: "pedido-invalido" }, 400, origen);
     }
 
     const pedido = validarPedido(datos);

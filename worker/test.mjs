@@ -1,7 +1,7 @@
 // Pruebas del Worker sin Cloudflare: node worker/test.mjs
 import assert from "node:assert/strict";
 import worker, { validarPedido, reservarLlamada, hoyEnChile, validarEncuesta, crearRegalo } from "./index.js";
-import { leerFeed, recolectar, revisarNoticia, citas, leerJson, armarBorrador, prepararPublicacion, claveCorrecta } from "./diario.js";
+import { FUENTES, listaParaElModelo, feedDePodcast, leerFeed, recolectar, revisarNoticia, citas, leerJson, armarBorrador, prepararPublicacion, claveCorrecta } from "./diario.js";
 
 const kv = () => {
   const m = new Map();
@@ -45,6 +45,10 @@ assert.equal(r.status, 403);
 r = await pedir(env(), { metodo: "OPTIONS" });
 assert.equal(r.status, 204);
 assert.equal(r.headers.get("Access-Control-Allow-Origin"), "https://palankaspa.github.io");
+
+// Token especial colado: se corta
+r = await pedir(env({ AI: { run: async () => ({ response: "Hola, humano.<|endoftext|>basura" }) } }));
+assert.deepEqual(await r.json(), { text: "Hola, humano." });
 
 // Respuesta normal
 const e = env();
@@ -126,6 +130,36 @@ assert.equal(await crearRegalo({ TOPE_REGALOS_DIARIO: "5", CONTADORES: kv() }), 
      { titulo: "Aprueban ley de 40 horas & más", enlace: "https://otro.cl/rep", resumen: "", fecha: null, medio: null }]);
   assert.deepEqual(cand.map((c) => [c.id, c.medio, c.titulo]), [[1, "Medio", "Aprueban ley de 40 horas & más"], [2, "Diario Z", "Algo en el mundo"]]);
 
+  // Una de cada medio por vuelta y a lo más 4 por medio
+  const muchas = (pre) => Array.from({ length: 6 }, (_, i) => ({ titulo: `${pre} nota ${i}`, enlace: `https://${pre}.cl/${i}`, resumen: "", fecha: null, medio: null }));
+  const rr = await recolectar(ahora, [{ medio: "A", url: "a", seccion: "chile", independiente: true }, { medio: "B", url: "b", seccion: "mundo" }], async (f) => muchas(f.url));
+  assert.deepEqual(rr.slice(0, 4).map((c) => c.medio), ["A", "B", "A", "B"]);
+  assert.equal(rr.length, 8);
+  const pipe = await recolectar(ahora, [{ medio: "Interferencia", url: "i", seccion: "chile" }], async () => [{ titulo: "Algo", enlace: "https://i.cl/1", resumen: "", fecha: null, medio: "Interferencia |" }]);
+  assert.equal(pipe[0].medio, "Interferencia");
+  assert.match(listaParaElModelo(rr.slice(0, 1)), /^\[1\] A, independiente \(chile\)/);
+  assert.ok(FUENTES.filter((f) => f.independiente).length >= 15);
+  assert.ok(FUENTES.every((f) => f.podcast || /^https:\/\//.test(f.url)));
+
+  // Ventana más larga para programas semanales
+  const vieja = [{ titulo: "Capítulo semanal", enlace: "https://www.youtube.com/watch?v=1", resumen: "", fecha: "2026-12-18T12:00:00Z", medio: null }];
+  assert.equal((await recolectar(ahora, [{ medio: "S", url: "s", seccion: "cultura", ventanaHoras: 192 }], async () => vieja)).length, 1);
+  assert.equal((await recolectar(ahora, [{ medio: "S", url: "s", seccion: "cultura" }], async () => vieja)).length, 0);
+
+  // Podcasts: feed por nombre exacto, guardado en KV
+  {
+    const kvp = kv();
+    let busquedas = 0;
+    const apple = async (url) => (busquedas++, { ok: true, json: async () => ({ results: [
+      { collectionName: "32 Minutos Fans", feedUrl: "https://falso.cl/rss" },
+      { collectionName: "32 MINUTOS", feedUrl: "https://anchor.fm/s/32/podcast/rss" } ] }) });
+    assert.equal(await feedDePodcast("32 Minutos", { CONTADORES: kvp }, apple), "https://anchor.fm/s/32/podcast/rss");
+    assert.equal(await feedDePodcast("32 Minutos", { CONTADORES: kvp }, apple), "https://anchor.fm/s/32/podcast/rss");
+    assert.equal(busquedas, 1);
+    assert.equal(await feedDePodcast("Expediente Mónica", { CONTADORES: kv() }, apple), null);
+  }
+  assert.match(listaParaElModelo([{ id: 1, medio: "P", independiente: true, formato: "podcast", seccion: "chile", titulo: "T", resumen: "" }]), /P, independiente, podcast/);
+
   const porId = new Map(cand.map((c) => [c.id, c]));
   const buena = { id: 1, seccion: "chile", titular: "Menos horas", que_paso: "El Senado aprobó la rebaja.", kairos_opina: "Dijo “Es un avance”. ¿Para quién?" };
   const ok = revisarNoticia(buena, porId);
@@ -180,9 +214,28 @@ assert.equal(await crearRegalo({ TOPE_REGALOS_DIARIO: "5", CONTADORES: kv() }), 
   assert.equal(ed.CONTADORES.m.get(`llamadas:${hoyEnChile()}`), undefined);
 }
 
+// ---------- Contadores ----------
+{
+  const puntos = [];
+  const ec = env({ ENCUESTA: { writeDataPoint: (d) => puntos.push(d) } });
+  const ir = (ruta, cuerpo) => worker.fetch(new Request(`https://kairos-proxy.example${ruta}`, {
+    method: "POST", headers: { Origin: "https://palankaspa.github.io", "Content-Type": "application/json" }, body: JSON.stringify(cuerpo) }), ec);
+  let j = await (await ir("/contadores", { visita: true })).json();
+  assert.equal(j.visitas, 1);
+  j = await (await ir("/contadores", {})).json();
+  assert.equal(j.visitas, 1);
+  assert.deepEqual(j.votos, { gabinete: 0, renuncias: 0, otro: 0 });
+  j = await (await ir("/contadores/voto", { opcion: "gabinete" })).json();
+  assert.equal(j.votos.gabinete, 1);
+  assert.equal((await ir("/contadores/voto", { opcion: "<script>" })).status, 400);
+  await ir("/contadores/voto", { opcion: "otro", otro: "  días sin agua en Petorca  " });
+  assert.deepEqual(puntos[0].blobs, ["días sin agua en Petorca"]);
+  assert.equal(ec.CONTADORES.m.get(`llamadas:${hoyEnChile()}`), undefined);
+}
+
 // Sin console.log en el Worker
 import { readFileSync } from "node:fs";
-for (const archivo of ["./index.js", "./diario.js"]) {
+for (const archivo of ["./index.js", "./diario.js", "./contadores.js"]) {
   assert.ok(!/console\./.test(readFileSync(new URL(archivo, import.meta.url), "utf8")), archivo);
 }
 

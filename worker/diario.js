@@ -19,8 +19,41 @@ const GN = (sitio) =>
   `https://news.google.com/rss/search?q=site:${sitio}+when:1d&hl=es-419&gl=CL&ceid=CL:es-419`;
 const LT = (seccion) => `https://www.latercera.com/arc/outboundfeeds/rss/category/${seccion}/?outputType=xml`;
 
+// independiente: medio sin dueño de un gran grupo económico (Pau, 22-12: "todos los de
+// Chile que sean independientes"). Kairos les da preferencia. Los que no tienen feed propio
+// conocido se leen por Google Noticias filtrado a su sitio.
 export const FUENTES = [
-  { medio: "CIPER", url: "https://www.ciperchile.cl/feed/", seccion: "chile" },
+  // Independientes, nacionales
+  { medio: "CIPER", url: "https://www.ciperchile.cl/feed/", seccion: "chile", independiente: true },
+  { medio: "Interferencia", url: GN("interferencia.cl"), seccion: "chile", independiente: true },
+  { medio: "El Desconcierto", url: GN("eldesconcierto.cl"), seccion: "chile", independiente: true },
+  { medio: "El Ciudadano", url: "https://www.elciudadano.com/feed/", seccion: "chile", independiente: true },
+  { medio: "El Mostrador", url: GN("elmostrador.cl"), seccion: "chile", independiente: true },
+  { medio: "The Clinic", url: "https://www.theclinic.cl/feed/", seccion: "chile", independiente: true },
+  { medio: "Radio Universidad de Chile", url: "https://radio.uchile.cl/feed/", seccion: "chile", independiente: true },
+  { medio: "Radio JGM", url: GN("radiojgm.uchile.cl"), seccion: "chile", independiente: true },
+  { medio: "El Clarín de Chile", url: GN("elclarin.cl"), seccion: "chile", independiente: true }, 
+  { medio: "El Periodista", url: GN("elperiodista.cl"), seccion: "chile", independiente: true },
+  { medio: "Revista Rosa", url: GN("revistarosa.cl"), seccion: "cultura", independiente: true },
+  { medio: "Fast Check CL", url: GN("fastcheck.cl"), seccion: "chile", independiente: true }, 
+  // Programas independientes en YouTube (feed del canal o de la lista). Descabelladas es
+  // semanal, así que se le aceptan videos de hasta 8 días.
+  { medio: "Turno", formato: "video", url: "https://www.youtube.com/feeds/videos.xml?channel_id=UCoMBIlBDtaxuqUfTLzV6PDQ", seccion: "chile", independiente: true },
+  { medio: "Descabelladas (UChile TV)", formato: "video", url: "https://www.youtube.com/feeds/videos.xml?playlist_id=PLdQsPIV5nH-zx7ZN9CDFktKaq9wnEVRCz", seccion: "cultura", independiente: true, ventanaHoras: 8 * 24 },
+  // Podcasts de periodistas (Pau, 22-12). Su feed se busca por nombre en el directorio de
+  // podcasts de Apple y queda guardado 30 días; si el nombre no calza exacto, no se usa.
+  { medio: "32 Minutos", formato: "podcast", podcast: "32 Minutos", seccion: "chile", independiente: true, ventanaHoras: 4 * 24 },
+  { medio: "Lo Que Importa (Daniel Matamala)", formato: "podcast", podcast: "Lo Que Importa con Daniel Matamala", seccion: "chile", independiente: true, ventanaHoras: 8 * 24 },
+  { medio: "Democracia en LSD", formato: "podcast", podcast: "Democracia en LSD", seccion: "chile", independiente: true, ventanaHoras: 8 * 24 },
+  { medio: "Radar CIPER", formato: "podcast", podcast: "Radar CIPER", seccion: "chile", independiente: true, ventanaHoras: 8 * 24 },
+  { medio: "Expediente Mónica", formato: "podcast", podcast: "Expediente Mónica", seccion: "chile", independiente: true, ventanaHoras: 8 * 24 },
+  // Independientes, regionales
+  { medio: "Resumen (Concepción)", url: GN("resumen.cl"), seccion: "chile", independiente: true },
+  { medio: "Sabes (Biobío)", url: GN("sabes.cl"), seccion: "chile", independiente: true },
+  { medio: "El Regionalista (Antofagasta)", url: GN("regionalista.cl"), seccion: "chile", independiente: true },
+  { medio: "La Voz de Maipú", url: GN("lavozdemaipu.cl"), seccion: "chile", independiente: true },
+  { medio: "La Voz de Pucón", url: GN("lavozdepucon.cl"), seccion: "chile", independiente: true }, 
+  // Otros, para comparar y para lo que los independientes no cubren
   { medio: "Radio Bío Bío", url: GN("biobiochile.cl"), seccion: "chile" },
   { medio: "24horas", url: GN("24horas.cl"), seccion: "chile" },
   { medio: "La Tercera", url: LT("nacional"), seccion: "chile" },
@@ -28,19 +61,13 @@ export const FUENTES = [
   { medio: "La Tercera", url: LT("pulso"), seccion: "economia" },
   { medio: "La Tercera", url: LT("tendencias"), seccion: "ciencia" },
   { medio: "La Tercera", url: LT("culto"), seccion: "cultura" },
-  { medio: "El Mostrador", url: GN("elmostrador.cl"), seccion: "chile" },
-  { medio: "The Clinic", url: "https://www.theclinic.cl/feed/", seccion: "chile" },
-  { medio: "El Desconcierto", url: GN("eldesconcierto.cl"), seccion: "chile" },
-  { medio: "Interferencia", url: GN("interferencia.cl"), seccion: "chile" },
-  { medio: "El Ciudadano", url: "https://www.elciudadano.com/feed/", seccion: "chile" },
-  { medio: "Radio Universidad de Chile", url: "https://radio.uchile.cl/feed/", seccion: "chile" },
-  { medio: "Resumen", url: GN("resumen.cl"), seccion: "chile" },
   { medio: "BBC Mundo", url: "https://feeds.bbci.co.uk/mundo/rss.xml", seccion: "mundo" },
   { medio: "Diario Financiero", url: GN("df.cl"), seccion: "economia" },
 ];
 
 export const SECCIONES = ["chile", "mundo", "economia", "ciencia", "cultura", "curiosidades"];
-const POR_FUENTE = 6;
+const POR_FUENTE = 4;
+const MAXIMO_CANDIDATAS = 90; // para que el pedido al modelo no se haga gigante
 const LARGO_RESUMEN = 320;
 const PLAZO_FEED_MS = 8000;
 const PLAZO_MODELO_MS = 90000;
@@ -107,7 +134,34 @@ export function leerFeed(xml) {
   return notas;
 }
 
-async function bajarFeed(fuente) {
+const sinTildes = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+
+// Busca el feed RSS de un podcast por su nombre exacto en el directorio de Apple.
+export async function feedDePodcast(nombre, env, buscar = fetch) {
+  const clave = `diario:podcast:${sinTildes(nombre)}`;
+  try {
+    const guardado = await env?.CONTADORES?.get(clave);
+    if (guardado) return guardado;
+  } catch { /* sin KV: se busca igual */ }
+  try {
+    const r = await buscar(`https://itunes.apple.com/search?media=podcast&country=CL&limit=10&term=${encodeURIComponent(nombre)}`);
+    if (!r.ok) return null;
+    const datos = await r.json();
+    const hallado = (datos.results || []).find((p) => sinTildes(p.collectionName || "") === sinTildes(nombre) && /^https:\/\//.test(p.feedUrl || ""));
+    if (!hallado) return null;
+    try { await env?.CONTADORES?.put(clave, hallado.feedUrl, { expirationTtl: 60 * 60 * 24 * 30 }); } catch { /* da igual */ }
+    return hallado.feedUrl;
+  } catch {
+    return null;
+  }
+}
+
+async function bajarFeed(fuente, env) {
+  if (fuente.podcast) {
+    const url = await feedDePodcast(fuente.podcast, env);
+    if (!url) return [];
+    fuente = { ...fuente, url };
+  }
   const control = new AbortController();
   const t = setTimeout(() => control.abort(), PLAZO_FEED_MS);
   try {
@@ -128,21 +182,30 @@ async function bajarFeed(fuente) {
 export async function recolectar(ahora = new Date(), fuentes = FUENTES, bajar = bajarFeed) {
   const resultados = await Promise.all(fuentes.map((f) => bajar(f).then((notas) => [f, notas])));
   const vistas = new Set();
-  const candidatas = [];
+  const porFuente = [];
   for (const [fuente, notas] of resultados) {
+    const propias = [];
+    porFuente.push(propias);
     let usadas = 0;
     for (const n of notas) {
       if (usadas >= POR_FUENTE) break;
-      if (n.fecha && ahora - new Date(n.fecha) > 30 * 3600 * 1000) continue;
+      if (n.fecha && ahora - new Date(n.fecha) > (fuente.ventanaHoras || 30) * 3600 * 1000) continue;
       const llave = n.titulo.toLowerCase().replace(/\W+/g, " ").slice(0, 60);
       if (vistas.has(n.enlace) || vistas.has(llave)) continue;
       vistas.add(n.enlace);
       vistas.add(llave);
       // En Google Noticias el título trae " - Medio" al final: se saca.
-      const medio = n.medio || fuente.medio;
+      const medio = (n.medio || fuente.medio).replace(/[\s|·–-]+$/, "").trim() || fuente.medio;
       const titulo = n.titulo.endsWith(` - ${medio}`) ? n.titulo.slice(0, -(medio.length + 3)) : n.titulo;
-      candidatas.push({ ...n, titulo, medio, seccion: fuente.seccion });
+      propias.push({ ...n, titulo, medio, seccion: fuente.seccion, independiente: Boolean(fuente.independiente), formato: fuente.formato || "nota" });
       usadas++;
+    }
+  }
+  // Una de cada medio por vuelta, para que ninguno se coma la lista.
+  const candidatas = [];
+  for (let vuelta = 0; vuelta < POR_FUENTE && candidatas.length < MAXIMO_CANDIDATAS; vuelta++) {
+    for (const propias of porFuente) {
+      if (propias[vuelta] && candidatas.length < MAXIMO_CANDIDATAS) candidatas.push(propias[vuelta]);
     }
   }
   return candidatas.map((c, i) => ({ id: i + 1, ...c }));
@@ -150,11 +213,13 @@ export async function recolectar(ahora = new Date(), fuentes = FUENTES, bajar = 
 
 // ---------- Kairos escribe ----------
 
-export const SISTEMA_DIARIO = `Eres Kairos Sapiens, filósofo decadente de internet y crítico de la actualidad chilena. Escribes el diario de la mañana: eliges noticias de una lista y las comentas.
+export const SISTEMA_DIARIO = `Eres Kairos Del Río, filósofo decadente de internet y crítico de la actualidad chilena. Escribes el diario de la mañana: eliges noticias de una lista y las comentas.
 
 Cómo eliges:
 - Entre 6 y 8 noticias, variadas: a lo más 3 de política; al menos una de mundo, una de ciencia, cultura o economía, y una liviana o curiosa para cerrar.
 - Prefiere temas que importan en la vida diaria de la gente, y los que cubren dos medios distintos.
+- A lo más 2 noticias del mismo tema: si un tema domina el día, elige las dos mejores y busca variedad en el resto.
+- Al menos la mitad de las noticias que elijas tienen que venir de medios marcados "independiente", y si calza, alguna de regiones.
 - Nada de crónica roja morbosa ni farándula vacía.
 
 Cómo escribes cada una:
@@ -162,6 +227,7 @@ Cómo escribes cada una:
 - "que_paso": una o dos frases neutras con SOLO lo que dicen el título y el resumen de esa nota. No agregues datos, cifras, nombres ni fechas que no estén ahí. Si el resumen no alcanza, di "Según <medio>, …".
 - "kairos_opina": tu comentario crítico, 2 a 4 frases, con tu voz: ácido pero piola, de abajo, pensando en la gente común. Criticas ideas, decisiones y discursos, nunca el cuerpo, la familia ni la vida privada de nadie. No acusas de delitos que la nota no informa. En tragedias y víctimas, sin humor. Nunca de derecha, pero sin humillar a nadie. Termina, si calza, con una pregunta que invite a pensar.
 - No pongas citas entre comillas salvo que estén tal cual en el título o el resumen.
+- Si es un "podcast" o un "video", solo conoces su título y su descripción: no digas qué se dijo adentro. Comenta el tema e invita a escucharlo o verlo.
 - Español de Chile, claro, sin garabatos.
 
 Responde SOLO con JSON, sin texto antes ni después:
@@ -169,7 +235,7 @@ Responde SOLO con JSON, sin texto antes ni después:
 
 export function listaParaElModelo(candidatas) {
   return candidatas
-    .map((c) => `[${c.id}] ${c.medio} (${c.seccion}) | ${c.titulo}${c.resumen ? ` | ${c.resumen}` : ""}`)
+    .map((c) => `[${c.id}] ${c.medio}${c.independiente ? ", independiente" : ""}${c.formato && c.formato !== "nota" ? `, ${c.formato}` : ""} (${c.seccion}) | ${c.titulo}${c.resumen ? ` | ${c.resumen}` : ""}`)
     .join("\n");
 }
 
@@ -237,7 +303,10 @@ async function pedirDiario(env, candidatas) {
       temperature: 0.6,
       reasoning_effort: "none",
       max_completion_tokens: 3000,
-    }).then((c) => c?.choices?.[0]?.message?.content ?? c?.response ?? null);
+    }).then((c) => {
+      const t = c?.choices?.[0]?.message?.content ?? c?.response ?? null;
+      return typeof t === "string" ? t.split("<|")[0] : null;
+    });
     return await Promise.race([pedido, plazo]);
   } catch {
     return null;
@@ -247,7 +316,7 @@ async function pedirDiario(env, candidatas) {
 }
 
 export async function armarBorrador(env, fecha, ahora = new Date(), deps = {}) {
-  const candidatas = await (deps.recolectar || recolectar)(ahora);
+  const candidatas = await (deps.recolectar || ((a) => recolectar(a, FUENTES, (f) => bajarFeed(f, env))))(ahora);
   if (candidatas.length < MINIMO) return { fecha, estado: "sin-noticias", noticias: [], candidatas: candidatas.length };
   const porId = new Map(candidatas.map((c) => [c.id, c]));
   const datos = leerJson(await (deps.pedir || pedirDiario)(env, candidatas));
