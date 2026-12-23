@@ -379,6 +379,15 @@ export function prepararPublicacion(borrador, elegidas) {
   return { fecha: borrador.fecha, noticias: final };
 }
 
+// Pau (23-12-2026): "nada de revisión, que suba nomás". Un borrador "listo" (al menos
+// MINIMO noticias que pasaron revisarNoticia) se publica entero y solo. Si sale mal o con
+// muy pocas, no se toca y queda el diario anterior. Pau puede sacar noticias después.
+export function publicacionAutomatica(borrador, ahora = new Date()) {
+  if (borrador?.estado !== "listo") return null;
+  const pub = prepararPublicacion(borrador, borrador.noticias.map((n) => ({ id: n.id })));
+  return pub ? { ...pub, publicado: ahora.toISOString(), automatico: true } : null;
+}
+
 // Comparación de la clave sin atajos de tiempo.
 export function claveCorrecta(dada, real) {
   if (typeof dada !== "string" || typeof real !== "string" || real.length < 12) return false;
