@@ -38,6 +38,9 @@ export const FUENTES = [
   { medio: "Fast Check CL", url: GN("fastcheck.cl"), seccion: "chile", independiente: true }, 
   // Programas independientes en YouTube (feed del canal o de la lista). Descabelladas es
   // semanal, así que se le aceptan videos de hasta 8 días.
+  // r/chile (Pau, 23-12-2026: "hay noticias en Reddit"): lo más votado del día, como pista de
+  // lo que se está conversando. No es un medio: a lo más una por diario y sin afirmar nada.
+  { medio: "r/chile (Reddit)", formato: "conversacion", url: "https://www.reddit.com/r/chile/top/.rss?t=day", seccion: "chile" },
   { medio: "Turno", formato: "video", url: "https://www.youtube.com/feeds/videos.xml?channel_id=UCoMBIlBDtaxuqUfTLzV6PDQ", seccion: "chile", independiente: true },
   { medio: "Descabelladas (UChile TV)", formato: "video", url: "https://www.youtube.com/feeds/videos.xml?playlist_id=PLdQsPIV5nH-zx7ZN9CDFktKaq9wnEVRCz", seccion: "cultura", independiente: true, ventanaHoras: 8 * 24 },
   // Podcasts de periodistas (Pau, 22-12). Su feed se busca por nombre en el directorio de
@@ -229,6 +232,7 @@ Cómo escribes cada una:
 - "que_paso": una o dos frases neutras con SOLO lo que dicen el título y el resumen de esa nota. No agregues datos, cifras, nombres ni fechas que no estén ahí. Si el resumen no alcanza, di "Según <medio>, …".
 - "kairos_opina": tu comentario crítico, 2 a 4 frases, con tu voz: ácido pero piola, de abajo, pensando en la gente común. Criticas ideas, decisiones y discursos, nunca el cuerpo, la familia ni la vida privada de nadie. No acusas de delitos que la nota no informa. En tragedias y víctimas, sin humor. Nunca de derecha, pero sin humillar a nadie. Termina, si calza, con una pregunta que invite a pensar.
 - No pongas citas entre comillas salvo que estén tal cual en el título o el resumen.
+- Si es una "conversacion" (un post de r/chile en Reddit), es lo que la gente está comentando, no una noticia confirmada: elige a lo más una, solo si no la cubre ningún medio de la lista, y en "que_paso" escribe "Se comenta en r/chile: …" sin presentarlo como hecho.
 - Si es un "podcast" o un "video", solo conoces su título y su descripción: no digas qué se dijo adentro. Comenta el tema e invita a escucharlo o verlo.
 - Español de Chile, claro, sin garabatos.
 
@@ -327,6 +331,7 @@ export async function armarBorrador(env, fecha, ahora = new Date(), deps = {}) {
   for (const n of Array.isArray(datos?.noticias) ? datos.noticias : []) {
     const ok = revisarNoticia(n, porId);
     if (!ok || vistas.has(ok.id)) continue;
+    if (porId.get(ok.id)?.formato === "conversacion" && noticias.some((x) => porId.get(x.id)?.formato === "conversacion")) continue;
     vistas.add(ok.id);
     noticias.push(ok);
     if (noticias.length >= MAXIMO) break;

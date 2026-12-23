@@ -187,6 +187,13 @@ assert.equal(await crearRegalo({ TOPE_REGALOS_DIARIO: "5", CONTADORES: kv() }), 
   assert.equal(b.noticias.length, 3);
   const b2 = await armarBorrador({}, "2026-12-22", ahora, { recolectar: async () => tres, pedir: async () => null });
   assert.equal(b2.estado, "fallo-modelo");
+  // A lo más una "conversacion" (r/chile) por diario
+  const conReddit = [1, 2, 3, 4].map((i) => ({ ...tres[0], id: i, titulo: `T${i}`, resumen: `R${i}`, enlace: `https://m.cl/${i}`, formato: i > 2 ? "conversacion" : "nota" }));
+  const b3 = await armarBorrador({}, "2026-12-22", ahora, {
+    recolectar: async () => conReddit,
+    pedir: async () => JSON.stringify({ noticias: [1, 2, 3, 4].map((id) => ({ id, seccion: "chile", titular: `Tit ${id}`, que_paso: `R${id}`, kairos_opina: "Opino." })) }),
+  });
+  assert.deepEqual(b3.noticias.map((n) => n.id), [1, 2, 3]);
 
   // Publicar: solo ids del borrador; el enlace no se puede cambiar
   const pub = prepararPublicacion(b, [{ id: 2, opina: "Editado por Pau", enlace: "https://malo.cl" }, { id: 1 }]);
