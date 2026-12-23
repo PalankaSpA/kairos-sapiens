@@ -11,18 +11,14 @@
 // Qué no hace: no guarda ni loguea nada de la conversación (el Worker no escribe nada en los registros), y no
 // guarda IPs ni identificadores. El contador solo tiene un número por día.
 //
-// Contrato:
-//   POST / con { system, messages: [{ role: "user"|"assistant", content }] }
+// Contrato (igual al anterior, para no tocar index.html):
+//   POST / con { system: string, messages: [{ role: "user"|"assistant", content: string }] }
 //   → 200 { text }  |  4xx/5xx { error }
-//   Con café (Pau, 21-12-2026: "que les compren créditos"), el pedido suma { codigo } y,
-//   al empezar una conversación, { nueva: true }: esa llamada gasta una conversación del
-//   código (solo si el modelo respondió) y devuelve { pase, conversaciones }. Las
-//   siguientes de esa conversación mandan { pase }. Lo pagado usa su propio tope
-//   (TOPE_PAGADO_DIARIO): si se acaba el cupo gratis de todo el sitio, quien invitó un
-//   café sigue conversando.
-//   POST /codigo { codigo } → { conversaciones }
-//   POST /cafe → { url } para pagar en Mercado Pago
-//   POST /cafe/canje { pago, referencia } → { codigo, conversaciones }
+
+import { atenderContadores, atenderVoto, atenderFuente, leerSugerencias } from "./contadores.js";
+import { armarBorrador, guardarBorrador, leerBorrador, leerPublicado, prepararPublicacion, publicacionAutomatica, claveCorrecta, EDICIONES, EDICION_INICIAL, unirEdicion, edicionPorCron, edicionPorHora, archivar, leerIndice, leerEdicion } from "./diario.js";
+import { crearPago, contarPago, estadoDonaciones, leerExtra } from "./donar.js";
+import { atenderMuro, leerMuro, limpiarMuro } from "./muro.js";
 
 const MODELO_POR_DEFECTO = "@cf/deepseek-ai/deepseek-v4.1-flash-1017";
 const LARGO_MAXIMO_SYSTEM = 20000;
@@ -30,16 +26,6 @@ const LARGO_MAXIMO_MENSAJE = 4000;
 const MAXIMO_MENSAJES = 16;
 const TOKENS_SALIDA = 700;
 const PLAZO_MS = 55000;
-
-// Un café para Kairos (Pau, 21-12-2026). Precio y conversaciones: borrador para Pau. Tienen
-// que calzar con CAFE en index.html.
-export const CAFE = { precio: 990, conversaciones: 5 };
-const PASE_DURA_S = 3 * 60 * 60;
-const API_MP = "https://api.mercadopago.com";
-const PREFIJO_REFERENCIA = "cafe:";
-const SITIO_POR_DEFECTO = "https://kairos.palanka.cl/";
-// Sin letras ni números que se confundan (0/O, 1/I/L).
-const ALFABETO = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 
 function origenesPermitidos(env) {
   return String(env.ORIGENES_PERMITIDOS || "")
@@ -51,7 +37,7 @@ function origenesPermitidos(env) {
 function cabecerasCors(origen) {
   return {
     "Access-Control-Allow-Origin": origen,
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type",
     "Access-Control-Max-Age": "86400",
     Vary: "Origin",
@@ -99,14 +85,16 @@ export function validarPedido(datos) {
  * KV no es exacto con escrituras simultáneas: el tope es aproximado, y para esto basta.
  * Si KV falla, deja pasar (mejor un Kairos que responde que uno caído por el contador).
  */
-export async function reservarLlamada(env, ahora = new Date(), pagada = false) {
-  const tope = Number(pagada ? env.TOPE_PAGADO_DIARIO : env.TOPE_DIARIO) || 0;
-  if (tope <= 0) return false;
-  if (!env.CONTADORES) return true;
-  const clave = `${pagada ? "llamadas-pagadas" : "llamadas"}:${hoyEnChile(ahora)}`;
+export async function reservarLlamada(env, ahora = new Date()) {
+  const tope = Number(env.TOPE_DIARIO) || 0;
+  if (!env.CONTADORES) return tope > 0;
+  const dia = hoyEnChile(ahora);
+  const clave = `llamadas:${dia}`;
   try {
     const usadas = Number(await env.CONTADORES.get(clave)) || 0;
-    if (usadas >= tope) return false;
+    // Lo que liberaron las donaciones de hoy se suma al tope (Pau, 23-12-2026).
+    const extra = await leerExtra(env, dia);
+    if (usadas >= tope + extra) return false;
     await env.CONTADORES.put(clave, String(usadas + 1), { expirationTtl: 60 * 60 * 48 });
     return true;
   } catch {
@@ -114,145 +102,20 @@ export async function reservarLlamada(env, ahora = new Date(), pagada = false) {
   }
 }
 
-
-// ---------- Códigos y café ----------
-
-const alAzar = (n) => {
-  const bytes = new Uint8Array(n);
-  crypto.getRandomValues(bytes);
-  return bytes;
-};
-
-/** KAIROS-XXXX-XXXX. El sorteo usa rechazo para no cargar letras (sesgo de módulo). */
-export function generarCodigo() {
-  const letras = [];
-  while (letras.length < 8) {
-    for (const b of alAzar(16)) {
-      if (b < 248 && letras.length < 8) letras.push(ALFABETO[b % ALFABETO.length]);
-    }
-  }
-  return `KAIROS-${letras.slice(0, 4).join("")}-${letras.slice(4).join("")}`;
-}
-
-/** Normaliza lo que escribió la persona; null si no tiene la forma de un código. */
-export function leerCodigo(texto) {
-  if (typeof texto !== "string") return null;
-  const limpio = texto.trim().toUpperCase().replace(/\s+/g, "");
-  return /^KAIROS-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(limpio) ? limpio : null;
-}
-
-async function saldoDe(env, codigo) {
-  if (!env.CONTADORES) return null;
-  const valor = await env.CONTADORES.get(`codigo:${codigo}`);
-  if (valor === null) return null;
-  const n = Number(JSON.parse(valor)?.conversaciones);
-  return Number.isFinite(n) ? n : null;
-}
-
-const guardarSaldo = (env, codigo, conversaciones) =>
-  env.CONTADORES.put(`codigo:${codigo}`, JSON.stringify({ conversaciones }));
-
-/** Un pase al azar para seguir una conversación pagada; vive 3 horas en KV. */
-async function paseNuevo(env, codigo) {
-  const pase = [...alAzar(16)].map((b) => b.toString(16).padStart(2, "0")).join("");
-  await env.CONTADORES.put(`pase:${pase}`, codigo, { expirationTtl: PASE_DURA_S });
-  return pase;
-}
-
-async function paseValido(env, pase, codigo) {
-  if (typeof pase !== "string" || !/^[0-9a-f]{32}$/.test(pase) || !env.CONTADORES) return false;
-  return (await env.CONTADORES.get(`pase:${pase}`)) === codigo;
-}
-
-async function huellaDePago(pago) {
-  const datos = new TextEncoder().encode(`cafe:${pago}`);
-  const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", datos));
-  return [...hash].map((b) => b.toString(16).padStart(2, "0")).join("");
-}
-
-const pedirMP = (ruta, token, init = {}) =>
-  fetch(`${API_MP}${ruta}`, {
-    ...init,
-    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-    signal: AbortSignal.timeout(10000),
-  });
-
-async function crearCafe(env, origen) {
-  if (!env.MP_ACCESS_TOKEN) return responder({ error: "cafe-apagado" }, 503, origen);
-  const sitio = env.SITIO || SITIO_POR_DEFECTO;
-  const referencia =
-    PREFIJO_REFERENCIA + [...alAzar(16)].map((b) => b.toString(16).padStart(2, "0")).join("");
-  let res;
+/**
+ * El cupo común de hoy (Pau, 23-12-2026: "si alguien dona se liberan más"): cuántas
+ * llamadas van, el total del día (tope + lo liberado) y lo liberado por donaciones.
+ * Lo lee la portada desde /contadores.
+ */
+export async function estadoCupo(env, dia) {
+  const tope = Number(env.TOPE_DIARIO) || 0;
   try {
-    res = await pedirMP("/checkout/preferences", env.MP_ACCESS_TOKEN, {
-      method: "POST",
-      body: JSON.stringify({
-        items: [
-          {
-            id: "cafe-kairos",
-            title: "Un café para Kairos",
-            description: `Kairos Sapiens: ${CAFE.conversaciones} conversaciones`,
-            quantity: 1,
-            currency_id: "CLP",
-            unit_price: CAFE.precio,
-          },
-        ],
-        back_urls: { success: sitio, pending: sitio, failure: sitio },
-        auto_return: "approved",
-        external_reference: referencia,
-        statement_descriptor: "KAIROS",
-      }),
-    });
+    const usadas = Number(await env.CONTADORES.get(`llamadas:${dia}`)) || 0;
+    const extra = await leerExtra(env, dia);
+    return { usadas: Math.min(usadas, tope + extra), total: tope + extra, extra };
   } catch {
-    return responder({ error: "mercado-pago-caido" }, 502, origen);
+    return null;
   }
-  if (!res.ok) return responder({ error: "mercado-pago-caido" }, 502, origen);
-  const url = (await res.json().catch(() => null))?.init_point;
-  if (typeof url !== "string" || !url.startsWith("https://"))
-    return responder({ error: "mercado-pago-caido" }, 502, origen);
-  return responder({ url }, 200, origen);
-}
-
-async function canjearCafe(env, datos, origen) {
-  if (!env.MP_ACCESS_TOKEN) return responder({ error: "cafe-apagado" }, 503, origen);
-  const pago = datos?.pago;
-  const referencia = datos?.referencia;
-  if (
-    typeof pago !== "string" ||
-    !/^\d{1,20}$/.test(pago) ||
-    typeof referencia !== "string" ||
-    !referencia.startsWith(PREFIJO_REFERENCIA) ||
-    referencia.length > 100
-  )
-    return responder({ error: "pedido-invalido" }, 400, origen);
-
-  // Un pago ya canjeado devuelve el mismo código: recargar la página no lo pierde.
-  const huella = `cafe:${await huellaDePago(pago)}`;
-  const yaCanjeado = await env.CONTADORES.get(huella);
-  if (yaCanjeado) return responder(JSON.parse(yaCanjeado), 200, origen);
-
-  let res;
-  try {
-    res = await pedirMP(`/v1/payments/${pago}`, env.MP_ACCESS_TOKEN);
-  } catch {
-    return responder({ error: "mercado-pago-caido" }, 502, origen);
-  }
-  if (res.status === 404) return responder({ error: "pago-invalido" }, 404, origen);
-  if (!res.ok) return responder({ error: "mercado-pago-caido" }, 502, origen);
-  // Solo se miran estos campos: quién pagó (nombre, correo) no se lee ni se guarda.
-  const p = await res.json().catch(() => null);
-  if (!p) return responder({ error: "mercado-pago-caido" }, 502, origen);
-  if (p.external_reference !== referencia) return responder({ error: "pago-invalido" }, 404, origen);
-  if (["pending", "in_process", "authorized"].includes(p.status))
-    return responder({ error: "pago-pendiente" }, 409, origen);
-  if (p.status !== "approved" || p.currency_id !== "CLP" || p.transaction_amount !== CAFE.precio)
-    return responder({ error: "pago-invalido" }, 404, origen);
-
-  const codigo = generarCodigo();
-  const respuesta = { codigo, conversaciones: CAFE.conversaciones };
-  await guardarSaldo(env, codigo, CAFE.conversaciones);
-  await env.CONTADORES.put(huella, JSON.stringify(respuesta));
-  return responder(respuesta, 200, origen);
 }
 
 async function pedirAlModelo(env, system, messages) {
@@ -269,7 +132,9 @@ async function pedirAlModelo(env, system, messages) {
       reasoning_effort: "none",
       max_completion_tokens: TOKENS_SALIDA,
     }).then((cuerpo) => {
-      const contenido = cuerpo?.choices?.[0]?.message?.content ?? cuerpo?.response;
+      let contenido = cuerpo?.choices?.[0]?.message?.content ?? cuerpo?.response;
+      // A veces el modelo deja pasar un token especial (<|endoftext|>): se corta ahí.
+      if (typeof contenido === "string") contenido = contenido.split("<|")[0];
       return typeof contenido === "string" && contenido.trim() ? contenido.trim() : null;
     });
     return await Promise.race([pedido, plazo]);
@@ -280,8 +145,177 @@ async function pedirAlModelo(env, system, messages) {
   }
 }
 
+
+// ---------- Encuesta anónima y regalo para Michi Tarot (Pau, 21-12-2026) ----------
+//
+// Al final de una conversación, la persona puede contar qué le gusta de Kairos, qué no
+// y qué le gustaría. Se guarda SOLO lo que escribe en la encuesta (en Analytics Engine,
+// dataset kairos_encuesta, que lo borra a los 3 meses): ni la conversación, ni IP, ni
+// identificadores. De regalo recibe un código de 1 lectura con Melisa en Michi Tarot,
+// del mismo tipo que los de Michi (`codigo:MICHI-XXXX-XXXX` en su KV), con tope diario.
+
+const LARGO_MAXIMO_RESPUESTA = 500;
+const ALFABETO_CODIGO = "23456789ABCDEFGHJKMNPQRSTVWXYZ";
+const VIGENCIA_REGALO_S = 60 * 60 * 24 * 60; // 60 días
+
+function textoEncuesta(valor) {
+  if (typeof valor !== "string") return "";
+  return valor.replace(/\s+/g, " ").trim().slice(0, LARGO_MAXIMO_RESPUESTA);
+}
+
+/** Valida la encuesta. Devuelve las respuestas limpias, o null si no trae nada. */
+export function validarEncuesta(datos) {
+  if (typeof datos !== "object" || datos === null) return null;
+  const respuestas = {
+    gusta: textoEncuesta(datos.gusta),
+    noGusta: textoEncuesta(datos.noGusta),
+    quisiera: textoEncuesta(datos.quisiera),
+    estado: textoEncuesta(datos.estado).slice(0, 20),
+    volver: ["si", "tal-vez", "no"].includes(datos.volver) ? datos.volver : "",
+  };
+  if (!respuestas.volver && !respuestas.gusta && !respuestas.noGusta && !respuestas.quisiera)
+    return null;
+  return respuestas;
+}
+
+export function generarCodigo(fuente = crypto) {
+  const bytes = new Uint8Array(8);
+  fuente.getRandomValues(bytes);
+  const letras = [...bytes].map((b) => ALFABETO_CODIGO[b % ALFABETO_CODIGO.length]).join("");
+  return `MICHI-${letras.slice(0, 4)}-${letras.slice(4)}`;
+}
+
+/** Crea un código de regalo si queda cupo hoy. Devuelve el código o null. */
+export async function crearRegalo(env, ahora = new Date()) {
+  const tope = Number(env.TOPE_REGALOS_DIARIO) || 0;
+  if (tope <= 0 || !env.MICHI_CODIGOS || !env.CONTADORES) return null;
+  const clave = `regalos:${hoyEnChile(ahora)}`;
+  try {
+    const dados = Number(await env.CONTADORES.get(clave)) || 0;
+    if (dados >= tope) return null;
+    await env.CONTADORES.put(clave, String(dados + 1), { expirationTtl: 60 * 60 * 48 });
+    const codigo = generarCodigo();
+    await env.MICHI_CODIGOS.put(`codigo:${codigo}`, JSON.stringify({ creditos: 1 }), {
+      expirationTtl: VIGENCIA_REGALO_S,
+    });
+    return codigo;
+  } catch {
+    return null;
+  }
+}
+
+async function atenderEncuesta(env, datos, origen) {
+  const respuestas = validarEncuesta(datos);
+  if (!respuestas) return responder({ error: "encuesta-vacia" }, 400, origen);
+  try {
+    env.ENCUESTA?.writeDataPoint({
+      indexes: ["kairos"],
+      // blob1 gusta, blob2 no le gustó, blob3 quisiera, blob4 estado, blob5 volvería
+      blobs: [respuestas.gusta, respuestas.noGusta, respuestas.quisiera, respuestas.estado, respuestas.volver],
+      doubles: [1],
+    });
+  } catch {
+    // Si Analytics Engine falla, la persona igual recibe su regalo.
+  }
+  const codigo = await crearRegalo(env);
+  return responder({ ok: true, codigo }, 200, origen);
+}
+
+// ---------- El diario de Kairos (worker/diario.js) ----------
+
+async function atenderDiarioAdmin(env, datos, origen) {
+  if (!claveCorrecta(datos?.clave, env.DIARIO_CLAVE)) return responder({ error: "clave-incorrecta" }, 401, origen);
+  const fecha = hoyEnChile();
+  const edicion = EDICIONES[datos.edicion] ? datos.edicion : edicionPorHora();
+  if (datos.accion === "ver") {
+    return responder({ fecha, edicion, borrador: await leerBorrador(env, fecha, edicion), publicado: await leerPublicado(env), sugerencias: await leerSugerencias(env) }, 200, origen);
+  }
+  if (datos.accion === "armar") {
+    // Volver a armar gasta una llamada al modelo: a lo más 3 veces al día.
+    const clave = `diario:armados:${fecha}`;
+    const hechos = Number(await env.CONTADORES.get(clave)) || 0;
+    if (hechos >= 3) return responder({ error: "sin-cupo" }, 429, origen);
+    await env.CONTADORES.put(clave, String(hechos + 1), { expirationTtl: 60 * 60 * 48 });
+    const borrador = await armarBorrador(env, fecha, new Date(), {}, edicion, await enlacesYaPublicados(env, fecha, edicion), minimoDe(edicion));
+    await guardarBorrador(env, borrador);
+    const publicado = await publicarSolo(env, borrador);
+    return responder({ fecha, edicion, borrador, publicado }, 200, origen);
+  }
+  if (datos.accion === "publicar") {
+    const publicacion = prepararPublicacion(await leerBorrador(env, datos.fecha || fecha, edicion), datos.elegidas);
+    if (!publicacion) return responder({ error: "pedido-invalido" }, 400, origen);
+    publicacion.publicado = new Date().toISOString();
+    const base = EDICIONES[publicacion.edicion]?.crece;
+    const final = base ? unirEdicion(publicacion, await leerEdicion(env, `${publicacion.fecha}:${base}`).catch(() => null)) : publicacion;
+    await env.CONTADORES.put("diario:publicado", JSON.stringify(final));
+    await archivar(env, final);
+    return responder({ ok: true, publicado: final }, 200, origen);
+  }
+  if (datos.accion === "publicar-todo") {
+    const publicado = await publicarSolo(env, await leerBorrador(env, datos.fecha || fecha, edicion));
+    if (!publicado) return responder({ error: "pedido-invalido" }, 400, origen);
+    return responder({ ok: true, publicado }, 200, origen);
+  }
+  if (datos.accion === "despublicar") {
+    await env.CONTADORES.delete("diario:publicado");
+    return responder({ ok: true }, 200, origen);
+  }
+  return responder({ error: "pedido-invalido" }, 400, origen);
+}
+
+// Publica el borrador entero si salió bien; si no, queda el diario anterior. La edición
+// que crece (media mañana) se publica junto a la que contiene.
+async function publicarSolo(env, borrador) {
+  let pub = publicacionAutomatica(borrador);
+  if (!pub) return null;
+  const base = EDICIONES[pub.edicion]?.crece;
+  if (base) pub = unirEdicion(pub, await leerEdicion(env, `${pub.fecha}:${base}`).catch(() => null));
+  await env.CONTADORES.put("diario:publicado", JSON.stringify(pub));
+  await archivar(env, pub);
+  return pub;
+}
+
+// Las ediciones de más tarde no repiten las noticias que ya salieron hoy.
+async function enlacesYaPublicados(env, fecha, edicion) {
+  const enlaces = new Set();
+  for (const id of Object.keys(EDICIONES)) {
+    if (id === edicion) break;
+    const ed = await leerEdicion(env, `${fecha}:${id}`).catch(() => null);
+    for (const n of ed?.noticias || []) enlaces.add(n.enlace);
+  }
+  return enlaces;
+}
+
+// Lo nuevo de media mañana puede ser poco: basta 1 noticia, porque se suma a lo de antes.
+const minimoDe = (edicion) => (EDICIONES[edicion]?.crece ? 1 : undefined);
+
+// Crons (wrangler.jsonc, "triggers"): cada uno arma su edición y la publica sola.
+async function armarDiarioDeHoy(env, edicion) {
+  const fecha = hoyEnChile();
+  if (await leerBorrador(env, fecha, edicion)) return;
+  const borrador = await armarBorrador(env, fecha, new Date(), {}, edicion, await enlacesYaPublicados(env, fecha, edicion), minimoDe(edicion));
+  await guardarBorrador(env, borrador);
+  await publicarSolo(env, borrador);
+}
+
 export default {
+  async scheduled(evento, env, ctx) {
+    const edicion = edicionPorCron(evento?.cron);
+    ctx.waitUntil(armarDiarioDeHoy(env, edicion));
+    if (edicion === EDICION_INICIAL) ctx.waitUntil(limpiarMuro(env));
+  },
+
   async fetch(request, env) {
+    // Aviso de Mercado Pago (worker/donar.js): llega sin Origin. Igual se le pregunta a
+    // Mercado Pago por el pago, así que un aviso falso no suma nada.
+    if (request.method === "POST" && new URL(request.url).pathname === "/donar/aviso") {
+      const url = new URL(request.url);
+      const cuerpo = await request.json().catch(() => ({}));
+      const id = cuerpo?.data?.id || url.searchParams.get("data.id") || url.searchParams.get("id");
+      const tipo = cuerpo?.type || cuerpo?.topic || url.searchParams.get("type") || url.searchParams.get("topic");
+      if (tipo === "payment" && id) await contarPago(env, id, undefined, hoyEnChile()).catch(() => null);
+      return new Response(null, { status: 200 });
+    }
     const origen = request.headers.get("Origin") || "";
     const permitido = origenesPermitidos(env).includes(origen);
 
@@ -290,10 +324,25 @@ export default {
       return new Response(null, { status: 204, headers: cabecerasCors(origen) });
     }
     if (!permitido) return responder({ error: "origen-no-permitido" }, 403);
-    if (request.method !== "POST") return responder({ error: "solo-post" }, 405, origen);
-
     const ruta = new URL(request.url).pathname;
-    if (ruta === "/cafe") return crearCafe(env, origen);
+    if (request.method === "GET" && ruta === "/diario/archivo") {
+      return responder({ ediciones: await leerIndice(env) }, 200, origen);
+    }
+    if (request.method === "GET" && ruta === "/diario") {
+      const ed = new URL(request.url).searchParams.get("ed");
+      if (ed) {
+        const vieja = await leerEdicion(env, ed).catch(() => null);
+        return vieja ? responder(vieja, 200, origen) : responder({ error: "sin-diario" }, 404, origen);
+      }
+      const publicado = await leerPublicado(env).catch(() => null);
+      if (!publicado) return responder({ error: "sin-diario" }, 404, origen);
+      return responder(publicado, 200, origen);
+    }
+    if (request.method === "GET" && ruta === "/muro") {
+      const r = await leerMuro(env, new URL(request.url)).catch(() => null);
+      return r ? responder(r.cuerpo, r.estado, origen) : responder({ error: "muro-caido" }, 503, origen);
+    }
+    if (request.method !== "POST") return responder({ error: "solo-post" }, 405, origen);
 
     let datos;
     try {
@@ -301,45 +350,48 @@ export default {
     } catch {
       return responder({ error: "pedido-invalido" }, 400, origen);
     }
-    if (ruta === "/cafe/canje") return canjearCafe(env, datos, origen);
-    if (ruta === "/codigo") {
-      const codigo = leerCodigo(datos?.codigo);
-      const saldo = codigo ? await saldoDe(env, codigo) : null;
-      if (saldo === null) return responder({ error: "codigo-invalido" }, 404, origen);
-      return responder({ codigo, conversaciones: saldo }, 200, origen);
+    if (ruta === "/encuesta") return atenderEncuesta(env, datos, origen);
+    if (ruta === "/diario/admin") return atenderDiarioAdmin(env, datos, origen);
+    if (ruta === "/muro" || ruta.startsWith("/muro/")) {
+      // El muro (worker/muro.js) usa la misma clave de revisión que el diario.
+      const r = await atenderMuro(ruta, env, datos, {
+        ip: request.headers.get("CF-Connecting-IP") || "",
+        dia: hoyEnChile(),
+        claveOk: claveCorrecta(datos?.clave, env.DIARIO_CLAVE),
+      }).catch(() => null);
+      return r ? responder(r.cuerpo, r.estado, origen) : responder({ error: "muro-caido" }, 503, origen);
     }
-    if (ruta !== "/") return responder({ error: "no-existe" }, 404, origen);
+    if (ruta === "/contadores") {
+      const c = await atenderContadores(env, datos);
+      c.donaciones = await estadoDonaciones(env, hoyEnChile()).catch(() => null);
+      c.cupo = await estadoCupo(env, hoyEnChile());
+      return responder(c, 200, origen);
+    }
+    if (ruta === "/donar") {
+      const r = await crearPago(env, datos, origen, `${new URL(request.url).origin}/donar/aviso`);
+      return responder(r.cuerpo, r.estado, origen);
+    }
+    if (ruta === "/donar/confirmar") {
+      if (typeof datos?.referencia !== "string") return responder({ error: "pedido-invalido" }, 400, origen);
+      const r = await contarPago(env, datos.pago, datos.referencia, hoyEnChile());
+      return responder(r.cuerpo, r.estado, origen);
+    }
+    if (ruta === "/contadores/voto") {
+      const r = await atenderVoto(env, datos);
+      return r ? responder(r, 200, origen) : responder({ error: "pedido-invalido" }, 400, origen);
+    }
+    if (ruta === "/contadores/fuente") {
+      const r = await atenderFuente(env, datos, hoyEnChile());
+      return r ? responder(r, 200, origen) : responder({ error: "pedido-invalido" }, 400, origen);
+    }
 
     const pedido = validarPedido(datos);
     if (!pedido) return responder({ error: "pedido-invalido" }, 400, origen);
 
-    // ¿Conversación pagada? Al empezarla hace falta saldo; después, el pase.
-    let codigo = null;
-    if (datos.codigo !== undefined) {
-      codigo = leerCodigo(datos.codigo);
-      if (!codigo) return responder({ error: "codigo-invalido" }, 404, origen);
-      if (datos.nueva === true) {
-        const saldo = await saldoDe(env, codigo);
-        if (saldo === null) return responder({ error: "codigo-invalido" }, 404, origen);
-        if (saldo <= 0) return responder({ error: "codigo-sin-saldo" }, 402, origen);
-      } else if (!(await paseValido(env, datos.pase, codigo))) {
-        return responder({ error: "pase-invalido" }, 403, origen);
-      }
-    }
-
-    if (!(await reservarLlamada(env, new Date(), codigo !== null)))
-      return responder({ error: "sin-cupo" }, 429, origen);
+    if (!(await reservarLlamada(env))) return responder({ error: "sin-cupo" }, 429, origen);
 
     const texto = await pedirAlModelo(env, pedido.system, pedido.messages);
     if (!texto) return responder({ error: "kairos-dormido" }, 503, origen);
-
-    // La conversación se cobra recién cuando Kairos respondió.
-    if (codigo && datos.nueva === true) {
-      const saldo = Math.max(0, ((await saldoDe(env, codigo)) ?? 1) - 1);
-      await guardarSaldo(env, codigo, saldo);
-      const pase = await paseNuevo(env, codigo);
-      return responder({ text: texto, pase, conversaciones: saldo }, 200, origen);
-    }
     return responder({ text: texto }, 200, origen);
   },
 };

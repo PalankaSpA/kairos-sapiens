@@ -1,6 +1,7 @@
 // Pruebas del Worker sin Cloudflare: node worker/test.mjs
 import assert from "node:assert/strict";
-import worker, { validarPedido, reservarLlamada, hoyEnChile, generarCodigo, leerCodigo, CAFE } from "./index.js";
+import worker, { validarPedido, reservarLlamada, hoyEnChile, validarEncuesta, crearRegalo } from "./index.js";
+import { FUENTES, listaParaElModelo, feedDePodcast, leerFeed, recolectar, revisarNoticia, citas, leerJson, armarBorrador, prepararPublicacion, publicacionAutomatica, claveCorrecta, EDICIONES, edicionPorCron, edicionPorHora, unirEdicion } from "./diario.js";
 
 const kv = () => {
   const m = new Map();
@@ -13,9 +14,9 @@ const env = (extra = {}) => ({
   AI: { run: async () => ({ choices: [{ message: { content: " hola humano " } }] }) },
   ...extra,
 });
-const pedir = (e, { origen = "https://palankaspa.github.io", cuerpo, metodo = "POST", ruta = "/" } = {}) =>
+const pedir = (e, { origen = "https://palankaspa.github.io", cuerpo, metodo = "POST" } = {}) =>
   worker.fetch(
-    new Request(`https://kairos-proxy.example${ruta}`, {
+    new Request("https://kairos-proxy.example/", {
       method: metodo,
       headers: { Origin: origen, "Content-Type": "application/json" },
       body: metodo === "POST" ? JSON.stringify(cuerpo ?? { system: "s", messages: [{ role: "user", content: "hola" }] }) : undefined,
@@ -45,6 +46,10 @@ r = await pedir(env(), { metodo: "OPTIONS" });
 assert.equal(r.status, 204);
 assert.equal(r.headers.get("Access-Control-Allow-Origin"), "https://palankaspa.github.io");
 
+// Token especial colado: se corta
+r = await pedir(env({ AI: { run: async () => ({ response: "Hola, humano.<|endoftext|>basura" }) } }));
+assert.deepEqual(await r.json(), { text: "Hola, humano." });
+
 // Respuesta normal
 const e = env();
 r = await pedir(e);
@@ -72,82 +77,255 @@ assert.equal(r.status, 503);
 r = await pedir(env(), { cuerpo: { system: "s", messages: "no" } });
 assert.equal(r.status, 400);
 
-// ---------- Café y códigos (Pau, 21-12-2026) ----------
-const MSG = { system: "s", messages: [{ role: "user", content: "hola" }] };
-assert.match(generarCodigo(), /^KAIROS-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/);
-assert.equal(leerCodigo(" kairos-abcd-2345 "), "KAIROS-ABCD-2345");
-assert.equal(leerCodigo("MICHI-ABCD-2345"), null);
-
+// Encuesta
+assert.equal(validarEncuesta({ gusta: "  ", noGusta: "", quisiera: null }), null);
+assert.equal(validarEncuesta({ gusta: "x".repeat(900) }).gusta.length, 500);
 {
-  const e = env({ TOPE_DIARIO: "0", TOPE_PAGADO_DIARIO: "10" });
-  await e.CONTADORES.put("codigo:KAIROS-ABCD-2345", JSON.stringify({ conversaciones: 1 }));
-
-  // Revisar un código
-  let r = await pedir(e, { ruta: "/codigo", cuerpo: { codigo: "kairos-abcd-2345" } });
-  assert.deepEqual(await r.json(), { codigo: "KAIROS-ABCD-2345", conversaciones: 1 });
-  r = await pedir(e, { ruta: "/codigo", cuerpo: { codigo: "KAIROS-ZZZZ-ZZZZ" } });
-  assert.equal(r.status, 404);
-
-  // Sin cupo gratis, lo pagado igual conversa (tope aparte)
-  r = await pedir(e);
-  assert.equal(r.status, 429);
-  r = await pedir(e, { cuerpo: { ...MSG, codigo: "KAIROS-ABCD-2345", nueva: true } });
+  const puntos = [];
+  const michi = kv();
+  const e2 = env({ TOPE_REGALOS_DIARIO: "1", MICHI_CODIGOS: michi, ENCUESTA: { writeDataPoint: (d) => puntos.push(d) } });
+  const enc = (cuerpo) => worker.fetch(new Request("https://kairos-proxy.example/encuesta", {
+    method: "POST", headers: { Origin: "https://palankaspa.github.io", "Content-Type": "application/json" },
+    body: JSON.stringify(cuerpo) }), e2);
+  r = await enc({ gusta: "que opina", estado: "cafe" });
+  const j = await r.json();
   assert.equal(r.status, 200);
-  const { pase, conversaciones } = await r.json();
-  assert.equal(conversaciones, 0);
-  assert.match(pase, /^[0-9a-f]{32}$/);
-
-  // Sigue la misma conversación con el pase, sin gastar más
-  r = await pedir(e, { cuerpo: { ...MSG, codigo: "KAIROS-ABCD-2345", pase } });
-  assert.equal(r.status, 200);
-  // Sin pase (o con uno inventado), no
-  r = await pedir(e, { cuerpo: { ...MSG, codigo: "KAIROS-ABCD-2345", pase: "0".repeat(32) } });
-  assert.equal(r.status, 403);
-  // Una conversación nueva sin saldo: 402
-  r = await pedir(e, { cuerpo: { ...MSG, codigo: "KAIROS-ABCD-2345", nueva: true } });
-  assert.equal(r.status, 402);
+  assert.match(j.codigo, /^MICHI-[2-9A-HJKMNP-TV-Z]{4}-[2-9A-HJKMNP-TV-Z]{4}$/);
+  assert.equal(michi.m.get(`codigo:${j.codigo}`), JSON.stringify({ creditos: 1 }));
+  assert.deepEqual(puntos[0].blobs, ["que opina", "", "", "cafe", ""]);
+  assert.ok(validarEncuesta({ volver: "si" }));
+  assert.equal(validarEncuesta({ volver: "quizas" }), null);
+  // Tope de regalos: la segunda no trae código, pero se guarda igual
+  r = await enc({ quisiera: "más modos" });
+  assert.deepEqual(await r.json(), { ok: true, codigo: null });
+  assert.equal(puntos.length, 2);
+  // Vacía: 400 y sin regalo
+  r = await enc({});
+  assert.equal(r.status, 400);
+  // La encuesta no gasta llamadas al modelo
+  assert.equal(e2.CONTADORES.m.get(`llamadas:${hoyEnChile()}`), undefined);
 }
-{
-  // Si el modelo falla, la conversación pagada no se cobra
-  const e = env({ TOPE_PAGADO_DIARIO: "10", AI: { run: async () => { throw new Error("x"); } } });
-  await e.CONTADORES.put("codigo:KAIROS-ABCD-2345", JSON.stringify({ conversaciones: 2 }));
-  const r = await pedir(e, { cuerpo: { ...MSG, codigo: "KAIROS-ABCD-2345", nueva: true } });
-  assert.equal(r.status, 503);
-  assert.equal(JSON.parse(e.CONTADORES.m.get("codigo:KAIROS-ABCD-2345")).conversaciones, 2);
-}
-{
-  // Café: sin token, apagado
-  let r = await pedir(env(), { ruta: "/cafe", cuerpo: {} });
-  assert.equal(r.status, 503);
-  assert.deepEqual(await r.json(), { error: "cafe-apagado" });
+assert.equal(await crearRegalo({ TOPE_REGALOS_DIARIO: "5", CONTADORES: kv() }), null);
 
-  // Canje con Mercado Pago simulado
-  const fetchReal = globalThis.fetch;
-  const ref = "cafe:" + "a".repeat(32);
-  let pago = { status: "approved", currency_id: "CLP", transaction_amount: CAFE.precio, external_reference: ref };
-  globalThis.fetch = async () => new Response(JSON.stringify(pago), { status: 200 });
-  const e = env({ MP_ACCESS_TOKEN: "x" });
-  r = await pedir(e, { ruta: "/cafe/canje", cuerpo: { pago: "123", referencia: ref } });
-  const canje = await r.json();
+// ---------- Diario ----------
+{
+  const rss = `<?xml version="1.0"?><rss><channel>
+    <item><title><![CDATA[Aprueban ley de 40 horas &amp; más]]></title><link>https://medio.cl/a</link>
+      <description><![CDATA[<p>El Senado aprobó la rebaja. “Es un avance”, dijo la ministra.</p>]]></description>
+      <pubDate>Tue, 22 Dec 2026 10:00:00 GMT</pubDate></item>
+    <item><title>Nota vieja</title><link>https://medio.cl/b</link><pubDate>Mon, 01 Dec 2026 10:00:00 GMT</pubDate></item>
+    <item><title>Sin enlace seguro</title><link>http://medio.cl/c</link></item>
+  </channel></rss>`;
+  const notas = leerFeed(rss);
+  assert.equal(notas.length, 2);
+  assert.equal(notas[0].titulo, "Aprueban ley de 40 horas & más");
+  assert.equal(notas[0].resumen, "El Senado aprobó la rebaja. “Es un avance”, dijo la ministra.");
+  const atom = `<feed><entry><title>Video de hoy</title><link rel="alternate" href="https://www.youtube.com/watch?v=x&amp;t=1"/><published>2026-12-22T09:00:00Z</published></entry></feed>`;
+  assert.equal(leerFeed(atom)[0].enlace, "https://www.youtube.com/watch?v=x&t=1");
+
+  const ahora = new Date("2026-12-22T12:00:00Z");
+  const fuentes = [{ medio: "Medio", url: "x", seccion: "chile" }, { medio: "Otro", url: "y", seccion: "mundo" }];
+  const cand = await recolectar(ahora, fuentes, async (f) => f.url === "x" ? notas :
+    [{ titulo: "Algo en el mundo - Diario Z", enlace: "https://z.cl/1", resumen: "", fecha: null, medio: "Diario Z" },
+     { titulo: "Aprueban ley de 40 horas & más", enlace: "https://otro.cl/rep", resumen: "", fecha: null, medio: null }]);
+  assert.deepEqual(cand.map((c) => [c.id, c.medio, c.titulo]), [[1, "Medio", "Aprueban ley de 40 horas & más"], [2, "Diario Z", "Algo en el mundo"]]);
+
+  // Una de cada medio por vuelta y a lo más 4 por medio
+  const muchas = (pre) => Array.from({ length: 6 }, (_, i) => ({ titulo: `${pre} nota ${i}`, enlace: `https://${pre}.cl/${i}`, resumen: "", fecha: null, medio: null }));
+  const rr = await recolectar(ahora, [{ medio: "A", url: "a", seccion: "chile", independiente: true }, { medio: "B", url: "b", seccion: "mundo" }], async (f) => muchas(f.url));
+  assert.deepEqual(rr.slice(0, 4).map((c) => c.medio), ["A", "B", "A", "B"]);
+  assert.equal(rr.length, 8);
+  const pipe = await recolectar(ahora, [{ medio: "Interferencia", url: "i", seccion: "chile" }], async () => [{ titulo: "Algo", enlace: "https://i.cl/1", resumen: "", fecha: null, medio: "Interferencia |" }]);
+  assert.equal(pipe[0].medio, "Interferencia");
+  const filtro = await recolectar(ahora, [{ medio: "32 Minutos", url: "y", seccion: "chile", soloTitulos: /^32 minutos/i }], async () => [
+    { titulo: "El Panel Clandestino #4", enlace: "https://y/1", resumen: "", fecha: null },
+    { titulo: "32 MINUTOS 2026 / Con alguien", enlace: "https://y/2", resumen: "", fecha: null },
+  ]);
+  assert.deepEqual(filtro.map((c) => c.enlace), ["https://y/2"]);
+  assert.match(listaParaElModelo(rr.slice(0, 1)), /^\[1\] A, independiente \(chile\)/);
+  assert.ok(FUENTES.filter((f) => f.independiente).length >= 15);
+  assert.ok(FUENTES.every((f) => f.podcast || /^https:\/\//.test(f.url)));
+
+  // Ventana más larga para programas semanales
+  const vieja = [{ titulo: "Capítulo semanal", enlace: "https://www.youtube.com/watch?v=1", resumen: "", fecha: "2026-12-18T12:00:00Z", medio: null }];
+  assert.equal((await recolectar(ahora, [{ medio: "S", url: "s", seccion: "cultura", ventanaHoras: 192 }], async () => vieja)).length, 1);
+  assert.equal((await recolectar(ahora, [{ medio: "S", url: "s", seccion: "cultura" }], async () => vieja)).length, 0);
+
+  // Podcasts: feed por nombre exacto, guardado en KV
+  {
+    const kvp = kv();
+    let busquedas = 0;
+    const apple = async (url) => (busquedas++, { ok: true, json: async () => ({ results: [
+      { collectionName: "32 Minutos Fans", feedUrl: "https://falso.cl/rss" },
+      { collectionName: "32 MINUTOS", feedUrl: "https://anchor.fm/s/32/podcast/rss" } ] }) });
+    assert.equal(await feedDePodcast("32 Minutos", { CONTADORES: kvp }, apple), "https://anchor.fm/s/32/podcast/rss");
+    assert.equal(await feedDePodcast("32 Minutos", { CONTADORES: kvp }, apple), "https://anchor.fm/s/32/podcast/rss");
+    assert.equal(busquedas, 1);
+    assert.equal(await feedDePodcast("Expediente Mónica", { CONTADORES: kv() }, apple), null);
+  }
+  assert.match(listaParaElModelo([{ id: 1, medio: "P", independiente: true, formato: "podcast", seccion: "chile", titulo: "T", resumen: "" }]), /P, independiente, podcast/);
+
+  const porId = new Map(cand.map((c) => [c.id, c]));
+  const buena = { id: 1, seccion: "chile", titular: "Menos horas", que_paso: "El Senado aprobó la rebaja.", kairos_opina: "Dijo “Es un avance”. ¿Para quién?" };
+  const ok = revisarNoticia(buena, porId);
+  assert.equal(ok.enlace, "https://medio.cl/a");
+  assert.equal(ok.medio, "Medio");
+  // Cita inventada, id que no existe, enlace metido por el modelo: fuera
+  assert.equal(revisarNoticia({ ...buena, kairos_opina: "Dijo \"vamos a ganar siempre\"." }, porId), null);
+  assert.equal(revisarNoticia({ ...buena, id: 99 }, porId), null);
+  assert.equal(revisarNoticia({ ...buena, que_paso: "Ver https://falso.cl" }, porId), null);
+  assert.deepEqual(citas("a «hola mundo» y \"otra cosa\""), ["hola mundo", "otra cosa"]);
+  assert.deepEqual(leerJson('```json\n{"noticias":[]}\n```'), { noticias: [] });
+
+  // Borrador con 3 candidatas y respuesta del modelo
+  const tres = [1, 2, 3].map((i) => ({ id: i, titulo: `T${i}`, resumen: `R${i}`, enlace: `https://m.cl/${i}`, medio: "M", seccion: "chile", fecha: null }));
+  const b = await armarBorrador({}, "2026-12-22", ahora, {
+    recolectar: async () => tres,
+    pedir: async () => JSON.stringify({ noticias: [1, 2, 3, 3].map((id) => ({ id, seccion: "chile", titular: `Tit ${id}`, que_paso: `R${id}`, kairos_opina: "Opino." })) }),
+  });
+  assert.equal(b.estado, "listo");
+  assert.equal(b.noticias.length, 3);
+  const b2 = await armarBorrador({}, "2026-12-22", ahora, { recolectar: async () => tres, pedir: async () => null });
+  assert.equal(b2.estado, "fallo-modelo");
+  // A lo más una "conversacion" (r/chile) por diario
+  const conReddit = [1, 2, 3, 4].map((i) => ({ ...tres[0], id: i, titulo: `T${i}`, resumen: `R${i}`, enlace: `https://m.cl/${i}`, formato: i > 2 ? "conversacion" : "nota" }));
+  const b3 = await armarBorrador({}, "2026-12-22", ahora, {
+    recolectar: async () => conReddit,
+    pedir: async () => JSON.stringify({ noticias: [1, 2, 3, 4].map((id) => ({ id, seccion: "chile", titular: `Tit ${id}`, que_paso: `R${id}`, kairos_opina: "Opino." })) }),
+  });
+  assert.deepEqual(b3.noticias.map((n) => n.id), [1, 2, 3]);
+
+  // Publicar: solo ids del borrador; el enlace no se puede cambiar
+  const pub = prepararPublicacion(b, [{ id: 2, opina: "Editado por Pau", enlace: "https://malo.cl" }, { id: 1 }]);
+  assert.deepEqual(pub.noticias.map((n) => [n.id, n.opina, n.enlace]), [[2, "Editado por Pau", "https://m.cl/2"], [1, "Opino.", "https://m.cl/1"]]);
+  assert.equal(prepararPublicacion(b, [{ id: 7 }]), null);
+  const auto = publicacionAutomatica({ ...b, estado: "listo" });
+  assert.equal(auto.noticias.length, b.noticias.length);
+  assert.equal(auto.automatico, true);
+  assert.equal(publicacionAutomatica({ ...b, estado: "fallo-modelo" }), null);
+  assert.equal(publicacionAutomatica({ ...b, estado: "sin-noticias", noticias: [] }), null);
+  assert.equal(prepararPublicacion(b, []), null);
+  assert.equal(claveCorrecta("clave-larga-123", "clave-larga-123"), true);
+  assert.equal(claveCorrecta("clave-larga-12", "clave-larga-123"), false);
+  assert.equal(claveCorrecta("corta", "corta"), false);
+
+  // Endpoints
+  const ed = env({ DIARIO_CLAVE: "clave-larga-123" });
+  ed.CONTADORES.delete = async (k) => void ed.CONTADORES.m.delete(k);
+  const ir = (ruta, cuerpo, metodo = "POST") => worker.fetch(new Request(`https://kairos-proxy.example${ruta}`, {
+    method: metodo, headers: { Origin: "https://palankaspa.github.io", "Content-Type": "application/json" },
+    body: metodo === "POST" ? JSON.stringify(cuerpo) : undefined }), ed);
+  assert.equal((await ir("/diario", null, "GET")).status, 404);
+  assert.equal((await ir("/diario/admin", { clave: "mala", accion: "ver" })).status, 401);
+  ed.CONTADORES.m.set(`diario:borrador:${hoyEnChile()}:madrugada`, JSON.stringify({ ...b, fecha: hoyEnChile() }));
+  r = await ir("/diario/admin", { clave: "clave-larga-123", accion: "publicar", edicion: "madrugada", elegidas: [{ id: 3 }, { id: 1 }] });
   assert.equal(r.status, 200);
-  assert.equal(canje.conversaciones, CAFE.conversaciones);
-  // Recargar devuelve el mismo código
-  r = await pedir(e, { ruta: "/cafe/canje", cuerpo: { pago: "123", referencia: ref } });
-  assert.deepEqual(await r.json(), canje);
-  // Otra referencia, otro monto o pendiente: sin código
-  r = await pedir(e, { ruta: "/cafe/canje", cuerpo: { pago: "124", referencia: "cafe:" + "b".repeat(32) } });
-  assert.equal(r.status, 404);
-  pago = { ...pago, transaction_amount: 1 };
-  r = await pedir(e, { ruta: "/cafe/canje", cuerpo: { pago: "125", referencia: ref } });
-  assert.equal(r.status, 404);
-  pago = { ...pago, transaction_amount: CAFE.precio, status: "pending" };
-  r = await pedir(e, { ruta: "/cafe/canje", cuerpo: { pago: "126", referencia: ref } });
-  assert.equal(r.status, 409);
-  globalThis.fetch = fetchReal;
+  r = await ir("/diario", null, "GET");
+  const publicado = await r.json();
+  assert.deepEqual(publicado.noticias.map((n) => n.id), [3, 1]);
+  assert.equal(r.headers.get("Access-Control-Allow-Origin"), "https://palankaspa.github.io");
+  assert.equal((await ir("/diario", null, "GET").then((x) => x)).status, 200);
+  await ir("/diario/admin", { clave: "clave-larga-123", accion: "despublicar" });
+  assert.equal((await ir("/diario", null, "GET")).status, 404);
+  // Ediciones: cron → edición, la de media mañana crece, archivo
+  assert.equal(edicionPorCron("0 13 * * *"), "mediamanana");
+  assert.equal(edicionPorCron("0 23 * * *"), "noche");
+  assert.equal(edicionPorCron("raro"), "madrugada");
+  assert.equal(edicionPorHora(new Date("2026-12-23T10:00:00Z")), "madrugada");
+  assert.equal(edicionPorHora(new Date("2026-12-23T14:00:00Z")), "mediamanana");
+  assert.equal(edicionPorHora(new Date("2026-12-23T23:30:00Z")), "noche");
+  for (const id of Object.keys(EDICIONES)) assert.ok(EDICIONES[id].nombre && EDICIONES[id].cron);
+  const unida = unirEdicion({ fecha: "x", noticias: [{ enlace: "n1" }, { enlace: "a1" }] }, { noticias: [{ enlace: "a1" }, { enlace: "a2" }] });
+  assert.deepEqual(unida.noticias.map((n) => [n.enlace, n.nueva]), [["n1", true], ["a1", true], ["a2", false]]);
+  r = await ir("/diario/admin", { clave: "clave-larga-123", accion: "publicar", edicion: "madrugada", elegidas: [{ id: 3 }, { id: 1 }] });
+  const indice = await (await ir("/diario/archivo", null, "GET")).json();
+  assert.equal(indice.ediciones[0].clave, `${hoyEnChile()}:madrugada`);
+  ed.CONTADORES.m.set(`diario:borrador:${hoyEnChile()}:mediamanana`, JSON.stringify({ ...b, fecha: hoyEnChile(), edicion: "mediamanana" }));
+  r = await ir("/diario/admin", { clave: "clave-larga-123", accion: "publicar", edicion: "mediamanana", elegidas: [{ id: 2 }] });
+  const crecida = (await r.json()).publicado;
+  assert.equal(crecida.edicion, "mediamanana");
+  assert.deepEqual(crecida.noticias.map((n) => [n.id, n.nueva]), [[2, true], [3, false], [1, false]]);
+  const indice2 = await (await ir("/diario/archivo", null, "GET")).json();
+  assert.deepEqual(indice2.ediciones.map((x) => x.edicion), ["mediamanana"]);
+  assert.equal((await ir(`/diario?ed=${hoyEnChile()}:mediamanana`, null, "GET")).status, 200);
+  assert.equal((await ir("/diario?ed=../malo", null, "GET")).status, 404);
+  // El diario no gasta del tope de conversaciones
+  assert.equal(ed.CONTADORES.m.get(`llamadas:${hoyEnChile()}`), undefined);
+}
+
+// ---------- Contadores ----------
+{
+  const puntos = [];
+  const ec = env({ ENCUESTA: { writeDataPoint: (d) => puntos.push(d) } });
+  const ir = (ruta, cuerpo) => worker.fetch(new Request(`https://kairos-proxy.example${ruta}`, {
+    method: "POST", headers: { Origin: "https://palankaspa.github.io", "Content-Type": "application/json" }, body: JSON.stringify(cuerpo) }), ec);
+  let j = await (await ir("/contadores", { visita: true })).json();
+  assert.equal(j.visitas, 1);
+  j = await (await ir("/contadores", {})).json();
+  assert.equal(j.visitas, 1);
+  assert.deepEqual(j.votos, { gabinete: 0, renuncias: 0, otro: 0 });
+  j = await (await ir("/contadores/voto", { opcion: "gabinete" })).json();
+  assert.equal(j.votos.gabinete, 1);
+  assert.equal((await ir("/contadores/voto", { opcion: "<script>" })).status, 400);
+  await ir("/contadores/voto", { opcion: "otro", otro: "  días sin agua en Petorca  " });
+  assert.equal((await ir("/contadores/fuente", { fuente: "  " })).status, 400);
+  assert.equal((await ir("/contadores/fuente", { fuente: "  El Siglo   y Radio Bío Bío " })).status, 200);
+  const sug = JSON.parse(ec.CONTADORES.m.get("contador:sugerencias"));
+  assert.deepEqual(sug.map((x) => [x.tipo, x.texto]), [["fuente", "El Siglo y Radio Bío Bío"], ["contador", "días sin agua en Petorca"]]);
+  assert.equal(puntos.length, 0);
+  assert.equal(ec.CONTADORES.m.get(`llamadas:${hoyEnChile()}`), undefined);
 }
 
 // Sin console.log en el Worker
 import { readFileSync } from "node:fs";
-assert.ok(!/console\./.test(readFileSync(new URL("./index.js", import.meta.url), "utf8")));
+for (const archivo of ["./index.js", "./diario.js", "./contadores.js"]) {
+  assert.ok(!/console\./.test(readFileSync(new URL(archivo, import.meta.url), "utf8")), archivo);
+}
 
 console.log("ok: todas las pruebas del Worker pasan");
+
+// ---------- Tarrito y sin publicidad (worker/donar.js) ----------
+{
+  const { crearPago, contarPago, estadoDonaciones, montoValido } = await import("./donar.js");
+  const kv = new Map();
+  const envD = { CONTADORES: { get: async (k) => kv.get(k) ?? null, put: async (k, v) => void kv.set(k, v) }, DIARIO_CLAVE: "clave-larga-123" };
+  // Apagado sin token
+  assert.equal((await crearPago(envD, { tipo: "tarrito", monto: 1000 }, "https://kairos.palanka.cl", "x")).estado, 503);
+  assert.deepEqual((await estadoDonaciones(envD, "2026-12-23")).tarrito, []);
+  envD.MP_ACCESS_TOKEN = "tok";
+  assert.equal(montoValido("tarrito", 300), false);
+  assert.equal(montoValido("sin-publicidad", 1000), true);
+  assert.equal((await crearPago(envD, { tipo: "tarrito", monto: 777 }, "s", "x")).estado, 400);
+  // La venta sin publicidad sigue apagada hasta SIN_PUBLICIDAD_ABIERTA
+  assert.equal((await crearPago(envD, { tipo: "sin-publicidad", monto: 1000 }, "s", "x")).estado, 503);
+  let enviado;
+  const fPref = async (u, init) => { enviado = JSON.parse(init.body); return new Response(JSON.stringify({ init_point: "https://mp/pagar" })); };
+  const r1 = await crearPago(envD, { tipo: "tarrito", monto: 3000 }, "https://kairos.palanka.cl", "https://w/donar/aviso", fPref);
+  assert.equal(r1.cuerpo.url, "https://mp/pagar");
+  assert.equal(enviado.items[0].unit_price, 3000);
+  assert.ok(enviado.external_reference.startsWith("kairos-tarrito:"));
+  assert.equal(enviado.back_urls.success, "https://kairos.palanka.cl/?pago=volvio");
+  // Confirmar: cuenta una sola vez, exige referencia y estado aprobado
+  const pago = (o) => async () => new Response(JSON.stringify({ status: "approved", currency_id: "CLP", transaction_amount: 3000, external_reference: enviado.external_reference, payer: { email: "no@se.lee" }, ...o }));
+  assert.equal((await contarPago(envD, "123", "kairos-tarrito:otra", "2026-12-23", pago())).estado, 404);
+  assert.equal((await contarPago(envD, "123", enviado.external_reference, "2026-12-23", pago({ status: "pending" }))).estado, 409);
+  assert.equal((await contarPago(envD, "123", enviado.external_reference, "2026-12-23", pago({ transaction_amount: 10 }))).estado, 404);
+  assert.equal((await contarPago(envD, "123", enviado.external_reference, "2026-12-23", pago())).estado, 200);
+  assert.equal((await contarPago(envD, "123", undefined, "2026-12-23", pago())).estado, 200);
+  assert.equal((await estadoDonaciones(envD, "2026-12-30")).total, 3000);
+  assert.equal((await contarPago(envD, "124", undefined, "2026-12-23", pago({ external_reference: "churito:abc" }))).estado, 404);
+  assert.ok(![...kv.values()].some((v) => String(v).includes("no@se.lee")));
+  assert.equal((await contarPago(envD, "abc", undefined, "2026-12-23", pago())).estado, 400);
+  // Lo donado libera llamadas para todos ese día, una sola vez por pago (Pau, 23-12-2026)
+  const { llamadasLiberadas, claveExtra } = await import("./donar.js");
+  assert.equal(kv.get(claveExtra("2026-12-23")), String(llamadasLiberadas(3000)));
+  const { reservarLlamada: reservar, estadoCupo } = await import("./index.js");
+  const envC = { ...envD, TOPE_DIARIO: "1" };
+  const dia23 = new Date("2026-12-23T15:00:00Z");
+  for (let i = 0; i < 1 + llamadasLiberadas(3000); i++) assert.equal(await reservar(envC, dia23), true);
+  assert.equal(await reservar(envC, dia23), false);
+  assert.deepEqual(await estadoCupo(envC, "2026-12-23"), { usadas: 1 + llamadasLiberadas(3000), total: 1 + llamadasLiberadas(3000), extra: llamadasLiberadas(3000) });
+  assert.deepEqual(await estadoCupo(envC, "2026-12-24"), { usadas: 0, total: 1, extra: 0 });
+  console.log("ok: tarrito");
+}
+

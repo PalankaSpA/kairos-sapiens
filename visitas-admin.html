@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Libro de visitas · revisión</title>
+<meta name="theme-color" content="#12101a">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #12101a; color: #ece4d8; font-family: system-ui, sans-serif; line-height: 1.5; }
+  main { max-width: 44rem; margin: 0 auto; padding: 1.2rem 1rem 6rem; }
+  h1 { color: #d4b273; font-size: 1.5rem; margin: 0.5rem 0 1rem; }
+  label { display: block; font-size: 0.85rem; color: #b8afa2; margin: 0.6rem 0 0.2rem; }
+  input[type=password], textarea { width: 100%; background: #1c1922; color: #ece4d8; border: 1px solid #463f52; padding: 0.5rem; font: inherit; }
+  textarea { resize: vertical; }
+  button { background: #24202c; color: #d4b273; border: 1px solid #8a7048; padding: 0.55rem 0.9rem; font: inherit; cursor: pointer; }
+  button.principal { background: #d4b273; color: #12101a; font-weight: 600; }
+  button:disabled { opacity: 0.5; cursor: default; }
+  button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible { outline: 2px solid #d4b273; outline-offset: 2px; }
+  a { color: #d4b273; }
+  .fila { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; margin: 0.8rem 0; }
+  .estado { color: #b8afa2; font-size: 0.95rem; }
+  .noticia { border: 1px solid #463f52; padding: 0.8rem; margin: 0.8rem 0; background: #1c1922; }
+  .noticia.fuera { border-style: dashed; background: #12101a; }
+  .noticia.fuera textarea { color: #948d9e; }
+  .original { font-size: 0.85rem; color: #b8afa2; }
+  .barra { position: fixed; left: 0; right: 0; bottom: 0; background: #12101a; border-top: 1px solid #463f52; padding: 0.7rem 1rem; }
+  .barra .fila { max-width: 44rem; margin: 0 auto; }
+  h2 { color: #d4b273; font-size: 1.15rem; margin: 1.6rem 0 0.4rem; }
+  .texto { font-size: 1.1rem; margin: 0.3rem 0 0.6rem; overflow-wrap: anywhere; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Libro de visitas: revisión</h1>
+  <p class="estado">Página privada para Pau. Lo limpio sale solo; aquí queda lo dudoso y lo que reportó la gente. Todo se borra a los 30 días. <a href="visitas.html">Ver el libro</a> · <a href="diario-admin.html">Revisar el diario</a></p>
+
+  <form id="entrar" class="fila">
+    <label for="clave" style="width:100%">Clave (la misma del diario)</label>
+    <input type="password" id="clave" autocomplete="current-password" required style="flex:1">
+    <button type="submit">Ver el libro</button>
+  </form>
+  <p class="estado" id="estado" role="status"></p>
+
+  <div id="panel" hidden>
+    <h2>Cómo está el libro</h2>
+    <p id="estadoMuro"></p>
+    <div class="fila" id="botonesEstado"></div>
+    <h2>Esperan tu visto bueno (<span id="nEspera">0</span>)</h2>
+    <div id="espera"></div>
+    <h2>Escondidos o reportados (<span id="nEscondidos">0</span>)</h2>
+    <div id="escondidos"></div>
+    <h2>A la vista (<span id="nVisibles">0</span>)</h2>
+    <div id="visibles"></div>
+  </div>
+</main>
+
+<script>
+const PROXY_URL = 'https://kairos-proxy.rojasgpaulina.workers.dev/';
+const $ = (id) => document.getElementById(id);
+
+const ESTADOS = {
+  prueba: { dice: 'En prueba: funciona con el enlace directo, pero la portada todavía no lo muestra.', boton: 'Volver a prueba' },
+  abierto: { dice: 'Abierto: se ve en la portada y cualquiera puede escribir.', boton: 'Abrir el libro' },
+  pausado: { dice: 'Pausado: se puede leer, pero nadie puede escribir.', boton: 'Pausar el libro' },
+};
+const ERRORES = { 'clave-incorrecta': 'La clave no calza.', 'muy-seguido': 'Muchos intentos. Espera un minuto.' };
+
+async function pedir(accion, extra = {}) {
+  const r = await fetch(PROXY_URL + 'muro/admin', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ clave: sessionStorage.getItem('kairos_diario_clave') || '', accion, ...extra }),
+  });
+  const datos = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(datos.error || 'error');
+  return datos;
+}
+
+const avisar = (texto) => { $('estado').textContent = texto; };
+
+function boton(texto, principal, accion, extra, listo) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.textContent = texto;
+  if (principal) b.className = 'principal';
+  b.addEventListener('click', async () => {
+    b.disabled = true;
+    try { await pedir(accion, extra); await ver(listo); }
+    catch (e) { b.disabled = false; avisar(ERRORES[e.message] || 'No se pudo. Prueba de nuevo.'); }
+  });
+  return b;
+}
+
+function pintarLista(id, contador, mensajes, vacio, acciones) {
+  $(contador).textContent = mensajes.length;
+  const caja = $(id);
+  caja.textContent = '';
+  if (mensajes.length === 0) {
+    const p = document.createElement('p');
+    p.className = 'estado';
+    p.textContent = vacio;
+    caja.appendChild(p);
+  }
+  for (const m of mensajes) {
+    const art = document.createElement('article');
+    art.className = 'noticia';
+    const quien = document.createElement('p');
+    quien.className = 'original';
+    const fecha = new Date(m.creado).toLocaleString('es-CL', { timeZone: 'America/Santiago', dateStyle: 'medium', timeStyle: 'short' });
+    quien.textContent = `${m.apodo}${m.para ? ` para ${m.para}` : ''} · ${fecha}` +
+      (m.reportes ? ` · ${m.reportes} ${m.reportes === 1 ? 'reporte' : 'reportes'}` : '') + (m.revisado ? ' · aprobado por ti' : '');
+    const texto = document.createElement('p');
+    texto.className = 'texto';
+    texto.textContent = m.texto;
+    const fila = document.createElement('div');
+    fila.className = 'fila';
+    fila.append(...acciones(m));
+    art.append(quien, texto, fila);
+    caja.appendChild(art);
+  }
+}
+
+const aprobar = (m) => boton('Publicar', true, 'aprobar', { id: m.id }, 'Publicado.');
+const esconder = (m) => boton('Esconder', false, 'esconder', { id: m.id }, 'Escondido.');
+const borrar = (m) => boton('Borrar', false, 'borrar', { id: m.id }, 'Borrado.');
+
+async function ver(listo) {
+  avisar('Cargando…');
+  try {
+    const d = await pedir('ver');
+    $('panel').hidden = false;
+    $('estadoMuro').textContent = `${ESTADOS[d.estado].dice} Hoy llegaron ${d.hoy} mensajes, con tope de ${d.tope}.`;
+    $('botonesEstado').replaceChildren(...Object.keys(ESTADOS).filter((e) => e !== d.estado)
+      .map((e) => boton(ESTADOS[e].boton, e === 'abierto', 'estado', { valor: e }, 'Listo.')));
+    pintarLista('espera', 'nEspera', d.espera, 'Nada pendiente.', (m) => [aprobar(m), borrar(m)]);
+    pintarLista('escondidos', 'nEscondidos', d.escondidos, 'Nada escondido.', (m) => [aprobar(m), borrar(m)]);
+    pintarLista('visibles', 'nVisibles', d.visibles, 'Todavía no hay mensajes.', (m) => [esconder(m), borrar(m)]);
+    avisar(listo || '');
+  } catch (e) { avisar(ERRORES[e.message] || 'No se pudo conectar. Prueba de nuevo.'); }
+}
+
+$('entrar').addEventListener('submit', (ev) => {
+  ev.preventDefault();
+  sessionStorage.setItem('kairos_diario_clave', $('clave').value);
+  ver();
+});
+if (sessionStorage.getItem('kairos_diario_clave')) { $('clave').value = sessionStorage.getItem('kairos_diario_clave'); ver(); }
+</script>
+</body>
+</html>

@@ -10,7 +10,8 @@ que no tenía tope y aceptaba pedidos de cualquier lado.
 - Modelo: DeepSeek V4.1 Flash en Workers AI (`MODELO`), sin API key: usa la cuenta de
   Cloudflare con Workers Paid, la misma de Melisa. Cloudflare retira modelos con fecha:
   si Kairos deja de responder siempre, revisar primero eso.
-- No guarda ni registra nada de la conversación.
+- No guarda ni registra nada de la conversación. Lo único que guarda de la gente es lo que
+  deja en la encuesta y en el muro, que es público.
 
 ## Publicarlo (desde el computador)
 
@@ -27,22 +28,71 @@ sitio no cambia. El contador (KV) se crea solo en el primer deploy.
 
 ```
 node worker/test.mjs
+node worker/test-muro.mjs
 ```
 
-## Café para Kairos (Pau, 21-12-2026)
+## El diario de Kairos
 
-Cada dispositivo tiene 3 conversaciones gratis al día (las cuenta el navegador). Al
-acabarse, Kairos ofrece **invitarle un café** ($990, 5 conversaciones; `CAFE` en
-`index.js` y en `index.html`, borrador para Pau). El pago es Mercado Pago Checkout Pro
-de Palanka; al volver, el Worker lo verifica y entrega un código `KAIROS-XXXX-XXXX`.
+Tres ediciones al día (`EDICIONES` en `diario.js`; crons en UTC en `wrangler.jsonc`):
 
-Para prenderlo:
+| Edición | Chile (verano) | Qué trae |
+|---|---|---|
+| Madrugada | 6:30 | Entre 6 y 8 noticias comentadas |
+| Media mañana | 10:00 | La de la madrugada, con lo nuevo arriba (marcado "Nuevo"; ahí entran Turno y los que publican pasadas las 7:30) |
+| Noche | 20:00 | Solo lo nuevo del día, con un Kairos más cansado y filosófico |
 
-1. `npx wrangler secret put MP_ACCESS_TOKEN` (Access Token de producción de Palanka).
-2. `npx wrangler deploy` desde esta carpeta.
-3. En `index.html`, `VENTA_ABIERTA = true`.
-4. Antes: boleta y declaración con el contador de Palanka.
+En invierno (UTC-4) todo sale una hora antes. Para sumar una edición, se agrega a
+`EDICIONES` y su cron a `wrangler.jsonc`.
 
-Sin token, `/cafe` responde `cafe-apagado` y el botón no aparece. Los códigos se pueden
-regalar a mano: `npx wrangler kv key put --binding CONTADORES "codigo:KAIROS-ABCD-2345" '{"conversaciones":5}'`
-(sin letras I, L, O ni números 0 y 1).
+Cada edición se publica sola si salió bien (al menos 3 noticias revisadas, o 1 nueva en la
+de media mañana); si no, queda la anterior. Pau puede corregirla después en
+`diario-admin.html`. El sitio muestra la última publicada (`GET /diario`), y cada edición
+queda 90 días en el archivo: `GET /diario/archivo` (lista) y `GET /diario?ed=AAAA-MM-DD:edicion`.
+
+Antes del primer deploy con el diario, crear la clave de la página de revisión (una frase
+larga, de 12 caracteres o más):
+
+    npx wrangler secret put DIARIO_CLAVE
+
+Para probar sin esperar la mañana: entrar a `diario-admin.html` y apretar "Armar de nuevo"
+(máximo 3 veces al día; cada vez es una llamada al modelo).
+
+## El libro de visitas (por dentro, "muro")
+
+Mensajes cortos entre la gente (`visitas.html`, código en `muro.js`, spec en `specs/muro.md`).
+Se guardan en D1 (`kairos-muro`) y se borran a los 30 días, con el mismo cron del diario.
+
+- La base se crea sola en el primer `npx wrangler deploy` (wrangler 4.45 o posterior;
+  `npx wrangler@latest deploy` si reclama). Las tablas las crea el Worker.
+- Usa la misma clave del diario (`DIARIO_CLAVE`).
+- **Parte en prueba:** `visitas.html` funciona, pero la portada no lo muestra. Se abre, se pausa
+  y se revisa lo dudoso en `visitas-admin.html`.
+- `MURO_MODO`: `filtro` (lo limpio sale solo) o `aprobacion` (todo espera a Pau).
+- `TOPE_MURO_DIARIO`: 200 mensajes al día, aparte del tope de conversaciones.
+- Un mensaje con 2 reportes se esconde solo, salvo que Pau ya lo haya aprobado.
+
+Antes de abrirlo, probar en `visitas.html` un mensaje bueno, uno con teléfono y uno pesado: el
+filtro de verdad (el modelo) solo se puede probar con el Worker publicado.
+
+## El tarrito y "un mes sin publicidad" (`donar.js`)
+
+Barra del mes en la portada ("Para mantener al sucucho y a los cuchos"), en dos tramos
+seguidos: que se pague solo (`META_MES`) y, después, cafecitos para la creadora
+(`META_CAFECITOS`). Se paga con Mercado Pago (Checkout Pro, cuenta de Palanka SpA):
+
+- **Tarrito:** aporte voluntario de $1.000, $3.000 o $5.000 (`MONTOS_TARRITO`).
+- **Un mes sin publicidad:** venta de $1.000, con boleta. Apagada hasta que haya
+  publicidad: se prende con la variable `SIN_PUBLICIDAD_ABIERTA = "1"`.
+
+Todo queda apagado mientras no exista el secreto `MP_ACCESS_TOKEN`. Para prenderlo:
+
+1. En Mercado Pago (cuenta de Palanka): Tus integraciones → crear aplicación (Checkout
+   Pro) → Credenciales de producción → copiar el **Access Token** (empieza con `APP_USR-`).
+2. En Cloudflare: Workers → kairos-proxy → Settings → Variables and Secrets → Add →
+   tipo **Secret**, nombre `MP_ACCESS_TOKEN`, pegar el token → Deploy. (No pegarlo en
+   ningún chat ni en el repo.)
+3. Probar con un aporte de $1.000 y ver que la barra suba.
+
+Mercado Pago avisa cada pago a `/donar/aviso`; igual el Worker le pregunta por el pago
+antes de sumarlo, así que un aviso falso no cuenta. Se guarda el total del mes
+(`donaciones:AAAA-MM`) y una huella de cada pago, nada de quien pagó.
