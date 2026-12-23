@@ -76,8 +76,9 @@ filtro de verdad (el modelo) solo se puede probar con el Worker publicado.
 
 ## El tarrito y "un mes sin publicidad" (`donar.js`)
 
-Barra del mes en la portada ("Para mantener al sucucho y a los cuchos"), meta en
-`META_MES`. Se paga con Mercado Pago (Checkout Pro, cuenta de Palanka SpA):
+Barra del mes en la portada ("Para mantener al sucucho y a los cuchos"), en dos tramos
+seguidos: que se pague solo (`META_MES`) y, después, cafecitos para la creadora
+(`META_CAFECITOS`). Se paga con Mercado Pago (Checkout Pro, cuenta de Palanka SpA):
 
 - **Tarrito:** aporte voluntario de $1.000, $3.000 o $5.000 (`MONTOS_TARRITO`).
 - **Un mes sin publicidad:** venta de $1.000, con boleta. Apagada hasta que haya

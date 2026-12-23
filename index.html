@@ -100,7 +100,10 @@
   .tarrito-titulo { font-weight: 400; font-size: 0.95rem; color: var(--accent); margin: 0 0 0.4rem; }
   .tarrito-cifra { font-size: 1rem; margin: 0 0 0.35rem; }
   .tarrito-barra { height: 0.9rem; border: 1px solid var(--accent-dim); background: rgba(255,255,255,0.04); }
+  .tarrito-barra { position: relative; }
   .tarrito-barra span { display: block; height: 100%; width: 0; background: var(--accent); }
+  .tarrito-corte { position: absolute; top: -3px; bottom: -3px; left: 50%; width: 2px; background: var(--text); }
+  .tarrito-tramos { display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--text-dim); margin: 0.2rem 0 0; }
   html.tema-pixel .tarrito { border-width: 3px; }
   html.tema-pixel .tarrito-barra { height: 1rem; border-width: 2px; }
   .tarrito-texto { font-size: 0.88rem; margin: 0.5rem 0 0; }
@@ -1162,9 +1165,10 @@
     <aside class="hoja-costado" aria-label="Al costado del diario">
     <section class="tarrito" id="tarrito" aria-labelledby="tarritoTitulo">
       <h2 class="tarrito-titulo" id="tarritoTitulo">🫙 Para mantener al sucucho y a los cuchos</h2>
-      <p class="tarrito-cifra" id="tarritoCifra">$0 de $25.000 este mes</p>
-      <div class="tarrito-barra" role="progressbar" aria-labelledby="tarritoCifra" aria-valuemin="0" aria-valuemax="25000" aria-valuenow="0" id="tarritoBarra"><span id="tarritoRelleno"></span></div>
-      <p class="tarrito-texto">La IA me cobra por cada palabra, y hay bocas que alimentar (no pregunten cuáles).</p>
+      <p class="tarrito-cifra" id="tarritoCifra">Para que se pague solo: $0 de $25.000 este mes</p>
+      <div class="tarrito-barra" role="progressbar" aria-labelledby="tarritoCifra" aria-valuemin="0" aria-valuemax="50000" aria-valuenow="0" id="tarritoBarra"><span id="tarritoRelleno"></span><i class="tarrito-corte" aria-hidden="true"></i></div>
+      <p class="tarrito-tramos" aria-hidden="true"><span>Que se pague solo</span><span>Cafecitos para Pau</span></p>
+      <p class="tarrito-texto" id="tarritoTramo">Primero, que esto se pague solo: la IA me cobra por cada palabra, el servidor también, y hay bocas que alimentar (no pregunten cuáles). Si se llena, la barra sigue con cafecitos para Pau, la creadora.</p>
       <div class="tarrito-montos" id="tarritoMontos" hidden></div>
       <p class="tarrito-texto" id="tarritoPronto">El tarrito abre pronto. Por ahora, que me lean ya es harto.</p>
       <div class="tarrito-venta" id="tarritoVenta" hidden>
@@ -2634,13 +2638,22 @@ function abrirTarrito() {
 const pesos = (n) => '$' + Number(n || 0).toLocaleString('es-CL');
 const SIN_PUBLICIDAD_KEY = 'kairos_sin_publicidad';
 function pintarTarrito(d) {
+  // Dos tramos seguidos: que se pague solo y, después, los cafecitos para la creadora.
   const meta = d.meta || 25000;
+  const cafe = d.cafecitos || 25000;
   const total = d.total || 0;
-  document.getElementById('tarritoCifra').textContent = `${pesos(total)} de ${pesos(meta)} este mes`;
+  const tope = meta + cafe;
+  document.getElementById('tarritoCifra').textContent = total < meta
+    ? `Para que se pague solo: ${pesos(total)} de ${pesos(meta)} este mes`
+    : `¡Este mes se paga solo! Cafecitos para Pau: ${pesos(Math.min(total - meta, cafe))} de ${pesos(cafe)}`;
+  if (total >= meta) document.getElementById('tarritoTramo').textContent = total >= tope
+    ? 'Se pagó solo y Pau tiene café para el mes. Lo que llegue ahora va al tarrito del próximo mes, o a un copete.'
+    : 'La IA y el servidor ya están pagados este mes. Lo que llegue ahora son cafecitos para Pau, que me inventó.';
   const barra = document.getElementById('tarritoBarra');
-  barra.setAttribute('aria-valuemax', String(meta));
-  barra.setAttribute('aria-valuenow', String(Math.min(total, meta)));
-  document.getElementById('tarritoRelleno').style.width = Math.min(100, total * 100 / meta) + '%';
+  barra.setAttribute('aria-valuemax', String(tope));
+  barra.setAttribute('aria-valuenow', String(Math.min(total, tope)));
+  document.getElementById('tarritoRelleno').style.width = Math.min(100, total * 100 / tope) + '%';
+  document.querySelector('.tarrito-corte').style.left = (meta * 100 / tope) + '%';
   document.getElementById('contadorDonaciones').textContent = pesos(total);
   if (total > 0) {
     document.getElementById('contadorDonacionesNota').textContent = 'Lo que entró al tarrito y por quitar la publicidad este mes.';

@@ -22,9 +22,12 @@ const API_MP = "https://api.mercadopago.com";
 const PLAZO_MP_MS = 10000;
 export const MONTOS_TARRITO = [1000, 3000, 5000];
 export const PRECIO_SIN_PUBLICIDAD = 1000;
-// Meta del mes: cubre a Kairos y a los dos gatos. Propuesta, falta que Pau la confirme;
-// se cambia aquí y la portada la lee de /contadores.
+// La barra del mes tiene dos tramos seguidos (Pau, 23-12-2026): primero que el sitio se
+// pague solo (la IA y el servidor de Kairos y los michis) y, cuando se llena, los cafecitos
+// para la creadora. Montos propuestos, falta que Pau los confirme; se cambian aquí y la
+// portada los lee de /contadores.
 export const META_MES = 25000;
+export const META_CAFECITOS = 25000;
 const PREFIJO = { tarrito: "kairos-tarrito:", "sin-publicidad": "kairos-sinpub:" };
 
 export const claveMes = (mes) => `donaciones:${mes}`;
@@ -77,6 +80,7 @@ export async function estadoDonaciones(env, dia) {
   return {
     total: await totalDelMes(env, dia),
     meta: META_MES,
+    cafecitos: META_CAFECITOS,
     tarrito: abierto(env, "tarrito") ? MONTOS_TARRITO : [],
     sinPublicidad: abierto(env, "sin-publicidad") ? PRECIO_SIN_PUBLICIDAD : null,
   };
