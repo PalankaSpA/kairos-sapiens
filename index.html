@@ -95,7 +95,11 @@
   .conversar-btn { margin-top: 0.3rem; background: transparent; border: 1px solid var(--accent-dim); color: var(--accent); font-family: 'DM Mono', monospace; font-size: 0.8rem; padding: 0.5rem 0.9rem; cursor: pointer; }
   .conversar-btn:hover { background: var(--glow); }
   a.conversar-btn { display: inline-block; text-decoration: none; }
-  .noticia-horoscopo { margin-top: 1rem; }
+  /* El horóscopo de los gatos va al costado, bajo los contadores (Pau, 23-12-2026). En
+     celular la columna se deshace y el horóscopo queda al final de la hoja. */
+  .hoja-costado { display: contents; }
+  .hoja .noticia-horoscopo { order: 1; margin: 0; background: none; border: none; border-top: 1px solid var(--border); padding: 0.9rem 0 0; }
+  html.tema-pixel .hoja .noticia-horoscopo { background: none; border: none; border-top: 3px solid var(--border); padding: 0.9rem 0 0; }
   .diario-otra { text-align: center; margin-top: 1rem; font-size: 0.95rem; }
   /* Libro de visitas (visitas.html): los últimos 3 mensajes, js/muro-portada.js */
   .bloque[hidden] { display: none; }
@@ -143,7 +147,11 @@
     .hoja-cabecera { grid-area: cab; }
     .hoja-lead { grid-area: lead; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); align-items: start; }
     .hoja-foto { order: 0; }
-    .hoja .contadores { grid-area: costado; border-top: none; border-left: 1px solid var(--border); padding: 0 0 0 1rem; }
+    .hoja-costado { display: block; grid-area: costado; border-left: 1px solid var(--border); padding-left: 1rem; min-width: 0; }
+    .hoja .contadores { border-top: none; padding: 0; }
+    .hoja .noticia-horoscopo { margin-top: 1rem; }
+    .hoja .noticia-horoscopo h3 { font-size: 1.15rem; }
+    .hoja .noticia-horoscopo p { font-size: 0.92rem; }
     .hoja-resto { grid-area: resto; }
     .hoja .contadores-grilla { grid-template-columns: 1fr; }
     .hoja .contadores-titulo { text-align: left; }
@@ -1138,6 +1146,7 @@
       </figure>
       <div class="noticia hoja-lead-opina" id="diarioLeadOpina"></div>
     </div>
+    <aside class="hoja-costado" aria-label="Al costado del diario">
     <section class="contadores" aria-labelledby="contadoresTitulo">
       <h2 class="contadores-titulo" id="contadoresTitulo">Breves: los contadores</h2>
       <div class="contadores-grilla">
@@ -1182,16 +1191,17 @@
         <p class="encuesta-contador-resultado" id="fuenteResultado" role="status"></p>
       </form>
     </section>
+    <article class="noticia noticia-horoscopo">
+      <div class="noticia-seccion">Horóscopo</div>
+      <h3>No hay horóscopo: hay gatos</h3>
+      <p>Un diario como la gente tendría horóscopo. Yo no le creo a los astros, pero sí a dos gatos que leen el tarot en Michi Tarot: Michidamus, que por principio se niega a predecir nada, y Melisa, que es bastante más amable que yo. Si no fuera por esos gatos, ya me habría vuelto loque.</p>
+      <a class="conversar-btn" href="https://michitarot.cl" rel="noopener">Ir a Michi Tarot →</a>
+    </article>
+    </aside>
     <div class="hoja-resto">
     <p class="diario-nota">Las noticias son de los medios citados; los comentarios, opinión de Kairos.</p>
     <div class="diario-lista" id="diarioLista">
     </div>
-    <article class="noticia noticia-horoscopo">
-      <div class="noticia-seccion">Horóscopo</div>
-      <h3>No hay horóscopo: hay gatos</h3>
-      <p>Un diario como la gente pondría aquí el horóscopo. Yo no le creo a los astros, pero sí a dos gatos que leen el tarot en Michi Tarot: Michidamus, que por principio se niega a predecir nada, y Melisa, que es bastante más amable que yo. Si no fuera por esos gatos, ya me habría vuelto loque.</p>
-      <a class="conversar-btn" href="https://michitarot.cl" rel="noopener">Ir a Michi Tarot →</a>
-    </article>
     </div>
   </section>
 
