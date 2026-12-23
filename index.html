@@ -108,28 +108,30 @@
   .noticia-elegida[hidden] { display: none; }
   .noticia-quitar { background: none; border: none; color: var(--accent); cursor: pointer; font-size: 1rem; padding: 0 0.2rem; }
 
-  /* Contadores de la portada */
-  .contadores { max-width: 44rem; margin: 0 auto 2rem; }
-  .contadores-titulo { font-weight: 400; font-size: 1.2rem; color: var(--accent); text-align: center; margin-bottom: 0.8rem; }
-  .contadores-grilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0.8rem; }
-  .contador { background: rgba(20, 20, 20, 0.88); border: 1px solid var(--border); padding: 0.9rem 1rem; }
-  html.tema-pixel .contador, html.tema-pixel .encuesta-contador { background: rgba(28, 25, 34, 0.92); border: 3px solid var(--border); }
-  .contador-numero { font-size: 1.6rem; color: var(--accent); line-height: 1.2; }
-  .contador-que { font-size: 1rem; color: var(--text); margin: 0.2rem 0 0.4rem; line-height: 1.4; }
-  .contador-fuente { font-size: 0.82rem; color: var(--text-dim); line-height: 1.4; }
+  /* Contadores de la portada (Pau, 23-12: más chiquitos, la encuesta igual) */
+  .contadores { max-width: 44rem; margin: 0 auto 1.4rem; }
+  .contadores-titulo { font-weight: 400; font-size: 0.95rem; color: var(--accent); text-align: center; margin-bottom: 0.5rem; }
+  .contadores-grilla { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; }
+  .contador[hidden] { display: none; }
+  .contador { background: rgba(20, 20, 20, 0.88); border: 1px solid var(--border); padding: 0.45rem 0.6rem; }
+  html.tema-pixel .contador, html.tema-pixel .encuesta-contador { background: rgba(28, 25, 34, 0.92); border: 2px solid var(--border); }
+  .contador-numero { font-size: 1.05rem; color: var(--accent); line-height: 1.2; }
+  .contador-que { font-size: 0.8rem; color: var(--text); margin: 0.1rem 0 0.2rem; line-height: 1.3; }
+  .contador-fuente { font-size: 0.7rem; color: var(--text-dim); line-height: 1.3; }
   .contador-fuente a { color: var(--accent); }
-  .encuesta-contador { margin-top: 0.8rem; background: rgba(20, 20, 20, 0.88); border: 1px solid var(--border); padding: 0.9rem 1rem; }
-  .encuesta-contador fieldset { border: none; display: flex; flex-direction: column; gap: 0.4rem; }
-  .encuesta-contador legend { color: var(--text); font-size: 1.05rem; margin-bottom: 0.4rem; }
-  .encuesta-contador label { color: var(--text); display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
-  .encuesta-contador input[type=text] { background: var(--surface2); border: 1px solid var(--border); color: var(--text); padding: 0.3rem 0.5rem; font: inherit; font-size: 0.95rem; }
-  .encuesta-contador-resultado { color: var(--text-dim); font-size: 0.9rem; margin-top: 0.5rem; }
+  .encuesta-contador { margin-top: 0.4rem; background: rgba(20, 20, 20, 0.88); border: 1px solid var(--border); padding: 0.45rem 0.6rem; font-size: 0.85rem; }
+  .encuesta-contador fieldset { border: none; display: flex; flex-wrap: wrap; gap: 0.3rem 0.9rem; align-items: center; }
+  .encuesta-contador legend { color: var(--text); font-size: 0.85rem; margin-bottom: 0.25rem; }
+  .encuesta-contador label { color: var(--text); display: flex; gap: 0.35rem; align-items: center; flex-wrap: wrap; }
+  .encuesta-contador input[type=text] { background: var(--surface2); border: 1px solid var(--border); color: var(--text); padding: 0.2rem 0.4rem; font: inherit; font-size: 0.85rem; width: 9rem; }
+  .encuesta-contador button { font-size: 0.75rem; padding: 0.35rem 0.7rem; }
+  .encuesta-contador-resultado { color: var(--text-dim); font-size: 0.8rem; margin-top: 0.3rem; }
   @media (max-width: 40rem) {
-    .contadores-grilla { grid-template-columns: 1fr 1fr; gap: 0.5rem; }
-    .contador { padding: 0.6rem 0.7rem; }
-    .contador-numero { font-size: 1.2rem; }
-    .contador-que { font-size: 0.88rem; }
-    .contador-fuente { font-size: 0.75rem; }
+    .contadores-grilla { gap: 0.3rem; }
+    .contador { padding: 0.4rem 0.45rem; }
+    .contador-numero { font-size: 0.95rem; }
+    .contador-que { font-size: 0.72rem; }
+    .contador-fuente { font-size: 0.64rem; }
   }
 
   /* Grain overlay */
@@ -1046,8 +1048,8 @@
     <div class="contadores-grilla">
       <div class="contador">
         <p class="contador-numero">6,5 a 8,5 millones</p>
-        <p class="contador-que">de litros de solución ácida al Mapocho, solo en el primer derrame de Los Bronces (Anglo American)</p>
-        <p class="contador-fuente">Estimación de Greenpeace, según <a href="https://www.reporteminero.cl/noticia/noticias/2026/12/greenpeace-revocacion-permiso-ambiental-los-bronces-anglo-american" target="_blank" rel="noopener">Reporte Minero</a> (18-12-2026). El total todavía no se conoce.</p>
+        <p class="contador-que">litros de solución ácida al Mapocho, en el primer derrame de Anglo American</p>
+        <p class="contador-fuente">Estimación de Greenpeace, vía <a href="https://www.reporteminero.cl/noticia/noticias/2026/12/greenpeace-revocacion-permiso-ambiental-los-bronces-anglo-american" target="_blank" rel="noopener">Reporte Minero</a> (18-12). El total aún no se conoce.</p>
       </div>
       <!-- Escondido hasta que Danilo Herrera dé permiso (Pau le escribe cuando la página esté lista). -->
       <div class="contador" hidden>
@@ -1058,7 +1060,7 @@
       <div class="contador">
         <p class="contador-numero" id="contadorVisitas">…</p>
         <p class="contador-que">visitas a este sucucho</p>
-        <p class="contador-fuente">Contamos visitas, no personas: no sabemos quién eres.</p>
+        <p class="contador-fuente">Visitas, no personas: no sé quién eres.</p>
       </div>
       <div class="contador">
         <p class="contador-numero">$0</p>
@@ -1069,8 +1071,8 @@
     <form class="encuesta-contador" id="encuestaContador">
       <fieldset>
         <legend>¿Qué contador te gustaría ver aquí?</legend>
-        <label><input type="radio" name="contadorVoto" value="gabinete"> Cambios de gabinete de Kast</label>
-        <label><input type="radio" name="contadorVoto" value="renuncias"> Renuncias en el gobierno de Kast</label>
+        <label><input type="radio" name="contadorVoto" value="gabinete"> Cambios de gabinete</label>
+        <label><input type="radio" name="contadorVoto" value="renuncias"> Renuncias en el gobierno</label>
         <label><input type="radio" name="contadorVoto" value="otro"> Otro: <input type="text" id="contadorOtro" maxlength="80" aria-label="¿Cuál otro contador?" placeholder="¿cuál?"></label>
       </fieldset>
       <button type="submit" class="conversar-btn">Votar</button>
