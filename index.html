@@ -114,6 +114,8 @@
   /* El horóscopo de los gatos va al costado, bajo los contadores (Pau, 23-12-2026). En
      celular la columna se deshace y el horóscopo queda al final de la hoja. */
   .hoja-costado { display: contents; }
+  .horoscopo-bola { display: block; width: 100%; height: auto; image-rendering: pixelated; border: 2px solid var(--accent-dim); margin: 0.2rem 0 0.6rem; box-shadow: 0 0 18px rgba(170, 130, 230, 0.35); }
+  .noticia-horoscopo .noticia-seccion { color: #c9a8f0; letter-spacing: 0.2em; }
   .hoja .noticia-horoscopo { order: 1; margin: 0; background: none; border: none; border-top: 1px solid var(--border); padding: 0.9rem 0 0; }
   html.tema-pixel .hoja .noticia-horoscopo { background: none; border: none; border-top: 3px solid var(--border); padding: 0.9rem 0 0; }
   .diario-otra { text-align: center; margin-top: 1rem; font-size: 0.95rem; }
@@ -1262,10 +1264,11 @@
     </div>
     <aside class="hoja-costado" aria-label="Al costado del diario">
     <article class="noticia noticia-horoscopo">
-      <div class="noticia-seccion">Horóscopo</div>
+      <div class="noticia-seccion">✦ El oráculo ✦</div>
       <h3>No hay horóscopo: hay gatos</h3>
-      <p>Un diario como la gente tendría horóscopo. Yo no le creo a los astros, pero sí a dos gatos que leen el tarot en Michi Tarot: Michidamus, que por principio se niega a predecir nada, y Melisa, que es bastante más amable que yo. Si no fuera por esos gatos, ya me habría vuelto loque.</p>
-      <a class="conversar-btn" href="https://michitarot.cl" rel="noopener">Ir a Michi Tarot →</a>
+      <img class="horoscopo-bola" src="img/michis-bola.png" width="640" height="360" loading="lazy" alt="Pixel art: Michidamus, un gato gris, y Melisa, una gata naranja con capa verde y su monito al hombro, miran una bola de cristal que brilla en una mesa, bajo la luna.">
+      <p>La bola anda turbia esta noche. Michidamus la mira y se niega a predecir nada, por principio. Melisa sí te lee las cartas, con más cariño que yo.</p>
+      <a class="conversar-btn" href="https://michitarot.cl" rel="noopener">Consultar a los michis →</a>
     </article>
     </aside>
     <div class="hoja-resto">
