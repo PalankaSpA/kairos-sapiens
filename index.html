@@ -119,6 +119,10 @@
   .hoja-lead .noticia, html.tema-pixel .hoja-lead .noticia { background: none; border: none; padding: 0; }
   .hoja-lead .noticia h3 { font-size: clamp(1.5rem, 5.5vw, 2.1rem); line-height: 1.15; }
   .hoja-foto { margin: 0; order: -1; }
+  /* La opinión del titular va bajo la foto, a todo el ancho (Pau, 23-12-2026). */
+  .hoja-lead-opina { grid-column: 1 / -1; min-width: 0; }
+  .hoja-lead-opina:empty { display: none; }
+  .hoja-lead-opina .opina { margin-top: 0; }
   .hoja-foto img { width: 100%; height: auto; display: block; border: 1px solid var(--border); }
   html.tema-pixel .hoja-foto img { image-rendering: pixelated; border: 3px solid var(--border); }
   .hoja-foto .foto-pixel, html.tema-pixel .hoja-foto .foto-clasica { display: none; }
@@ -1131,6 +1135,7 @@
         <img class="foto-pixel" src="img/fondo-pixel.png" width="320" height="180" alt="La misma ilustración de Santiago y el Mapocho verde, en pixel art.">
         <figcaption>El Mapocho verde. Ilustración del sucucho.</figcaption>
       </figure>
+      <div class="noticia hoja-lead-opina" id="diarioLeadOpina"></div>
     </div>
     <section class="contadores" aria-labelledby="contadoresTitulo">
       <h2 class="contadores-titulo" id="contadoresTitulo">Breves: los contadores</h2>
@@ -1926,8 +1931,10 @@ function crear(tag, clase, texto) {
 function pintarDiario(diario) {
   const lista = document.getElementById('diarioLista');
   const lead = document.getElementById('diarioLead');
+  const leadOpina = document.getElementById('diarioLeadOpina');
   lista.textContent = '';
   lead.textContent = '';
+  leadOpina.textContent = '';
   diario.noticias.forEach((n, i) => {
     const art = crear('article', 'noticia');
     const seccion = crear('div', 'noticia-seccion', NOMBRES_SECCION[n.seccion] || n.seccion);
@@ -1955,8 +1962,12 @@ function pintarDiario(diario) {
     btn.type = 'button';
     btn.addEventListener('click', () => elegirNoticia(n));
     art.appendChild(btn);
-    // La primera va de titular, junto a la foto del Mapocho.
-    (i === 0 ? lead : lista).appendChild(art);
+    // La primera va de titular, junto a la foto del Mapocho; su opinión, la fuente y el
+    // botón bajan a todo el ancho, debajo de la foto.
+    if (i === 0) {
+      lead.appendChild(art);
+      leadOpina.append(opina, fuente, btn);
+    } else lista.appendChild(art);
   });
   document.getElementById('diarioFecha').textContent = fechaLarga(diario.fecha) + (diario.nombreEdicion ? ' · ' + diario.nombreEdicion : '');
   document.getElementById('diario').hidden = false;
