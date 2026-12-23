@@ -1178,7 +1178,9 @@
   .encuesta-card p { font-size: 0.95rem; line-height: 1.5; color: var(--text); margin-bottom: 0.6rem; }
   .encuesta-card label { display: block; font-family: 'DM Mono', monospace; font-size: 0.72rem; color: var(--text-dim); margin: 0.7rem 0 0.3rem; }
   .encuesta-card textarea { width: 100%; min-height: 3.2rem; font-size: 1rem; }
-  .enc-volver { border: none; margin: 0.6rem 0 0; padding: 0; }
+  .enc-volver, .enc-futuro { border: none; margin: 0.6rem 0 0; padding: 0; }
+  .enc-futuro legend { font-family: 'DM Mono', monospace; font-size: 0.72rem; color: var(--text-dim); margin-bottom: 0.3rem; }
+  .encuesta-card .enc-futuro label { display: flex; align-items: center; gap: 0.45rem; margin: 0.25rem 0; font-size: 0.95rem; color: var(--text); font-family: inherit; min-height: 1.6rem; }
   .enc-volver legend { font-family: 'DM Mono', monospace; font-size: 0.72rem; color: var(--text-dim); margin-bottom: 0.3rem; }
   .enc-volver label { display: inline-flex; align-items: center; gap: 0.35rem; margin: 0 1rem 0 0; font-size: 0.95rem; color: var(--text); font-family: inherit; }
   .encuesta-card .nota { font-size: 0.8rem; color: var(--text-dim); }
@@ -2853,12 +2855,19 @@ function addEncuestaCard() {
   card.setAttribute('aria-label', 'Encuesta anónima');
   card.innerHTML = `
     <h3>¿Me ayudas a ser mejor filósofo de bolsillo?</h3>
-    <p>Cuatro preguntas, todas opcionales. Es anónima: no guardo quién eres ni lo que conversamos, solo lo que escribas aquí. De regalo te doy un código para una lectura con Melisa, la gata bruja de Michi Tarot.</p>
+    <p>Cinco preguntas, todas opcionales. Es anónima: no guardo quién eres ni lo que conversamos, solo lo que escribas aquí. De regalo te doy un código para una lectura con Melisa, la gata bruja de Michi Tarot.</p>
     <fieldset class="enc-volver">
       <legend>¿Volverías a conversar conmigo?</legend>
       <label><input type="radio" name="encVolver" value="si"> sí</label>
       <label><input type="radio" name="encVolver" value="tal-vez"> tal vez</label>
       <label><input type="radio" name="encVolver" value="no"> no</label>
+    </fieldset>
+    <fieldset class="enc-futuro">
+      <legend>¿Qué te gustaría ver a futuro en la web? Elige las que quieras.</legend>
+      <label><input type="checkbox" name="encFuturo" value="socializar"> que la gente pueda socializar</label>
+      <label><input type="checkbox" name="encFuturo" value="chascarros"> un tablón de chascarros del gobierno</label>
+      <label><input type="checkbox" name="encFuturo" value="candidato"> a Kairos como candidato</label>
+      <label><input type="checkbox" name="encFuturo" value="presidente"> a Kairos si fuera presidente</label>
     </fieldset>
     <label for="encGusta">¿Qué te gustó de mí?</label>
     <textarea id="encGusta" maxlength="500"></textarea>
@@ -2878,9 +2887,10 @@ function addEncuestaCard() {
 async function enviarEncuesta(card) {
   const valor = id => card.querySelector(id).value.trim();
   const volver = card.querySelector('input[name="encVolver"]:checked');
-  const cuerpo = { volver: volver ? volver.value : '', gusta: valor('#encGusta'), noGusta: valor('#encNoGusta'), quisiera: valor('#encQuisiera'), estado: selectedState };
+  const futuro = [...card.querySelectorAll('input[name="encFuturo"]:checked')].map(i => i.value);
+  const cuerpo = { volver: volver ? volver.value : '', futuro, gusta: valor('#encGusta'), noGusta: valor('#encNoGusta'), quisiera: valor('#encQuisiera'), estado: selectedState };
   const aviso = card.querySelector('.consent-error');
-  if (!cuerpo.volver && !cuerpo.gusta && !cuerpo.noGusta && !cuerpo.quisiera) {
+  if (!cuerpo.volver && !futuro.length && !cuerpo.gusta && !cuerpo.noGusta && !cuerpo.quisiera) {
     aviso.textContent = 'Escribe al menos una respuesta.';
     return;
   }

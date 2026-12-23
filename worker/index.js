@@ -164,6 +164,10 @@ function textoEncuesta(valor) {
 }
 
 /** Valida la encuesta. Devuelve las respuestas limpias, o null si no trae nada. */
+// Pau, 23-12-2026: "¿Qué te gustaría ver a futuro en la web?" (varias a la vez). Son
+// ideas para medir interés; ninguna está construida.
+export const FUTURO_ENCUESTA = ["socializar", "chascarros", "candidato", "presidente"];
+
 export function validarEncuesta(datos) {
   if (typeof datos !== "object" || datos === null) return null;
   const respuestas = {
@@ -172,8 +176,9 @@ export function validarEncuesta(datos) {
     quisiera: textoEncuesta(datos.quisiera),
     estado: textoEncuesta(datos.estado).slice(0, 20),
     volver: ["si", "tal-vez", "no"].includes(datos.volver) ? datos.volver : "",
+    futuro: FUTURO_ENCUESTA.filter((f) => Array.isArray(datos.futuro) && datos.futuro.includes(f)).join(","),
   };
-  if (!respuestas.volver && !respuestas.gusta && !respuestas.noGusta && !respuestas.quisiera)
+  if (!respuestas.volver && !respuestas.gusta && !respuestas.noGusta && !respuestas.quisiera && !respuestas.futuro)
     return null;
   return respuestas;
 }
@@ -210,8 +215,9 @@ async function atenderEncuesta(env, datos, origen) {
   try {
     env.ENCUESTA?.writeDataPoint({
       indexes: ["kairos"],
-      // blob1 gusta, blob2 no le gustó, blob3 quisiera, blob4 estado, blob5 volvería
-      blobs: [respuestas.gusta, respuestas.noGusta, respuestas.quisiera, respuestas.estado, respuestas.volver],
+      // blob1 gusta, blob2 no le gustó, blob3 quisiera, blob4 estado, blob5 volvería,
+      // blob6 lo que le gustaría ver a futuro (separado por comas)
+      blobs: [respuestas.gusta, respuestas.noGusta, respuestas.quisiera, respuestas.estado, respuestas.volver, respuestas.futuro],
       doubles: [1],
     });
   } catch {
