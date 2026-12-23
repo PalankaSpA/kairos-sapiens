@@ -21,7 +21,7 @@
 
 const API_MP = "https://api.mercadopago.com";
 const PLAZO_MP_MS = 10000;
-export const MONTOS_TARRITO = [1000, 3000, 5000];
+export const MONTOS_TARRITO = [500, 1000, 3000, 5000]; // $500 desde el 23-12-2026 (Pau)
 export const PRECIO_SIN_PUBLICIDAD = 1000;
 // La barra del mes tiene dos tramos seguidos (Pau, 23-12-2026): primero que el sitio se
 // pague solo (la IA y el servidor de Kairos y los michis) y, cuando se llena, los cafecitos

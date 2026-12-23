@@ -295,6 +295,8 @@ console.log("ok: todas las pruebas del Worker pasan");
   envD.MP_ACCESS_TOKEN = "tok";
   assert.equal(montoValido("tarrito", 300), false);
   assert.equal(montoValido("sin-publicidad", 1000), true);
+  assert.equal(montoValido("tarrito", 500), true);
+  assert.equal(montoValido("tarrito", 300), false);
   assert.equal((await crearPago(envD, { tipo: "tarrito", monto: 777 }, "s", "x")).estado, 400);
   // La venta sin publicidad sigue apagada hasta SIN_PUBLICIDAD_ABIERTA
   assert.equal((await crearPago(envD, { tipo: "sin-publicidad", monto: 1000 }, "s", "x")).estado, 503);

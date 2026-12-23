@@ -80,7 +80,7 @@ Barra del mes en la portada ("Para mantener al sucucho y a los cuchos"), en dos 
 seguidos: que se pague solo (`META_MES`) y, después, cafecitos para la creadora
 (`META_CAFECITOS`). Se paga con Mercado Pago (Checkout Pro, cuenta de Palanka SpA):
 
-- **Tarrito:** aporte voluntario de $1.000, $3.000 o $5.000 (`MONTOS_TARRITO`).
+- **Tarrito:** aporte voluntario de $500, $1.000, $3.000 o $5.000 (`MONTOS_TARRITO`).
 - **Un mes sin publicidad:** venta de $1.000, con boleta. Apagada hasta que haya
   publicidad: se prende con la variable `SIN_PUBLICIDAD_ABIERTA = "1"`.
 
@@ -92,7 +92,7 @@ Todo queda apagado mientras no exista el secreto `MP_ACCESS_TOKEN`. Para prender
 2. En Cloudflare: Workers → kairos-proxy → Settings → Variables and Secrets → Add →
    tipo **Secret**, nombre `MP_ACCESS_TOKEN`, pegar el token → Deploy. (No pegarlo en
    ningún chat ni en el repo.)
-3. Probar con un aporte de $1.000 y ver que la barra suba.
+3. Probar con un aporte de $500 y ver que la barra suba.
 
 Se cobra con la API de Orders (`POST /v1/orders`, `GET /v1/orders/{id}`). Mercado Pago avisa cada orden a `/donar/aviso`; igual el Worker le pregunta por el pago
 antes de sumarlo, así que un aviso falso no cuenta. Se guarda el total del mes
