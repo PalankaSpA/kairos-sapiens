@@ -62,7 +62,7 @@ export const FUENTES = [
   { medio: "La Voz de Maipú", url: ["https://lavozdemaipu.cl/feed/", GN("lavozdemaipu.cl")], seccion: "chile", independiente: true },
   { medio: "La Voz de Pucón", url: ["https://lavozdepucon.cl/feed/", GN("lavozdepucon.cl")], seccion: "chile", independiente: true }, 
   // Otros, para comparar y para lo que los independientes no cubren
-  { medio: "Radio Bío Bío", url: ["https://www.biobiochile.cl/static/rss/lo-ultimo.xml", "https://www.biobiochile.cl/feed/", GN("biobiochile.cl")], seccion: "chile" },
+  { medio: "Radio Bío Bío", url: ["https://www.biobiochile.cl/static/rss/nacional.xml", "https://www.biobiochile.cl/static/rss/lo-ultimo.xml", "https://www.biobiochile.cl/feed/", GN("biobiochile.cl")], seccion: "chile" },
   { medio: "24horas", url: ["https://www.24horas.cl/rss", "https://www.24horas.cl/feed", GN("24horas.cl")], seccion: "chile" },
   // Pau, 23-12-2026: sumar ADN, Chilevisión y CNN Chile (Bío Bío ya estaba).
   { medio: "ADN Radio", url: ["https://www.adnradio.cl/arc/outboundfeeds/rss/?outputType=xml", GN("adnradio.cl")], seccion: "chile" },
@@ -246,10 +246,12 @@ async function bajarUno(url, info) {
       headers: { "User-Agent": "KairosSapiens/1.0 (+https://kairos.palanka.cl/)", Accept: "application/rss+xml, application/atom+xml, application/xml, text/xml" },
     });
     info.estado = r.status;
+    (info.intentos ||= []).push(r.status);
     if (!r.ok) return [];
     return leerFeed(await r.text());
   } catch (e) {
     info.estado = e?.name === "AbortError" ? "plazo" : "error";
+    (info.intentos ||= []).push(info.estado);
     return [];
   } finally {
     clearTimeout(t);
@@ -260,7 +262,7 @@ async function bajarUno(url, info) {
 // leer, dilo"). Solo cuenta: no guarda titulares. Queda 6 horas en KV, para que nadie
 // pueda hacer que el Worker baje 50 feeds en cada visita.
 export async function estadoFuentes(env, ahora = new Date(), bajar = (f, info) => bajarFeed(f, env, info)) {
-  const clave = "diario:fuentes:v3";
+  const clave = "diario:fuentes:v4";
   try {
     const guardado = await env.CONTADORES?.get(clave, "json");
     if (guardado) return guardado;
@@ -270,7 +272,7 @@ export async function estadoFuentes(env, ahora = new Date(), bajar = (f, info) =
     const notas = await bajar(f, info).catch(() => []);
     const ventana = (f.ventanaHoras || 30) * 3600 * 1000;
     const recientes = notas.filter((n) => (!f.soloTitulos || f.soloTitulos.test(n.titulo)) && (!n.fecha || ahora - new Date(n.fecha) <= ventana)).length;
-    return { medio: f.medio, seccion: f.seccion, notas: notas.length, recientes, estado: info.estado ?? null, via: info.via ?? null };
+    return { medio: f.medio, seccion: f.seccion, notas: notas.length, recientes, estado: info.estado ?? null, via: info.via ?? null, intentos: info.intentos ?? [] };
   });
   const estado = { revisado: ahora.toISOString(), fuentes };
   try { await env.CONTADORES?.put(clave, JSON.stringify(estado), { expirationTtl: 6 * 3600 }); } catch { /* da igual */ }
