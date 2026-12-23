@@ -9,19 +9,22 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png">
 <style>
+  @font-face { font-family: 'Atkinson Hyperlegible'; src: url('fonts/atkinson-hyperlegible-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+  @font-face { font-family: 'Atkinson Hyperlegible'; src: url('fonts/atkinson-hyperlegible-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-display: swap; }
   @font-face { font-family: 'Pixelify Sans'; src: url('fonts/pixelify-sans-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
   @font-face { font-family: 'Pixelify Sans'; src: url('fonts/pixelify-sans-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-display: swap; }
   * { box-sizing: border-box; }
-  body { margin: 0; background: #12101a; color: #ece4d8; font-family: ui-monospace, 'Cascadia Mono', Consolas, 'DejaVu Sans Mono', monospace; line-height: 1.7; }
+  body { margin: 0; background: #12101a; color: #ece4d8; font-family: 'Atkinson Hyperlegible', system-ui, sans-serif; line-height: 1.7; }
   main { max-width: 42rem; margin: 0 auto; padding: 2rem 1.2rem 4rem; }
-  h1, h2, .volver, footer { font-family: 'Pixelify Sans', ui-monospace, monospace; }
+  h1, h2 { font-family: 'Pixelify Sans', ui-monospace, monospace; font-variant-ligatures: none; }
+  .volver, footer { font-family: 'Atkinson Hyperlegible', system-ui, sans-serif; }
   h1 { color: #d4b273; font-size: 2rem; margin: 1rem 0; }
   h2 { color: #d4b273; font-size: 1.2rem; margin: 2rem 0 0.6rem; }
   a { color: #d4b273; }
   a:focus-visible { outline: 2px solid #d4b273; outline-offset: 2px; }
   .volver { display: inline-block; margin-bottom: 1rem; }
   .linea { border: 4px solid #463f52; background: #1c1922; padding: 0.8rem 1rem; margin: 0.8rem 0; }
-  .numero { font-family: 'Pixelify Sans', ui-monospace, monospace; font-size: 2rem; font-weight: 700; color: #ece4d8; text-decoration: none; display: inline-block; }
+  .numero { font-family: 'Atkinson Hyperlegible', system-ui, sans-serif; font-size: 2rem; font-weight: 700; color: #ece4d8; text-decoration: none; display: inline-block; }
   .linea strong { color: #d4b273; }
   .dim { color: #b8afa2; font-size: 0.9rem; }
   footer { margin-top: 3rem; color: #b8afa2; font-size: 0.9rem; }

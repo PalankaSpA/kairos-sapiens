@@ -894,6 +894,12 @@
 </style>
 <style>
   /* ===== Fuente pixel (SIL OFL, servida desde el propio sitio) ===== */
+  /* Letra de lectura del tema pixel (Pau, 23-12-2026: "a alguien le costó leer pixel"):
+     Atkinson Hyperlegible, hecha para leerse fácil (OFL, fonts/). Pixelify queda para
+     títulos y cosas grandes. */
+  @font-face { font-family: 'Atkinson Hyperlegible'; src: url('fonts/atkinson-hyperlegible-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+  @font-face { font-family: 'Atkinson Hyperlegible'; src: url('fonts/atkinson-hyperlegible-latin-400-italic.woff2') format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+  @font-face { font-family: 'Atkinson Hyperlegible'; src: url('fonts/atkinson-hyperlegible-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
   @font-face {
     font-family: 'Pixelify Sans';
     src: url('fonts/pixelify-sans-latin-400-normal.woff2') format('woff2');
@@ -998,11 +1004,18 @@
     --verde: #6f9a6f;
   }
   html.tema-pixel body, html.tema-pixel body * {
-    font-family: 'Pixelify Sans', ui-monospace, monospace !important;
+    font-family: 'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI', sans-serif !important;
     border-radius: 0 !important;
   }
+  /* Pixelify solo en títulos y cosas grandes; sin ligaduras ("fi" parecía una A). */
+  html.tema-pixel .setup-logo, html.tema-pixel .diario-titulo, html.tema-pixel .hoja-lead .noticia h3,
+  html.tema-pixel .diario-lista .noticia h3, html.tema-pixel .noticia-horoscopo h3, html.tema-pixel .bienvenida h2,
+  html.tema-pixel .sucucho-cabecera h2, html.tema-pixel .panel-cabecera h2, html.tema-pixel .tema-muestra-pixel,
+  html.tema-pixel .bloque h2, html.tema-pixel .sucucho-texto h3, html.tema-pixel .tarrito-titulo {
+    font-family: 'Pixelify Sans', ui-monospace, monospace !important;
+    font-variant-ligatures: none;
+  }
   html.tema-pixel .msg-bubble, html.tema-pixel textarea, html.tema-pixel .setup-input {
-    font-family: ui-monospace, 'Cascadia Mono', Consolas, 'DejaVu Sans Mono', monospace !important;
     font-style: normal !important;
     font-weight: 400 !important;
   }
