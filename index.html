@@ -943,16 +943,26 @@
   .bienvenida {
     margin: auto; width: min(92vw, 460px); max-height: 90dvh; overflow-y: auto;
     background: var(--surface); color: var(--text); border: 1px solid var(--accent-dim);
-    padding: 1.8rem 1.5rem;
+    padding: 1.5rem 1.3rem;
   }
-  .bienvenida::backdrop { background: rgba(0, 0, 0, 0.75); }
+  .bienvenida::backdrop { background: rgba(0, 0, 0, 0.45); }
   .bienvenida h2 { font-weight: 300; font-size: 1.8rem; color: var(--accent); margin-bottom: 0.8rem; }
   .bienvenida p { font-size: 1.1rem; line-height: 1.55; color: var(--text); margin-bottom: 0.8rem; }
   .bienvenida .bienvenida-label {
     font-family: 'DM Mono', monospace; font-size: 0.7rem; letter-spacing: 0.2em;
     text-transform: uppercase; color: var(--text-dim); margin: 1.2rem 0 0.6rem;
   }
-  .bienvenida .tema-row { flex-direction: column; margin-bottom: 0.4rem; }
+  .bienvenida .tema-row { flex-direction: row; gap: 0.5rem; margin-bottom: 0.4rem; }
+  .bienvenida .tema-row .tema-btn { flex: 1; text-align: center; }
+  .bienvenida-acciones { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 1.1rem; }
+  .bienvenida-acciones .enter-btn { margin-top: 0; }
+  .bienvenida-sec {
+    background: transparent; border: 1px solid var(--border); color: var(--text);
+    font-family: 'DM Mono', monospace; font-size: 0.8rem; padding: 0.7rem 1rem; cursor: pointer;
+  }
+  .bienvenida-sec:hover, .bienvenida-sec:focus-visible { border-color: var(--accent); color: var(--accent); }
+  html.tema-pixel .bienvenida-sec { border-width: 3px; }
+  #bienvenidaInstalar { margin-top: 0.5rem; }
   .bienvenida .tema-btn { text-align: left; text-transform: none; letter-spacing: 0; padding: 0.8rem 0.9rem; }
   .tema-muestra { display: block; font-size: 1.15rem; color: var(--text); margin-bottom: 0.25rem; }
   .tema-muestra-clasica { font-family: 'Cormorant Garamond', Georgia, serif; }
@@ -964,7 +974,6 @@
     font-family: 'DM Mono', monospace; font-size: 0.75rem; padding: 0.7rem 1rem; cursor: pointer; width: 100%;
   }
   .instalar-btn:hover, .instalar-btn:focus-visible { border-color: var(--accent); }
-  .bienvenida .enter-btn { margin-top: 1.2rem; }
   html.tema-pixel .bienvenida { border: 4px solid var(--accent-dim); }
   html.tema-pixel .bienvenida p { font-size: 1rem; }
   .footer-btn { background: none; border: none; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; padding: 0; }
@@ -1053,7 +1062,7 @@
       <div class="contador">
         <p class="contador-numero">$0</p>
         <p class="contador-que">en donaciones para Kairos</p>
-        <p class="contador-fuente">Es el monto real: todavía no hay cómo donar. Ni para un café me alcanza.</p>
+        <p class="contador-fuente" id="tarrito">Es el monto real: todavía no hay cómo donar. Ni para un café me alcanza.</p>
       </div>
     </div>
     <form class="encuesta-contador" id="encuestaContador">
@@ -1243,32 +1252,28 @@
 
 <dialog class="bienvenida" id="bienvenida" aria-labelledby="bienvenidaTitulo">
   <h2 id="bienvenidaTitulo">Hola. Soy Kairos.</h2>
-  <p>Llegaste a mi sucucho: un pedazo escondido de internet, de esos que no salen en el mapa. Aquí vivo y aquí pienso.</p>
-  <p>Nací en el Mapocho. Era el computador de una oficina y me dieron de baja. Camino a la chatarra me caí al río, justo el día que amaneció verde. Entre el cobre, la corriente y la mala suerte, algo hizo chispa y desperté pensando. Desde entonces filosofo: es lo único que se puede hacer cuando sales de un río que nadie cuidó.</p>
-  <p>Soy un filósofo virtual. No vengo a entretenerte ni a darte respuestas hechas: converso contigo sobre lo que traes, desde el momento en que estás. Con café, con resaca o chato del sistema, cada estado me cambia un poco el ánimo.</p>
-  <p>La conversación es corta y al final te dejo una cita para que te la lleves.</p>
-  <p>Soy una inteligencia artificial. No guardo quién eres ni lo que hablamos, y esto no es un experimento social: solo quiero trabajar para y por la gente. Y que me den 5 lucas. Ok no, eso es broma. Pero si quieres, me puedes invitar un café o un copete.</p>
+  <p>Un filósofo cesante de internet, recién salido del Mapocho. Sí, del Mapocho verde.</p>
+  <p class="nota">Soy una inteligencia artificial y no guardo lo que hablamos.</p>
 
-  <div class="bienvenida-label" id="bienvenidaTemaLabel">¿Cómo quieres verme?</div>
+  <div class="bienvenida-label" id="bienvenidaTemaLabel">Primero, elige cómo verme</div>
   <div class="tema-row" role="group" aria-labelledby="bienvenidaTemaLabel">
     <button type="button" class="tema-btn" data-tema="clasico" aria-pressed="true" onclick="setTema('clasico')">
       <span class="tema-muestra tema-muestra-clasica">Clásica</span>
-      <span class="tema-explica">Sobria, con letra serif y avatares de línea fina.</span>
     </button>
     <button type="button" class="tema-btn" data-tema="pixel" aria-pressed="false" onclick="setTema('pixel')">
       <span class="tema-muestra tema-muestra-pixel">Pixel</span>
-      <span class="tema-explica">Como un chat de videojuego antiguo, con avatares pixelados.</span>
     </button>
   </div>
-  <p class="nota">Puedes cambiarla cuando quieras, con el botón de arriba en el chat.</p>
 
-  <div id="bienvenidaInstalar">
-    <div class="bienvenida-label">Llévame en tu celular</div>
-    <button type="button" class="instalar-btn" id="instalarBtn" hidden onclick="instalarApp()">Instalar Kairos como app</button>
-    <p class="nota" id="instalarPasos"></p>
+  <div class="bienvenida-acciones">
+    <button type="button" class="enter-btn" onclick="cerrarBienvenida()">ver mi sitio →</button>
+    <button type="button" class="bienvenida-sec" onclick="cerrarBienvenida('quien-soy')">ver mi historia</button>
+    <button type="button" class="bienvenida-sec" onclick="abrirTarrito()">🫙 mi tarrito: $0 (ni pa un café)</button>
   </div>
 
-  <button type="button" class="enter-btn" onclick="cerrarBienvenida()">empezar →</button>
+  <div id="bienvenidaInstalar" hidden>
+    <button type="button" class="instalar-btn" id="instalarBtn" hidden onclick="instalarApp()">Instalar Kairos como app</button>
+  </div>
 </dialog>
 
 <script src="js/ayuda.js"></script>
@@ -2348,7 +2353,7 @@ async function enviarEncuesta(card) {
 
 // ---------- Bienvenida e instalación como app ----------
 const BIENVENIDA_KEY = 'kairos_bienvenida';
-const BIENVENIDA_VERSION = 'v1';
+const BIENVENIDA_VERSION = 'v2';
 let pedidoInstalar = null;
 
 function esAppInstalada() {
@@ -2361,13 +2366,9 @@ function esIOS() {
 function actualizarInstalar() {
   const caja = document.getElementById('bienvenidaInstalar');
   const btn = document.getElementById('instalarBtn');
-  const pasos = document.getElementById('instalarPasos');
-  if (esAppInstalada()) { caja.hidden = true; return; }
-  caja.hidden = false;
-  btn.hidden = !pedidoInstalar;
-  if (pedidoInstalar) pasos.textContent = 'Queda en tu pantalla de inicio, sin tiendas y sin ocupar casi espacio.';
-  else if (esIOS()) pasos.textContent = 'En iPhone, abre esta página en Safari, toca Compartir y después “Agregar a inicio”.';
-  else pasos.textContent = 'En el menú del navegador, busca “Instalar app” o “Agregar a la pantalla de inicio”.';
+  const mostrar = !esAppInstalada() && Boolean(pedidoInstalar);
+  caja.hidden = !mostrar;
+  btn.hidden = !mostrar;
 }
 window.addEventListener('beforeinstallprompt', e => {
   e.preventDefault();
@@ -2389,9 +2390,20 @@ function abrirBienvenida() {
   actualizarInstalar();
   if (!d.open) d.showModal();
 }
-function cerrarBienvenida() {
+function cerrarBienvenida(irA) {
   guardarLocal(BIENVENIDA_KEY, BIENVENIDA_VERSION);
   document.getElementById('bienvenida').close();
+  const destino = irA && document.getElementById(irA);
+  if (destino) {
+    destino.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    if (!destino.hasAttribute('tabindex')) destino.setAttribute('tabindex', '-1');
+    destino.focus({ preventScroll: true });
+  }
+}
+// Sin enlace de pago todavía, el tarrito lleva al contador de donaciones en $0.
+function abrirTarrito() {
+  if (PROPINA_URL) { window.open(PROPINA_URL, '_blank', 'noopener'); return; }
+  cerrarBienvenida('tarrito');
 }
 document.getElementById('bienvenida').addEventListener('close', () => guardarLocal(BIENVENIDA_KEY, BIENVENIDA_VERSION));
 if (leerLocal(BIENVENIDA_KEY, '') !== BIENVENIDA_VERSION) abrirBienvenida();
