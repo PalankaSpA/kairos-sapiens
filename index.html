@@ -1136,7 +1136,7 @@
   .consent a, .site-footer a, .ayuda-card a { color: var(--accent); }
   .consent-error { min-height: 1.2rem; font-family: 'DM Mono', monospace; font-size: 0.7rem; color: #e39a8a; margin-bottom: 0.6rem; }
 
-  /* Bienvenida (popup al entrar, y de nuevo tras 30 minutos fuera) */
+  /* Bienvenida (popup cada vez que se entra, y al volver tras 30 minutos fuera) */
   .bienvenida {
     margin: auto; width: min(92vw, 460px); max-height: 90dvh; overflow-y: auto;
     background: var(--surface); color: var(--text); border: 1px solid var(--accent-dim);
@@ -3285,10 +3285,10 @@ function pintarSonidoTarrito() {
     sonarMonedas(false);
   }, 25000);
 })();
-// Pau (23-12-2026): la bienvenida aparece en cada visita y vuelve cada cierto rato.
-// Se guarda solo la hora en que se cerró (en este dispositivo, nada viaja al servidor).
-// Pasado CADA_CUANTO sin verla, sale de nuevo: al entrar, al recargar o al volver a la
-// pestaña o a la app instalada (que en el celular puede quedar abierta días).
+// Pau (23-12-2026): la bienvenida sale cada vez que se entra al sitio. Y si la pestaña o
+// la app instalada (que en el celular puede quedar abierta días) estuvo más de
+// CADA_CUANTO sin mirarse, al volver cuenta como entrar de nuevo. Se guarda solo la hora
+// en que se dejó la pestaña (en este dispositivo, nada viaja al servidor).
 const BIENVENIDA_CADA_CUANTO_MS = 30 * 60 * 1000;
 function marcarBienvenidaVista() {
   try { localStorage.setItem(BIENVENIDA_KEY, `${BIENVENIDA_VERSION}:${Date.now()}`); } catch (e) { /* sin almacenamiento */ }
@@ -3302,6 +3302,9 @@ function bienvenidaVista() {
 function mostrarBienvenidaSiToca() {
   if (!bienvenidaVista() && !document.getElementById('bienvenida').open) abrirBienvenida();
 }
+function mostrarBienvenida() {
+  if (!document.getElementById('bienvenida').open) abrirBienvenida();
+}
 document.getElementById('bienvenida').addEventListener('close', marcarBienvenidaVista);
 // Al salir de la pestaña se anota la hora: así vuelve solo tras 30 minutos fuera, nunca
 // en medio de una conversación por cambiar de pestaña un rato.
@@ -3309,7 +3312,8 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') marcarBienvenidaVista();
   else mostrarBienvenidaSiToca();
 });
-mostrarBienvenidaSiToca();
+// Pau: "cada vez que se entra". Al cargar la página sale siempre (también al recargar).
+mostrarBienvenida();
 
 iniciarSetup();
 actualizarCupo();
