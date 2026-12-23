@@ -1,0 +1,45 @@
+# kairos-proxy
+
+El Worker de Cloudflare que conecta a Kairos con el modelo. Reemplaza al proxy anterior,
+que no tenía tope y aceptaba pedidos de cualquier lado.
+
+- Solo responde a pedidos desde `https://kairos.palanka.cl` y `https://palankaspa.github.io` (y `localhost:8000` para probar).
+  Si Kairos cambia de dominio, se agrega en `ORIGENES_PERMITIDOS` de `wrangler.jsonc`.
+- **Tope diario** (`TOPE_DIARIO`, 300 llamadas al día en hora de Chile). Al llegar, Kairos
+  dice que vuelve mañana. Es la protección de costo: ~USD 11 al mes en el peor caso.
+- Modelo: DeepSeek V4.1 Flash en Workers AI (`MODELO`), sin API key: usa la cuenta de
+  Cloudflare con Workers Paid, la misma de Melisa. Cloudflare retira modelos con fecha:
+  si Kairos deja de responder siempre, revisar primero eso.
+- No guarda ni registra nada de la conversación.
+
+## Publicarlo (desde el computador)
+
+```
+cd worker
+npx wrangler login      # solo la primera vez
+npx wrangler deploy
+```
+
+Queda en la misma URL de siempre (`kairos-proxy.rojasgpaulina.workers.dev`), así que el
+sitio no cambia. El contador (KV) se crea solo en el primer deploy.
+
+## Probarlo
+
+```
+node worker/test.mjs
+```
+
+## El diario de Kairos
+
+Cada mañana (cron `30 9 * * *` UTC, 6:30 en Chile en verano) el Worker lee los feeds de
+`diario.js`, Kairos elige y comenta entre 6 y 8 noticias, y deja un borrador. Pau lo revisa
+en `diario-admin.html` (sacar, editar, ordenar, publicar). El sitio muestra el último
+diario publicado (`GET /diario`).
+
+Antes del primer deploy con el diario, crear la clave de la página de revisión (una frase
+larga, de 12 caracteres o más):
+
+    npx wrangler secret put DIARIO_CLAVE
+
+Para probar sin esperar la mañana: entrar a `diario-admin.html` y apretar "Armar de nuevo"
+(máximo 3 veces al día; cada vez es una llamada al modelo).
