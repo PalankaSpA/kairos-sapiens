@@ -16,7 +16,7 @@
 //   → 200 { text }  |  4xx/5xx { error }
 
 import { atenderContadores, atenderVoto, atenderFuente, atenderTema, leerSugerencias } from "./contadores.js";
-import { armarBorrador, guardarBorrador, leerBorrador, leerPublicado, prepararPublicacion, publicacionAutomatica, claveCorrecta, EDICIONES, EDICION_INICIAL, unirEdicion, edicionPorCron, edicionPorHora, archivar, leerIndice, leerEdicion, estadoFuentes } from "./diario.js";
+import { armarBorrador, guardarBorrador, leerBorrador, leerPublicado, prepararPublicacion, publicacionAutomatica, claveCorrecta, EDICIONES, EDICION_INICIAL, unirEdicion, edicionPorCron, edicionPorHora, archivar, leerIndice, leerEdicion, yaPublicadas, estadoFuentes } from "./diario.js";
 import { crearPago, contarPago, confirmarPago, estadoDonaciones, leerExtra } from "./donar.js";
 import { atenderAvisos, CRONS_AVISO, estadoAvisos, HORA_AVISO, horaEnChile, mandarAvisos } from "./avisos.js";
 import { inscribir, mandarCorreo } from "./correo.js";
@@ -245,7 +245,7 @@ async function atenderDiarioAdmin(env, datos, origen) {
     const hechos = Number(await env.CONTADORES.get(clave)) || 0;
     if (hechos >= 3) return responder({ error: "sin-cupo" }, 429, origen);
     await env.CONTADORES.put(clave, String(hechos + 1), { expirationTtl: 60 * 60 * 48 });
-    const borrador = await armarBorrador(env, fecha, new Date(), {}, edicion, await enlacesYaPublicados(env, fecha, edicion), minimoDe(edicion));
+    const borrador = await armarBorrador(env, fecha, new Date(), {}, edicion, await yaPublicadas(env, fecha, edicion), minimoDe(edicion));
     await guardarBorrador(env, borrador);
     const publicado = await publicarSolo(env, borrador);
     return responder({ fecha, edicion, borrador, publicado }, 200, origen);
@@ -284,17 +284,6 @@ async function publicarSolo(env, borrador) {
   return pub;
 }
 
-// Las ediciones de más tarde no repiten las noticias que ya salieron hoy.
-async function enlacesYaPublicados(env, fecha, edicion) {
-  const enlaces = new Set();
-  for (const id of Object.keys(EDICIONES)) {
-    if (id === edicion) break;
-    const ed = await leerEdicion(env, `${fecha}:${id}`).catch(() => null);
-    for (const n of ed?.noticias || []) enlaces.add(n.enlace);
-  }
-  return enlaces;
-}
-
 // Lo nuevo de media mañana puede ser poco: basta 1 noticia, porque se suma a lo de antes.
 const minimoDe = (edicion) => (EDICIONES[edicion]?.crece ? 1 : undefined);
 
@@ -302,7 +291,7 @@ const minimoDe = (edicion) => (EDICIONES[edicion]?.crece ? 1 : undefined);
 async function armarDiarioDeHoy(env, edicion) {
   const fecha = hoyEnChile();
   if (await leerBorrador(env, fecha, edicion)) return;
-  const borrador = await armarBorrador(env, fecha, new Date(), {}, edicion, await enlacesYaPublicados(env, fecha, edicion), minimoDe(edicion));
+  const borrador = await armarBorrador(env, fecha, new Date(), {}, edicion, await yaPublicadas(env, fecha, edicion), minimoDe(edicion));
   await guardarBorrador(env, borrador);
   await publicarSolo(env, borrador);
 }
