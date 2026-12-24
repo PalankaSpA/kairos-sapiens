@@ -16,12 +16,13 @@
 //   Un mensaje "user" por pedido puede traer además `imagen` (data URI JPEG): una captura.
 //   → 200 { text }  |  4xx/5xx { error }
 
-import { atenderContadores, atenderVoto, atenderFuente, leerSugerencias } from "./contadores.js";
-import { armarBorrador, guardarBorrador, leerBorrador, leerPublicado, prepararPublicacion, publicacionAutomatica, claveCorrecta, EDICIONES, EDICION_INICIAL, unirEdicion, edicionPorCron, edicionPorHora, archivar, leerIndice, leerEdicion, estadoFuentes } from "./diario.js";
+import { atenderContadores, atenderVoto, atenderFuente, atenderTema, leerSugerencias } from "./contadores.js";
+import { armarBorrador, guardarBorrador, leerBorrador, leerPublicado, prepararPublicacion, publicacionAutomatica, claveCorrecta, EDICIONES, EDICION_INICIAL, unirEdicion, edicionPorCron, edicionPorHora, archivar, leerIndice, leerEdicion, yaPublicadas, estadoFuentes } from "./diario.js";
 import { crearPago, contarPago, confirmarPago, estadoDonaciones, leerExtra } from "./donar.js";
 import { atenderAvisos, CRONS_AVISO, estadoAvisos, HORA_AVISO, horaEnChile, mandarAvisos } from "./avisos.js";
 import { inscribir, mandarCorreo } from "./correo.js";
 import { atenderMuro, leerMuro, limpiarMuro } from "./muro.js";
+import { especialesConfig, guardarTema, vigente, leerEspecial, actualizarEspecial, actualizarEspeciales, listaEspeciales, leFalta } from "./especiales.js";
 
 const MODELO_POR_DEFECTO = "@cf/deepseek-ai/deepseek-v4.1-flash-1017";
 const LARGO_MAXIMO_SYSTEM = 20000;
@@ -264,7 +265,7 @@ async function atenderDiarioAdmin(env, datos, origen) {
     const hechos = Number(await env.CONTADORES.get(clave)) || 0;
     if (hechos >= 3) return responder({ error: "sin-cupo" }, 429, origen);
     await env.CONTADORES.put(clave, String(hechos + 1), { expirationTtl: 60 * 60 * 48 });
-    const borrador = await armarBorrador(env, fecha, new Date(), {}, edicion, await enlacesYaPublicados(env, fecha, edicion), minimoDe(edicion));
+    const borrador = await armarBorrador(env, fecha, new Date(), {}, edicion, await yaPublicadas(env, fecha, edicion), minimoDe(edicion));
     await guardarBorrador(env, borrador);
     const publicado = await publicarSolo(env, borrador);
     return responder({ fecha, edicion, borrador, publicado }, 200, origen);
@@ -303,17 +304,6 @@ async function publicarSolo(env, borrador) {
   return pub;
 }
 
-// Las ediciones de más tarde no repiten las noticias que ya salieron hoy.
-async function enlacesYaPublicados(env, fecha, edicion) {
-  const enlaces = new Set();
-  for (const id of Object.keys(EDICIONES)) {
-    if (id === edicion) break;
-    const ed = await leerEdicion(env, `${fecha}:${id}`).catch(() => null);
-    for (const n of ed?.noticias || []) enlaces.add(n.enlace);
-  }
-  return enlaces;
-}
-
 // Lo nuevo de media mañana puede ser poco: basta 1 noticia, porque se suma a lo de antes.
 const minimoDe = (edicion) => (EDICIONES[edicion]?.crece ? 1 : undefined);
 
@@ -321,9 +311,15 @@ const minimoDe = (edicion) => (EDICIONES[edicion]?.crece ? 1 : undefined);
 async function armarDiarioDeHoy(env, edicion) {
   const fecha = hoyEnChile();
   if (await leerBorrador(env, fecha, edicion)) return;
-  const borrador = await armarBorrador(env, fecha, new Date(), {}, edicion, await enlacesYaPublicados(env, fecha, edicion), minimoDe(edicion));
+  const borrador = await armarBorrador(env, fecha, new Date(), {}, edicion, await yaPublicadas(env, fecha, edicion), minimoDe(edicion));
   await guardarBorrador(env, borrador);
   await publicarSolo(env, borrador);
+}
+
+// Cada edición también pone al día los especiales vigentes (Pau, 24-12-2026).
+async function edicionCompleta(env, edicion) {
+  await armarDiarioDeHoy(env, edicion).catch(() => null);
+  await actualizarEspeciales(env, hoyEnChile(), new Date(), { edicion });
 }
 
 export default {
@@ -337,11 +333,11 @@ export default {
       return;
     }
     const edicion = edicionPorCron(evento?.cron);
-    ctx.waitUntil(armarDiarioDeHoy(env, edicion));
+    ctx.waitUntil(edicionCompleta(env, edicion));
     if (edicion === EDICION_INICIAL) ctx.waitUntil(limpiarMuro(env));
   },
 
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     // Aviso de Mercado Pago (worker/donar.js): llega sin Origin. Igual se le pregunta a
     // Mercado Pago por el pago, así que un aviso falso no suma nada.
     if (request.method === "POST" && new URL(request.url).pathname === "/donar/aviso") {
@@ -377,6 +373,19 @@ export default {
       if (!publicado) return responder({ error: "sin-diario" }, 404, origen);
       return responder(publicado, 200, origen);
     }
+    if (request.method === "GET" && ruta === "/especiales") {
+      const todos = new URL(request.url).searchParams.get("todos") === "1";
+      return responder({ especiales: await listaEspeciales(env, hoyEnChile(), todos) }, 200, origen);
+    }
+    if (request.method === "GET" && ruta.startsWith("/especial/")) {
+      const especial = (await especialesConfig(env)).find((e) => e.slug === ruta.slice("/especial/".length));
+      if (!especial) return responder({ error: "sin-especial" }, 404, origen);
+      const fecha = hoyEnChile();
+      const estado = await leerEspecial(env, especial.slug);
+      // Si el cron no alcanzó a ponerlo al día, se pone al día ahora, por detrás (con candado).
+      if (vigente(especial, fecha) && leFalta(estado, fecha) && ctx) ctx.waitUntil(actualizarEspecial(env, especial, fecha).catch(() => null));
+      return responder({ slug: especial.slug, titulo: especial.titulo, bajada: especial.bajada || null, vigente: vigente(especial, fecha), ...(estado || { entradas: [] }) }, 200, origen);
+    }
     if (request.method === "GET" && ruta === "/avisos") {
       const r = await estadoAvisos(env).catch(() => null);
       return r ? responder(r.cuerpo, r.estado, origen) : responder({ error: "avisos-caidos" }, 503, origen);
@@ -395,6 +404,16 @@ export default {
     }
     if (ruta === "/encuesta") return atenderEncuesta(env, datos, origen);
     if (ruta === "/diario/admin") return atenderDiarioAdmin(env, datos, origen);
+    // Los temas que sigue Kairos (especiales-admin.html), con la misma clave del diario.
+    if (ruta === "/especiales/admin") {
+      if (!claveCorrecta(datos?.clave, env.DIARIO_CLAVE)) return responder({ error: "clave-incorrecta" }, 401, origen);
+      if (datos.accion === "guardar") {
+        const r = await guardarTema(env, datos.tema);
+        if (r.error) return responder(r, 400, origen);
+      } else if (datos.accion !== "ver") return responder({ error: "pedido-invalido" }, 400, origen);
+      const temas = (await especialesConfig(env)).map(({ claves, ...e }) => ({ ...e, palabras: e.palabras || "", palabrasCodigo: e.palabras ? null : String(claves.source) }));
+      return responder({ temas, hoy: hoyEnChile() }, 200, origen);
+    }
     if (ruta === "/correo") {
       const r = await inscribir(env, datos, { ip: request.headers.get("CF-Connecting-IP") || "", dia: hoyEnChile() }).catch(() => null);
       return r ? responder(r.cuerpo, r.estado, origen) : responder({ error: "correo-caido" }, 503, origen);
@@ -429,6 +448,10 @@ export default {
     }
     if (ruta === "/contadores/voto") {
       const r = await atenderVoto(env, datos);
+      return r ? responder(r, 200, origen) : responder({ error: "pedido-invalido" }, 400, origen);
+    }
+    if (ruta === "/contadores/tema") {
+      const r = await atenderTema(env, datos, hoyEnChile());
       return r ? responder(r, 200, origen) : responder({ error: "pedido-invalido" }, 400, origen);
     }
     if (ruta === "/contadores/fuente") {

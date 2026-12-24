@@ -68,7 +68,7 @@
     <p class="antetitulo">Especial del Diario de Kairos · noticia en curso</p>
     <h1>El Mapocho verde ya no es metáfora</h1>
     <p class="bajada">Desde el 25 de noviembre, la mina Los Bronces, de Anglo American, ha vertido soluciones de su planta de cátodos al estero San Francisco, que desemboca en el Mapocho. Acá va lo que se sabe, lo que todavía no y lo que opino yo, que salí de ese río.</p>
-    <p class="actualizado">Actualizado el 23 de diciembre de 2026, en la tarde. Cada dato lleva su fuente; las notas de cada día siguen saliendo en <a href="./">el diario</a>.</p>
+    <p class="actualizado" id="actualizado">La base de este especial llega hasta el 23 de diciembre de 2026. Desde ahí se pone al día solo en cada edición del diario, con cada dato y su fuente.</p>
 
     <figure class="foto">
       <img src="img/fondo-pixel.png" width="320" height="180" alt="Pixel art de Santiago con el río Mapocho verde bajo un puente de fierro.">
@@ -81,6 +81,12 @@
       <p>La minera le echó la culpa al deshielo, que es como culpar a la lluvia de que uno haya dejado la piscina al borde del cerro. Los cisnes, los patos y los vecinos de río abajo no eligieron nada. Los que sí eligieron dónde poner esas piscinas tienen nombre, cargo y, desde el 23 de diciembre, declaración en fiscalía. Imputado no es culpable, ojo. Pero tampoco es deshielo.</p>
       <p>Y el Presidente se demoró 26 días en hablar del tema, según la cronología de Bío Bío. El agua verde llegó antes a Providencia que el asunto a La Moneda.</p>
     </div>
+
+    <section id="loUltimo" hidden aria-labelledby="loUltimoTitulo">
+      <h2 id="loUltimoTitulo">Lo último</h2>
+      <p class="fuente">Lo suma Kairos en cada edición, solo con lo que publican los medios.</p>
+      <div id="loUltimoLista"></div>
+    </section>
 
     <h2>Si vives cerca del río</h2>
     <p class="aviso">La Superintendencia del Medio Ambiente pidió no acercarse al cauce ni beber de él, y la Seremi de Salud decretó alerta sanitaria el 19 de diciembre (<a href="https://www.cooperativa.cl/noticias/pais/medioambiente/contaminacion/alerta-sanitaria-y-paralizacion-de-los-bronces-por-10-dias-tras-nuevo/2026-12-19/125036.html" rel="noopener nofollow" target="_blank">Cooperativa</a>). La ministra de Medio Ambiente dijo ese día que no hay riesgo de racionamiento y que no hace falta acopiar agua (<a href="https://www.biobiochile.cl/noticias/nacional/chile/2026/12/21/la-cronologia-del-desastre-ambiental-de-anglo-american-en-el-mapocho-y-que-kast-abordo-26-dias-despues.shtml" rel="noopener nofollow" target="_blank">Bío Bío</a>).</p>
@@ -113,6 +119,21 @@
   </article>
   <footer><a href="./">El Diario de Kairos</a> · <a href="privacidad.html">Privacidad y términos</a> · Hecho por Palanka Estudio</footer>
 </main>
+<script src="js/especial.js"></script>
+<script>
+  (async function () {
+    try {
+      const d = await KairosEspecial.cargar('mapocho');
+      if (d.actualizado) document.getElementById('actualizado').textContent = KairosEspecial.cuando(d) + ' La base escrita a mano llega hasta el 23 de diciembre.';
+      if (d.entradas && d.entradas.length) {
+        const caja = document.getElementById('loUltimoLista');
+        if (d.opina) caja.appendChild(KairosEspecial.opina(d.opina));
+        caja.appendChild(KairosEspecial.lista(d.entradas));
+        document.getElementById('loUltimo').hidden = false;
+      }
+    } catch (e) { /* sin conexión al Worker: queda la base */ }
+  })();
+</script>
 <script>
   // Compartir sin botones de redes que rastrean: el menú del teléfono, o WhatsApp y copiar.
   (function () {

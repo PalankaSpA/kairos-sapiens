@@ -151,6 +151,24 @@
   .especial-titulo a { color: var(--text); text-decoration: none; }
   .especial-titulo a:hover, .especial-titulo a:focus-visible { text-decoration: underline; }
   .especial-texto { margin: 0 0 0.5rem; }
+  .especiales { display: grid; gap: 0.8rem; min-width: 0; }
+  #especialesMini:empty { display: none; }
+  .especiales-todos { margin: 0; text-align: right; font-size: 0.9rem; }
+  .especiales-todos a { color: var(--accent); }
+  #especialesMini { display: grid; gap: 0.8rem; }
+  .especial-actualizado { margin: 0.3rem 0 0; font-size: 0.8rem; color: var(--text-dim); }
+  /* Banner navideño (Pau, 24-12-2026): bajo el del Mapocho, festivo pero legible. */
+  .especial-mini { position: relative; border: 2px dashed #c9574b; background: linear-gradient(135deg, rgba(201, 87, 75, 0.16), rgba(60, 130, 80, 0.16)); padding: 0.7rem 1rem 0.8rem; min-width: 0; }
+  html.tema-pixel .especial-mini { border: 4px dashed #c9574b; }
+  .especial-mini .especial-antetitulo { color: #f2a59b; }
+  .especial-mini-adorno { position: absolute; right: 0.6rem; top: 0.4rem; width: 28px; height: 32px; image-rendering: pixelated; }
+  .especial-mini h3 { margin: 0.15rem 2.4rem 0.3rem 0; font-size: 1.25rem; line-height: 1.2; }
+  .especial-mini h3 a { color: var(--text); text-decoration: none; }
+  .especial-mini h3 a:hover, .especial-mini h3 a:focus-visible { text-decoration: underline; }
+  html.tema-pixel .especial-mini h3, html.tema-pixel .especial-mini h3 a { font-family: 'Pixelify Sans', ui-monospace, monospace !important; font-variant-ligatures: none; }
+  .especial-mini p { margin: 0 0 0.4rem; font-size: 0.95rem; }
+  .especial-mini .especial-ultima a { color: var(--accent); }
+  .especial-mini .especial-ultima { font-family: Georgia, 'Times New Roman', serif !important; }
   .especial-acciones { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; align-items: center; }
   .especial-acciones .conversar-btn { margin: 0; text-decoration: none; display: inline-flex; align-items: center; min-height: 2.75rem; }
   .especial .conversar-link { background: none; border: none; padding: 0.3rem 0; min-height: 2.75rem; font-family: 'DM Mono', monospace; font-size: 0.82rem; color: var(--accent); text-decoration: underline; cursor: pointer; }
@@ -183,7 +201,7 @@
   @media (min-width: 46rem) {
     .hoja { grid-template-columns: minmax(0, 1fr) 13rem; grid-template-areas: "cab cab" "esp esp" "lead lead" "resto costado"; column-gap: 1.4rem; padding: 1.4rem 1.6rem 1.8rem; }
     .hoja-cabecera { grid-area: cab; }
-    .especial { grid-area: esp; }
+    .especiales { grid-area: esp; }
     .hoja-lead { grid-area: lead; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); align-items: start; }
     .hoja-foto { order: 0; }
     .hoja-costado { display: block; grid-area: costado; border-left: 1px solid var(--border); padding-left: 1rem; min-width: 0; }
@@ -1307,6 +1325,7 @@
     </header>
     <!-- Especial del Mapocho (Pau, 23-12-2026): mientras dure el tema, arriba del titular.
          El texto completo, con cada fuente, está en mapocho.html. -->
+    <div class="especiales">
     <article class="especial" id="especialMapocho" aria-labelledby="especialTitulo">
       <p class="especial-antetitulo">Especial · noticia en curso</p>
       <h3 class="especial-titulo" id="especialTitulo"><a href="mapocho.html">El Mapocho verde ya no es metáfora</a></h3>
@@ -1316,7 +1335,13 @@
         <button type="button" class="conversar-link" onclick="conversarMapocho()">Conversemos esto →</button>
         <button type="button" class="conversar-link compartir-btn" onclick="compartirMapocho(this)">Compartir ↗</button>
       </div>
+      <p class="especial-actualizado" id="especialMapochoAct" hidden></p>
     </article>
+    <!-- Mini especiales (Navidad, Año Nuevo): los pone cargarEspeciales() y se van solos
+         al pasar su fecha (worker/especiales.js). -->
+    <div id="especialesMini"></div>
+    <p class="especiales-todos"><a href="temas.html">Todos los temas que sigo, y sigue los tuyos →</a></p>
+    </div>
     <div class="hoja-lead">
       <div class="hoja-lead-texto" id="diarioLead">
         <article class="noticia noticia-vacia" id="diarioVacio">
@@ -2453,6 +2478,54 @@ function compartirMapocho(boton) {
     url: ESPECIAL_MAPOCHO.enlace,
   }, boton);
 }
+// Los especiales se ponen al día solos en cada edición del diario (Pau, 24-12-2026).
+const NOMBRE_EDICION = { madrugada: 'la edición de la madrugada', mediamanana: 'la edición de media mañana', noche: 'la edición de la noche' };
+function cuandoEspecial(actualizado, edicion) {
+  if (!actualizado) return '';
+  const d = new Date(actualizado);
+  const dia = d.toLocaleDateString('es-CL', { timeZone: 'America/Santiago', day: 'numeric', month: 'long' });
+  const ed = NOMBRE_EDICION[String(edicion || '').split(':')[1]];
+  return `Actualizado el ${dia}${ed ? ', en ' + ed : ''}.`;
+}
+const ADORNOS = {
+  navidad: '<svg class="especial-mini-adorno" viewBox="0 0 14 16" aria-hidden="true" shape-rendering="crispEdges"><rect x="6" y="0" width="2" height="2" fill="#f0d28c"/><rect x="5" y="2" width="4" height="2" fill="#3c8a52"/><rect x="4" y="4" width="6" height="2" fill="#2f7044"/><rect x="3" y="6" width="8" height="2" fill="#3c8a52"/><rect x="2" y="8" width="10" height="2" fill="#2f7044"/><rect x="1" y="10" width="12" height="2" fill="#3c8a52"/><rect x="6" y="12" width="2" height="3" fill="#7a5230"/><rect x="5" y="5" width="1" height="1" fill="#e0574b"/><rect x="8" y="7" width="1" height="1" fill="#f0d28c"/><rect x="4" y="9" width="1" height="1" fill="#e0574b"/><rect x="9" y="10" width="1" height="1" fill="#e0574b"/></svg>',
+  'ano-nuevo': '<svg class="especial-mini-adorno" viewBox="0 0 14 16" aria-hidden="true" shape-rendering="crispEdges"><rect x="6" y="1" width="2" height="2" fill="#f0d28c"/><rect x="6" y="11" width="2" height="2" fill="#f0d28c"/><rect x="1" y="6" width="2" height="2" fill="#e0574b"/><rect x="11" y="6" width="2" height="2" fill="#8fe0b2"/><rect x="3" y="3" width="2" height="2" fill="#c9a8f0"/><rect x="9" y="3" width="2" height="2" fill="#e0574b"/><rect x="3" y="9" width="2" height="2" fill="#8fe0b2"/><rect x="9" y="9" width="2" height="2" fill="#c9a8f0"/><rect x="6" y="6" width="2" height="2" fill="#fff4d6"/></svg>',
+};
+async function cargarEspeciales() {
+  try {
+    const r = await fetch(PROXY_URL + 'especiales');
+    if (!r.ok) return;
+    const { especiales } = await r.json();
+    // En la portada: los que van de banner y los que la persona sigue (temas.html, en su dispositivo).
+    let seguidos = [];
+    try { seguidos = JSON.parse(localStorage.getItem('kairos_temas_seguidos') || '[]'); } catch (e) { seguidos = []; }
+    const caja = document.getElementById('especialesMini');
+    caja.textContent = '';
+    for (const e of especiales || []) {
+      if (e.slug === 'mapocho') {
+        const p = document.getElementById('especialMapochoAct');
+        const t = cuandoEspecial(e.actualizado, e.edicion);
+        if (t) { p.textContent = t + ' Se pone al día en cada edición del diario.'; p.hidden = false; }
+        continue;
+      }
+      const sigo = seguidos.includes(e.slug);
+      if (!e.enPortada && !sigo) continue;
+      const art = crear('article', 'especial-mini');
+      art.insertAdjacentHTML('beforeend', ADORNOS[e.slug] || '');
+      art.appendChild(crear('p', 'especial-antetitulo', sigo ? 'Un tema que sigues' : 'Mini especial'));
+      const h = crear('h3'); const a = crear('a', null, e.titulo); a.href = e.pagina; h.appendChild(a); art.appendChild(h);
+      if (e.bajada) art.appendChild(crear('p', null, e.bajada));
+      if (e.ultima) {
+        const u = crear('p', 'especial-ultima', e.ultima.texto + ' ');
+        const f = crear('a', null, '(' + e.ultima.medio + ')'); f.href = e.ultima.enlace; f.target = '_blank'; f.rel = 'noopener nofollow';
+        u.appendChild(f); art.appendChild(u);
+      }
+      const ver = crear('a', 'conversar-btn', e.entradas ? `Ver las ${e.entradas} noticias →` : 'Ver el especial →');
+      ver.href = e.pagina; art.appendChild(ver);
+      caja.appendChild(art);
+    }
+  } catch (e) { /* sin especiales: la portada sigue igual */ }
+}
 // Desde mapocho.html: "Conversarlo con Kairos" llega con #conversar-mapocho.
 window.addEventListener('load', () => {
   if (location.hash === '#conversar-mapocho') {
@@ -3576,6 +3649,7 @@ iniciarSetup();
 actualizarCupo();
 pintarSombraPixel();
 cargarDiario();
+cargarEspeciales();
 cargarContadores();
 document.getElementById('momentoLabel').textContent = `¿Cómo encuentra Kairos ${momentoDelDia()}?`;
 if (leerLocal(CONSENT_KEY, '') === CONSENT_VERSION) document.getElementById('consentInput').checked = true;

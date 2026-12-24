@@ -227,7 +227,7 @@ export async function feedDePodcast(nombre, env, buscar = fetch) {
   }
 }
 
-async function bajarFeed(fuente, env, info = {}) {
+export async function bajarFeed(fuente, env, info = {}) {
   if (fuente.podcast && !fuente.url) {
     const url = await feedDePodcast(fuente.podcast, env);
     if (!url) { info.estado = "podcast-no-hallado"; return []; }
@@ -317,6 +317,33 @@ export async function recolectar(ahora = new Date(), fuentes = FUENTES, bajar = 
   return candidatas.map((c, i) => ({ id: i + 1, ...c }));
 }
 
+// ---------- La misma noticia contada por otro medio ----------
+// El 24-12-2026 salió dos veces el alza de las bencinas, con enlaces distintos. Dos notas
+// cuentan lo mismo si comparten al menos 4 palabras con peso y la mitad del titular más
+// corto. Así "Los Bronces" y "Anglo American" no bastan para botar una noticia nueva.
+const SIN_PESO = new Set("para como pero sobre entre desde hasta tras ante segun este esta estos estas donde cuando porque quien tiene seran sera anos dias horas chile gobierno noticias video".split(" "));
+const palabrasConPeso = (titulo) => new Set(
+  ((titulo || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").match(/\d+(?:[.,]\d+)*|[a-z]{4,}/g) || [])
+    .filter((p) => !SIN_PESO.has(p))
+    .map((p) => (/^\d/.test(p) ? p : p.slice(0, 6))),
+);
+
+export function mismaNoticia(tituloA, tituloB) {
+  const a = palabrasConPeso(tituloA);
+  const b = palabrasConPeso(tituloB);
+  const comunes = [...a].filter((p) => b.has(p)).length;
+  return comunes >= 4 && comunes / Math.min(a.size, b.size) >= 0.5;
+}
+
+const yaSalio = (enlace, titulo, publicadas) => publicadas.some((p) => p.enlace === enlace || mismaNoticia(titulo, p.tituloOriginal));
+
+// Lo que no pilla la comparación de palabras lo ve Kairos con esta lista.
+export function notaYaContadas(publicadas) {
+  const titulos = [...new Set(publicadas.map((p) => p.tituloOriginal).filter(Boolean))];
+  if (!titulos.length) return "";
+  return `Esto ya lo contaste en las ediciones anteriores. No elijas otra nota sobre el mismo hecho, aunque venga de otro medio o con otras palabras. Solo vale si trae un hecho nuevo, y entonces tu titular parte por lo nuevo:\n${titulos.map((t) => `- ${t}`).join("\n")}`;
+}
+
 // ---------- Kairos escribe ----------
 
 export const SISTEMA_DIARIO = `Eres Kairos Del Río, filósofo decadente de internet y crítico de la actualidad chilena. Escribes el diario de la mañana: eliges noticias de una lista y las comentas.
@@ -324,6 +351,7 @@ export const SISTEMA_DIARIO = `Eres Kairos Del Río, filósofo decadente de inte
 Cómo eliges:
 - Entre 6 y 8 noticias, variadas: a lo más 3 de política; al menos una de mundo, una de ciencia, cultura o economía, y una liviana o curiosa para cerrar.
 - Prefiere temas que importan en la vida diaria de la gente, y los que cubren dos medios distintos.
+- Nunca dos notas del mismo hecho, aunque sean de medios distintos: elige la más completa.
 - A lo más 2 noticias del mismo tema: si un tema domina el día, elige las dos mejores y busca variedad en el resto.
 - Al menos la mitad de las noticias que elijas tienen que venir de medios marcados "independiente", y si calza, alguna de regiones.
 - Nada de crónica roja morbosa ni farándula vacía.
@@ -453,18 +481,18 @@ async function pedirDiario(env, candidatas, nota = "") {
   }
 }
 
-export async function armarBorrador(env, fecha, ahora = new Date(), deps = {}, edicion = EDICION_INICIAL, evitar = new Set(), minimo = MINIMO) {
+export async function armarBorrador(env, fecha, ahora = new Date(), deps = {}, edicion = EDICION_INICIAL, publicadas = [], minimo = MINIMO) {
   const todas = await (deps.recolectar || ((a) => recolectar(a, FUENTES, (f) => bajarFeed(f, env))))(ahora);
-  // La edición de la noche no repite lo que ya salió en la de la mañana.
-  const candidatas = todas.filter((c) => !evitar.has(c.enlace));
+  // Ninguna edición repite lo que ya salió en las anteriores, tampoco contado por otro medio.
+  const candidatas = todas.filter((c) => !yaSalio(c.enlace, c.titulo, publicadas));
   if (candidatas.length < minimo) return { fecha, edicion, estado: "sin-noticias", noticias: [], candidatas: candidatas.length };
   const porId = new Map(candidatas.map((c) => [c.id, c]));
-  const datos = leerJson(await (deps.pedir || pedirDiario)(env, candidatas, [EDICIONES[edicion]?.nota, EDICIONES[edicion]?.conAviso && NOTA_AVISO].filter(Boolean).join("\n\n")));
+  const datos = leerJson(await (deps.pedir || pedirDiario)(env, candidatas, [EDICIONES[edicion]?.nota, notaYaContadas(publicadas), EDICIONES[edicion]?.conAviso && NOTA_AVISO].filter(Boolean).join("\n\n")));
   const vistas = new Set();
   const noticias = [];
   for (const n of Array.isArray(datos?.noticias) ? datos.noticias : []) {
     const ok = revisarNoticia(n, porId);
-    if (!ok || vistas.has(ok.id)) continue;
+    if (!ok || vistas.has(ok.id) || yaSalio(ok.enlace, ok.tituloOriginal, noticias)) continue;
     if (porId.get(ok.id)?.formato === "conversacion" && noticias.some((x) => porId.get(x.id)?.formato === "conversacion")) continue;
     vistas.add(ok.id);
     noticias.push(ok);
@@ -582,6 +610,15 @@ export async function leerEdicion(env, clave) {
   const [fecha, edicion] = clave.split(":");
   const t = await env.CONTADORES.get(CLAVE_ARCHIVO(fecha, edicion));
   return t ? JSON.parse(t) : null;
+}
+
+// Lo que ya salió: las ediciones anteriores de hoy y todas las de ayer.
+export async function yaPublicadas(env, fecha, edicion) {
+  const ayer = new Date(Date.parse(`${fecha}T12:00:00Z`) - 24 * 3600 * 1000).toISOString().slice(0, 10);
+  const ids = Object.keys(EDICIONES);
+  const claves = [...ids.map((id) => `${ayer}:${id}`), ...ids.slice(0, ids.indexOf(edicion)).map((id) => `${fecha}:${id}`)];
+  const ediciones = await Promise.all(claves.map((c) => leerEdicion(env, c).catch(() => null)));
+  return ediciones.flatMap((ed) => ed?.noticias || []);
 }
 
 // Comparación de la clave sin atajos de tiempo.

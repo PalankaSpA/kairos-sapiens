@@ -1,7 +1,7 @@
 // Pruebas del Worker sin Cloudflare: node worker/test.mjs
 import assert from "node:assert/strict";
 import worker, { validarPedido, reservarLlamada, hoyEnChile, validarEncuesta, crearRegalo } from "./index.js";
-import { FUENTES, listaParaElModelo, feedDePodcast, leerFeed, recolectar, revisarNoticia, citas, leerJson, armarBorrador, prepararPublicacion, publicacionAutomatica, claveCorrecta, EDICIONES, edicionPorCron, edicionPorHora, unirEdicion } from "./diario.js";
+import { FUENTES, listaParaElModelo, feedDePodcast, leerFeed, recolectar, revisarNoticia, citas, leerJson, armarBorrador, yaPublicadas, mismaNoticia, prepararPublicacion, publicacionAutomatica, claveCorrecta, EDICIONES, edicionPorCron, edicionPorHora, unirEdicion } from "./diario.js";
 
 const kv = () => {
   const m = new Map();
@@ -210,6 +210,37 @@ assert.equal(await crearRegalo({ TOPE_REGALOS_DIARIO: "5", CONTADORES: kv() }), 
   });
   assert.deepEqual(b3.noticias.map((n) => n.id), [1, 2, 3]);
 
+  // La misma noticia por otro medio no se repite (24-12-2026: las bencinas salieron dos veces)
+  const clinic = "ENAP anuncia fuerte alza en el precio de los combustibles: bencina de 97 subirá $33,5 por litro y la de 93 $7,1";
+  const uchile = "ENAP: bencinas aumentarán hasta $33,5 por litro en vísperas de Navidad";
+  const periodista = "Sin regalo navideño: ENAP anuncia nuevas alzas en precio de combustibles";
+  const clausura = "Gobierno ordena clausurar Los Bronces tras nuevos incumplimientos de Anglo American";
+  const paralizada = "Anglo American confirma que Los Bronces permanecerá paralizada por 15 días hábiles y CEO global deja Chile";
+  assert.equal(mismaNoticia(clinic, uchile), true);
+  assert.equal(mismaNoticia(clinic, periodista), true);
+  assert.equal(mismaNoticia(clausura, paralizada), false); // mismo tema, hecho nuevo
+  assert.equal(mismaNoticia("", ""), false);
+  const titulos = [uchile, periodista, paralizada, "Alain Johannes lanza su disco debut en vinilo", "Júpiter y Venus se ven sin telescopio", "Ya salió anoche"];
+  const deTitulos = titulos.map((titulo, i) => ({ id: i + 1, titulo, resumen: "", enlace: `https://m.cl/t${i + 1}`, medio: "M", seccion: "chile", fecha: null }));
+  const elegirTodas = (vistas = {}) => async (_env, lista, nota) => {
+    Object.assign(vistas, { ids: lista.map((c) => c.id), nota });
+    return JSON.stringify({ noticias: lista.map((c) => ({ id: c.id, seccion: "chile", titular: `Tit ${c.id}`, que_paso: "Pasó.", kairos_opina: "Opino." })) });
+  };
+  const visto = {};
+  const anteriores = [{ enlace: "https://otro.cl/1", tituloOriginal: clinic }, { enlace: "https://otro.cl/2", tituloOriginal: clausura }, { enlace: "https://m.cl/t6", tituloOriginal: "Otro título" }];
+  const b4 = await armarBorrador({}, "2026-12-24", ahora, { recolectar: async () => deTitulos, pedir: elegirTodas(visto) }, "mediamanana", anteriores);
+  assert.deepEqual(b4.noticias.map((n) => n.id), [3, 4, 5]);
+  assert.ok(visto.nota.includes(clinic) && visto.nota.includes(clausura));
+  // Mira las ediciones anteriores de hoy y las de ayer; no la propia ni las de más tarde
+  const archivo = { CONTADORES: kv() };
+  for (const clave of ["2026-12-22:noche", "2026-12-23:noche", "2026-12-24:madrugada", "2026-12-24:mediamanana", "2026-12-24:noche"]) {
+    await archivo.CONTADORES.put(`diario:archivo:${clave}`, JSON.stringify({ noticias: [{ enlace: clave }] }));
+  }
+  assert.deepEqual((await yaPublicadas(archivo, "2026-12-24", "mediamanana")).map((n) => n.enlace), ["2026-12-23:noche", "2026-12-24:madrugada"]);
+  // Dentro de una misma edición tampoco, aunque el modelo elija las dos
+  const b5 = await armarBorrador({}, "2026-12-24", ahora, { recolectar: async () => [{ ...deTitulos[0], id: 9, titulo: clinic, enlace: "https://m.cl/t9" }, ...deTitulos.slice(0, 5)], pedir: elegirTodas() });
+  assert.deepEqual(b5.noticias.map((n) => n.id), [9, 3, 4, 5]);
+
   // Publicar: solo ids del borrador; el enlace no se puede cambiar
   const pub = prepararPublicacion(b, [{ id: 2, opina: "Editado por Pau", enlace: "https://malo.cl" }, { id: 1 }]);
   assert.deepEqual(pub.noticias.map((n) => [n.id, n.opina, n.enlace]), [[2, "Editado por Pau", "https://m.cl/2"], [1, "Opino.", "https://m.cl/1"]]);
@@ -379,4 +410,68 @@ console.log("ok: todas las pruebas del Worker pasan");
   assert.deepEqual(r, [2, 4, 6, 8, 10, 12, 14]);
   assert.equal(maximo, 3);
   console.log("ok: tandas");
+}
+{
+  // Especiales (Pau, 24-12-2026): se ponen al día en cada edición, solo con lo que traen las notas.
+  const { ESPECIALES, vigente, revisarEspecial, unirEspecial, actualizarEspecial, listaEspeciales, leFalta } = await import("./especiales.js");
+  const navidad = ESPECIALES.find((e) => e.slug === "navidad");
+  const mapocho = ESPECIALES.find((e) => e.slug === "mapocho");
+  assert.ok(vigente(navidad, "2026-12-24") && vigente(navidad, "2026-12-25") && !vigente(navidad, "2026-12-26"));
+  assert.ok(vigente(mapocho, "2027-03-01"));
+  const notas = [
+    { id: 1, titulo: "SMA formula cargos contra Anglo American", resumen: "La SMA presentó 5 cargos por los vertidos al Mapocho.", medio: "CIPER", enlace: "https://ciper/1", fecha: "2026-12-24T10:00:00Z" },
+    { id: 2, titulo: "Vecinos marchan por el Mapocho", resumen: "Cientos de personas marcharon en Providencia.", medio: "Radio UChile", enlace: "https://uchile/2", fecha: "2026-12-24T11:00:00Z" },
+  ];
+  const r = revisarEspecial({
+    entradas: [
+      { id: 1, texto: "La SMA presentó 5 cargos contra Anglo American por los vertidos." },
+      { id: 1, texto: "Repetida de la misma nota." },
+      { id: 2, texto: "Según Radio UChile, marcharon 40.000 personas." }, // cifra inventada
+      { id: 9, texto: "Nota que no existe." },
+      { id: 2, texto: 'El ministro dijo "todo bajo control".' }, // cita inventada
+    ],
+    kairos_opina: "Cinco cargos. El río igual no se puede defender solo.",
+  }, notas);
+  assert.equal(r.entradas.length, 1);
+  assert.equal(r.entradas[0].enlace, "https://ciper/1");
+  assert.equal(r.entradas[0].medio, "CIPER");
+  assert.ok(r.opina);
+  const ahora = new Date("2026-12-24T13:30:00Z");
+  const u = unirEspecial({ entradas: [{ texto: "vieja", enlace: "https://ciper/1" }] }, r, ahora, "mediamanana", "2026-12-24");
+  assert.equal(u.entradas.length, 1); // no repite el mismo enlace
+  assert.equal(u.edicion, "2026-12-24:mediamanana");
+  // Actualizar: baja feeds (falsos), pide al modelo (falso), guarda; la segunda vez en la misma edición no hace nada.
+  const envE = { CONTADORES: kv() };
+  let pedidos = 0;
+  const bajar = async (f) => (f.medio === "CIPER" ? [{ titulo: notas[0].titulo, resumen: notas[0].resumen, enlace: notas[0].enlace, fecha: notas[0].fecha }, { titulo: "Otra cosa", resumen: "nada que ver", enlace: "https://x/3", fecha: notas[0].fecha }] : []);
+  const pedirE = async (e, esp, estado, ns) => { pedidos++; assert.equal(ns.length, 1); return JSON.stringify({ entradas: [{ id: 1, texto: "La SMA presentó 5 cargos." }], kairos_opina: "Bien." }); };
+  const est = await actualizarEspecial(envE, mapocho, "2026-12-24", ahora, { bajar, pedir: pedirE, edicion: "mediamanana" });
+  assert.equal(est.entradas.length, 1);
+  assert.equal(pedidos, 1);
+  envE.CONTADORES.m.delete("especial:candado:mapocho");
+  await actualizarEspecial(envE, mapocho, "2026-12-24", ahora, { bajar, pedir: pedirE, edicion: "mediamanana" });
+  assert.equal(pedidos, 1);
+  assert.ok(!leFalta(est, "2026-12-24", ahora));
+  const lista = await listaEspeciales(envE, "2026-12-24");
+  assert.ok(lista.some((e) => e.slug === "navidad") && !lista.some((e) => e.slug === "ano-nuevo"));
+  assert.equal(lista.find((e) => e.slug === "mapocho").pagina, "mapocho.html");
+  assert.equal(lista.find((e) => e.slug === "navidad").pagina, "especial.html?e=navidad");
+  console.log("ok: especiales");
+}
+{
+  const { mezclarConfig, ESPECIALES, guardarTema, especialesConfig, listaEspeciales } = await import("./especiales.js");
+  const envT = { CONTADORES: kv() };
+  assert.equal((await guardarTema(envT, { slug: "Mal Slug", estado: "activo" })).error, "slug-invalido");
+  assert.equal((await guardarTema(envT, { slug: "futbol", estado: "activo", titulo: "Fútbol" })).error, "faltan-datos");
+  assert.ok((await guardarTema(envT, { slug: "futbol", estado: "activo", titulo: "Fútbol", tema: "El fútbol chileno", palabras: "colo colo, la roja, (raro)" })).ok);
+  assert.ok((await guardarTema(envT, { slug: "gatos", estado: "pausado", palabras: "" })).ok);
+  const conf = await especialesConfig(envT);
+  const futbol = conf.find((e) => e.slug === "futbol");
+  assert.ok(futbol.activo && futbol.claves.test("Gol de Colo Colo") && futbol.claves.test("algo (raro)") && !futbol.claves.test("raro"));
+  const gatos = conf.find((e) => e.slug === "gatos");
+  assert.ok(!gatos.activo && gatos.claves.test("un gato en el techo")); // pausado, pero conserva sus palabras de fábrica
+  const lista = await listaEspeciales(envT, "2026-12-24", true);
+  assert.ok(lista.some((e) => e.slug === "futbol") && !lista.some((e) => e.slug === "gatos")); // pausado y sin noticias no se muestra
+  assert.ok(mezclarConfig(ESPECIALES, []).find((e) => e.slug === "mapocho").activo);
+  console.log("ok: temas");
 }
