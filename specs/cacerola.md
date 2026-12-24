@@ -13,7 +13,7 @@ El diario de Kairos sale todos los días, pero solo lo ve quien se acuerda de en
 - Apagarla desde la misma cajita, con un toque.
 - En iPhone, los pasos para agregar Kairos a la pantalla de inicio.
 
-**Queda fuera:** correo (sección 5), elegir la hora, avisar más de una vez al día y usar la cacerola para publicidad o para pedir plata.
+**Queda fuera:** elegir la hora, avisar más de una vez al día y usar la cacerola para publicidad o para pedir plata.
 
 ## 2. Criterios de aceptación
 
@@ -46,19 +46,24 @@ El diario de Kairos sale todos los días, pero solo lo ve quien se acuerda de en
 
 ## 4. Preguntas pendientes
 
-1. ¿Aviso al celular, correo o los dos? Se partió con el aviso; el correo queda para después.
-2. ¿También sábados, domingos y feriados? Propuesta: sí, "todas las mañanas".
+1. ¿También sábados, domingos y feriados? Propuesta: sí, "todas las mañanas".
 
-## 5. Comparación con el correo
+## 5. El correo (Pau, 23-12-2026)
+
+Pau lo pidió para los dos sitios: "solo de los que tengan newsletter y se pueden ir cuando quieran", "lo mismo para el Kairos". Va con Brevo, porque el correo de Cloudflare es [solo transaccional](https://developers.cloudflare.com/email-service/reference/faq/) (una versión anterior de esta spec lo comparaba con ese precio, y estaba mal).
 
 | | Aviso al celular | Correo |
 |---|---|---|
-| Qué hace la persona | Un toque. En iPhone, antes agrega Kairos a la pantalla de inicio | Escribe su correo y lo confirma |
-| Qué guardamos | La dirección de notificación de ese navegador | Su correo |
-| Costo de envío | $0 por mensaje; cabe en el Workers Paid que ya se paga | Cloudflare: 3.000 al mes incluidos (unas 100 personas a diario), después USD 0,35 por mil. Con 1.000 personas, unos USD 9,5 al mes |
-| Trabajo extra | Ninguno | Dominio de envío, confirmación, baja en cada correo y cuidar que no caiga en spam |
+| Qué hace la persona | Un toque. En iPhone, antes agrega Kairos a la pantalla de inicio | Escribe su correo, acepta y confirma |
+| Qué se guarda | La dirección de aviso de ese navegador, en nuestra base | Su correo, en Brevo |
+| Costo | $0 por mensaje | [Gratis hasta 300 al día](https://help.brevo.com/hc/en-us/articles/208580669), entre Kairos y Michi, con el sello de Brevo |
 
-Fuentes, revisadas el 23-12-2026: [Apple, web push](https://developer.apple.com/documentation/usernotifications/sending-web-push-notifications-in-web-apps-and-browsers), [Apple, sonido propio](https://developer.apple.com/forums/thread/736399), [Cloudflare, precio del correo](https://developers.cloudflare.com/email-service/platform/pricing/), [Cloudflare, límite de envíos](https://developers.cloudflare.com/changelog/post/2026-02-11-subrequests-limit/).
+- **CA-08.** Dado alguien que se inscribe, cuando no confirma, entonces no entra a la lista.
+- **CA-09.** Dada una lista con 200 inscritos, cuando llega otra persona, entonces se le dice que no quedan cupos.
+- **CA-10.** Dado que el cron se repite, entonces sale un solo correo ese día. Sin diario, no sale.
+- **CA-11.** Dado que falta la clave de Brevo, entonces el formulario no se muestra.
+
+Otras fuentes: [Apple, web push](https://developer.apple.com/documentation/usernotifications/sending-web-push-notifications-in-web-apps-and-browsers), [Apple, sonido propio](https://developer.apple.com/forums/thread/736399), [Brevo, doble confirmación](https://developers.brevo.com/reference/create-doi-contact).
 
 ## 6. Tareas
 

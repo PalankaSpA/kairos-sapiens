@@ -115,12 +115,15 @@
   /* El horóscopo de los gatos va al costado, bajo los contadores (Pau, 23-12-2026). En
      celular la columna se deshace y el horóscopo queda al final de la hoja. */
   .hoja-costado { display: contents; }
+  .horoscopo-bola { display: block; width: 100%; height: auto; image-rendering: pixelated; border: 2px solid var(--accent-dim); margin: 0.2rem 0 0.6rem; box-shadow: 0 0 18px rgba(170, 130, 230, 0.35); }
+  .noticia-horoscopo .noticia-seccion { color: #c9a8f0; letter-spacing: 0.2em; }
   .hoja .noticia-horoscopo { order: 1; margin: 0; background: none; border: none; border-top: 1px solid var(--border); padding: 0.9rem 0 0; }
   html.tema-pixel .hoja .noticia-horoscopo { background: none; border: none; border-top: 3px solid var(--border); padding: 0.9rem 0 0; }
   .diario-otra { text-align: center; margin-top: 1rem; font-size: 0.95rem; }
   /* Libro de visitas (visitas.html): los últimos 3 mensajes, js/muro-portada.js */
   .bloque[hidden] { display: none; }
   .bloque .visita p { margin: 0; }
+  html.tema-pixel .especial-titulo, html.tema-pixel .especial-titulo a { font-family: 'Pixelify Sans', ui-monospace, monospace; font-variant-ligatures: none; }
   .visitas-mas { margin: 0.9rem 0 0 !important; }
   .visitas-lista { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; }
   .visita { background: rgba(20, 20, 20, 0.88); border: 1px solid var(--border); padding: 0.7rem 1rem; font-size: 1.02rem; line-height: 1.5; overflow-wrap: anywhere; }
@@ -140,7 +143,17 @@
   .hoja-lead { display: grid; gap: 0.8rem; grid-template-columns: minmax(0, 1fr); }
   .hoja-lead .noticia, html.tema-pixel .hoja-lead .noticia { background: none; border: none; padding: 0; }
   .hoja-lead .noticia h3 { font-size: clamp(1.5rem, 5.5vw, 2.1rem); line-height: 1.15; }
-  .hoja-foto { margin: 0; order: -1; }
+  .hoja-foto { margin: 0; order: -1; position: relative; }
+  .especial { border: 2px solid #2f6f55; background: rgba(47, 111, 85, 0.16); padding: 0.8rem 1rem; min-width: 0; }
+  html.tema-pixel .especial { border-width: 4px; }
+  .especial-antetitulo { margin: 0; font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase; color: #8fe0b2; }
+  .especial-titulo { margin: 0.2rem 0 0.4rem; font-size: clamp(1.35rem, 5vw, 1.8rem); line-height: 1.15; }
+  .especial-titulo a { color: var(--text); text-decoration: none; }
+  .especial-titulo a:hover, .especial-titulo a:focus-visible { text-decoration: underline; }
+  .especial-texto { margin: 0 0 0.5rem; }
+  .especial-acciones { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; align-items: center; }
+  .especial-acciones .conversar-btn { margin: 0; text-decoration: none; display: inline-flex; align-items: center; min-height: 2.75rem; }
+  .especial .conversar-link { background: none; border: none; padding: 0.3rem 0; min-height: 2.75rem; font-family: 'DM Mono', monospace; font-size: 0.82rem; color: var(--accent); text-decoration: underline; cursor: pointer; }
   /* La opinión del titular va bajo la foto, a todo el ancho (Pau, 23-12-2026). */
   .hoja-lead-opina { grid-column: 1 / -1; min-width: 0; }
   .hoja-lead-opina:empty { display: none; }
@@ -149,6 +162,14 @@
   html.tema-pixel .hoja-foto img { image-rendering: pixelated; border: 3px solid var(--border); }
   .hoja-foto .foto-pixel, html.tema-pixel .hoja-foto .foto-clasica { display: none; }
   html.tema-pixel .hoja-foto .foto-pixel { display: block; }
+  /* Animación de dos cuadros (Pau, 23-12-2026): el brillo del Mapocho y los gatos que
+     pestañean. Cuadros fijos, sin fundidos, y nada si la persona pidió menos movimiento. */
+  html.tema-pixel .hoja-foto .foto-rio-2 { position: absolute; top: 0; left: 0; animation: rio-cuadros 1.8s steps(1, end) infinite; }
+  @keyframes rio-cuadros { 0% { opacity: 0; } 50% { opacity: 1; } }
+  .bola-cuadros { position: relative; display: block; }
+  .bola-cuadros .bola-2 { position: absolute; top: 0; left: 0; margin: 0.2rem 0 0; opacity: 0; animation: bola-cuadros 5s steps(1, end) infinite; z-index: 1; }
+  @keyframes bola-cuadros { 0% { opacity: 0; } 78% { opacity: 1; } 90% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .hoja-foto .foto-rio-2, .bola-cuadros .bola-2 { animation: none; opacity: 0; } }
   .hoja-foto figcaption { font-size: 0.75rem; color: var(--text-dim); margin-top: 0.3rem; font-style: italic; }
   .hoja .contadores { margin: 0; max-width: none; border-top: 1px solid var(--border); padding-top: 0.6rem; }
   .hoja-resto { min-width: 0; }
@@ -160,8 +181,9 @@
   html.tema-pixel .noticia .opina { border-left-width: 6px; }
   .noticia .opina .rotulo { display: block; color: var(--accent); margin-bottom: 0.2rem; }
   @media (min-width: 46rem) {
-    .hoja { grid-template-columns: minmax(0, 1fr) 13rem; grid-template-areas: "cab cab" "lead lead" "resto costado"; column-gap: 1.4rem; padding: 1.4rem 1.6rem 1.8rem; }
+    .hoja { grid-template-columns: minmax(0, 1fr) 13rem; grid-template-areas: "cab cab" "esp esp" "lead lead" "resto costado"; column-gap: 1.4rem; padding: 1.4rem 1.6rem 1.8rem; }
     .hoja-cabecera { grid-area: cab; }
+    .especial { grid-area: esp; }
     .hoja-lead { grid-area: lead; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); align-items: start; }
     .hoja-foto { order: 0; }
     .hoja-costado { display: block; grid-area: costado; border-left: 1px solid var(--border); padding-left: 1rem; min-width: 0; }
@@ -231,13 +253,16 @@
   html.tema-pixel .sombra-clasica { display: none; }
   .sombra-aura { position: absolute; inset: 8% 4% -2%; border-radius: 50%; background: radial-gradient(closest-side, rgba(150, 140, 180, 0.32), rgba(150, 140, 180, 0)); animation: aura 5s ease-in-out infinite; }
   .sombra-cuerpo, .sombra-ojos { transform-box: fill-box; }
+  /* Respira en dos cuadros (Pau, 23-12-2026) */
+  .kairos-sombra { transform-origin: 50% 100%; animation: respirar 3.6s steps(1, end) infinite; }
+  @keyframes respirar { 0% { transform: none; } 50% { transform: scale(1.03, 1.06); } }
   .kairos-sombra svg { animation: flotar 6s ease-in-out infinite; }
   .sombra-ojos { transform-origin: center; animation: parpadeo 5.5s infinite; }
   @keyframes flotar { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
   @keyframes parpadeo { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
   @keyframes aura { 0%, 100% { opacity: 0.6; transform: scale(0.96); } 50% { opacity: 1; transform: scale(1.04); } }
   @media (prefers-reduced-motion: reduce) {
-    .kairos-sombra svg, .sombra-ojos, .sombra-aura { animation: none; }
+    .kairos-sombra, .kairos-sombra svg, .sombra-ojos, .sombra-aura { animation: none; }
   }
 
   .portada { max-width: 76rem; margin: 0 auto; padding: 0 1rem 6rem; }
@@ -823,35 +848,84 @@
     .cabecera-nav { gap: 0.7rem; font-size: 0.72rem; }
     .hoja { padding: 0.8rem 0.8rem 1.2rem; }
   }
-  /* El tarrito de la esquina (Pau, 23-12-2026): cada ~25 s se sacude y suena una vez
+  /* El tarrito del costado (Pau, 23-12-2026): botón fijo y llamativo que abre el sucucho
+     (tarrito, quién soy, quiénes somos, contadores). Cada ~25 s se sacude y suena una vez
      (solo después del primer toque en la página: así lo exigen los navegadores), y suena
-     al tocarlo y al cerrarlo. Se puede silenciar (♪) o cerrar (×) por esta visita.
-     Sin movimiento si la persona lo pidió. */
-  .cabecera { position: relative; }
-  .tarrito-esquina { position: absolute; top: 0.8rem; right: 1rem; display: flex; flex-direction: column; align-items: center; gap: 0.25rem; }
-  .tarrito-esquina[hidden] { display: none; }
-  .tarrito-esquina-btn { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; background: none; border: none; padding: 0.3rem; cursor: pointer; color: var(--accent); font-family: 'DM Mono', monospace; }
-  .tarrito-esquina svg { image-rendering: pixelated; transform-origin: 50% 100%; }
+     al tocarlo y al cerrar la ventana. Se puede silenciar (♪). Sin movimiento si la
+     persona lo pidió. En computador va pegado al borde izquierdo; en celular, abajo a la
+     izquierda, al frente del botón del chat. */
+  .tarrito-esquina { position: fixed; z-index: 140; left: 0; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; gap: 0.3rem; background: var(--accent); border: 2px solid #0a0a0c; border-left: none; padding: 0.5rem 0.35rem; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5); }
+  html.tema-pixel .tarrito-esquina { border-width: 3px; box-shadow: 4px 4px 0 #0a0a0c; }
+  .tarrito-esquina-btn { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; background: none; border: none; padding: 0.2rem; cursor: pointer; color: var(--accent); font-family: 'DM Mono', monospace; }
+  .tarrito-esquina svg { width: 40px; height: 45px; image-rendering: pixelated; transform-origin: 50% 100%; animation: tarrito-tambaleo 2.4s steps(1, end) infinite; }
+  @keyframes tarrito-tambaleo { 0% { transform: none; } 70% { transform: rotate(-4deg); } 85% { transform: rotate(3deg); } }
   .tarrito-esquina .tarrito-moneda { opacity: 0; }
-  .tarrito-cartel { font-size: 0.62rem; line-height: 1.25; letter-spacing: 0.06em; text-transform: uppercase; text-align: center; background: rgba(10,10,12,0.8); border: 1px solid var(--accent-dim); padding: 0.15rem 0.35rem; }
+  .tarrito-cartel { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 0.72rem; font-weight: 700; line-height: 1.2; letter-spacing: 0.08em; text-transform: uppercase; color: var(--bg); }
+  .tarrito-cartel br { display: none; }
   .tarrito-esquina-mini { display: flex; gap: 0.3rem; }
-  .tarrito-esquina-mini button { min-width: 24px; min-height: 24px; background: rgba(10,10,12,0.8); color: var(--accent); border: 1px solid var(--accent-dim); font: 0.8rem/1 'DM Mono', monospace; cursor: pointer; padding: 0 0.3rem; }
+  .tarrito-esquina-mini button { min-width: 28px; min-height: 28px; background: var(--bg); color: var(--accent); border: 1px solid #0a0a0c; font: 0.8rem/1 'DM Mono', monospace; cursor: pointer; padding: 0 0.3rem; }
   .tarrito-esquina-mini button[aria-pressed="true"] { text-decoration: line-through; }
+  .tarrito-esquina-btn:hover .tarrito-cartel, .tarrito-esquina-btn:focus-visible .tarrito-cartel { text-decoration: underline; }
+  .tarrito-esquina-btn:focus-visible { outline: 3px solid var(--bg); outline-offset: 1px; }
   .tarrito-esquina.sacude svg { animation: tarrito-baile 1.2s ease-in-out; }
   .tarrito-esquina.sacude .tarrito-moneda { animation: tarrito-moneda 1.2s ease-in; }
   .tarrito-esquina-btn:hover svg, .tarrito-esquina-btn:focus-visible svg { animation: tarrito-baile 0.9s ease-in-out infinite; }
   @keyframes tarrito-baile { 0%, 100% { transform: rotate(0); } 15% { transform: rotate(-9deg); } 35% { transform: rotate(8deg); } 55% { transform: rotate(-5deg); } 75% { transform: rotate(3deg); } }
   @keyframes tarrito-moneda { 0% { transform: translateY(-4px); opacity: 0; } 15% { opacity: 1; } 50% { transform: translateY(6px); opacity: 1; } 60%, 100% { transform: translateY(7px); opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { .tarrito-esquina svg, .tarrito-esquina .tarrito-moneda, .tarrito-esquina-btn:hover svg, .tarrito-esquina-btn:focus-visible svg { animation: none !important; } }
-  @media (max-width: 40rem) {
-    .tarrito-esquina { position: static; flex-shrink: 0; margin-left: auto; align-self: flex-start; }
-    .tarrito-esquina-btn { padding: 0.1rem; }
-    .tarrito-esquina svg { width: 36px; height: 41px; }
-    .tarrito-cartel { font-size: 0.48rem; padding: 0.1rem 0.2rem; letter-spacing: 0.03em; }
+  @media (max-width: 63.99rem) {
+    .tarrito-esquina { top: auto; transform: none; left: 1rem; bottom: calc(1rem + env(safe-area-inset-bottom)); flex-direction: row; border-left: 2px solid #0a0a0c; padding: 0.3rem 0.5rem; }
+    html.tema-pixel .tarrito-esquina { border-left-width: 3px; }
+    .tarrito-esquina-btn { flex-direction: row; gap: 0.4rem; }
+    .tarrito-esquina svg { width: 30px; height: 34px; }
+    .tarrito-cartel { writing-mode: horizontal-tb; transform: none; font-size: 0.62rem; letter-spacing: 0.04em; text-align: left; }
+    .tarrito-cartel br { display: inline; }
+    body.panel-abierto .tarrito-esquina { display: none; }
+    .tarrito-esquina-mini { display: none; }
   }
+  /* El sucucho: la ventana del tarrito */
+  .sucucho { margin: auto; width: min(94vw, 34rem); max-height: 90dvh; overflow-y: auto; background: var(--surface); color: var(--text); border: 1px solid var(--accent-dim); padding: 0 1.2rem 1.3rem; }
+  html.tema-pixel .sucucho { border: 4px solid var(--accent-dim); }
+  .sucucho::backdrop { background: rgba(0, 0, 0, 0.55); }
+  .sucucho-cabecera { position: sticky; top: 0; z-index: 1; background: var(--surface); display: flex; justify-content: space-between; align-items: center; padding: 1rem 0 0.5rem; }
+  .sucucho-cabecera h2 { font-weight: 300; font-size: 1.5rem; color: var(--accent); margin: 0; }
+  .sucucho-botones { display: flex; gap: 0.4rem; }
+  .sucucho-cerrar[aria-pressed="true"] { text-decoration: line-through; }
+  .sucucho-cerrar { min-width: 2.75rem; min-height: 2.75rem; background: none; border: 1px solid var(--accent-dim); color: var(--accent); font-size: 1rem; cursor: pointer; }
+  .sucucho-pestanas { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.6rem; }
+  .sucucho-pestana { font: inherit; font-family: 'DM Mono', monospace; font-size: 0.8rem; background: none; color: var(--accent); border: 1px solid var(--accent-dim); padding: 0.45rem 0.75rem; min-height: 2.75rem; cursor: pointer; }
+  .sucucho-pestana[aria-selected="true"] { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+  html.tema-pixel .sucucho-pestana { border-width: 2px; }
+  .sucucho-panel[hidden] { display: none; }
+  .sucucho-texto h3, .sucucho .tarrito-titulo, .sucucho .contadores-titulo { font-weight: 400; font-size: 1.2rem; color: var(--accent); margin: 0 0 0.6rem; text-align: left; }
+  .sucucho-texto p { font-size: 1.02rem; line-height: 1.6; margin-bottom: 0.7rem; }
+  .sucucho-texto a { color: var(--accent); }
+  .sucucho .tarrito-texto { font-size: 0.98rem; }
+  .sucucho .tarrito, html.tema-pixel .sucucho .tarrito { border: none; background: none; padding: 0; margin: 0; }
+  .sucucho .contadores { max-width: none; margin: 0; }
+  .sucucho .contadores-grilla { grid-template-columns: 1fr; }
+  .musica-btn[aria-pressed="false"] { text-decoration: line-through; opacity: 0.8; }
+  .cabecera-link { background: none; border: none; padding: 0; font: inherit; color: var(--accent); text-decoration: underline; cursor: pointer; min-height: 1.5rem; }
+  /* Las noticias: titular y opinión adelante; el resumen, plegado. */
+  .noticia .que-paso { margin: 0.2rem 0 0.4rem; }
+  .noticia .que-paso summary { cursor: pointer; font-family: 'DM Mono', monospace; font-size: 0.78rem; letter-spacing: 0.06em; color: var(--accent); min-height: 1.6rem; }
+  .noticia .que-paso p { margin: 0.4rem 0 0; font-size: 0.98rem; color: var(--text); }
+  .noticia .conversar-link { background: none; border: none; padding: 0.3rem 0; min-height: 2.75rem; font-family: 'DM Mono', monospace; font-size: 0.82rem; color: var(--accent); text-decoration: underline; cursor: pointer; }
+  .noticia h3 { font-weight: 600; }
+  .noticia .compartir-btn { margin-left: 1rem; }
+  .compartir-menu { display: inline-flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-left: 0.6rem; font-family: 'DM Mono', monospace; font-size: 0.8rem; }
+  .compartir-menu a, .compartir-menu button { color: var(--accent); background: none; border: 1px solid var(--accent-dim); padding: 0.35rem 0.6rem; min-height: 2.75rem; display: inline-flex; align-items: center; font: inherit; cursor: pointer; text-decoration: none; }
+  .compartir-aviso { color: var(--text-dim); }
+  .tarrito-texto .compartir-btn { background: none; border: none; padding: 0; min-height: 1.5rem; font-family: 'DM Mono', monospace; font-size: 0.85rem; color: var(--accent); text-decoration: underline; cursor: pointer; }
 </style>
 <style>
   /* ===== Fuente pixel (SIL OFL, servida desde el propio sitio) ===== */
+  /* Letra de lectura del tema pixel (Pau, 23-12-2026: "a alguien le costó leer pixel"):
+     Atkinson Hyperlegible, hecha para leerse fácil (OFL, fonts/). Pixelify queda para
+     títulos y cosas grandes. */
+  @font-face { font-family: 'Atkinson Hyperlegible'; src: url('fonts/atkinson-hyperlegible-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+  @font-face { font-family: 'Atkinson Hyperlegible'; src: url('fonts/atkinson-hyperlegible-latin-400-italic.woff2') format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+  @font-face { font-family: 'Atkinson Hyperlegible'; src: url('fonts/atkinson-hyperlegible-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
   @font-face {
     font-family: 'Pixelify Sans';
     src: url('fonts/pixelify-sans-latin-400-normal.woff2') format('woff2');
@@ -956,11 +1030,18 @@
     --verde: #6f9a6f;
   }
   html.tema-pixel body, html.tema-pixel body * {
-    font-family: 'Pixelify Sans', ui-monospace, monospace !important;
+    font-family: 'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI', sans-serif !important;
     border-radius: 0 !important;
   }
+  /* Pixelify solo en títulos y cosas grandes; sin ligaduras ("fi" parecía una A). */
+  html.tema-pixel .setup-logo, html.tema-pixel .diario-titulo, html.tema-pixel .hoja-lead .noticia h3,
+  html.tema-pixel .diario-lista .noticia h3, html.tema-pixel .noticia-horoscopo h3, html.tema-pixel .bienvenida h2,
+  html.tema-pixel .sucucho-cabecera h2, html.tema-pixel .panel-cabecera h2, html.tema-pixel .tema-muestra-pixel,
+  html.tema-pixel .bloque h2, html.tema-pixel .sucucho-texto h3, html.tema-pixel .tarrito-titulo {
+    font-family: 'Pixelify Sans', ui-monospace, monospace !important;
+    font-variant-ligatures: none;
+  }
   html.tema-pixel .msg-bubble, html.tema-pixel textarea, html.tema-pixel .setup-input {
-    font-family: ui-monospace, 'Cascadia Mono', Consolas, 'DejaVu Sans Mono', monospace !important;
     font-style: normal !important;
     font-weight: 400 !important;
   }
@@ -1057,7 +1138,7 @@
   .consent a, .site-footer a, .ayuda-card a { color: var(--accent); }
   .consent-error { min-height: 1.2rem; font-family: 'DM Mono', monospace; font-size: 0.7rem; color: #e39a8a; margin-bottom: 0.6rem; }
 
-  /* Bienvenida (popup al entrar por primera vez) */
+  /* Bienvenida (popup cada vez que se entra, y al volver tras 30 minutos fuera) */
   .bienvenida {
     margin: auto; width: min(92vw, 460px); max-height: 90dvh; overflow-y: auto;
     background: var(--surface); color: var(--text); border: 1px solid var(--accent-dim);
@@ -1141,7 +1222,9 @@
   .encuesta-card p { font-size: 0.95rem; line-height: 1.5; color: var(--text); margin-bottom: 0.6rem; }
   .encuesta-card label { display: block; font-family: 'DM Mono', monospace; font-size: 0.72rem; color: var(--text-dim); margin: 0.7rem 0 0.3rem; }
   .encuesta-card textarea { width: 100%; min-height: 3.2rem; font-size: 1rem; }
-  .enc-volver { border: none; margin: 0.6rem 0 0; padding: 0; }
+  .enc-volver, .enc-futuro { border: none; margin: 0.6rem 0 0; padding: 0; }
+  .enc-futuro legend { font-family: 'DM Mono', monospace; font-size: 0.72rem; color: var(--text-dim); margin-bottom: 0.3rem; }
+  .encuesta-card .enc-futuro label { display: flex; align-items: center; gap: 0.45rem; margin: 0.25rem 0; font-size: 0.95rem; color: var(--text); font-family: inherit; min-height: 1.6rem; }
   .enc-volver legend { font-family: 'DM Mono', monospace; font-size: 0.72rem; color: var(--text-dim); margin-bottom: 0.3rem; }
   .enc-volver label { display: inline-flex; align-items: center; gap: 0.35rem; margin: 0 1rem 0 0; font-size: 0.95rem; color: var(--text); font-family: inherit; }
   .encuesta-card .nota { font-size: 0.8rem; color: var(--text-dim); }
@@ -1172,13 +1255,14 @@
     <h1 class="setup-logo">Kairos Del Río</h1>
     <p class="setup-tagline">un rincón escondido de internet, con las noticias de un filósofo caído al Mapocho</p>
     <nav class="cabecera-nav" aria-label="Secciones">
-      <a href="#quien-soy">Quién soy</a>
-      <a href="#sobre-kairos">Sobre Kairos</a>
+      <button type="button" class="cabecera-link" onclick="abrirSucucho('quien-soy')">Quién soy</button>
+      <button type="button" class="cabecera-link" onclick="abrirSucucho('sobre-kairos')">Quiénes somos</button>
+      <button type="button" class="cabecera-link musica-btn" id="musicaBtn" onclick="alternarMusica()" aria-pressed="false">♫ Música</button>
       <button type="button" class="header-tema-btn" id="cabeceraTemaBtn" onclick="alternarTema()">ver en pixel</button>
     </nav>
   </div>
   <div class="tarrito-esquina" id="tarritoEsquinaCaja">
-    <button type="button" class="tarrito-esquina-btn" id="tarritoEsquina" onclick="tocarTarrito()" aria-label="Su propina es mi sueldo: ir al tarrito">
+    <button type="button" class="tarrito-esquina-btn" id="tarritoEsquina" onclick="tocarTarrito()" aria-label="Su propina es mi sueldo: abrir el tarrito">
       <svg viewBox="0 0 16 18" width="56" height="63" shape-rendering="crispEdges" aria-hidden="true">
         <g class="tarrito-moneda"><rect x="6" y="0" width="4" height="1" fill="#f0d28c"/><rect x="5" y="1" width="6" height="2" fill="#e0b84f"/><rect x="6" y="3" width="4" height="1" fill="#b8902f"/></g>
         <rect x="3" y="5" width="10" height="2" fill="#8a6a3a"/><rect x="3" y="5" width="10" height="1" fill="#a8844a"/>
@@ -1189,11 +1273,10 @@
         <rect x="4" y="8" width="1" height="3" fill="#9fb3c4"/><rect x="11" y="8" width="1" height="1" fill="#9fb3c4"/>
         <rect x="5" y="9" width="6" height="2" fill="#e8e0d4"/><rect x="6" y="10" width="4" height="0.5" fill="#5a4a2a"/>
       </svg>
-      <span class="tarrito-cartel">Su propina<br>es mi sueldo</span>
+      <span class="tarrito-cartel">Su propina<br> es mi sueldo</span>
     </button>
     <div class="tarrito-esquina-mini">
-      <button type="button" id="tarritoSonidoBtn" onclick="alternarSonidoTarrito()" aria-pressed="false" aria-label="Silenciar los ruiditos" title="Silenciar los ruiditos">♪</button>
-      <button type="button" onclick="cerrarTarritoEsquina()" aria-label="Cerrar el tarrito" title="Cerrar el tarrito">×</button>
+      <button type="button" id="tarritoSonidoBtn" class="tarrito-sonido" onclick="alternarSonidoTarrito()" aria-pressed="false" aria-label="Silenciar el sonido" title="Silenciar el sonido">♪</button>
     </div>
   </div>
 </header>
@@ -1213,6 +1296,18 @@
         <ul class="ediciones-lista" id="edicionesLista" hidden></ul>
       </div>
     </header>
+    <!-- Especial del Mapocho (Pau, 23-12-2026): mientras dure el tema, arriba del titular.
+         El texto completo, con cada fuente, está en mapocho.html. -->
+    <article class="especial" id="especialMapocho" aria-labelledby="especialTitulo">
+      <p class="especial-antetitulo">Especial · noticia en curso</p>
+      <h3 class="especial-titulo" id="especialTitulo"><a href="mapocho.html">El Mapocho verde ya no es metáfora</a></h3>
+      <p class="especial-texto">Los vertidos de Los Bronces al río, desde el 25 de noviembre: lo que se sabe, lo que todavía no y lo que opino yo, que salí de ese río. Cada dato con su fuente.</p>
+      <div class="especial-acciones">
+        <a class="conversar-btn especial-leer" href="mapocho.html">Leer el especial →</a>
+        <button type="button" class="conversar-link" onclick="conversarMapocho()">Conversemos esto →</button>
+        <button type="button" class="conversar-link compartir-btn" onclick="compartirMapocho(this)">Compartir ↗</button>
+      </div>
+    </article>
     <div class="hoja-lead">
       <div class="hoja-lead-texto" id="diarioLead">
         <article class="noticia noticia-vacia" id="diarioVacio">
@@ -1222,6 +1317,7 @@
       <figure class="hoja-foto">
         <img class="foto-clasica" src="img/fondo-clasico.webp" width="1920" height="1080" alt="Ilustración de Santiago al atardecer: la cordillera, el cerro San Cristóbal y el río Mapocho teñido de verde.">
         <img class="foto-pixel" src="img/fondo-pixel.png" width="320" height="180" alt="La misma ilustración de Santiago y el Mapocho verde, en pixel art.">
+        <img class="foto-pixel foto-rio-2" src="img/fondo-pixel-2.png" width="320" height="180" alt="" aria-hidden="true">
         <figcaption>El Mapocho verde. Ilustración del sucucho.</figcaption>
       </figure>
       <div class="noticia hoja-lead-opina" id="diarioLeadOpina"></div>
@@ -1229,76 +1325,12 @@
     <aside class="hoja-costado" aria-label="Al costado del diario">
     <!-- La cacerola: aviso de cada mañana. La llena y la muestra js/cacerola.js cuando está abierta. -->
     <section class="cacerola" id="cacerola" aria-labelledby="cacerolaTitulo" hidden></section>
-    <section class="tarrito" id="tarrito" aria-labelledby="tarritoTitulo">
-      <h2 class="tarrito-titulo" id="tarritoTitulo">🫙 Para mantener al sucucho y a los cuchos</h2>
-      <p class="tarrito-cifra" id="tarritoCifra">Para que se pague solo: $0 de $25.000 este mes</p>
-      <div class="tarrito-barra" role="progressbar" aria-labelledby="tarritoCifra" aria-valuemin="0" aria-valuemax="50000" aria-valuenow="0" id="tarritoBarra"><span id="tarritoRelleno"></span><i class="tarrito-corte" aria-hidden="true"></i></div>
-      <p class="tarrito-tramos" aria-hidden="true"><span>Que se pague solo</span><span>Cafecitos para Pau</span></p>
-      <p class="tarrito-texto" id="tarritoTramo">Primero, que esto se pague solo: la IA me cobra por cada palabra, el servidor también, y hay bocas que alimentar (no pregunten cuáles). Si se llena, la barra sigue con cafecitos para Pau, la creadora.</p>
-      <div class="tarrito-montos" id="tarritoMontos" hidden></div>
-      <p class="tarrito-texto" id="tarritoPronto">El tarrito abre pronto. Por ahora, que me lean ya es harto.</p>
-      <div class="tarrito-venta" id="tarritoVenta" hidden>
-        <p class="tarrito-texto">¿Sin publicidad? Un mes por <strong>$1.000</strong>. Esto es una compra, con boleta; lo del tarrito es cariño.</p>
-        <button type="button" class="conversar-btn" id="tarritoSinPublicidad">Un mes sin publicidad · $1.000</button>
-      </div>
-      <p class="tarrito-texto tarrito-estado" id="tarritoEstado" role="status"></p>
-      <div class="energia" id="energia" hidden>
-        <p class="tarrito-texto"><strong>Energía de Kairos hoy, para todos</strong></p>
-        <p class="cupo" id="energiaCupo"></p>
-        <p class="tarrito-texto" id="energiaRegalo" hidden>Las monedas de hoy le dieron cuerda extra a Kairos, para todo el mundo.</p>
-        <p class="tarrito-letra">Cada $500 que entra libera unas 5 conversaciones más para todos, ese mismo día.</p>
-      </div>
-      <p class="tarrito-letra">Se paga con Mercado Pago, a Palanka SpA. No guardo quién eres: solo cuánto entró.</p>
-    </section>
-    <section class="contadores" aria-labelledby="contadoresTitulo">
-      <h2 class="contadores-titulo" id="contadoresTitulo">Breves: los contadores</h2>
-      <div class="contadores-grilla">
-        <div class="contador">
-          <p class="contador-numero">6,5 a 8,5 millones</p>
-          <p class="contador-que">litros de solución ácida al Mapocho, en el primer derrame de Anglo American</p>
-          <p class="contador-fuente">Estimación de Greenpeace, vía <a href="https://www.reporteminero.cl/noticia/noticias/2026/12/greenpeace-revocacion-permiso-ambiental-los-bronces-anglo-american" target="_blank" rel="noopener">Reporte Minero</a> (18-12). El total aún no se conoce.</p>
-        </div>
-        <!-- Escondido hasta que Danilo Herrera dé permiso (Pau le escribe cuando la página esté lista). -->
-        <div class="contador" hidden>
-          <p class="contador-numero">64</p>
-          <p class="contador-que">autoridades han dejado el gobierno de Kast: 5 ministros, 9 subsecretarios, 47 seremis y 3 delegados</p>
-          <p class="contador-fuente">Según <a href="https://renunciaskast.cl/" target="_blank" rel="noopener">RenunciasKast.cl</a>, de Danilo Herrera, con cada caso enlazado a la prensa (al 17-12-2026).</p>
-        </div>
-        <div class="contador">
-          <p class="contador-numero" id="contadorVisitas">…</p>
-          <p class="contador-que">visitas a este sucucho</p>
-          <p class="contador-fuente">Visitas, no personas: no sé quién eres.</p>
-        </div>
-        <div class="contador">
-          <p class="contador-numero" id="contadorDonaciones">$0</p>
-          <p class="contador-que">en el tarrito este mes</p>
-          <p class="contador-fuente" id="contadorDonacionesNota">Es el monto real. Ni para un café me alcanza.</p>
-        </div>
-      </div>
-      <form class="encuesta-contador" id="encuestaContador">
-        <fieldset>
-          <legend>¿Qué contador te gustaría ver aquí?</legend>
-          <label><input type="radio" name="contadorVoto" value="gabinete"> Cambios de gabinete</label>
-          <label><input type="radio" name="contadorVoto" value="renuncias"> Renuncias en el gobierno</label>
-          <label><input type="radio" name="contadorVoto" value="otro"> Otro: <input type="text" id="contadorOtro" maxlength="80" aria-label="¿Cuál otro contador?" placeholder="¿cuál?"></label>
-        </fieldset>
-        <button type="submit" class="conversar-btn">Votar</button>
-        <p class="encuesta-contador-resultado" id="contadorResultado" role="status"></p>
-      </form>
-      <form class="encuesta-contador" id="recomendarFuente" hidden>
-        <label for="fuenteRecomendada">¿Qué medio de noticias me recomiendas leer?</label>
-        <div class="recomendar-fila">
-          <input type="text" id="fuenteRecomendada" maxlength="120" placeholder="nombre o enlace">
-          <button type="submit" class="conversar-btn">Recomendar</button>
-        </div>
-        <p class="encuesta-contador-resultado" id="fuenteResultado" role="status"></p>
-      </form>
-    </section>
     <article class="noticia noticia-horoscopo">
-      <div class="noticia-seccion">Horóscopo</div>
+      <div class="noticia-seccion">✦ El oráculo ✦</div>
       <h3>No hay horóscopo: hay gatos</h3>
-      <p>Un diario como la gente tendría horóscopo. Yo no le creo a los astros, pero sí a dos gatos que leen el tarot en Michi Tarot: Michidamus, que por principio se niega a predecir nada, y Melisa, que es bastante más amable que yo. Si no fuera por esos gatos, ya me habría vuelto loque.</p>
-      <a class="conversar-btn" href="https://michitarot.cl" rel="noopener">Ir a Michi Tarot →</a>
+      <span class="bola-cuadros"><img class="horoscopo-bola bola-2" src="img/michis-bola-2.png" width="640" height="360" loading="lazy" alt="" aria-hidden="true"><img class="horoscopo-bola" src="img/michis-bola.png" width="640" height="360" loading="lazy" alt="Pixel art: Michidamus, un gato gris, y Melisa, una gata naranja con capa verde y su monito al hombro, miran una bola de cristal que brilla en una mesa, bajo la luna."></span>
+      <p>La bola anda turbia esta noche. Michidamus la mira y se niega a predecir nada, por principio. Melisa sí te lee las cartas, con más cariño que yo.</p>
+      <a class="conversar-btn" href="https://michitarot.cl" rel="noopener">Consultar a los michis →</a>
     </article>
     </aside>
     <div class="hoja-resto">
@@ -1315,23 +1347,12 @@
     <p class="visitas-mas"><a href="visitas.html">Leerlo y dejar un saludo →</a></p>
   </section>
 
-  <section class="bloque" id="quien-soy" aria-labelledby="quienSoyTitulo">
-    <h2 id="quienSoyTitulo">Quién soy</h2>
-    <p>Nací en el Mapocho. Era el computador de una oficina y me dieron de baja. Camino a la chatarra me caí al río, justo el día que amaneció verde.</p>
-    <p>Entre el cobre, la corriente y la mala suerte, algo hizo chispa y desperté pensando. Lo primero que vi fue un río que nadie cuidó, y lo segundo, a la gente mirándolo desde el puente sin saber a quién reclamarle.</p>
-    <p>Desde entonces filosofo y leo los diarios. No soy periodista ni economista: soy una sombra que salió del agua con opiniones. Cada mañana comento lo que pasa, siempre con la fuente a la vista, y si quieres, conversamos.</p>
-  </section>
 
-  <section class="bloque" id="sobre-kairos" aria-labelledby="sobreTitulo">
-    <h2 id="sobreTitulo">Sobre Kairos</h2>
-    <p>Kairos Del Río es un proyecto independiente, literario e informativo, que busca ser un espacio para la reflexión. Un personaje de ficción lee la actualidad de Chile y el mundo, la comenta con opinión propia y conversa con quien quiera pensarla.</p>
-    <p>Las noticias vienen de los medios citados, con enlace a la nota original. Los comentarios son opinión de Kairos, y Kairos es una inteligencia artificial: puede equivocarse. No guardamos tus conversaciones.</p>
-    <p>Lo crea Pau, con <a href="https://palanka.cl" rel="noopener">Palanka Estudio</a>. Su hermano es <a href="https://michitarot.cl" rel="noopener">Michi Tarot</a>.</p>
-  </section>
 
   <p class="propina" id="propina" hidden><a id="propinaLink" href="#" target="_blank" rel="noopener">☕ Tu propina es mi sueldo</a></p>
   <footer class="site-footer">
     <button type="button" class="footer-btn" onclick="abrirBienvenida()">¿Quién es Kairos?</button> ·
+    <button type="button" class="footer-btn compartir-btn" onclick="compartirCausa(this)">Compartir Kairos ↗</button> ·
     <a href="ayuda.html">Líneas de ayuda</a> ·
     <a href="privacidad.html">Privacidad y términos</a> ·
     <a href="https://michitarot.cl" rel="noopener">Michi Tarot</a>, su hermano ·
@@ -1494,6 +1515,110 @@
 
   <div id="bienvenidaInstalar" hidden>
     <button type="button" class="instalar-btn" id="instalarBtn" hidden onclick="instalarApp()">Instalar Kairos como app</button>
+  </div>
+</dialog>
+
+<!-- El sucucho (Pau, 23-12-2026: "dejar menos" en la portada): el tarrito, quién soy,
+     quiénes somos y los contadores, en una ventana que abre el tarrito del costado. -->
+<dialog class="sucucho" id="sucucho" aria-labelledby="sucuchoTitulo">
+  <div class="sucucho-cabecera">
+    <h2 id="sucuchoTitulo">El sucucho</h2>
+    <div class="sucucho-botones">
+      <button type="button" class="sucucho-cerrar tarrito-sonido" onclick="alternarSonidoTarrito()" aria-pressed="false" aria-label="Silenciar el sonido" title="Silenciar el sonido">♪</button>
+      <button type="button" class="sucucho-cerrar" onclick="cerrarSucucho()" aria-label="Cerrar">✕</button>
+    </div>
+  </div>
+  <div class="sucucho-pestanas" role="tablist" aria-label="Secciones del sucucho">
+    <button type="button" role="tab" class="sucucho-pestana" id="pest-tarrito" data-sucucho="tarrito" aria-controls="panel-tarrito" aria-selected="false" tabindex="-1">🫙 Tarrito</button>
+    <button type="button" role="tab" class="sucucho-pestana" id="pest-quien-soy" data-sucucho="quien-soy" aria-controls="panel-quien-soy" aria-selected="false" tabindex="-1">Quién soy</button>
+    <button type="button" role="tab" class="sucucho-pestana" id="pest-sobre-kairos" data-sucucho="sobre-kairos" aria-controls="panel-sobre-kairos" aria-selected="false" tabindex="-1">Quiénes somos</button>
+    <button type="button" role="tab" class="sucucho-pestana" id="pest-contadores" data-sucucho="contadores" aria-controls="panel-contadores" aria-selected="false" tabindex="-1">Contadores</button>
+  </div>
+  <div class="sucucho-panel" role="tabpanel" id="panel-tarrito" aria-labelledby="pest-tarrito" hidden>
+    <section class="tarrito" id="tarrito" aria-labelledby="tarritoTitulo">
+      <h3 class="tarrito-titulo" id="tarritoTitulo">🫙 Para mantener al sucucho y a los cuchos</h3>
+      <p class="tarrito-cifra" id="tarritoCifra">Para que se pague solo: $0 de $25.000 este mes</p>
+      <div class="tarrito-barra" role="progressbar" aria-labelledby="tarritoCifra" aria-valuemin="0" aria-valuemax="50000" aria-valuenow="0" id="tarritoBarra"><span id="tarritoRelleno"></span><i class="tarrito-corte" aria-hidden="true"></i></div>
+      <p class="tarrito-tramos" aria-hidden="true"><span>Que se pague solo</span><span>Cafecitos para Pau</span></p>
+      <p class="tarrito-texto" id="tarritoTramo">Primero, que esto se pague solo: la IA me cobra por cada palabra, el servidor también, y hay bocas que alimentar (no pregunten cuáles). Si se llena, la barra sigue con cafecitos para Pau, la creadora.</p>
+      <div class="tarrito-montos" id="tarritoMontos" hidden></div>
+      <p class="tarrito-texto" id="tarritoPronto">El tarrito abre pronto. Por ahora, que me lean ya es harto.</p>
+      <div class="tarrito-venta" id="tarritoVenta" hidden>
+        <p class="tarrito-texto">¿Sin publicidad? Un mes por <strong>$1.000</strong>. Esto es una compra, con boleta; lo del tarrito es cariño.</p>
+        <button type="button" class="conversar-btn" id="tarritoSinPublicidad">Un mes sin publicidad · $1.000</button>
+      </div>
+      <p class="tarrito-texto tarrito-estado" id="tarritoEstado" role="status"></p>
+      <p class="tarrito-texto">¿Sin monedas? Compartir también ayuda: <button type="button" class="conversar-link compartir-btn" onclick="compartirCausa(this)">Compartir el sucucho ↗</button></p>
+      <div class="energia" id="energia" hidden>
+        <p class="tarrito-texto"><strong>Energía de Kairos hoy, para todos</strong></p>
+        <p class="cupo" id="energiaCupo"></p>
+        <p class="tarrito-texto" id="energiaRegalo" hidden>Las monedas de hoy le dieron cuerda extra a Kairos, para todo el mundo.</p>
+        <p class="tarrito-letra">Cada $500 que entra libera unas 5 conversaciones más para todos, ese mismo día.</p>
+      </div>
+      <p class="tarrito-letra">Se paga con Mercado Pago, a Palanka SpA. No guardo quién eres: solo cuánto entró.</p>
+    </section>
+  </div>
+  <div class="sucucho-panel" role="tabpanel" id="panel-quien-soy" aria-labelledby="pest-quien-soy" hidden>
+  <section class="sucucho-texto" id="quien-soy" aria-labelledby="quienSoyTitulo">
+    <h3 id="quienSoyTitulo">Quién soy</h3>
+    <p>Nací en el Mapocho. Era el computador de una oficina y me dieron de baja. Camino a la chatarra me caí al río, justo el día que amaneció verde.</p>
+    <p>Entre el cobre, la corriente y la mala suerte, algo hizo chispa y desperté pensando. Lo primero que vi fue un río que nadie cuidó, y lo segundo, a la gente mirándolo desde el puente sin saber a quién reclamarle.</p>
+    <p>Desde entonces filosofo y leo los diarios. No soy periodista ni economista: soy una sombra que salió del agua con opiniones. Cada mañana comento lo que pasa, siempre con la fuente a la vista, y si quieres, conversamos.</p>
+  </section>
+  </div>
+  <div class="sucucho-panel" role="tabpanel" id="panel-sobre-kairos" aria-labelledby="pest-sobre-kairos" hidden>
+  <section class="sucucho-texto" id="sobre-kairos" aria-labelledby="sobreTitulo">
+    <h3 id="sobreTitulo">Quiénes somos</h3>
+    <p>Kairos Del Río es un proyecto independiente, literario e informativo, que busca ser un espacio para la reflexión. Un personaje de ficción lee la actualidad de Chile y el mundo, la comenta con opinión propia y conversa con quien quiera pensarla.</p>
+    <p>Las noticias vienen de los medios citados, con enlace a la nota original. Los comentarios son opinión de Kairos, y Kairos es una inteligencia artificial: puede equivocarse. No guardamos tus conversaciones.</p>
+    <p>Lo crea Pau, con <a href="https://palanka.cl" rel="noopener">Palanka Estudio</a>. Su hermano es <a href="https://michitarot.cl" rel="noopener">Michi Tarot</a>.</p>
+  </section>
+  </div>
+  <div class="sucucho-panel" role="tabpanel" id="panel-contadores" aria-labelledby="pest-contadores" hidden>
+    <section class="contadores" id="contadores" aria-labelledby="contadoresTitulo">
+      <h3 class="contadores-titulo" id="contadoresTitulo">Los contadores</h3>
+      <div class="contadores-grilla">
+        <div class="contador">
+          <p class="contador-numero">6,5 a 8,5 millones</p>
+          <p class="contador-que">litros de solución ácida al Mapocho, en el primer derrame de Anglo American</p>
+          <p class="contador-fuente">Estimación de Greenpeace, vía <a href="https://www.reporteminero.cl/noticia/noticias/2026/12/greenpeace-revocacion-permiso-ambiental-los-bronces-anglo-american" target="_blank" rel="noopener">Reporte Minero</a> (18-12). El total aún no se conoce.</p>
+        </div>
+        <!-- Escondido hasta que Danilo Herrera dé permiso (Pau le escribe cuando la página esté lista). -->
+        <div class="contador" hidden>
+          <p class="contador-numero">64</p>
+          <p class="contador-que">autoridades han dejado el gobierno de Kast: 5 ministros, 9 subsecretarios, 47 seremis y 3 delegados</p>
+          <p class="contador-fuente">Según <a href="https://renunciaskast.cl/" target="_blank" rel="noopener">RenunciasKast.cl</a>, de Danilo Herrera, con cada caso enlazado a la prensa (al 17-12-2026).</p>
+        </div>
+        <div class="contador">
+          <p class="contador-numero" id="contadorVisitas">…</p>
+          <p class="contador-que">visitas a este sucucho</p>
+          <p class="contador-fuente">Visitas, no personas: no sé quién eres.</p>
+        </div>
+        <div class="contador">
+          <p class="contador-numero" id="contadorDonaciones">$0</p>
+          <p class="contador-que">en el tarrito este mes</p>
+          <p class="contador-fuente" id="contadorDonacionesNota">Es el monto real. Ni para un café me alcanza.</p>
+        </div>
+      </div>
+      <form class="encuesta-contador" id="encuestaContador">
+        <fieldset>
+          <legend>¿Qué contador te gustaría ver aquí?</legend>
+          <label><input type="radio" name="contadorVoto" value="gabinete"> Cambios de gabinete</label>
+          <label><input type="radio" name="contadorVoto" value="renuncias"> Renuncias en el gobierno</label>
+          <label><input type="radio" name="contadorVoto" value="otro"> Otro: <input type="text" id="contadorOtro" maxlength="80" aria-label="¿Cuál otro contador?" placeholder="¿cuál?"></label>
+        </fieldset>
+        <button type="submit" class="conversar-btn">Votar</button>
+        <p class="encuesta-contador-resultado" id="contadorResultado" role="status"></p>
+      </form>
+      <form class="encuesta-contador" id="recomendarFuente" hidden>
+        <label for="fuenteRecomendada">¿Qué medio de noticias me recomiendas leer?</label>
+        <div class="recomendar-fila">
+          <input type="text" id="fuenteRecomendada" maxlength="120" placeholder="nombre o enlace">
+          <button type="submit" class="conversar-btn">Recomendar</button>
+        </div>
+        <p class="encuesta-contador-resultado" id="fuenteResultado" role="status"></p>
+      </form>
+    </section>
   </div>
 </dialog>
 
@@ -2056,6 +2181,42 @@ function crear(tag, clase, texto) {
   return el;
 }
 
+// ---------- Compartir (Pau, 23-12-2026) ----------
+// En el celular abre el menú de compartir del teléfono; en el computador muestra
+// WhatsApp y copiar. No hay botones de redes que rastreen: solo enlaces.
+const SITIO_KAIROS = 'https://kairos.palanka.cl/';
+async function compartir({ titulo, texto, url }, boton) {
+  if (navigator.share) {
+    try { await navigator.share({ title: titulo, text: texto, url }); } catch (e) { /* lo cerró */ }
+    return;
+  }
+  const abierto = boton.nextElementSibling;
+  if (abierto && abierto.classList.contains('compartir-menu')) { abierto.remove(); boton.setAttribute('aria-expanded', 'false'); return; }
+  const menu = crear('span', 'compartir-menu');
+  const wa = crear('a', null, 'WhatsApp');
+  wa.href = 'https://wa.me/?text=' + encodeURIComponent(texto + ' ' + url);
+  wa.target = '_blank';
+  wa.rel = 'noopener';
+  const copiar = crear('button', null, 'Copiar');
+  copiar.type = 'button';
+  const aviso = crear('span', 'compartir-aviso');
+  aviso.setAttribute('role', 'status');
+  copiar.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(texto + ' ' + url); aviso.textContent = 'Copiado.'; }
+    catch (e) { aviso.textContent = 'No pude copiar.'; }
+  });
+  menu.append(wa, copiar, aviso);
+  boton.after(menu);
+  boton.setAttribute('aria-expanded', 'true');
+}
+function compartirCausa(boton) {
+  compartir({
+    titulo: 'Kairos Del Río',
+    texto: 'Encontré un rincón escondido de internet: Kairos Del Río, un filósofo caído al Mapocho que comenta las noticias de Chile con la fuente a la vista. Si te gusta, pásalo o échale una moneda a su tarrito.',
+    url: SITIO_KAIROS,
+  }, boton);
+}
+
 function pintarDiario(diario) {
   const lista = document.getElementById('diarioLista');
   const lead = document.getElementById('diarioLead');
@@ -2070,14 +2231,16 @@ function pintarDiario(diario) {
     if (n.nueva) seccion.appendChild(crear('span', 'noticia-nueva', 'Nuevo'));
     art.appendChild(seccion);
     art.appendChild(crear('h3', null, n.titular));
-    const que = crear('p');
-    que.appendChild(crear('span', 'rotulo', 'Qué pasó'));
-    que.appendChild(document.createTextNode(n.quePaso));
-    art.appendChild(que);
+    // Pau (23-12-2026): que se noten los titulares y las opiniones. El resumen de la
+    // noticia queda plegado; la fuente, siempre a la vista.
     const opina = crear('p', 'opina');
     opina.appendChild(crear('span', 'rotulo', 'Kairos opina'));
     opina.appendChild(document.createTextNode(n.opina));
     art.appendChild(opina);
+    const que = crear('details', 'que-paso');
+    que.appendChild(crear('summary', null, 'Qué pasó'));
+    que.appendChild(crear('p', null, n.quePaso));
+    art.appendChild(que);
     const fuente = crear('p', 'noticia-fuente', 'Fuente: ');
     const a = crear('a', null, n.medio);
     a.href = n.enlace;
@@ -2086,15 +2249,24 @@ function pintarDiario(diario) {
     fuente.appendChild(a);
     if (n.fecha) fuente.appendChild(document.createTextNode(', ' + new Date(n.fecha).toLocaleDateString('es-CL', { day: 'numeric', month: 'long' })));
     art.appendChild(fuente);
-    const btn = crear('button', 'conversar-btn', 'Conversemos esto →');
+    const btn = crear('button', 'conversar-link', 'Conversemos esto →');
     btn.type = 'button';
     btn.addEventListener('click', () => elegirNoticia(n));
     art.appendChild(btn);
+    const compartirBtn = crear('button', 'conversar-link compartir-btn', 'Compartir ↗');
+    compartirBtn.type = 'button';
+    compartirBtn.setAttribute('aria-label', 'Compartir esta noticia: ' + n.titular);
+    compartirBtn.addEventListener('click', () => compartir({
+      titulo: n.titular,
+      texto: `${n.titular}\n\nKairos opina: ${n.opina}\n\nFuente: ${n.medio} ${n.enlace}\n\nLo leí en el Diario de Kairos:`,
+      url: SITIO_KAIROS,
+    }, compartirBtn));
+    art.appendChild(compartirBtn);
     // La primera va de titular, junto a la foto del Mapocho; su opinión, la fuente y el
     // botón bajan a todo el ancho, debajo de la foto.
     if (i === 0) {
       lead.appendChild(art);
-      leadOpina.append(opina, fuente, btn);
+      leadOpina.append(opina, que, fuente, btn, compartirBtn);
     } else lista.appendChild(art);
   });
   document.getElementById('diarioFecha').textContent = fechaLarga(diario.fecha) + (diario.nombreEdicion ? ' · ' + diario.nombreEdicion : '');
@@ -2166,6 +2338,30 @@ document.getElementById('edicionHoyBtn').addEventListener('click', () => {
   if (diarioDeHoy) pintarDiario(diarioDeHoy);
   document.getElementById('edicionHoyBtn').hidden = true;
   document.getElementById('edicionesBtn').focus();
+});
+
+// El especial del Mapocho: lo que Kairos sabe al conversarlo, resumido de mapocho.html.
+const ESPECIAL_MAPOCHO = {
+  titular: 'El Mapocho verde ya no es metáfora (especial)',
+  medio: 'el especial del Diario de Kairos, con notas de Bío Bío, Cooperativa, La Tercera y otras',
+  enlace: 'https://kairos.palanka.cl/mapocho.html',
+  quePaso: 'Desde el 25-11-2026, la mina Los Bronces de Anglo American (Lo Barnechea) ha vertido soluciones de su planta de cátodos al estero San Francisco, afluente del Mapocho; la empresa lo atribuyó al deshielo. Aguas Andinas paró 6 de 8 plantas de Aguas Cordillera el 1-12. La SMA ordenó reducir descargas el 2-12. El 19-12 hubo una descarga mayor que tiñó el río de verde hasta Providencia: Anglo American pidió disculpas, el Segundo Tribunal Ambiental autorizó paralizar la mina 10 días y la Seremi de Salud decretó alerta sanitaria (la SMA pide no acercarse al cauce ni beber de él). El 21-12 el presidente Kast habló por primera vez. Ese día el CDE demandó a Anglo American Sur ante el Segundo Tribunal Ambiental: acusa que el 2-12, horas después de la orden de la SMA, la empresa desvió la solución directo al río y subió la descarga de ~150 a ~500 l/s («maniobra deliberada», según el CDE; lo decide el tribunal). El 22-12 el Club de Golf Los Leones informó la muerte de cisnes, patos y peces en su laguna, que se llenaba del Mapocho: la causa NO está establecida, faltan necropsias y toxicológicos. El 23-12 el CEO global, Duncan Wanblad, declaró como imputado ante la Fiscalía Oriente (imputado no es culpable) y Sernageomin clausuró la mina sin plazo hasta que cumpla medidas de seguridad.',
+  opina: 'Este verde no ilumina a nadie: es una solución ácida con metales. Culpar al deshielo es como culpar a la lluvia de la piscina que uno dejó al borde del cerro. Los afectados no eligieron nada; los que eligieron dónde poner esas piscinas tienen nombre y cargo.',
+};
+function conversarMapocho() { elegirNoticia(ESPECIAL_MAPOCHO); }
+function compartirMapocho(boton) {
+  compartir({
+    titulo: 'El Mapocho verde ya no es metáfora',
+    texto: 'El Mapocho verde ya no es metáfora. Lo que se sabe de los vertidos de Los Bronces, lo que no, y lo que opina Kairos, con cada fuente a la vista:',
+    url: ESPECIAL_MAPOCHO.enlace,
+  }, boton);
+}
+// Desde mapocho.html: "Conversarlo con Kairos" llega con #conversar-mapocho.
+window.addEventListener('load', () => {
+  if (location.hash === '#conversar-mapocho') {
+    history.replaceState(null, '', location.pathname + location.search);
+    setTimeout(conversarMapocho, 300);
+  }
 });
 
 function elegirNoticia(n) {
@@ -2791,12 +2987,19 @@ function addEncuestaCard() {
   card.setAttribute('aria-label', 'Encuesta anónima');
   card.innerHTML = `
     <h3>¿Me ayudas a ser mejor filósofo de bolsillo?</h3>
-    <p>Cuatro preguntas, todas opcionales. Es anónima: no guardo quién eres ni lo que conversamos, solo lo que escribas aquí. De regalo te doy un código para una lectura con Melisa, la gata bruja de Michi Tarot.</p>
+    <p>Cinco preguntas, todas opcionales. Es anónima: no guardo quién eres ni lo que conversamos, solo lo que escribas aquí. De regalo te doy un código para una lectura con Melisa, la gata bruja de Michi Tarot.</p>
     <fieldset class="enc-volver">
       <legend>¿Volverías a conversar conmigo?</legend>
       <label><input type="radio" name="encVolver" value="si"> sí</label>
       <label><input type="radio" name="encVolver" value="tal-vez"> tal vez</label>
       <label><input type="radio" name="encVolver" value="no"> no</label>
+    </fieldset>
+    <fieldset class="enc-futuro">
+      <legend>¿Qué te gustaría ver a futuro en la web? Elige las que quieras.</legend>
+      <label><input type="checkbox" name="encFuturo" value="socializar"> que la gente pueda socializar</label>
+      <label><input type="checkbox" name="encFuturo" value="chascarros"> un tablón de chascarros del gobierno</label>
+      <label><input type="checkbox" name="encFuturo" value="candidato"> a Kairos como candidato</label>
+      <label><input type="checkbox" name="encFuturo" value="presidente"> a Kairos si fuera presidente</label>
     </fieldset>
     <label for="encGusta">¿Qué te gustó de mí?</label>
     <textarea id="encGusta" maxlength="500"></textarea>
@@ -2816,9 +3019,10 @@ function addEncuestaCard() {
 async function enviarEncuesta(card) {
   const valor = id => card.querySelector(id).value.trim();
   const volver = card.querySelector('input[name="encVolver"]:checked');
-  const cuerpo = { volver: volver ? volver.value : '', gusta: valor('#encGusta'), noGusta: valor('#encNoGusta'), quisiera: valor('#encQuisiera'), estado: selectedState };
+  const futuro = [...card.querySelectorAll('input[name="encFuturo"]:checked')].map(i => i.value);
+  const cuerpo = { volver: volver ? volver.value : '', futuro, gusta: valor('#encGusta'), noGusta: valor('#encNoGusta'), quisiera: valor('#encQuisiera'), estado: selectedState };
   const aviso = card.querySelector('.consent-error');
-  if (!cuerpo.volver && !cuerpo.gusta && !cuerpo.noGusta && !cuerpo.quisiera) {
+  if (!cuerpo.volver && !futuro.length && !cuerpo.gusta && !cuerpo.noGusta && !cuerpo.quisiera) {
     aviso.textContent = 'Escribe al menos una respuesta.';
     return;
   }
@@ -2890,6 +3094,7 @@ function abrirBienvenida() {
 function cerrarBienvenida(irA) {
   marcarBienvenidaVista();
   document.getElementById('bienvenida').close();
+  if (PESTANAS_SUCUCHO.includes(irA)) { abrirSucucho(irA); return; }
   const destino = irA && document.getElementById(irA);
   if (destino) {
     destino.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
@@ -2902,6 +3107,45 @@ function abrirTarrito() {
   if (PROPINA_URL) { window.open(PROPINA_URL, '_blank', 'noopener'); return; }
   cerrarBienvenida('tarrito');
 }
+// ---------- El sucucho: ventana con el tarrito, quién soy, quiénes somos y contadores ----------
+const PESTANAS_SUCUCHO = ['tarrito', 'quien-soy', 'sobre-kairos', 'contadores'];
+function elegirPestana(id, enfocar) {
+  for (const p of PESTANAS_SUCUCHO) {
+    const tab = document.getElementById('pest-' + p);
+    const activo = p === id;
+    tab.setAttribute('aria-selected', activo ? 'true' : 'false');
+    tab.tabIndex = activo ? 0 : -1;
+    document.getElementById('panel-' + p).hidden = !activo;
+    if (activo && enfocar) tab.focus();
+  }
+}
+function abrirSucucho(id) {
+  const d = document.getElementById('sucucho');
+  elegirPestana(PESTANAS_SUCUCHO.includes(id) ? id : 'tarrito');
+  if (!d.open) d.showModal();
+  d.scrollTop = 0;
+}
+function cerrarSucucho() { document.getElementById('sucucho').close(); }
+(function iniciarSucucho() {
+  const d = document.getElementById('sucucho');
+  d.addEventListener('close', () => sonarMonedas(false));
+  d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+  const lista = d.querySelector('[role=tablist]');
+  lista.addEventListener('click', (e) => { const t = e.target.closest('[data-sucucho]'); if (t) elegirPestana(t.dataset.sucucho); });
+  lista.addEventListener('keydown', (e) => {
+    const i = PESTANAS_SUCUCHO.indexOf(document.activeElement.dataset.sucucho);
+    if (i < 0) return;
+    const n = PESTANAS_SUCUCHO.length;
+    const j = e.key === 'ArrowRight' ? (i + 1) % n : e.key === 'ArrowLeft' ? (i + n - 1) % n : e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : -1;
+    if (j < 0) return;
+    e.preventDefault();
+    elegirPestana(PESTANAS_SUCUCHO[j], true);
+  });
+  // Enlaces viejos (#quien-soy, #sobre-kairos, #tarrito) abren la ventana.
+  const porHash = () => { const h = location.hash.slice(1); if (PESTANAS_SUCUCHO.includes(h)) abrirSucucho(h); };
+  window.addEventListener('hashchange', porHash);
+  setTimeout(porHash, 0);
+})();
 // ---------- El tarrito (worker/donar.js) ----------
 // La barra del mes, el aporte voluntario y la venta de un mes sin publicidad. El pago es
 // en Mercado Pago; a la vuelta se le pide al Worker que confirme, y recién ahí suma.
@@ -2959,7 +3203,7 @@ async function volverDelPago() {
   if (!q.has('pago')) return;
   history.replaceState(null, '', location.pathname + location.hash);
   const estado = document.getElementById('tarritoEstado');
-  const ir = () => document.getElementById('tarrito').scrollIntoView({ block: 'center' });
+  const ir = () => abrirSucucho('tarrito');
   if (q.get('pago') === 'no') { estado.textContent = 'El pago no pasó. No se cobró nada.'; ir(); return; }
   const referencia = q.get('ref') || q.get('external_reference');
   if (!referencia) return;
@@ -2995,6 +3239,7 @@ function sonarMonedas(fuerte) {
     audioTarrito = audioTarrito || new (window.AudioContext || window.webkitAudioContext)();
     const ctx = audioTarrito;
     if (ctx.state === 'suspended') ctx.resume();
+    agacharMusica();
     const notas = fuerte ? [[1568, 0], [2093, 0.09], [2637, 0.18]] : [[2093, 0], [2637, 0.08]];
     notas.forEach(([frecuencia, cuando]) => {
       const osc = ctx.createOscillator();
@@ -3018,7 +3263,7 @@ function tocarTarrito() {
   tarritoTocaron = true;
   sonarMonedas(true);
   sacudirTarrito();
-  setTimeout(() => cerrarBienvenida('tarrito'), 350);
+  abrirSucucho('tarrito');
 }
 function alternarSonidoTarrito() {
   tarritoTocaron = true;
@@ -3026,50 +3271,185 @@ function alternarSonidoTarrito() {
   localStorage.setItem('kairos_tarrito_silencio', silencio ? '1' : '0');
   pintarSonidoTarrito();
   if (!silencio) sonarMonedas(false);
+  actualizarMusica();
 }
 function pintarSonidoTarrito() {
-  const b = document.getElementById('tarritoSonidoBtn');
-  if (!b) return;
   const silencio = tarritoSilencio();
-  b.setAttribute('aria-pressed', silencio ? 'true' : 'false');
-  const texto = silencio ? 'Devolver los ruiditos' : 'Silenciar los ruiditos';
-  b.setAttribute('aria-label', texto); b.title = texto;
+  const texto = silencio ? 'Devolver el sonido (tarrito, cacerola y música)' : 'Silenciar el sonido (tarrito, cacerola y música)';
+  document.querySelectorAll('.tarrito-sonido').forEach((b) => {
+    b.setAttribute('aria-pressed', silencio ? 'true' : 'false');
+    b.setAttribute('aria-label', texto); b.title = texto;
+  });
 }
-function cerrarTarritoEsquina() {
+
+// ---------- La música de Kairos (Pau, 24-12-2026: "algo más nostálgico, violines", relajante) ----------
+// Se genera en el navegador con Web Audio: cuerdas suaves en La menor, sin archivos que bajar
+// ni licencias. Parte recién cuando la persona toca la página (antes los navegadores no dejan),
+// bajita, y se apaga con "♫ Música" o con el ♪ que silencia todo. Se pausa si la pestaña no
+// está a la vista y baja cuando suenan las monedas del tarrito. Solo se guarda en este
+// dispositivo si la música está prendida o apagada.
+const MUSICA_VOLUMEN = 0.06;
+const ACORDES = [ // La menor nostálgico: Am, F, C, G, Am, Dm, E, E
+  [57, 60, 64], [53, 57, 60], [48, 55, 60], [55, 59, 62],
+  [57, 60, 64], [50, 53, 57], [52, 56, 59], [52, 56, 59],
+];
+const MELODIA = [76, 74, 72, 71, 72, 69, null, 67, 69, 72, 71, null, 69, 68, 69, null];
+const SEG_ACORDE = 6;
+let musica = null; // { ctx, salida, siguiente, paso, timer }
+const musicaApagada = () => localStorage.getItem('kairos_musica') === '0';
+const midiHz = (n) => 440 * Math.pow(2, (n - 69) / 12);
+function crearReverb(ctx) {
+  const largo = ctx.sampleRate * 2.6;
+  const buf = ctx.createBuffer(2, largo, ctx.sampleRate);
+  for (let c = 0; c < 2; c++) {
+    const d = buf.getChannelData(c);
+    for (let i = 0; i < largo; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / largo, 2.4);
+  }
+  const conv = ctx.createConvolver(); conv.buffer = buf; return conv;
+}
+// Una "cuerda": dos dientes de sierra un poco desafinados, filtrados, con vibrato lento.
+function cuerda(ctx, destino, nota, inicio, dura, vol, brillo) {
+  const filtro = ctx.createBiquadFilter();
+  filtro.type = 'lowpass'; filtro.frequency.value = brillo; filtro.Q.value = 0.6;
+  const env = ctx.createGain();
+  env.gain.setValueAtTime(0.0001, inicio);
+  env.gain.linearRampToValueAtTime(vol, inicio + Math.min(1.8, dura * 0.35));
+  env.gain.setValueAtTime(vol, inicio + dura * 0.7);
+  env.gain.linearRampToValueAtTime(0.0001, inicio + dura + 1.2);
+  const vib = ctx.createOscillator(); const vibAmt = ctx.createGain();
+  vib.frequency.value = 4.8 + Math.random() * 0.6; vibAmt.gain.value = midiHz(nota) * 0.004;
+  vib.connect(vibAmt);
+  [-6, 6].forEach((cents) => {
+    const o = ctx.createOscillator();
+    o.type = 'sawtooth'; o.frequency.value = midiHz(nota); o.detune.value = cents;
+    vibAmt.connect(o.frequency);
+    o.connect(filtro); o.start(inicio); o.stop(inicio + dura + 1.3);
+  });
+  vib.start(inicio); vib.stop(inicio + dura + 1.3);
+  filtro.connect(env).connect(destino);
+}
+function programarMusica() {
+  const m = musica; if (!m) return;
+  while (m.siguiente < m.ctx.currentTime + 2) {
+    const t = m.siguiente;
+    ACORDES[m.paso % ACORDES.length].forEach((n) => cuerda(m.ctx, m.salida, n, t, SEG_ACORDE, 0.22, 900));
+    cuerda(m.ctx, m.salida, ACORDES[m.paso % ACORDES.length][0] - 12, t, SEG_ACORDE, 0.18, 500);
+    // Un violín canta dos notas por acorde, con silencios para respirar.
+    [0, 1].forEach((k) => {
+      const nota = MELODIA[(m.paso * 2 + k) % MELODIA.length];
+      if (nota) cuerda(m.ctx, m.salida, nota, t + k * SEG_ACORDE / 2, SEG_ACORDE / 2, 0.16, 2200);
+    });
+    m.paso++; m.siguiente += SEG_ACORDE;
+  }
+}
+function prenderMusica() {
+  try {
+    audioTarrito = audioTarrito || new (window.AudioContext || window.webkitAudioContext)();
+    const ctx = audioTarrito;
+    if (ctx.state === 'suspended') ctx.resume();
+    if (!musica) {
+      const salida = ctx.createGain(); salida.gain.value = 0.0001;
+      const seco = ctx.createGain(); seco.gain.value = 0.6;
+      const reverb = crearReverb(ctx); const mojado = ctx.createGain(); mojado.gain.value = 0.7;
+      const general = ctx.createGain(); general.gain.value = 1;
+      salida.connect(seco).connect(general); salida.connect(reverb).connect(mojado).connect(general);
+      general.connect(ctx.destination);
+      musica = { ctx, salida, siguiente: ctx.currentTime + 0.1, paso: 0, timer: null };
+    }
+    const m = musica;
+    if (m.siguiente < ctx.currentTime) m.siguiente = ctx.currentTime + 0.1;
+    m.salida.gain.cancelScheduledValues(ctx.currentTime);
+    m.salida.gain.setTargetAtTime(MUSICA_VOLUMEN, ctx.currentTime, 1.5);
+    programarMusica();
+    if (!m.timer) m.timer = setInterval(programarMusica, 1000);
+  } catch (e) { /* sin audio: el sitio sigue igual */ }
+}
+function apagarMusica() {
+  const m = musica; if (!m) return;
+  m.salida.gain.cancelScheduledValues(m.ctx.currentTime);
+  m.salida.gain.setTargetAtTime(0.0001, m.ctx.currentTime, 0.4);
+  clearInterval(m.timer); m.timer = null;
+}
+function agacharMusica() {
+  const m = musica; if (!m || !m.timer) return;
+  const t = m.ctx.currentTime;
+  m.salida.gain.cancelScheduledValues(t);
+  m.salida.gain.setTargetAtTime(MUSICA_VOLUMEN * 0.3, t, 0.05);
+  m.salida.gain.setTargetAtTime(MUSICA_VOLUMEN, t + 0.6, 0.8);
+}
+function actualizarMusica() {
+  const suena = tarritoTocaron && !musicaApagada() && !tarritoSilencio() && !document.hidden;
+  if (suena) prenderMusica(); else apagarMusica();
+  pintarMusica();
+}
+function pintarMusica() {
+  const b = document.getElementById('musicaBtn'); if (!b) return;
+  const prendida = !musicaApagada() && !tarritoSilencio();
+  b.setAttribute('aria-pressed', prendida ? 'true' : 'false');
+  b.title = prendida ? 'Apagar la música' : 'Prender la música';
+}
+function alternarMusica() {
   tarritoTocaron = true;
-  sonarMonedas(false);
-  sessionStorage.setItem('kairos_tarrito_cerrado', '1');
-  document.getElementById('tarritoEsquinaCaja').hidden = true;
-  const logo = document.querySelector('.cabecera .setup-logo');
-  if (logo) { logo.setAttribute('tabindex', '-1'); logo.focus(); }
+  const prender = musicaApagada() || tarritoSilencio();
+  localStorage.setItem('kairos_musica', prender ? '1' : '0');
+  if (prender && tarritoSilencio()) { localStorage.setItem('kairos_tarrito_silencio', '0'); pintarSonidoTarrito(); }
+  actualizarMusica();
 }
+document.addEventListener('visibilitychange', actualizarMusica);
+pintarMusica();
 (function iniciarTarritoEsquina() {
   const caja = document.getElementById('tarritoEsquinaCaja');
   if (!caja) return;
-  if (sessionStorage.getItem('kairos_tarrito_cerrado') === '1') { caja.hidden = true; return; }
   pintarSonidoTarrito();
-  const marcar = () => { tarritoTocaron = true; };
+  const marcar = () => { tarritoTocaron = true; actualizarMusica(); };
   ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, marcar, { once: true, capture: true }));
   // Por turnos con la cacerola (Pau, 23-12-2026: "ruidito de cacerola esporádico"): suena
   // uno u otro, nunca juntos. Si la cacerola no está en la portada, el turno es del tarrito.
   let turno = 0;
   setInterval(() => {
     if (document.hidden || caja.hidden) return;
-    if (turno++ % 2 && window.Cacerola && window.Cacerola.turno(tarritoTocaron)) return;
+    if (turno++ % 2 && window.Cacerola && window.Cacerola.turno(tarritoTocaron)) { if (!tarritoSilencio()) agacharMusica(); return; }
     sacudirTarrito();
     sonarMonedas(false);
   }, 25000);
 })();
-// Pau (23-12-2026): la bienvenida aparece en cada visita, no solo la primera vez.
-// Se recuerda solo mientras la pestaña está abierta, para no repetirla al recargar.
+// Pau (23-12-2026): la bienvenida sale cada vez que se entra al sitio. Y si la pestaña o
+// la app instalada (que en el celular puede quedar abierta días) estuvo más de
+// CADA_CUANTO sin mirarse, al volver cuenta como entrar de nuevo. Se guarda solo la hora
+// en que se dejó la pestaña (en este dispositivo, nada viaja al servidor).
+const BIENVENIDA_CADA_CUANTO_MS = 30 * 60 * 1000;
 function marcarBienvenidaVista() {
-  try { sessionStorage.setItem(BIENVENIDA_KEY, BIENVENIDA_VERSION); } catch (e) { /* sin almacenamiento */ }
+  try { localStorage.setItem(BIENVENIDA_KEY, `${BIENVENIDA_VERSION}:${Date.now()}`); } catch (e) { /* sin almacenamiento */ }
 }
 function bienvenidaVista() {
-  try { return sessionStorage.getItem(BIENVENIDA_KEY) === BIENVENIDA_VERSION; } catch (e) { return false; }
+  try {
+    const [version, hora] = String(localStorage.getItem(BIENVENIDA_KEY) || '').split(':');
+    return version === BIENVENIDA_VERSION && Date.now() - Number(hora) < BIENVENIDA_CADA_CUANTO_MS;
+  } catch (e) { return false; }
+}
+// Si alguien llega con un destino (#tarrito desde los michis, #conversar-mapocho desde el
+// especial) o ya tiene el sucucho abierto, la bienvenida no se le pone encima.
+function bienvenidaEstorba() {
+  const h = location.hash.slice(1);
+  return PESTANAS_SUCUCHO.includes(h) || h === 'conversar-mapocho' || document.getElementById('sucucho').open;
+}
+function mostrarBienvenidaSiToca() {
+  if (bienvenidaEstorba()) return;
+  if (!bienvenidaVista() && !document.getElementById('bienvenida').open) abrirBienvenida();
+}
+function mostrarBienvenida() {
+  if (bienvenidaEstorba()) { marcarBienvenidaVista(); return; }
+  if (!document.getElementById('bienvenida').open) abrirBienvenida();
 }
 document.getElementById('bienvenida').addEventListener('close', marcarBienvenidaVista);
-if (!bienvenidaVista()) abrirBienvenida();
+// Al salir de la pestaña se anota la hora: así vuelve solo tras 30 minutos fuera, nunca
+// en medio de una conversación por cambiar de pestaña un rato.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') marcarBienvenidaVista();
+  else mostrarBienvenidaSiToca();
+});
+// Pau: "cada vez que se entra". Al cargar la página sale siempre (también al recargar).
+mostrarBienvenida();
 
 iniciarSetup();
 actualizarCupo();

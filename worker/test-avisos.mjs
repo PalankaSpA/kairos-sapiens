@@ -124,9 +124,9 @@ const filas = (env) => env.MURO.db.prepare("SELECT * FROM avisos").all();
     assert.ok(!Object.values(EDICIONES).some((e) => e.cron === c));
     let modelo = 0;
     const tareas = [];
-    await worker.scheduled({ cron: c, scheduledTime: Date.parse("2026-12-23T03:00:00Z") }, entorno({ AI: { run: async () => void modelo++ } }), { waitUntil: (p) => tareas.push(p) });
+    await worker.scheduled({ cron: c, scheduledTime: Date.parse("2026-12-23T11:00:00Z") }, entorno({ AI: { run: async () => void modelo++ } }), { waitUntil: (p) => tareas.push(p) });
     await Promise.all(tareas);
-    assert.deepEqual([tareas.length, modelo], [1, 0]);
+    assert.deepEqual([tareas.length, modelo], [2, 0]);
   }
 }
 

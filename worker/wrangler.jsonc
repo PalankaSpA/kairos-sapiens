@@ -46,6 +46,15 @@
     // cacerola.html, para probarla. TOPE_AVISOS: cuántos dispositivos pueden activarla.
     "AVISOS_ABIERTOS": "0",
     "TOPE_AVISOS": "3000",
+    // El diario por correo (correo.js), con Brevo. Apagado hasta llenar estos tres y cargar el
+    // secreto BREVO_API_KEY. Pasos en README.md.
+    "BREVO_LISTA": "",
+    "BREVO_PLANTILLA": "",
+    "CORREO_DE": "",
+    // Brevo gratis manda 300 correos al día, compartidos con Michi Tarot. Si pasan de 300, el
+    // resto no recibe el de ese día: por eso hay tope de inscritos y de confirmaciones diarias.
+    "TOPE_CORREO": "200",
+    "TOPE_CONFIRMACIONES": "30",
     // "filtro": lo limpio sale al tiro y lo dudoso espera a Pau (Pau, 22-12-2026).
     // "aprobacion": todo espera a Pau.
     "MURO_MODO": "filtro",

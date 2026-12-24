@@ -16,9 +16,10 @@
 //   → 200 { text }  |  4xx/5xx { error }
 
 import { atenderContadores, atenderVoto, atenderFuente, leerSugerencias } from "./contadores.js";
-import { armarBorrador, guardarBorrador, leerBorrador, leerPublicado, prepararPublicacion, publicacionAutomatica, claveCorrecta, EDICIONES, EDICION_INICIAL, unirEdicion, edicionPorCron, edicionPorHora, archivar, leerIndice, leerEdicion } from "./diario.js";
+import { armarBorrador, guardarBorrador, leerBorrador, leerPublicado, prepararPublicacion, publicacionAutomatica, claveCorrecta, EDICIONES, EDICION_INICIAL, unirEdicion, edicionPorCron, edicionPorHora, archivar, leerIndice, leerEdicion, estadoFuentes } from "./diario.js";
 import { crearPago, contarPago, confirmarPago, estadoDonaciones, leerExtra } from "./donar.js";
-import { atenderAvisos, CRONS_AVISO, estadoAvisos, mandarAvisos } from "./avisos.js";
+import { atenderAvisos, CRONS_AVISO, estadoAvisos, HORA_AVISO, horaEnChile, mandarAvisos } from "./avisos.js";
+import { inscribir, mandarCorreo } from "./correo.js";
 import { atenderMuro, leerMuro, limpiarMuro } from "./muro.js";
 
 const MODELO_POR_DEFECTO = "@cf/deepseek-ai/deepseek-v4.1-flash-1017";
@@ -165,6 +166,10 @@ function textoEncuesta(valor) {
 }
 
 /** Valida la encuesta. Devuelve las respuestas limpias, o null si no trae nada. */
+// Pau, 23-12-2026: "¿Qué te gustaría ver a futuro en la web?" (varias a la vez). Son
+// ideas para medir interés; ninguna está construida.
+export const FUTURO_ENCUESTA = ["socializar", "chascarros", "candidato", "presidente"];
+
 export function validarEncuesta(datos) {
   if (typeof datos !== "object" || datos === null) return null;
   const respuestas = {
@@ -173,8 +178,9 @@ export function validarEncuesta(datos) {
     quisiera: textoEncuesta(datos.quisiera),
     estado: textoEncuesta(datos.estado).slice(0, 20),
     volver: ["si", "tal-vez", "no"].includes(datos.volver) ? datos.volver : "",
+    futuro: FUTURO_ENCUESTA.filter((f) => Array.isArray(datos.futuro) && datos.futuro.includes(f)).join(","),
   };
-  if (!respuestas.volver && !respuestas.gusta && !respuestas.noGusta && !respuestas.quisiera)
+  if (!respuestas.volver && !respuestas.gusta && !respuestas.noGusta && !respuestas.quisiera && !respuestas.futuro)
     return null;
   return respuestas;
 }
@@ -211,8 +217,9 @@ async function atenderEncuesta(env, datos, origen) {
   try {
     env.ENCUESTA?.writeDataPoint({
       indexes: ["kairos"],
-      // blob1 gusta, blob2 no le gustó, blob3 quisiera, blob4 estado, blob5 volvería
-      blobs: [respuestas.gusta, respuestas.noGusta, respuestas.quisiera, respuestas.estado, respuestas.volver],
+      // blob1 gusta, blob2 no le gustó, blob3 quisiera, blob4 estado, blob5 volvería,
+      // blob6 lo que le gustaría ver a futuro (separado por comas)
+      blobs: [respuestas.gusta, respuestas.noGusta, respuestas.quisiera, respuestas.estado, respuestas.volver, respuestas.futuro],
       doubles: [1],
     });
   } catch {
@@ -304,7 +311,9 @@ export default {
     // La cacerola tiene sus propios crons: uno cae a las 8:00 en verano y el otro en invierno.
     if (CRONS_AVISO.includes(evento?.cron)) {
       const ahora = new Date(evento.scheduledTime ?? Date.now());
+      if (horaEnChile(ahora) !== HORA_AVISO) return;
       ctx.waitUntil(mandarAvisos(env, hoyEnChile(ahora), ahora));
+      ctx.waitUntil(mandarCorreo(env, hoyEnChile(ahora)).catch(() => null));
       return;
     }
     const edicion = edicionPorCron(evento?.cron);
@@ -332,6 +341,9 @@ export default {
     }
     if (!permitido) return responder({ error: "origen-no-permitido" }, 403);
     const ruta = new URL(request.url).pathname;
+    if (request.method === "GET" && ruta === "/diario/fuentes") {
+      return responder(await estadoFuentes(env), 200, origen);
+    }
     if (request.method === "GET" && ruta === "/diario/archivo") {
       return responder({ ediciones: await leerIndice(env) }, 200, origen);
     }
@@ -363,6 +375,10 @@ export default {
     }
     if (ruta === "/encuesta") return atenderEncuesta(env, datos, origen);
     if (ruta === "/diario/admin") return atenderDiarioAdmin(env, datos, origen);
+    if (ruta === "/correo") {
+      const r = await inscribir(env, datos, { ip: request.headers.get("CF-Connecting-IP") || "", dia: hoyEnChile() }).catch(() => null);
+      return r ? responder(r.cuerpo, r.estado, origen) : responder({ error: "correo-caido" }, 503, origen);
+    }
     if (ruta === "/avisos" || ruta.startsWith("/avisos/")) {
       const r = await atenderAvisos(ruta, env, datos, { ip: request.headers.get("CF-Connecting-IP") || "", dia: hoyEnChile() }).catch(() => null);
       return r ? responder(r.cuerpo, r.estado, origen) : responder({ error: "avisos-caidos" }, 503, origen);

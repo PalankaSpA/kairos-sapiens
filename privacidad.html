@@ -9,19 +9,22 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png">
 <style>
+  @font-face { font-family: 'Atkinson Hyperlegible'; src: url('fonts/atkinson-hyperlegible-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+  @font-face { font-family: 'Atkinson Hyperlegible'; src: url('fonts/atkinson-hyperlegible-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-display: swap; }
   @font-face { font-family: 'Pixelify Sans'; src: url('fonts/pixelify-sans-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
   @font-face { font-family: 'Pixelify Sans'; src: url('fonts/pixelify-sans-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-display: swap; }
   * { box-sizing: border-box; }
-  body { margin: 0; background: #12101a; color: #ece4d8; font-family: ui-monospace, 'Cascadia Mono', Consolas, 'DejaVu Sans Mono', monospace; line-height: 1.7; }
+  body { margin: 0; background: #12101a; color: #ece4d8; font-family: 'Atkinson Hyperlegible', system-ui, sans-serif; line-height: 1.7; }
   main { max-width: 42rem; margin: 0 auto; padding: 2rem 1.2rem 4rem; }
-  h1, h2, .volver, footer { font-family: 'Pixelify Sans', ui-monospace, monospace; }
+  h1, h2 { font-family: 'Pixelify Sans', ui-monospace, monospace; font-variant-ligatures: none; }
+  .volver, footer { font-family: 'Atkinson Hyperlegible', system-ui, sans-serif; }
   h1 { color: #d4b273; font-size: 2rem; margin: 1rem 0; }
   h2 { color: #d4b273; font-size: 1.2rem; margin: 2rem 0 0.6rem; }
   a { color: #d4b273; }
   a:focus-visible { outline: 2px solid #d4b273; outline-offset: 2px; }
   .volver { display: inline-block; margin-bottom: 1rem; }
   .linea { border: 4px solid #463f52; background: #1c1922; padding: 0.8rem 1rem; margin: 0.8rem 0; }
-  .numero { font-family: 'Pixelify Sans', ui-monospace, monospace; font-size: 2rem; font-weight: 700; color: #ece4d8; text-decoration: none; display: inline-block; }
+  .numero { font-family: 'Atkinson Hyperlegible', system-ui, sans-serif; font-size: 2rem; font-weight: 700; color: #ece4d8; text-decoration: none; display: inline-block; }
   .linea strong { color: #d4b273; }
   .dim { color: #b8afa2; font-size: 0.9rem; }
   footer { margin-top: 3rem; color: #b8afa2; font-size: 0.9rem; }
@@ -32,7 +35,7 @@
   <a class="volver" href="./">← volver a Kairos</a>
   <h1>Privacidad y términos</h1>
   <!-- Borrador de Claude para que Pau lo revise (20-12-2026). -->
-  <p class="dim">Última actualización: 23 de diciembre de 2026.</p>
+  <p class="dim">Última actualización: 24 de diciembre de 2026.</p>
 
   <h2>Quién es responsable</h2>
   <p>Kairos Del Río es un proyecto de Palanka Estudio (Palanka SpA, Chile). Contacto: <a href="mailto:hola@palanka.cl">hola@palanka.cl</a>.</p>
@@ -58,6 +61,15 @@
     <li><strong>Qué guardamos:</strong> la dirección de aviso que crea tu navegador, dos llaves para cifrar el mensaje, el día en que la activaste y el último día en que te avisamos. No tiene tu nombre, correo ni IP, pero identifica a ese navegador, así que la tratamos como un dato personal. La usamos solo para mandarte el aviso, uno al día.</li>
     <li><strong>Dónde está:</strong> en una base de datos de Cloudflare, que puede estar fuera de Chile. Para llegar a tu dispositivo, el aviso pasa <strong>cifrado</strong> por el servicio de notificaciones de tu navegador (Google, Apple, Mozilla o Microsoft).</li>
     <li><strong>Cómo se borra:</strong> al tocar "Apagar la cacerola" se borra al tiro. Si quitas el permiso o desinstalas Kairos, la borramos cuando el servicio de notificaciones nos dice que esa dirección ya no existe.</li>
+  </ul>
+
+  <h2 id="correo">El diario por correo</h2>
+  <!-- Borrador de Claude para que Pau lo revise (24-12-2026). -->
+  <ul>
+    <li><strong>Es solo para quien se inscribe.</strong> Escribes tu correo, aceptas y confirmas desde el mensaje que te llega. Sin confirmar, no entras a la lista.</li>
+    <li><strong>Qué se guarda y dónde:</strong> tu correo queda en Brevo, el servicio con que mandamos el diario, fuera de Chile. No queda en nuestra base de datos. No lo vendemos ni lo usamos para otra cosa.</li>
+    <li><strong>Qué mide Brevo:</strong> si el correo llegó, si se abrió y qué enlaces se tocaron. Es parte de su servicio; nosotros no lo cruzamos con nada de lo que haces en el sitio.</li>
+    <li><strong>Te vas cuando quieras:</strong> cada correo trae "Darme de baja". Michi Tarot usa la misma cuenta, así que esa baja puede sacarte también del suyo si estabas inscrito. Si quieres que borremos tu correo de Brevo, escríbenos a <a href="mailto:hola@palanka.cl">hola@palanka.cl</a>.</li>
   </ul>
 
   <h2 id="muro">El libro de visitas</h2>

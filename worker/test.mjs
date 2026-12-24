@@ -92,9 +92,12 @@ assert.equal(validarEncuesta({ gusta: "x".repeat(900) }).gusta.length, 500);
   assert.equal(r.status, 200);
   assert.match(j.codigo, /^MICHI-[2-9A-HJKMNP-TV-Z]{4}-[2-9A-HJKMNP-TV-Z]{4}$/);
   assert.equal(michi.m.get(`codigo:${j.codigo}`), JSON.stringify({ creditos: 1 }));
-  assert.deepEqual(puntos[0].blobs, ["que opina", "", "", "cafe", ""]);
+  assert.deepEqual(puntos[0].blobs, ["que opina", "", "", "cafe", "", ""]);
   assert.ok(validarEncuesta({ volver: "si" }));
   assert.equal(validarEncuesta({ volver: "quizas" }), null);
+  assert.equal(validarEncuesta({ futuro: ["presidente", "socializar", "otra"] }).futuro, "socializar,presidente");
+  assert.equal(validarEncuesta({ futuro: "presidente" }), null);
+  assert.equal(validarEncuesta({ futuro: ["nada"] }), null);
   // Tope de regalos: la segunda no trae código, pero se guarda igual
   r = await enc({ quisiera: "más modos" });
   assert.deepEqual(await r.json(), { ok: true, codigo: null });
@@ -338,3 +341,30 @@ console.log("ok: todas las pruebas del Worker pasan");
   console.log("ok: tarrito");
 }
 
+
+// Estado de las fuentes: cuenta sin guardar titulares, y queda en KV.
+{
+  const { estadoFuentes, FUENTES } = await import("./diario.js");
+  const kv = new Map();
+  const envF = { CONTADORES: { get: async (k, t) => (kv.has(k) ? (t === "json" ? JSON.parse(kv.get(k)) : kv.get(k)) : null), put: async (k, v) => kv.set(k, v) } };
+  const ahora = new Date("2026-12-23T12:00:00Z");
+  let llamadas = 0;
+  const bajar = async (f) => { llamadas++; return f.medio === "CNN Chile" ? [{ titulo: "a", fecha: "2026-12-23T10:00:00Z" }, { titulo: "b", fecha: "2026-12-10T10:00:00Z" }] : []; };
+  const e = await estadoFuentes(envF, ahora, bajar);
+  const cnn = e.fuentes.find((f) => f.medio === "CNN Chile");
+  assert.deepEqual([cnn.notas, cnn.recientes], [2, 1]);
+  assert.equal(e.fuentes.length, FUENTES.length);
+  assert.ok(!JSON.stringify(e).includes('"a"'));
+  await estadoFuentes(envF, ahora, bajar);
+  assert.equal(llamadas, FUENTES.length);
+  for (const m of ["ADN Radio", "Chilevisión Noticias", "CNN Chile", "Radio Bío Bío"]) assert.ok(FUENTES.some((f) => f.medio === m), m);
+  console.log("ok: fuentes");
+}
+{
+  const { enTandas } = await import("./diario.js");
+  let activos = 0, maximo = 0;
+  const r = await enTandas([1, 2, 3, 4, 5, 6, 7], 3, async (x) => { activos++; maximo = Math.max(maximo, activos); await new Promise((ok) => setTimeout(ok, 5)); activos--; return x * 2; });
+  assert.deepEqual(r, [2, 4, 6, 8, 10, 12, 14]);
+  assert.equal(maximo, 3);
+  console.log("ok: tandas");
+}

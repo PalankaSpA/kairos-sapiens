@@ -7,6 +7,7 @@
 // notificaciones dice que esa dirección ya no existe.
 
 import { leerPublicado } from "./diario.js";
+import { correoListo } from "./correo.js";
 import { cifrar, clavePublica, crearClaves, deB64, firmar } from "./push.js";
 
 export const CRONS_AVISO = ["0 11 * * *", "0 12 * * *"]; // las 8:00 de Chile en verano y en invierno
@@ -151,9 +152,9 @@ export async function mandarAvisos(env, dia, ahora = new Date(), buscar = fetch)
 const ok = (cuerpo) => ({ estado: 200, cuerpo });
 const mal = (estado, error) => ({ estado, cuerpo: { error } });
 
-/** GET /avisos: la clave pública y si la portada ya puede mostrar la cacerola. */
+/** GET /avisos: la clave pública, si la portada ya la muestra y si se puede pedir por correo. */
 export async function estadoAvisos(env) {
-  return ok({ abierto: env.AVISOS_ABIERTOS === "1", clave: clavePublica(await leerClave(await base(env))) });
+  return ok({ abierto: env.AVISOS_ABIERTOS === "1", correo: correoListo(env), clave: clavePublica(await leerClave(await base(env))) });
 }
 
 /** `ip` se usa solo para el limitador de Cloudflare, en el momento: no se guarda. */

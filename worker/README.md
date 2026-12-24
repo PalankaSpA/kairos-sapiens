@@ -30,6 +30,7 @@ sitio no cambia. El contador (KV) se crea solo en el primer deploy.
 node worker/test.mjs
 node worker/test-muro.mjs
 node worker/test-avisos.mjs
+node worker/test-correo.mjs
 ```
 
 ## El diario de Kairos
@@ -74,6 +75,24 @@ no se publicó diario, no sale aviso.
 
 Antes de abrirla, probar en un Android y en un iPhone (en iPhone, agregando `cacerola.html` a la
 pantalla de inicio).
+
+## El diario por correo (`correo.js`)
+
+El diario completo, a las 8:00, para quien se inscriba. Se manda con [Brevo](https://www.brevo.com),
+que guarda los correos: aquí no queda ninguno. Está apagado hasta hacer esto, una sola vez:
+
+1. Crear la cuenta en Brevo (la misma sirve para Michi Tarot, con otra lista).
+2. En Brevo, agregar el remitente (por ejemplo `kairos@palanka.cl`) y verificar el dominio
+   `palanka.cl` con los registros DNS que pide, en Cloudflare. Sin eso, cae en spam.
+3. Crear una lista "Kairos" y anotar su número.
+4. Crear una plantilla de confirmación activa, con la etiqueta `optin` y un botón que apunte a
+   `{{ params.DOIurl }}`. Anotar su número.
+5. Llenar `BREVO_LISTA`, `BREVO_PLANTILLA` y `CORREO_DE` en `wrangler.jsonc`, y cargar la clave en
+   Cloudflare: `npx wrangler secret put BREVO_API_KEY`. Si Brevo restringe la clave por IP, hay
+   que desactivarlo: el Worker no tiene una IP fija.
+
+El plan gratis manda 300 correos al día entre los dos sitios, con el sello de Brevo. Por eso hay
+tope de inscritos (`TOPE_CORREO`, 200) y de confirmaciones al día (`TOPE_CONFIRMACIONES`, 30).
 
 ## El libro de visitas (por dentro, "muro")
 

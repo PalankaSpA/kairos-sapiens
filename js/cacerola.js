@@ -26,7 +26,16 @@
         <button type="button" class="cacerola-btn suave" id="cacerolaProbar" hidden>Mandarme el de hoy</button>
       </div>
       <p class="cacerola-estado" id="cacerolaEstado" role="status"></p>
-      <p class="cacerola-letra">Guardo solo la dirección de aviso de este navegador, y la borro cuando la apagas. <a href="privacidad.html#cacerola">Detalle</a></p>
+      <p class="cacerola-letra">Para el aviso guardo solo la dirección de aviso de este navegador, y la borro cuando la apagas. <a href="privacidad.html#cacerola">Detalle</a></p>
+      <form class="cacerola-correo" id="cacerolaCorreo" hidden novalidate>
+        <label for="cacerolaDireccion">O te mando el diario completo al correo, a la misma hora:</label>
+        <div class="cacerola-botones">
+          <input type="email" id="cacerolaDireccion" autocomplete="email" maxlength="254" placeholder="tu@correo.cl">
+          <button type="submit" class="cacerola-btn suave" id="cacerolaCorreoBtn">Mándamelo</button>
+        </div>
+        <label class="cacerola-acepto"><input type="checkbox" id="cacerolaAcepto"> Acepto que mi correo quede en Brevo, el servicio que los envía fuera de Chile. Me doy de baja cuando quiera, desde cada correo. <a href="privacidad.html#correo">Detalle</a></label>
+        <p class="cacerola-estado" id="cacerolaCorreoEstado" role="status"></p>
+      </form>
     </div>`;
   const $ = (id) => document.getElementById(id);
   const boton = $('cacerolaBtn');
@@ -145,12 +154,36 @@
     decir('Mandado. Debería llegarte en unos segundos.');
   }));
 
+  // ---------- Correo (worker/correo.js) ----------
+  $('cacerolaCorreo').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const estado = $('cacerolaCorreoEstado');
+    const campo = $('cacerolaDireccion');
+    const b = $('cacerolaCorreoBtn');
+    if (!campo.value.trim() || !campo.checkValidity()) { estado.textContent = 'Revisa el correo: algo no calza.'; campo.focus(); return; }
+    if (!$('cacerolaAcepto').checked) { estado.textContent = 'Falta marcar que aceptas.'; $('cacerolaAcepto').focus(); return; }
+    b.disabled = true;
+    estado.textContent = '';
+    try {
+      const r = await fetch(URL_AVISOS.replace(/avisos$/, 'correo'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ correo: campo.value.trim(), acepta: true }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error);
+      e.target.reset();
+      estado.textContent = 'Te mandé un correo para confirmar. Si no lo ves, mira en spam. Sin confirmar, no te llega nada.';
+    } catch (err) {
+      const textos = { 'correo-invalido': 'Revisa el correo: algo no calza.', 'sin-cupo': 'Por ahora no quedan cupos por correo. Prueba otro día, o usa la cacerola.', 'muy-seguido': 'Muy seguido. Espera un minuto y prueba de nuevo.' };
+      estado.textContent = textos[err.message] || 'No se pudo. Prueba de nuevo en un rato.';
+    } finally { b.disabled = false; }
+  });
+
   (async function () {
     try {
       const d = await pedir('');
       clave = d.clave;
       if (!d.abierto && !prueba) return;
       pintar(Boolean(await suscripcion().catch(() => null)) && Notification.permission === 'granted');
+      $('cacerolaCorreo').hidden = !d.correo;
+      if (new URLSearchParams(location.search).get('correo') === 'confirmado') $('cacerolaTexto').textContent = 'Correo confirmado. Mañana a las 8:00 te llega el diario. Si también quieres el aviso en este dispositivo, toca el botón.';
       caja.hidden = false;
     } catch (e) {
       if (prueba) { pintar(false); boton.disabled = true; decir('La cacerola no responde. Prueba en un rato.'); caja.hidden = false; }
