@@ -37,6 +37,7 @@ node worker/test.mjs
 node worker/test-muro.mjs
 node worker/test-avisos.mjs
 node worker/test-correo.mjs
+node worker/test-tema-propio.mjs
 ```
 
 ## El diario de Kairos
@@ -141,3 +142,24 @@ Para prenderlo de nuevo:
 Se cobra con la API de Orders (`POST /v1/orders`, `GET /v1/orders/{id}`). Mercado Pago avisa cada orden a `/donar/aviso`; igual el Worker le pregunta por el pago
 antes de sumarlo, así que un aviso falso no cuenta. Se guarda el total del mes
 (`donaciones:AAAA-MM`) y una huella de cada pago, nada de quien pagó.
+
+## El tema propio (`tema-propio.js`)
+
+La persona escribe un tema y Kairos se lo pone al día en las tres ediciones. 7 días de prueba sin
+tarjeta y después un pase de $1.000 por 30 días, que no se renueva solo. Spec en
+`specs/tema-propio.md`. Sin cuentas: se abre con un código `TEMA-XXXX-XXXX-XXXX`, del que se
+guarda solo la huella.
+
+- `TEMA_PROPIO`: `"0"` apagado; `"prueba"` solo en `tema-propio.html`, sin enlaces (así parte);
+  `"1"` enlazado desde `temas.html`. Apagado, quien ya tiene un tema lo sigue leyendo, pero deja
+  de actualizarse.
+- `TEMA_PROPIO_PAGO`: `"1"` permite comprar el pase. Parte en `"0"`.
+- Topes: `TOPE_PRUEBAS_DIARIO` (5), `TOPE_PREVIAS_DIARIO` (100) y `TOPE_TEMAS_PROPIOS` (100
+  vigentes a la vez).
+- Se guarda en D1 (`kairos-muro`, tablas `temas_*`) y se borra 30 días después de vencer.
+
+Para abrir el cobro: tener resuelta la boleta, poner `TEMA_PROPIO_PAGO` en `"1"`, pagar un pase de
+verdad desde `tema-propio.html` y ver que sume 30 días. Recién ahí, `TEMA_PROPIO` en `"1"`.
+
+Si alguien pide la devolución, se hace desde Mercado Pago con el número de operación. El pase no se
+corta solo: devolver la plata no toca el tema.

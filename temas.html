@@ -87,6 +87,11 @@
     <button class="boton" type="submit">Sugerir</button>
   </form>
   <p id="sugerirEstado" role="status" class="meta"></p>
+  <div id="temaPropio" class="tema" hidden>
+    <h2><a href="tema-propio.html" id="temaPropioTitulo">¿No quieres esperar? Que siga el tuyo</a></h2>
+    <p id="temaPropioTexto"></p>
+    <a class="boton secundario" href="tema-propio.html" id="temaPropioBoton">Probar con mi tema →</a>
+  </div>
   <footer><a href="./">El Diario de Kairos</a> · <a href="privacidad.html">Privacidad y términos</a> · Hecho por Palanka Estudio</footer>
 </main>
 <script src="js/especial.js"></script>
@@ -140,6 +145,20 @@
       temas.sort((a, b) => Number(b.vigente) - Number(a.vigente));
       pintar();
     } catch (e) { document.getElementById('lista').textContent = 'No pude traer los temas. Prueba de nuevo en un rato.'; }
+  })();
+  // El tema propio (tema-propio.html): se enlaza cuando está abierto, o si ya hay uno en este dispositivo.
+  (async function () {
+    let mio = null; try { mio = localStorage.getItem('kairos_tema_propio'); } catch (e) {}
+    let d = null; try { const r = await fetch(PROXY + 'tema'); if (r.ok) d = await r.json(); } catch (e) {}
+    if (!mio && d?.modo !== '1') return;
+    if (mio) {
+      document.getElementById('temaPropioTitulo').textContent = 'Tu tema propio';
+      document.getElementById('temaPropioTexto').textContent = 'Lo que Kairos ha juntado sobre el tema que le pediste.';
+      document.getElementById('temaPropioBoton').textContent = 'Ver mi tema →';
+    } else {
+      document.getElementById('temaPropioTexto').textContent = `Escribes un tema y Kairos te lo pone al día en las tres ediciones. ${d.diasPrueba} días gratis, sin tarjeta` + (d.pago ? `; después, $${d.precio.toLocaleString('es-CL')} por ${d.diasPase} días.` : '.');
+    }
+    document.getElementById('temaPropio').hidden = false;
   })();
   document.getElementById('sugerir').addEventListener('submit', async (e) => {
     e.preventDefault();

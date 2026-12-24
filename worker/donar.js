@@ -3,7 +3,8 @@
 //   - Tarrito: aporte voluntario, sin nada a cambio. Montos fijos (MONTOS_TARRITO).
 //   - Un mes sin publicidad: una venta (Pau: "hacemos la venta", con boleta), $1.000.
 //     Apagada hasta que haya publicidad que sacar (SIN_PUBLICIDAD_ABIERTA = "1").
-// Las dos suman a la barra del mes ("donaciones:AAAA-MM").
+//   - Tema propio: el pase de 30 días (tema-propio.js), $1.000. También es una venta.
+// Todas suman a la barra del mes ("donaciones:AAAA-MM").
 //
 // Flujo, sin cuentas ni correos:
 //   1. POST /donar { tipo, monto } crea la orden (Checkout Pro, API de Orders) con una
@@ -19,6 +20,8 @@
 // por 3 días, qué orden corresponde a cada referencia.
 // Nada de quien pagó: Mercado Pago responde con su nombre y correo, y eso no se lee.
 
+import { anotarPagoTema, pagoTemaAbierto, PRECIO_TEMA, sumarPase, temaDeCodigo } from "./tema-propio.js";
+
 const API_MP = "https://api.mercadopago.com";
 const PLAZO_MP_MS = 10000;
 export const MONTOS_TARRITO = [500, 1000, 3000, 5000]; // $500 desde el 23-12-2026 (Pau)
@@ -29,7 +32,7 @@ export const PRECIO_SIN_PUBLICIDAD = 1000;
 // portada los lee de /contadores.
 export const META_MES = 25000;
 export const META_CAFECITOS = 25000;
-const PREFIJO = { tarrito: "kairos-tarrito:", "sin-publicidad": "kairos-sinpub:" };
+const PREFIJO = { tarrito: "kairos-tarrito:", "sin-publicidad": "kairos-sinpub:", tema: "kairos-tema:" };
 
 export const claveMes = (mes) => `donaciones:${mes}`;
 
@@ -72,10 +75,11 @@ function tipoDeReferencia(ref) {
 export function montoValido(tipo, monto) {
   if (tipo === "tarrito") return MONTOS_TARRITO.includes(monto);
   if (tipo === "sin-publicidad") return monto === PRECIO_SIN_PUBLICIDAD;
+  if (tipo === "tema") return monto === PRECIO_TEMA;
   return false;
 }
 
-const abierto = (env, tipo) =>
+const abierto = (env, tipo) => tipo === "tema" ? pagoTemaAbierto(env) :
   Boolean(env.MP_ACCESS_TOKEN) && (tipo === "tarrito" || env.SIN_PUBLICIDAD_ABIERTA === "1");
 
 function pedirMP(env, ruta, init = {}, f = fetch) {
@@ -120,9 +124,17 @@ export async function crearPago(env, datos, sitio, avisoUrl, f = fetch) {
   const monto = datos?.monto;
   if (!PREFIJO[tipo] || !montoValido(tipo, monto)) return { estado: 400, cuerpo: { error: "pedido-invalido" } };
   if (!abierto(env, tipo)) return { estado: 503, cuerpo: { error: "donar-apagado" } };
-  const venta = tipo === "sin-publicidad";
+  // El pase es de un tema que ya existe: la persona parte siempre por la prueba.
+  const tema = tipo === "tema" ? await temaDeCodigo(env, datos.codigo) : null;
+  if (tipo === "tema" && !tema) return { estado: 404, cuerpo: { error: "codigo-invalido" } };
+  const [titulo, codigoItem] = {
+    tarrito: ["Una moneda para el tarrito de Kairos", `kairos-tarrito-${monto}`],
+    "sin-publicidad": ["Kairos sin publicidad por un mes", "kairos-sin-publicidad-1-mes"],
+    tema: ["Tema propio en Kairos por 30 días", "kairos-tema-propio-30-dias"],
+  }[tipo];
+  const pagina = tipo === "tema" ? "tema-propio.html" : "";
   const ref = referenciaNueva(tipo);
-  const vuelta = `${sitio}/?pago=volvio&ref=${encodeURIComponent(ref)}`;
+  const vuelta = `${sitio}/${pagina}?pago=volvio&ref=${encodeURIComponent(ref)}`;
   let res;
   try {
     res = await pedirMP(env, "/v1/orders", {
@@ -134,10 +146,10 @@ export async function crearPago(env, datos, sitio, avisoUrl, f = fetch) {
         external_reference: ref,
         total_amount: String(monto),
         currency: "CLP",
-        description: venta ? "Kairos sin publicidad por un mes" : "Una moneda para el tarrito de Kairos",
+        description: titulo,
         items: [{
-          title: venta ? "Kairos sin publicidad por un mes" : "Una moneda para el tarrito de Kairos",
-          external_code: venta ? "kairos-sin-publicidad-1-mes" : `kairos-tarrito-${monto}`,
+          title: titulo,
+          external_code: codigoItem,
           unit_price: String(monto),
           quantity: 1,
         }],
@@ -145,7 +157,7 @@ export async function crearPago(env, datos, sitio, avisoUrl, f = fetch) {
           online: {
             success_url: vuelta,
             pending_url: vuelta,
-            failure_url: `${sitio}/?pago=no`,
+            failure_url: `${sitio}/${pagina}?pago=no`,
             auto_return: "approved",
             callback_url: avisoUrl,
           },
@@ -161,6 +173,7 @@ export async function crearPago(env, datos, sitio, avisoUrl, f = fetch) {
   if (typeof url !== "string" || !url.startsWith("https://") || !orden?.id) return { estado: 502, cuerpo: { error: "mercado-pago-caido" } };
   // Para confirmar a la vuelta: la referencia (que viaja solo a quien pagó) apunta a la orden.
   await env.CONTADORES.put(claveRef(ref), String(orden.id), { expirationTtl: 60 * 60 * 24 * 3 });
+  if (tema) await anotarPagoTema(env, ref, tema.id);
   return { estado: 200, cuerpo: { url } };
 }
 
@@ -195,13 +208,18 @@ export async function contarPago(env, orden, referencia, dia, f = fetch) {
   if (o.status !== "processed" || o.currency !== "CLP" || !montoValido(tipo, monto) || Number(o.total_amount) !== monto) {
     return { estado: 404, cuerpo: { error: "pago-invalido" } };
   }
+  if (tipo === "tema") {
+    // Antes de contarlo en el mes: si la base falla, el próximo intento lo repite sin duplicar.
+    try { await sumarPase(env, o.external_reference); } catch { return { estado: 502, cuerpo: { error: "tema-caido" } }; }
+  }
   const h = await huella(env, orden);
   if (!(await env.CONTADORES.get(h))) {
     await env.CONTADORES.put(h, "1", { expirationTtl: 60 * 60 * 24 * 400 });
     const clave = claveMes(mesDe(dia));
     const total = (Number(await env.CONTADORES.get(clave)) || 0) + monto;
     await env.CONTADORES.put(clave, String(total));
-    await sumarExtra(env, dia, llamadasLiberadas(monto));
+    // El pase paga su propia IA: no libera conversaciones.
+    if (tipo !== "tema") await sumarExtra(env, dia, llamadasLiberadas(monto));
   }
   return { estado: 200, cuerpo: { ok: true, tipo, monto } };
 }

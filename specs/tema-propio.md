@@ -1,6 +1,6 @@
 # Tema propio: pago mensual por seguir una noticia
 
-Estado: **propuesta para Pau (24-12-2026)**. Sin código. El cobro no se prende hasta que Pau confirme precio y condiciones.
+Estado: **aprobada por Pau (24-12-2026: "Apruebo el pase de 1000")** y construida. Parte en `TEMA_PROPIO="prueba"` (página sin enlaces) y con el pago apagado, hasta tener la boleta y un pago real de prueba.
 
 ## 1. Problema y alcance
 
@@ -51,16 +51,16 @@ Por cada pase de $1.000 al mes:
 - **CA-01.** Dado que alguien escribe "Festival de Viña", cuando pide ver el tema, entonces ve cuántas notas de las últimas 36 horas lo mencionan y hasta 3 titulares, **antes** de probar o pagar.
 - **CA-02.** Dado un tema sin notas, cuando pide ver el tema, entonces la página le dice que hoy no hay nada y le ofrece sugerirlo gratis. No se le ofrece pagar.
 - **CA-03.** Dada una prueba empezada el 2 de enero a las 15:00, cuando llega el 9 de enero a las 15:00, entonces el tema deja de actualizarse, se puede seguir leyendo por 30 días y no se cobra nada.
-- **CA-04.** Dado un pago aprobado de $1.000, cuando la persona vuelve al sitio y recarga tres veces, entonces recibe siempre el mismo código y una sola extensión de 30 días.
+- **CA-04.** Dado un pago aprobado de $1.000, cuando la persona vuelve al sitio y recarga tres veces, entonces ve su tema de siempre y suma 30 días una sola vez. (Cambió al construir: el código se entrega al empezar la prueba, no al pagar).
 - **CA-05.** Dado un pase al que le quedan 5 días, cuando paga otro mes, entonces le quedan 35 días.
 - **CA-06.** Dado un tema sobre una persona privada ("mi ex Juan Pérez"), cuando lo escribe, entonces se rechaza con una explicación, sin crear prueba ni cobro.
 - **CA-07.** Dado un tema propio, cuando otra persona abre `temas.html` o pide `GET /especiales?todos=1`, entonces ese tema no aparece.
-- **CA-08.** Dado `TEMA_PROPIO_ABIERTO` distinto de `"1"`, cuando alguien abre `temas.html`, entonces no ve prueba, precio ni botón, y el Worker rechaza crear el pago.
+- **CA-08.** Dado `TEMA_PROPIO` distinto de `"1"`, cuando alguien abre `temas.html`, entonces no ve prueba, precio ni botón. Dado `TEMA_PROPIO_PAGO` distinto de `"1"`, el Worker rechaza crear el pago.
 
 ## 5. Diseño
 
-1. `temas.html`: "¿Quieres que siga otro tema?" suma la vista previa y la prueba. Sugerir sigue igual.
-2. `POST /tema/previa`: busca el tema en las notas ya bajadas (caché corta en KV). Un filtro corto rechaza temas sobre personas privadas.
+1. `tema-propio.html`: vista previa, prueba, tema, código y pago. `temas.html` la enlaza cuando está abierta. Sugerir sigue igual.
+2. `POST /tema/previa`: busca el tema en las notas ya bajadas (caché corta en KV). Una llamada corta al modelo rechaza temas sobre personas privadas y da las palabras de búsqueda.
 3. `POST /tema/prueba`: revisa el tope diario, crea el tema y devuelve el código.
 4. `POST /donar` con `tipo: "tema"`: usa el mismo camino de pago y `contarPago`. Al aprobarse, suma 30 días.
 5. En cada edición, `actualizarEspeciales` procesa también los temas propios vigentes, con las notas ya bajadas una vez y el mismo revisor. Van en tandas, después del diario.
@@ -76,8 +76,8 @@ Por cada pase de $1.000 al mes:
 
 ## 6. Preguntas para Pau
 
-1. ¿$1.000 por 30 días, sin renovación automática?
-2. ¿Ese mismo pase incluye "un mes sin publicidad", cuando haya publicidad? Propuesta: sí, un solo producto es más fácil de explicar.
+1. ~~¿$1.000 por 30 días, sin renovación automática?~~ Sí (24-12-2026).
+2. Pendiente, para cuando haya publicidad: ¿ese mismo pase incluye "un mes sin publicidad"? Propuesta: sí, un solo producto es más fácil de explicar.
 
 ## 7. Tareas
 
