@@ -85,7 +85,7 @@ export const FUENTES = [
 // van en UTC en wrangler.jsonc ("triggers"); en verano Chile es UTC-3 (8:15 y 20:00) y en
 // invierno UTC-4 (7:15 y 19:00). Para sumar una edición: agregarla aquí y su cron allá.
 export const EDICIONES = {
-  madrugada: { nombre: "Edición de la madrugada", cron: "30 9 * * *", nota: "" },
+  madrugada: { nombre: "Edición de la madrugada", cron: "30 9 * * *", nota: "", conAviso: true },
   // La de media mañana es la misma de la madrugada, que crece: suma lo nuevo arriba
   // (Turno y otros publican pasadas las 7:30) y deja abajo lo que ya estaba.
   mediamanana: {
@@ -340,6 +340,11 @@ Cómo escribes cada una:
 Responde SOLO con JSON, sin texto antes ni después:
 {"noticias":[{"id":<número de la lista>,"seccion":"chile|mundo|economia|ciencia|cultura|curiosidades","titular":"…","que_paso":"…","kairos_opina":"…"}]}`;
 
+// La cacerola (worker/avisos.js): la edición de la madrugada trae además el aviso de las 8:00.
+export const NOTA_AVISO = `Además, en el mismo JSON y al lado de "noticias", agrega el aviso de la mañana que le llega al teléfono a la gente:
+"aviso":{"id":<número de la noticia más importante para la vida diaria de la gente, de las que elegiste>,"frase":"<tu remate, máximo 90 caracteres, sin repetir el titular>","sobrio":<true si la noticia trata de muertes, víctimas o una tragedia; si no, false>,"dato_id":<número>,"dato":"<máximo 100 caracteres>"}
+El "dato" es algo práctico que alguien pueda usar: algo gratis, un plazo, un corte, un trámite, un beneficio. Sale solo de lo que dice otra de las noticias que elegiste. No digas "hoy" ni "mañana" si la nota no da la fecha. Si ninguna trae algo práctico, no pongas "dato" ni "dato_id": no lo inventes.`;
+
 export function listaParaElModelo(candidatas) {
   return candidatas
     .map((c) => `[${c.id}] ${c.medio}${c.independiente ? ", independiente" : ""}${c.formato && c.formato !== "nota" ? `, ${c.formato}` : ""} (${c.seccion}) | ${c.titulo}${c.resumen ? ` | ${c.resumen}` : ""}`)
@@ -398,6 +403,32 @@ export function revisarNoticia(n, porId) {
   };
 }
 
+/**
+ * Revisa el aviso del modelo contra las noticias que pasaron el revisor. Devuelve null si la
+ * noticia no sirve; el dato útil se cae solo si no calza. Los números y las citas tienen que
+ * estar en la fuente. El medio y el enlace los pone el código.
+ */
+export function revisarAviso(aviso, noticias, porId) {
+  const elegida = (id) => {
+    const n = noticias.find((x) => x.id === Number(id));
+    return n && porId.get(n.id)?.formato !== "conversacion" ? n : null;
+  };
+  const sirve = (texto, n, largo) => {
+    if (typeof texto !== "string" || !texto.trim() || texto.length > largo || /https?:|www\./i.test(texto)) return false;
+    const fuente = normalizar(`${porId.get(n.id).titulo} ${porId.get(n.id).resumen}`);
+    const numeros = fuente.match(/\d+(?:[.,]\d+)*/g) || [];
+    return citas(texto).every((c) => fuente.includes(normalizar(c))) && (texto.match(/\d+(?:[.,]\d+)*/g) || []).every((x) => numeros.includes(x));
+  };
+  const limpio = (t) => t.replace(/\s+/g, " ").trim();
+  const n = elegida(aviso?.id);
+  if (!n) return null;
+  const salida = { id: n.id, enlace: n.enlace, sobrio: aviso.sobrio === true };
+  if (sirve(aviso.frase, n, 130)) salida.frase = limpio(aviso.frase);
+  const d = elegida(aviso.dato_id);
+  if (d && d.id !== n.id && sirve(aviso.dato, d, 140)) Object.assign(salida, { datoId: d.id, dato: limpio(aviso.dato), datoMedio: d.medio });
+  return salida;
+}
+
 async function pedirDiario(env, candidatas, nota = "") {
   let t;
   const plazo = new Promise((r) => (t = setTimeout(() => r(null), PLAZO_MODELO_MS)));
@@ -409,7 +440,7 @@ async function pedirDiario(env, candidatas, nota = "") {
       ],
       temperature: 0.6,
       reasoning_effort: "none",
-      max_completion_tokens: 3000,
+      max_completion_tokens: 3200,
     }).then((c) => {
       const t = c?.choices?.[0]?.message?.content ?? c?.response ?? null;
       return typeof t === "string" ? t.split("<|")[0] : null;
@@ -428,7 +459,7 @@ export async function armarBorrador(env, fecha, ahora = new Date(), deps = {}, e
   const candidatas = todas.filter((c) => !evitar.has(c.enlace));
   if (candidatas.length < minimo) return { fecha, edicion, estado: "sin-noticias", noticias: [], candidatas: candidatas.length };
   const porId = new Map(candidatas.map((c) => [c.id, c]));
-  const datos = leerJson(await (deps.pedir || pedirDiario)(env, candidatas, EDICIONES[edicion]?.nota || ""));
+  const datos = leerJson(await (deps.pedir || pedirDiario)(env, candidatas, [EDICIONES[edicion]?.nota, EDICIONES[edicion]?.conAviso && NOTA_AVISO].filter(Boolean).join("\n\n")));
   const vistas = new Set();
   const noticias = [];
   for (const n of Array.isArray(datos?.noticias) ? datos.noticias : []) {
@@ -439,9 +470,11 @@ export async function armarBorrador(env, fecha, ahora = new Date(), deps = {}, e
     noticias.push(ok);
     if (noticias.length >= MAXIMO) break;
   }
+  const aviso = EDICIONES[edicion]?.conAviso ? revisarAviso(datos?.aviso, noticias, porId) : null;
   return {
     fecha,
     edicion,
+    ...(aviso && { aviso }),
     estado: noticias.length >= minimo ? "listo" : "fallo-modelo",
     noticias,
     candidatas: candidatas.length,
@@ -489,7 +522,22 @@ export function prepararPublicacion(borrador, elegidas) {
     final.push({ ...base, titular, quePaso, opina });
   }
   const edicion = borrador.edicion || EDICION_INICIAL;
-  return { fecha: borrador.fecha, edicion, nombreEdicion: EDICIONES[edicion]?.nombre || "", noticias: final };
+  const aviso = avisoVigente(borrador, final);
+  return { fecha: borrador.fecha, edicion, nombreEdicion: EDICIONES[edicion]?.nombre || "", ...(aviso && { aviso }), noticias: final };
+}
+
+// Si Pau sacó o corrigió una noticia, el aviso no puede seguir diciendo lo de antes.
+function avisoVigente(borrador, final) {
+  if (!borrador.aviso) return null;
+  const { datoId, dato, datoMedio, ...aviso } = borrador.aviso;
+  const intacta = (id) => {
+    const antes = borrador.noticias.find((n) => n.id === id);
+    const ahora = final.find((n) => n.id === id);
+    return antes && ahora && ["titular", "quePaso", "opina"].every((c) => antes[c] === ahora[c]);
+  };
+  if (!final.some((n) => n.id === aviso.id)) return null;
+  if (!intacta(aviso.id)) delete aviso.frase;
+  return { ...aviso, ...(dato && intacta(datoId) && { datoId, dato, datoMedio }) };
 }
 
 // Pau (23-12-2026): "nada de revisión, que suba nomás". Un borrador "listo" (al menos
