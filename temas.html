@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Los temas que sigue Kairos · Kairos Del Río</title>
+<meta name="description" content="Los temas que Kairos sigue en cada edición del diario: el Mapocho, las fiestas, el verano, los gatos y más. Sigue los tuyos, sin cuenta.">
+<meta name="theme-color" content="#12101a">
+<link rel="canonical" href="https://kairos.palanka.cl/temas.html">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png">
+<meta property="og:title" content="Los temas que sigue Kairos">
+<meta property="og:description" content="Especiales que se ponen al día solos en cada edición del diario, con cada fuente a la vista.">
+<meta property="og:image" content="https://kairos.palanka.cl/img/mapocho-compartir.png">
+<meta property="og:locale" content="es_CL">
+<style>
+  @font-face { font-family: 'Atkinson Hyperlegible'; src: url('fonts/atkinson-hyperlegible-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+  @font-face { font-family: 'Atkinson Hyperlegible'; src: url('fonts/atkinson-hyperlegible-latin-400-italic.woff2') format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+  @font-face { font-family: 'Atkinson Hyperlegible'; src: url('fonts/atkinson-hyperlegible-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+  @font-face { font-family: 'Pixelify Sans'; src: url('fonts/pixelify-sans-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+  @font-face { font-family: 'Pixelify Sans'; src: url('fonts/pixelify-sans-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #12101a; color: #ece4d8; font-family: 'Atkinson Hyperlegible', system-ui, sans-serif; line-height: 1.65; }
+  main { max-width: 44rem; margin: 0 auto; padding: 1.5rem 1.2rem 4rem; }
+  h1, h2 { font-family: 'Pixelify Sans', ui-monospace, monospace; font-variant-ligatures: none; color: #d4b273; }
+  h1 { font-size: clamp(1.9rem, 7vw, 2.7rem); line-height: 1.1; margin: 0.4rem 0 0.8rem; }
+  h2 { font-size: 1.25rem; margin: 2.2rem 0 0.6rem; }
+  a { color: #d4b273; }
+  a:focus-visible, button:focus-visible { outline: 2px solid #d4b273; outline-offset: 2px; }
+  .volver { display: inline-block; margin-bottom: 0.6rem; }
+  .antetitulo { font-size: 0.78rem; letter-spacing: 0.16em; text-transform: uppercase; color: #7fd6a4; margin: 0; }
+  .bajada { font-size: 1.12rem; margin: 0 0 1rem; }
+  .actualizado { color: #b8afa2; font-size: 0.88rem; margin: 0 0 1rem; }
+  .foto { position: relative; margin: 0 0 1.2rem; }
+  .foto img { display: block; width: 100%; height: auto; image-rendering: pixelated; border: 4px solid #463f52; }
+  .foto .cuadro-2 { position: absolute; top: 0; left: 0; animation: rio 1.8s steps(1, end) infinite; }
+  @keyframes rio { 0% { opacity: 0; } 50% { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .foto .cuadro-2 { animation: none; opacity: 0; } }
+  .opina { position: relative; background: rgba(201, 169, 110, 0.08); border-left: 6px solid #d4b273; padding: 0.8rem 1rem; margin: 1rem 0; font-size: 1.08rem; }
+  .opina strong { display: block; color: #d4b273; margin-bottom: 0.3rem; }
+  .opina p { margin: 0 0 0.6rem; }
+  .opina p:last-child { margin: 0; }
+  ol.cronologia { list-style: none; padding: 0; margin: 0; border-left: 3px solid #2f6f55; }
+  ol.cronologia li { position: relative; padding: 0 0 1rem 1.1rem; }
+  ol.cronologia li::before { content: ""; position: absolute; left: -7px; top: 0.55rem; width: 11px; height: 11px; background: #7fd6a4; }
+  .fecha { display: block; font-weight: 700; color: #7fd6a4; }
+  .fuente { color: #b8afa2; font-size: 0.9rem; }
+  ul.nose li { margin-bottom: 0.5rem; }
+  .aviso { border: 3px solid #2f6f55; background: rgba(47, 111, 85, 0.15); padding: 0.7rem 1rem; }
+  .acciones { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 1.6rem 0; align-items: center; }
+  .boton { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0.4rem 1rem; background: #d4b273; color: #12101a; border: 3px solid #0a0a0c; font: 700 1rem 'Atkinson Hyperlegible', system-ui, sans-serif; text-decoration: none; cursor: pointer; }
+  .boton.secundario { background: none; color: #d4b273; border-color: #d4b273; }
+  .compartir-menu { display: inline-flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
+  .compartir-menu button { background: none; border: none; color: #d4b273; text-decoration: underline; font: inherit; cursor: pointer; min-height: 2.75rem; }
+  footer { margin-top: 3rem; color: #b8afa2; font-size: 0.9rem; }
+  .tema { border: 3px solid #463f52; background: #1c1922; padding: 0.8rem 1rem; margin: 0.9rem 0; }
+  .tema.seguido { border-color: #d4b273; }
+  .tema h2 { margin: 0 0 0.3rem; font-size: 1.2rem; }
+  .tema h2 a { color: #ece4d8; text-decoration: none; }
+  .tema h2 a:hover, .tema h2 a:focus-visible { text-decoration: underline; }
+  .tema p { margin: 0 0 0.5rem; }
+  .meta { color: #b8afa2; font-size: 0.88rem; }
+  .ultima { font-family: Georgia, 'Times New Roman', serif; }
+  .fila { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
+  .seguir[aria-pressed="true"] { background: #d4b273; color: #12101a; }
+  .sugerir { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .sugerir input { flex: 1; min-width: 12rem; min-height: 2.75rem; background: #1c1922; color: #ece4d8; border: 3px solid #463f52; padding: 0.4rem 0.7rem; font: inherit; }
+  .sugerir input:focus-visible { outline: 2px solid #d4b273; outline-offset: 2px; }
+  .vacio { color: #b8afa2; }
+</style>
+</head>
+<body>
+<main>
+  <a class="volver" href="./">← volver al Diario de Kairos</a>
+  <p class="antetitulo">Del Diario de Kairos</p>
+  <h1>Los temas que sigo</h1>
+  <p class="bajada">Cada uno se pone al día solo en las tres ediciones del diario, con lo que publican los medios y cada fuente a la vista. Marca "Seguir" en los tuyos y te salen primero, aquí y en la portada.</p>
+  <p class="actualizado">Lo que sigues se guarda solo en este dispositivo. No hay cuenta y nada de eso llega al servidor.</p>
+  <div id="seguidos"></div>
+  <div id="lista"><p class="vacio">Cargando los temas…</p></div>
+
+  <h2>¿Quieres que siga otro tema?</h2>
+  <p>Cuéntame cuál y se lo paso a quien manda en este sucucho. Si lo sumo, aparece en esta hoja.</p>
+  <form class="sugerir" id="sugerir">
+    <label for="temaSugerido" class="antetitulo" style="width:100%">Tema</label>
+    <input id="temaSugerido" maxlength="120" required placeholder="Por ejemplo: la Copa América, el Festival de Viña…">
+    <button class="boton" type="submit">Sugerir</button>
+  </form>
+  <p id="sugerirEstado" role="status" class="meta"></p>
+  <footer><a href="./">El Diario de Kairos</a> · <a href="privacidad.html">Privacidad y términos</a> · Hecho por Palanka Estudio</footer>
+</main>
+<script src="js/especial.js"></script>
+<script>
+  const PROXY = 'https://kairos-proxy.rojasgpaulina.workers.dev/';
+  const CLAVE = 'kairos_temas_seguidos';
+  const leer = () => { try { return JSON.parse(localStorage.getItem(CLAVE) || '[]'); } catch (e) { return []; } };
+  const guardar = (l) => { try { localStorage.setItem(CLAVE, JSON.stringify(l)); } catch (e) {} };
+  const el = (tag, clase, texto) => { const e = document.createElement(tag); if (clase) e.className = clase; if (texto != null) e.textContent = texto; return e; };
+  const dia = (iso) => new Date(iso + (iso.length === 10 ? 'T12:00:00' : '')).toLocaleDateString('es-CL', { timeZone: 'America/Santiago', day: 'numeric', month: 'long' });
+  let temas = [];
+  function tarjeta(t, seguidos) {
+    const art = el('article', 'tema' + (seguidos.includes(t.slug) ? ' seguido' : ''));
+    const h = el('h2'); const a = el('a', null, t.titulo); a.href = t.pagina; h.appendChild(a); art.appendChild(h);
+    if (t.bajada) art.appendChild(el('p', null, t.bajada));
+    const meta = [];
+    if (!t.vigente) meta.push(t.estado === 'pausado' ? 'En pausa' : 'Ya terminó');
+    else if (t.hasta) meta.push('Hasta el ' + dia(t.hasta));
+    else meta.push('Todo el año');
+    if (t.entradas) meta.push(t.entradas + (t.entradas === 1 ? ' noticia' : ' noticias'));
+    if (t.actualizado) meta.push('al día el ' + dia(t.actualizado));
+    art.appendChild(el('p', 'meta', meta.join(' · ')));
+    if (t.ultima) art.appendChild(el('p', 'ultima', t.ultima.texto));
+    const fila = el('div', 'fila');
+    const ver = el('a', 'boton secundario', 'Ver el tema →'); ver.href = t.pagina; fila.appendChild(ver);
+    const sigo = seguidos.includes(t.slug);
+    const b = el('button', 'boton secundario seguir', sigo ? 'Siguiendo ✓' : 'Seguir');
+    b.type = 'button'; b.setAttribute('aria-pressed', String(sigo)); b.setAttribute('aria-label', (sigo ? 'Dejar de seguir ' : 'Seguir ') + t.titulo);
+    b.addEventListener('click', () => {
+      const l = leer(); const i = l.indexOf(t.slug);
+      if (i >= 0) l.splice(i, 1); else l.push(t.slug);
+      guardar(l); pintar(t.slug);
+    });
+    fila.appendChild(b); art.appendChild(fila);
+    return art;
+  }
+  function pintar(foco) {
+    const seguidos = leer();
+    const cajaS = document.getElementById('seguidos'); const cajaL = document.getElementById('lista');
+    cajaS.textContent = ''; cajaL.textContent = '';
+    const mios = temas.filter((t) => seguidos.includes(t.slug));
+    const otros = temas.filter((t) => !seguidos.includes(t.slug));
+    if (mios.length) { cajaS.appendChild(el('h2', null, 'Los que sigues')); mios.forEach((t) => cajaS.appendChild(tarjeta(t, seguidos))); }
+    if (otros.length) { cajaL.appendChild(el('h2', null, mios.length ? 'Los demás' : 'Todos los temas')); otros.forEach((t) => cajaL.appendChild(tarjeta(t, seguidos))); }
+    if (foco) { const b = [...document.querySelectorAll('.seguir')].find((x) => x.getAttribute('aria-label').endsWith(temas.find((t) => t.slug === foco).titulo)); b && b.focus(); }
+  }
+  (async function () {
+    try {
+      const r = await fetch(PROXY + 'especiales?todos=1');
+      temas = (await r.json()).especiales || [];
+      temas.sort((a, b) => Number(b.vigente) - Number(a.vigente));
+      pintar();
+    } catch (e) { document.getElementById('lista').textContent = 'No pude traer los temas. Prueba de nuevo en un rato.'; }
+  })();
+  document.getElementById('sugerir').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const input = document.getElementById('temaSugerido'); const estado = document.getElementById('sugerirEstado');
+    try {
+      const r = await fetch(PROXY + 'contadores/tema', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tema: input.value }) });
+      estado.textContent = r.ok ? 'Anotado. Gracias por el dato.' : 'No resultó. Prueba de nuevo.';
+      if (r.ok) input.value = '';
+    } catch (err) { estado.textContent = 'No resultó. Prueba de nuevo.'; }
+  });
+</script>
+</body>
+</html>

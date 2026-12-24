@@ -153,6 +153,8 @@
   .especial-texto { margin: 0 0 0.5rem; }
   .especiales { display: grid; gap: 0.8rem; min-width: 0; }
   #especialesMini:empty { display: none; }
+  .especiales-todos { margin: 0; text-align: right; font-size: 0.9rem; }
+  .especiales-todos a { color: var(--accent); }
   #especialesMini { display: grid; gap: 0.8rem; }
   .especial-actualizado { margin: 0.3rem 0 0; font-size: 0.8rem; color: var(--text-dim); }
   /* Banner navideño (Pau, 24-12-2026): bajo el del Mapocho, festivo pero legible. */
@@ -1330,6 +1332,7 @@
     <!-- Mini especiales (Navidad, Año Nuevo): los pone cargarEspeciales() y se van solos
          al pasar su fecha (worker/especiales.js). -->
     <div id="especialesMini"></div>
+    <p class="especiales-todos"><a href="temas.html">Todos los temas que sigo, y sigue los tuyos →</a></p>
     </div>
     <div class="hoja-lead">
       <div class="hoja-lead-texto" id="diarioLead">
@@ -2395,6 +2398,9 @@ async function cargarEspeciales() {
     const r = await fetch(PROXY_URL + 'especiales');
     if (!r.ok) return;
     const { especiales } = await r.json();
+    // En la portada: los que van de banner y los que la persona sigue (temas.html, en su dispositivo).
+    let seguidos = [];
+    try { seguidos = JSON.parse(localStorage.getItem('kairos_temas_seguidos') || '[]'); } catch (e) { seguidos = []; }
     const caja = document.getElementById('especialesMini');
     caja.textContent = '';
     for (const e of especiales || []) {
@@ -2404,9 +2410,11 @@ async function cargarEspeciales() {
         if (t) { p.textContent = t + ' Se pone al día en cada edición del diario.'; p.hidden = false; }
         continue;
       }
+      const sigo = seguidos.includes(e.slug);
+      if (!e.enPortada && !sigo) continue;
       const art = crear('article', 'especial-mini');
       art.insertAdjacentHTML('beforeend', ADORNOS[e.slug] || '');
-      art.appendChild(crear('p', 'especial-antetitulo', 'Mini especial'));
+      art.appendChild(crear('p', 'especial-antetitulo', sigo ? 'Un tema que sigues' : 'Mini especial'));
       const h = crear('h3'); const a = crear('a', null, e.titulo); a.href = e.pagina; h.appendChild(a); art.appendChild(h);
       if (e.bajada) art.appendChild(crear('p', null, e.bajada));
       if (e.ultima) {

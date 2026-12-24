@@ -15,13 +15,13 @@
 //   POST / con { system: string, messages: [{ role: "user"|"assistant", content: string }] }
 //   → 200 { text }  |  4xx/5xx { error }
 
-import { atenderContadores, atenderVoto, atenderFuente, leerSugerencias } from "./contadores.js";
+import { atenderContadores, atenderVoto, atenderFuente, atenderTema, leerSugerencias } from "./contadores.js";
 import { armarBorrador, guardarBorrador, leerBorrador, leerPublicado, prepararPublicacion, publicacionAutomatica, claveCorrecta, EDICIONES, EDICION_INICIAL, unirEdicion, edicionPorCron, edicionPorHora, archivar, leerIndice, leerEdicion, estadoFuentes } from "./diario.js";
 import { crearPago, contarPago, confirmarPago, estadoDonaciones, leerExtra } from "./donar.js";
 import { atenderAvisos, CRONS_AVISO, estadoAvisos, HORA_AVISO, horaEnChile, mandarAvisos } from "./avisos.js";
 import { inscribir, mandarCorreo } from "./correo.js";
 import { atenderMuro, leerMuro, limpiarMuro } from "./muro.js";
-import { ESPECIALES, vigente, leerEspecial, actualizarEspecial, actualizarEspeciales, listaEspeciales, leFalta } from "./especiales.js";
+import { especialesConfig, guardarTema, vigente, leerEspecial, actualizarEspecial, actualizarEspeciales, listaEspeciales, leFalta } from "./especiales.js";
 
 const MODELO_POR_DEFECTO = "@cf/deepseek-ai/deepseek-v4.1-flash-1017";
 const LARGO_MAXIMO_SYSTEM = 20000;
@@ -365,10 +365,11 @@ export default {
       return responder(publicado, 200, origen);
     }
     if (request.method === "GET" && ruta === "/especiales") {
-      return responder({ especiales: await listaEspeciales(env, hoyEnChile()) }, 200, origen);
+      const todos = new URL(request.url).searchParams.get("todos") === "1";
+      return responder({ especiales: await listaEspeciales(env, hoyEnChile(), todos) }, 200, origen);
     }
     if (request.method === "GET" && ruta.startsWith("/especial/")) {
-      const especial = ESPECIALES.find((e) => e.slug === ruta.slice("/especial/".length));
+      const especial = (await especialesConfig(env)).find((e) => e.slug === ruta.slice("/especial/".length));
       if (!especial) return responder({ error: "sin-especial" }, 404, origen);
       const fecha = hoyEnChile();
       const estado = await leerEspecial(env, especial.slug);
@@ -394,6 +395,16 @@ export default {
     }
     if (ruta === "/encuesta") return atenderEncuesta(env, datos, origen);
     if (ruta === "/diario/admin") return atenderDiarioAdmin(env, datos, origen);
+    // Los temas que sigue Kairos (especiales-admin.html), con la misma clave del diario.
+    if (ruta === "/especiales/admin") {
+      if (!claveCorrecta(datos?.clave, env.DIARIO_CLAVE)) return responder({ error: "clave-incorrecta" }, 401, origen);
+      if (datos.accion === "guardar") {
+        const r = await guardarTema(env, datos.tema);
+        if (r.error) return responder(r, 400, origen);
+      } else if (datos.accion !== "ver") return responder({ error: "pedido-invalido" }, 400, origen);
+      const temas = (await especialesConfig(env)).map(({ claves, ...e }) => ({ ...e, palabras: e.palabras || "", palabrasCodigo: e.palabras ? null : String(claves.source) }));
+      return responder({ temas, hoy: hoyEnChile() }, 200, origen);
+    }
     if (ruta === "/correo") {
       const r = await inscribir(env, datos, { ip: request.headers.get("CF-Connecting-IP") || "", dia: hoyEnChile() }).catch(() => null);
       return r ? responder(r.cuerpo, r.estado, origen) : responder({ error: "correo-caido" }, 503, origen);
@@ -428,6 +439,10 @@ export default {
     }
     if (ruta === "/contadores/voto") {
       const r = await atenderVoto(env, datos);
+      return r ? responder(r, 200, origen) : responder({ error: "pedido-invalido" }, 400, origen);
+    }
+    if (ruta === "/contadores/tema") {
+      const r = await atenderTema(env, datos, hoyEnChile());
       return r ? responder(r, 200, origen) : responder({ error: "pedido-invalido" }, 400, origen);
     }
     if (ruta === "/contadores/fuente") {

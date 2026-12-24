@@ -34,7 +34,7 @@
 <body>
 <main>
   <h1>Diario de Kairos: correcciones</h1>
-  <p class="estado">Página privada para Pau. El diario se publica solo tres veces al día: madrugada (6:30), media mañana (10:00, suma lo nuevo a la de la madrugada) y noche (20:00). Si quieres sacar o corregir una noticia, desmárcala o edítala y vuelve a publicar. <a href="visitas-admin.html">Revisar el libro de visitas</a></p>
+  <p class="estado">Página privada para Pau. El diario se publica solo tres veces al día: madrugada (6:30), media mañana (10:00, suma lo nuevo a la de la madrugada) y noche (20:00). Si quieres sacar o corregir una noticia, desmárcala o edítala y vuelve a publicar. <a href="visitas-admin.html">Revisar el libro de visitas</a> · <a href="especiales-admin.html">Temas que sigue Kairos</a></p>
 
   <form id="entrar" class="fila">
     <label for="clave" style="width:100%">Clave</label>
@@ -173,7 +173,7 @@ function pintarSugerencias(lista) {
   ul.textContent = '';
   for (const x of lista) {
     const li = document.createElement('li');
-    li.textContent = `${x.dia} · ${x.tipo === 'fuente' ? 'Medio' : 'Contador'}: ${x.texto}`;
+    li.textContent = `${x.dia} · ${x.tipo === 'fuente' ? 'Medio' : x.tipo === 'tema' ? 'Tema' : 'Contador'}: ${x.texto}`;
     ul.appendChild(li);
   }
   if (!lista.length) { const li = document.createElement('li'); li.textContent = 'Todavía nadie recomienda nada.'; ul.appendChild(li); }
