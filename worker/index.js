@@ -13,10 +13,11 @@
 //
 // Contrato (igual al anterior, para no tocar index.html):
 //   POST / con { system: string, messages: [{ role: "user"|"assistant", content: string }] }
+//   Un mensaje "user" por pedido puede traer además `imagen` (data URI JPEG): una captura.
 //   → 200 { text }  |  4xx/5xx { error }
 
 import { atenderContadores, atenderVoto, atenderFuente, atenderTema, leerSugerencias } from "./contadores.js";
-import { armarBorrador, guardarBorrador, leerBorrador, leerPublicado, prepararPublicacion, publicacionAutomatica, claveCorrecta, EDICIONES, EDICION_INICIAL, unirEdicion, edicionPorCron, edicionPorHora, archivar, leerIndice, leerEdicion, estadoFuentes } from "./diario.js";
+import { armarBorrador, guardarBorrador, leerBorrador, leerPublicado, prepararPublicacion, publicacionAutomatica, claveCorrecta, EDICIONES, EDICION_INICIAL, unirEdicion, edicionPorCron, edicionPorHora, archivar, leerIndice, leerEdicion, yaPublicadas, estadoFuentes } from "./diario.js";
 import { crearPago, contarPago, confirmarPago, estadoDonaciones, leerExtra } from "./donar.js";
 import { atenderAvisos, CRONS_AVISO, estadoAvisos, HORA_AVISO, horaEnChile, mandarAvisos } from "./avisos.js";
 import { inscribir, mandarCorreo } from "./correo.js";
@@ -27,6 +28,9 @@ const MODELO_POR_DEFECTO = "@cf/deepseek-ai/deepseek-v4.1-flash-1017";
 const LARGO_MAXIMO_SYSTEM = 20000;
 const LARGO_MAXIMO_MENSAJE = 4000;
 const MAXIMO_MENSAJES = 16;
+// Captura en base64. El sitio la achica a ~1300×1300 px (0,2 a 0,8 MB); esto deja holgura.
+const LARGO_MAXIMO_IMAGEN = 2_000_000;
+const FORMATO_IMAGEN = /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/;
 const TOKENS_SALIDA = 700;
 const PLAZO_MS = 55000;
 
@@ -72,12 +76,28 @@ export function validarPedido(datos) {
   if (!Array.isArray(messages) || messages.length === 0 || messages.length > MAXIMO_MENSAJES)
     return null;
   const limpios = [];
+  let conImagen = false;
   for (const m of messages) {
     if (typeof m !== "object" || m === null) return null;
     if (m.role !== "user" && m.role !== "assistant") return null;
     if (typeof m.content !== "string" || m.content.length === 0) return null;
     if (m.content.length > LARGO_MAXIMO_MENSAJE) return null;
-    limpios.push({ role: m.role, content: m.content });
+    if (m.imagen === undefined) {
+      limpios.push({ role: m.role, content: m.content });
+      continue;
+    }
+    // Una sola captura por pedido, y solo de la persona. Nunca una dirección web: el modelo
+    // iría a buscarla.
+    if (conImagen || m.role !== "user" || typeof m.imagen !== "string") return null;
+    if (m.imagen.length > LARGO_MAXIMO_IMAGEN || !FORMATO_IMAGEN.test(m.imagen)) return null;
+    conImagen = true;
+    limpios.push({
+      role: "user",
+      content: [
+        { type: "text", text: m.content },
+        { type: "image_url", image_url: { url: m.imagen } },
+      ],
+    });
   }
   if (limpios[0].role !== "user") return null;
   return { system, messages: limpios };
@@ -245,7 +265,7 @@ async function atenderDiarioAdmin(env, datos, origen) {
     const hechos = Number(await env.CONTADORES.get(clave)) || 0;
     if (hechos >= 3) return responder({ error: "sin-cupo" }, 429, origen);
     await env.CONTADORES.put(clave, String(hechos + 1), { expirationTtl: 60 * 60 * 48 });
-    const borrador = await armarBorrador(env, fecha, new Date(), {}, edicion, await enlacesYaPublicados(env, fecha, edicion), minimoDe(edicion));
+    const borrador = await armarBorrador(env, fecha, new Date(), {}, edicion, await yaPublicadas(env, fecha, edicion), minimoDe(edicion));
     await guardarBorrador(env, borrador);
     const publicado = await publicarSolo(env, borrador);
     return responder({ fecha, edicion, borrador, publicado }, 200, origen);
@@ -284,17 +304,6 @@ async function publicarSolo(env, borrador) {
   return pub;
 }
 
-// Las ediciones de más tarde no repiten las noticias que ya salieron hoy.
-async function enlacesYaPublicados(env, fecha, edicion) {
-  const enlaces = new Set();
-  for (const id of Object.keys(EDICIONES)) {
-    if (id === edicion) break;
-    const ed = await leerEdicion(env, `${fecha}:${id}`).catch(() => null);
-    for (const n of ed?.noticias || []) enlaces.add(n.enlace);
-  }
-  return enlaces;
-}
-
 // Lo nuevo de media mañana puede ser poco: basta 1 noticia, porque se suma a lo de antes.
 const minimoDe = (edicion) => (EDICIONES[edicion]?.crece ? 1 : undefined);
 
@@ -302,7 +311,7 @@ const minimoDe = (edicion) => (EDICIONES[edicion]?.crece ? 1 : undefined);
 async function armarDiarioDeHoy(env, edicion) {
   const fecha = hoyEnChile();
   if (await leerBorrador(env, fecha, edicion)) return;
-  const borrador = await armarBorrador(env, fecha, new Date(), {}, edicion, await enlacesYaPublicados(env, fecha, edicion), minimoDe(edicion));
+  const borrador = await armarBorrador(env, fecha, new Date(), {}, edicion, await yaPublicadas(env, fecha, edicion), minimoDe(edicion));
   await guardarBorrador(env, borrador);
   await publicarSolo(env, borrador);
 }
