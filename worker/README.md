@@ -29,6 +29,8 @@ sitio no cambia. El contador (KV) se crea solo en el primer deploy.
 ```
 node worker/test.mjs
 node worker/test-muro.mjs
+node worker/test-avisos.mjs
+node worker/test-correo.mjs
 ```
 
 ## El diario de Kairos
@@ -56,6 +58,41 @@ larga, de 12 caracteres o más):
 
 Para probar sin esperar la mañana: entrar a `diario-admin.html` y apretar "Armar de nuevo"
 (máximo 3 veces al día; cada vez es una llamada al modelo).
+
+## La cacerola (`avisos.js`, `push.js`)
+
+Un aviso al día, a las 8:00 de Chile, con la noticia del día y, si hay, un dato útil. Spec en
+`specs/cacerola.md`. El texto lo escribe Kairos al armar la edición de la madrugada; si ese día
+no se publicó diario, no sale aviso.
+
+- **Crons:** 11:00 y 12:00 UTC. Solo manda el que cae a las 8:00 en Chile (verano o invierno).
+- **Clave de envío:** la crea el Worker solo, la primera vez, y queda en la base (`avisos_clave`).
+  No hay que cargar nada. Si se borra, todos tienen que volver a activar la cacerola.
+- **Parte en prueba:** está solo en `cacerola.html`, que tiene un botón para mandarse el aviso de
+  hoy. Para mostrarla en la portada, `AVISOS_ABIERTOS` pasa a `"1"` en `wrangler.jsonc`.
+- **Ruidito:** en la portada suena por turnos con el tarrito, y el botón ♪ silencia los dos.
+- `TOPE_AVISOS`: cuántos dispositivos pueden activarla (3.000).
+
+Antes de abrirla, probar en un Android y en un iPhone (en iPhone, agregando `cacerola.html` a la
+pantalla de inicio).
+
+## El diario por correo (`correo.js`)
+
+El diario completo, a las 8:00, para quien se inscriba. Se manda con [Brevo](https://www.brevo.com),
+que guarda los correos: aquí no queda ninguno. Está apagado hasta hacer esto, una sola vez:
+
+1. Crear la cuenta en Brevo (la misma sirve para Michi Tarot, con otra lista).
+2. En Brevo, agregar el remitente (por ejemplo `kairos@palanka.cl`) y verificar el dominio
+   `palanka.cl` con los registros DNS que pide, en Cloudflare. Sin eso, cae en spam.
+3. Crear una lista "Kairos" y anotar su número.
+4. Crear una plantilla de confirmación activa, con la etiqueta `optin` y un botón que apunte a
+   `{{ params.DOIurl }}`. Anotar su número.
+5. Llenar `BREVO_LISTA`, `BREVO_PLANTILLA` y `CORREO_DE` en `wrangler.jsonc`, y cargar la clave en
+   Cloudflare: `npx wrangler secret put BREVO_API_KEY`. Si Brevo restringe la clave por IP, hay
+   que desactivarlo: el Worker no tiene una IP fija.
+
+El plan gratis manda 300 correos al día entre los dos sitios, con el sello de Brevo. Por eso hay
+tope de inscritos (`TOPE_CORREO`, 200) y de confirmaciones al día (`TOPE_CONFIRMACIONES`, 30).
 
 ## El libro de visitas (por dentro, "muro")
 

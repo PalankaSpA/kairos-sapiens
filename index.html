@@ -6,6 +6,7 @@
 <title>Kairos Del Río · el diario de un filósofo caído al Mapocho</title>
 <meta name="description" content="Kairos Del Río comenta cada mañana las noticias de Chile y el mundo, con la fuente a la vista, y conversa contigo sobre ellas.">
 <meta name="theme-color" content="#0d0d0d">
+<link rel="stylesheet" href="css/cacerola.css">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Kairos">
@@ -1275,7 +1276,7 @@
       <span class="tarrito-cartel">Su propina<br> es mi sueldo</span>
     </button>
     <div class="tarrito-esquina-mini">
-      <button type="button" id="tarritoSonidoBtn" class="tarrito-sonido" onclick="alternarSonidoTarrito()" aria-pressed="false" aria-label="Silenciar el tarrito" title="Silenciar el tarrito">♪</button>
+      <button type="button" id="tarritoSonidoBtn" class="tarrito-sonido" onclick="alternarSonidoTarrito()" aria-pressed="false" aria-label="Silenciar el sonido" title="Silenciar el sonido">♪</button>
     </div>
   </div>
 </header>
@@ -1322,6 +1323,8 @@
       <div class="noticia hoja-lead-opina" id="diarioLeadOpina"></div>
     </div>
     <aside class="hoja-costado" aria-label="Al costado del diario">
+    <!-- La cacerola: aviso de cada mañana. La llena y la muestra js/cacerola.js cuando está abierta. -->
+    <section class="cacerola" id="cacerola" aria-labelledby="cacerolaTitulo" hidden></section>
     <article class="noticia noticia-horoscopo">
       <div class="noticia-seccion">✦ El oráculo ✦</div>
       <h3>No hay horóscopo: hay gatos</h3>
@@ -1521,7 +1524,7 @@
   <div class="sucucho-cabecera">
     <h2 id="sucuchoTitulo">El sucucho</h2>
     <div class="sucucho-botones">
-      <button type="button" class="sucucho-cerrar tarrito-sonido" onclick="alternarSonidoTarrito()" aria-pressed="false" aria-label="Silenciar el tarrito" title="Silenciar el tarrito">♪</button>
+      <button type="button" class="sucucho-cerrar tarrito-sonido" onclick="alternarSonidoTarrito()" aria-pressed="false" aria-label="Silenciar el sonido" title="Silenciar el sonido">♪</button>
       <button type="button" class="sucucho-cerrar" onclick="cerrarSucucho()" aria-label="Cerrar">✕</button>
     </div>
   </div>
@@ -1621,6 +1624,7 @@
 
 <script src="js/ayuda.js"></script>
 <script src="js/muro-portada.js" defer></script>
+<script src="js/cacerola.js" defer></script>
 <script>
 const STATES = {
   default: {
@@ -3271,7 +3275,7 @@ function alternarSonidoTarrito() {
 }
 function pintarSonidoTarrito() {
   const silencio = tarritoSilencio();
-  const texto = silencio ? 'Devolver el sonido (tarrito y música)' : 'Silenciar el sonido (tarrito y música)';
+  const texto = silencio ? 'Devolver el sonido (tarrito, cacerola y música)' : 'Silenciar el sonido (tarrito, cacerola y música)';
   document.querySelectorAll('.tarrito-sonido').forEach((b) => {
     b.setAttribute('aria-pressed', silencio ? 'true' : 'false');
     b.setAttribute('aria-label', texto); b.title = texto;
@@ -3399,8 +3403,12 @@ pintarMusica();
   pintarSonidoTarrito();
   const marcar = () => { tarritoTocaron = true; actualizarMusica(); };
   ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, marcar, { once: true, capture: true }));
+  // Por turnos con la cacerola (Pau, 23-12-2026: "ruidito de cacerola esporádico"): suena
+  // uno u otro, nunca juntos. Si la cacerola no está en la portada, el turno es del tarrito.
+  let turno = 0;
   setInterval(() => {
     if (document.hidden || caja.hidden) return;
+    if (turno++ % 2 && window.Cacerola && window.Cacerola.turno(tarritoTocaron)) { if (!tarritoSilencio()) agacharMusica(); return; }
     sacudirTarrito();
     sonarMonedas(false);
   }, 25000);
