@@ -49,7 +49,7 @@ export async function atenderVoto(env, datos) {
 }
 
 // POST /contadores/fuente { fuente } → { ok } | null si viene vacía (Pau, 23-12-2026:
-// "fuentes de noticias que nos recomiendan"). Solo el texto, a Analytics Engine (3 meses),
+// "fuentes de noticias que nos recomiendan"). Solo el texto y el día, al KV (90 días),
 // para que Pau las revise. Nunca entra sola al diario ni se muestra en el sitio.
 export async function atenderFuente(env, datos, hoy) {
   const fuente = typeof datos?.fuente === "string" ? datos.fuente.replace(/\s+/g, " ").trim().slice(0, 120) : "";

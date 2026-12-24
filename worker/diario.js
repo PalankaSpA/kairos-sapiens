@@ -1,7 +1,7 @@
-// El diario de Kairos (Pau, 22-12-2026): cada mañana el Worker lee los feeds de varios
-// medios, Kairos elige entre 6 y 8 noticias variadas y las comenta como crítico de la
-// actualidad. Queda como BORRADOR: Pau lo revisa en diario-admin.html (saca, edita y
-// publica). Hasta que publica, el sitio muestra el último diario aprobado.
+// El diario de Kairos (Pau, 22-12-2026): tres veces al día (EDICIONES) el Worker
+// lee los feeds de varios medios, Kairos elige las noticias y las comenta como crítico de la
+// actualidad. Se publica solo si salió bien (Pau, 23-12-2026); si no, queda la edición
+// anterior. Pau puede corregirlo después en diario-admin.html.
 //
 // Reglas (detalle en el doc "El diario de Kairos"):
 // - El enlace, el medio y la fecha los pone el código desde el feed, nunca el modelo.

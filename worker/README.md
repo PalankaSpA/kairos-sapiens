@@ -13,7 +13,10 @@ que no tenía tope y aceptaba pedidos de cualquier lado.
 - No guarda ni registra nada de la conversación. Lo único que guarda de la gente es lo que
   deja en la encuesta y en el muro, que es público.
 
-## Publicarlo (desde el computador)
+## Publicarlo
+
+Se publica solo: fusionar a `main` lo despliega (Cloudflare Workers Builds, raíz `worker`). El
+id del KV de Michi va en la variable de build `MICHI_KV_ID`. Para hacerlo a mano:
 
 ```
 cd worker
@@ -102,7 +105,7 @@ Se guardan en D1 (`kairos-muro`) y se borran a los 30 días, con el mismo cron d
 - La base se crea sola en el primer `npx wrangler deploy` (wrangler 4.45 o posterior;
   `npx wrangler@latest deploy` si reclama). Las tablas las crea el Worker.
 - Usa la misma clave del diario (`DIARIO_CLAVE`).
-- **Parte en prueba:** `visitas.html` funciona, pero la portada no lo muestra. Se abre, se pausa
+- **Abierto desde el 23-12-2026:** la portada muestra los últimos 3 mensajes. Se abre, se pausa
   y se revisa lo dudoso en `visitas-admin.html`.
 - `MURO_MODO`: `filtro` (lo limpio sale solo) o `aprobacion` (todo espera a Pau).
 - `TOPE_MURO_DIARIO`: 200 mensajes al día, aparte del tope de conversaciones.
@@ -121,7 +124,8 @@ seguidos: que se pague solo (`META_MES`) y, después, cafecitos para la creadora
 - **Un mes sin publicidad:** venta de $1.000, con boleta. Apagada hasta que haya
   publicidad: se prende con la variable `SIN_PUBLICIDAD_ABIERTA = "1"`.
 
-Todo queda apagado mientras no exista el secreto `MP_ACCESS_TOKEN`. Para prenderlo:
+El tarrito está prendido (al 24-12-2026). Se apaga si se borra el secreto `MP_ACCESS_TOKEN`.
+Para prenderlo de nuevo:
 
 1. En Mercado Pago (cuenta de Palanka): Tus integraciones → crear aplicación (Checkout
    Pro) con **Tipo de API: API de Orders** (la de Preferences se va a descontinuar) →
