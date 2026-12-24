@@ -29,6 +29,7 @@ export const ESPECIALES = [
     breve: true,
     desde: "2026-12-24",
     hasta: "2026-12-25",
+    enPortada: true,
     activo: true,
   },
   {
@@ -40,9 +41,81 @@ export const ESPECIALES = [
     breve: true,
     desde: "2026-12-26",
     hasta: "2027-01-01",
+    enPortada: true,
+    activo: true,
+  },
+  // Pau, 24-12-2026: "Especial verano 2027?" y "Noticias de gatos (especial todo el año)".
+  // Estos viven en la hoja de temas (temas.html), no en la portada.
+  {
+    slug: "verano-2027",
+    titulo: "Verano 2027",
+    bajada: "Calor, playas, vacaciones, panoramas, incendios y lo que trae el verano.",
+    tema: "El verano 2027 en Chile: olas de calor, playas y balnearios, vacaciones y viajes, panoramas y festivales, precios, incendios forestales, agua y sequía.",
+    claves: /verano|vacaciones|ola de calor|calor extremo|playa|balneario|incendio forestal|festival de vi[ñn]a|temporada estival/i,
+    breve: true,
+    desde: "2026-12-26",
+    hasta: "2027-03-20",
+    activo: true,
+  },
+  {
+    slug: "gatos",
+    titulo: "Noticias de gatos",
+    bajada: "Lo que hacen, sufren y logran los gatos del mundo. Todo el año.",
+    tema: "Noticias sobre gatos: comportamiento, ciencia, adopción y rescate, refugios, gatos famosos o curiosos, leyes de mascotas y tenencia responsable.",
+    claves: /\bgat[oa]s?\b|felin[oa]s?|michis?\b|minino/i,
+    breve: true,
+    nota: "Hablas de gatos con cariño. Nunca digas que tienes gatos, que los alimentas ni que los conoces: si sale, esquívalo con humor.",
     activo: true,
   },
 ];
+
+// Pau agrega, pausa o cierra temas sin tocar código (especiales-admin.html). Lo que guarda
+// queda en KV y se mezcla con lo de arriba: por slug, lo de KV manda.
+const CLAVE_CONFIG = "especiales:config";
+const SLUG = /^[a-z0-9-]{2,40}$/;
+export function clavesDePalabras(palabras) {
+  const lista = String(palabras || "").split(",").map((p) => p.trim()).filter((p) => p.length >= 3).slice(0, 20);
+  if (!lista.length) return null;
+  return new RegExp(lista.map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"), "i");
+}
+export function mezclarConfig(base, guardado) {
+  const porSlug = new Map(base.map((e) => [e.slug, { ...e }]));
+  for (const g of Array.isArray(guardado) ? guardado : []) {
+    if (!SLUG.test(g?.slug || "")) continue;
+    const previo = porSlug.get(g.slug) || { slug: g.slug, activo: false };
+    const claves = g.palabras ? clavesDePalabras(g.palabras) : null;
+    const e = { ...previo };
+    for (const k of ["titulo", "bajada", "tema", "desde", "hasta", "palabras"]) if (typeof g[k] === "string") e[k] = g[k].trim() || undefined;
+    for (const k of ["breve", "enPortada"]) if (typeof g[k] === "boolean") e[k] = g[k];
+    if (g.estado === "activo") e.activo = true;
+    if (g.estado === "pausado" || g.estado === "cerrado") e.activo = false;
+    e.estado = g.estado || (e.activo ? "activo" : "pausado");
+    if (claves) e.claves = claves;
+    if (e.titulo && e.tema && e.claves) porSlug.set(g.slug, e);
+  }
+  return [...porSlug.values()].map((e) => ({ ...e, estado: e.estado || (e.activo ? "activo" : "pausado") }));
+}
+export async function especialesConfig(env) {
+  let guardado = [];
+  try { guardado = JSON.parse((await env.CONTADORES.get(CLAVE_CONFIG)) || "[]"); } catch { guardado = []; }
+  return mezclarConfig(ESPECIALES, guardado);
+}
+export async function guardarTema(env, tema) {
+  if (!SLUG.test(tema?.slug || "")) return { error: "slug-invalido" };
+  if (!["activo", "pausado", "cerrado"].includes(tema.estado)) return { error: "estado-invalido" };
+  for (const k of ["desde", "hasta"]) if (tema[k] && !/^\d{4}-\d{2}-\d{2}$/.test(tema[k])) return { error: "fecha-invalida" };
+  for (const [k, max] of [["titulo", 80], ["bajada", 200], ["tema", 500], ["palabras", 300]]) if (tema[k] != null && (typeof tema[k] !== "string" || tema[k].length > max)) return { error: "texto-largo" };
+  let guardado = [];
+  try { guardado = JSON.parse((await env.CONTADORES.get(CLAVE_CONFIG)) || "[]"); } catch { guardado = []; }
+  const limpio = { slug: tema.slug, estado: tema.estado };
+  for (const k of ["titulo", "bajada", "tema", "desde", "hasta", "palabras"]) if (typeof tema[k] === "string") limpio[k] = tema[k];
+  for (const k of ["breve", "enPortada"]) if (typeof tema[k] === "boolean") limpio[k] = tema[k];
+  const nuevo = [...guardado.filter((g) => g.slug !== tema.slug), limpio];
+  const final = mezclarConfig(ESPECIALES, nuevo).find((e) => e.slug === tema.slug);
+  if (!final) return { error: "faltan-datos" }; // un tema nuevo necesita título, tema y palabras
+  await env.CONTADORES.put(CLAVE_CONFIG, JSON.stringify(nuevo.slice(-40)));
+  return { ok: true };
+}
 
 // ¿Está vigente hoy? Sin fechas, siempre (mientras esté activo).
 export function vigente(especial, fecha) {
@@ -60,8 +133,11 @@ const CANDADO = (slug) => `especial:candado:${slug}`;
 const normalizar = (s) => String(s || "").toLowerCase().replace(/[“”«»"]/g, "").replace(/\s+/g, " ").trim();
 
 // Las notas de las últimas horas que hablan del tema, de todos los medios del diario.
-export async function notasDelTema(especial, ahora = new Date(), bajar) {
-  const resultados = await enTandas(FUENTES, 5, (f) => bajar(f).catch(() => []).then((notas) => [f, notas]));
+export function bajarTodas(bajar) {
+  return enTandas(FUENTES, 5, (f) => bajar(f).catch(() => []).then((notas) => [f, notas]));
+}
+export async function notasDelTema(especial, ahora = new Date(), bajar, yaBajadas) {
+  const resultados = await (yaBajadas || bajarTodas(bajar));
   const vistas = new Set();
   const out = [];
   for (const [fuente, notas] of resultados) {
@@ -83,7 +159,7 @@ export async function notasDelTema(especial, ahora = new Date(), bajar) {
 export function sistemaEspecial(especial) {
   return `Eres Kairos Del Río, filósofo decadente de internet y crítico de la actualidad chilena. Llevas el especial "${especial.titulo}" de tu diario. El tema: ${especial.tema}
 
-Te paso lo que ya tiene el especial y las notas nuevas de los medios. Tu trabajo es sumar lo nuevo a la cronología.${especial.breve ? "\n\nEs un mini especial liviano: suma las noticias del tema que valgan la pena (a lo más 6 por vez), con tono festivo pero sin olvidar a quien lo pasa mal o trabajando. Nada de crónica roja morbosa." : ""}
+Te paso lo que ya tiene el especial y las notas nuevas de los medios. Tu trabajo es sumar lo nuevo a la cronología.${especial.nota ? "\n\n" + especial.nota : ""}${especial.breve ? "\n\nEs un mini especial liviano: suma las noticias del tema que valgan la pena (a lo más 6 por vez), con tono festivo pero sin olvidar a quien lo pasa mal o trabajando. Nada de crónica roja morbosa." : ""}
 
 Reglas:
 - "entradas": una por hecho nuevo de verdad, que no esté ya en el especial. Cada una sale de UNA nota (su "id") y cuenta en 1 o 2 frases sobrias qué pasó, con SOLO lo que dicen el título y el resumen de esa nota. No agregues datos, cifras, nombres ni fechas que no estén ahí.
@@ -178,7 +254,7 @@ export async function actualizarEspecial(env, especial, fecha, ahora = new Date(
   if (anterior?.edicion === `${fecha}:${edicion}`) return anterior;
   if (await env.CONTADORES.get(CANDADO(especial.slug))) return anterior;
   await env.CONTADORES.put(CANDADO(especial.slug), "1", { expirationTtl: 600 });
-  const notas = await notasDelTema(especial, ahora, deps.bajar || ((f) => bajarFeed(f, env)));
+  const notas = await notasDelTema(especial, ahora, deps.bajar || ((f) => bajarFeed(f, env)), deps.yaBajadas);
   let nuevo = { entradas: [], opina: null };
   if (notas.length) nuevo = revisarEspecial(leerJson(await (deps.pedir || pedirEspecial)(env, especial, anterior, notas)), notas);
   const final = { slug: especial.slug, titulo: especial.titulo, ...unirEspecial(anterior, nuevo, ahora, edicion, fecha), notasRevisadas: notas.length };
@@ -187,9 +263,11 @@ export async function actualizarEspecial(env, especial, fecha, ahora = new Date(
 }
 
 export async function actualizarEspeciales(env, fecha, ahora = new Date(), deps = {}) {
-  for (const e of ESPECIALES.filter((x) => vigente(x, fecha))) {
-    await actualizarEspecial(env, e, fecha, ahora, deps).catch(() => null);
-  }
+  const temas = (await especialesConfig(env)).filter((x) => vigente(x, fecha));
+  if (!temas.length) return;
+  // Los feeds se bajan una sola vez para todos los temas.
+  const yaBajadas = bajarTodas(deps.bajar || ((f) => bajarFeed(f, env)));
+  for (const e of temas) await actualizarEspecial(env, e, fecha, ahora, { ...deps, yaBajadas }).catch(() => null);
 }
 
 // ¿Le falta la actualización de la edición de ahora? (para ponerse al día si el cron falló)
@@ -198,11 +276,13 @@ export function leFalta(estado, fecha, ahora = new Date()) {
 }
 
 // Para la portada: los especiales vigentes, con su última novedad.
-export async function listaEspeciales(env, fecha) {
+// todos: también los pausados y cerrados (para la hoja de temas), sin los que nunca tuvieron nada.
+export async function listaEspeciales(env, fecha, todos = false) {
   const out = [];
-  for (const e of ESPECIALES.filter((x) => vigente(x, fecha))) {
+  for (const e of (await especialesConfig(env)).filter((x) => todos || vigente(x, fecha))) {
     const estado = await leerEspecial(env, e.slug);
-    out.push({ slug: e.slug, titulo: e.titulo, bajada: e.bajada || null, pagina: paginaDe(e), breve: Boolean(e.breve), actualizado: estado?.actualizado || null, edicion: estado?.edicion || null, ultima: estado?.entradas?.[0] || null, entradas: estado?.entradas?.length || 0 });
+    if (todos && !vigente(e, fecha) && !estado?.entradas?.length) continue;
+    out.push({ slug: e.slug, titulo: e.titulo, bajada: e.bajada || null, pagina: paginaDe(e), breve: Boolean(e.breve), enPortada: Boolean(e.enPortada || e.slug === "mapocho"), vigente: vigente(e, fecha), estado: e.estado, desde: e.desde || null, hasta: e.hasta || null, actualizado: estado?.actualizado || null, edicion: estado?.edicion || null, ultima: estado?.entradas?.[0] || null, entradas: estado?.entradas?.length || 0 });
   }
   return out;
 }

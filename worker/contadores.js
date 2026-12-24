@@ -58,6 +58,15 @@ export async function atenderFuente(env, datos, hoy) {
   return { ok: true };
 }
 
+// Temas que la gente le sugiere a Kairos para seguir (temas.html). Le llegan a Pau, que
+// decide si lo suma: un especial automático por persona gastaría IA por cada una.
+export async function atenderTema(env, datos, hoy) {
+  const tema = typeof datos?.tema === "string" ? datos.tema.replace(/\s+/g, " ").trim().slice(0, 120) : "";
+  if (tema.length < 3) return null;
+  await anotarSugerencia(env, "tema", tema, hoy);
+  return { ok: true };
+}
+
 const CLAVE_SUGERENCIAS = "contador:sugerencias";
 const MAXIMO_SUGERENCIAS = 100;
 

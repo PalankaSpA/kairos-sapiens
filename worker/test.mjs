@@ -415,3 +415,20 @@ console.log("ok: todas las pruebas del Worker pasan");
   assert.equal(lista.find((e) => e.slug === "navidad").pagina, "especial.html?e=navidad");
   console.log("ok: especiales");
 }
+{
+  const { mezclarConfig, ESPECIALES, guardarTema, especialesConfig, listaEspeciales } = await import("./especiales.js");
+  const envT = { CONTADORES: kv() };
+  assert.equal((await guardarTema(envT, { slug: "Mal Slug", estado: "activo" })).error, "slug-invalido");
+  assert.equal((await guardarTema(envT, { slug: "futbol", estado: "activo", titulo: "Fútbol" })).error, "faltan-datos");
+  assert.ok((await guardarTema(envT, { slug: "futbol", estado: "activo", titulo: "Fútbol", tema: "El fútbol chileno", palabras: "colo colo, la roja, (raro)" })).ok);
+  assert.ok((await guardarTema(envT, { slug: "gatos", estado: "pausado", palabras: "" })).ok);
+  const conf = await especialesConfig(envT);
+  const futbol = conf.find((e) => e.slug === "futbol");
+  assert.ok(futbol.activo && futbol.claves.test("Gol de Colo Colo") && futbol.claves.test("algo (raro)") && !futbol.claves.test("raro"));
+  const gatos = conf.find((e) => e.slug === "gatos");
+  assert.ok(!gatos.activo && gatos.claves.test("un gato en el techo")); // pausado, pero conserva sus palabras de fábrica
+  const lista = await listaEspeciales(envT, "2026-12-24", true);
+  assert.ok(lista.some((e) => e.slug === "futbol") && !lista.some((e) => e.slug === "gatos")); // pausado y sin noticias no se muestra
+  assert.ok(mezclarConfig(ESPECIALES, []).find((e) => e.slug === "mapocho").activo);
+  console.log("ok: temas");
+}
