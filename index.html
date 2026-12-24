@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0d0d0d">
 <link rel="stylesheet" href="css/cacerola.css">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="icons/kairos-apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Kairos">
 <link rel="canonical" href="https://kairos.palanka.cl/">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -907,9 +907,10 @@
   .musica-btn[aria-pressed="false"] { text-decoration: line-through; opacity: 0.8; }
   .cabecera-link { background: none; border: none; padding: 0; font: inherit; color: var(--accent); text-decoration: underline; cursor: pointer; min-height: 1.5rem; }
   /* Las noticias: titular y opinión adelante; el resumen, plegado. */
-  .noticia .que-paso { margin: 0.2rem 0 0.4rem; }
-  .noticia .que-paso summary { cursor: pointer; font-family: 'DM Mono', monospace; font-size: 0.78rem; letter-spacing: 0.06em; color: var(--accent); min-height: 1.6rem; }
-  .noticia .que-paso p { margin: 0.4rem 0 0; font-size: 0.98rem; color: var(--text); }
+  /* La noticia contada por Kairos: sobria y legible, sin el color ni el recuadro de su opinión. */
+  .noticia .que-paso { margin: 0.3rem 0 0.7rem; font-family: Georgia, 'Times New Roman', serif; font-style: normal; font-size: 1rem; line-height: 1.5; color: var(--text); opacity: 0.92; }
+  html.tema-pixel .noticia .que-paso { font-family: Georgia, 'Times New Roman', serif !important; }
+  html.tema-clasico .noticia .que-paso { font-family: 'Atkinson Hyperlegible', system-ui, sans-serif; font-size: 0.98rem; }
   .noticia .conversar-link { background: none; border: none; padding: 0.3rem 0; min-height: 2.75rem; font-family: 'DM Mono', monospace; font-size: 0.82rem; color: var(--accent); text-decoration: underline; cursor: pointer; }
   .noticia h3 { font-weight: 600; }
   .noticia .compartir-btn { margin-left: 1rem; }
@@ -2231,16 +2232,14 @@ function pintarDiario(diario) {
     if (n.nueva) seccion.appendChild(crear('span', 'noticia-nueva', 'Nuevo'));
     art.appendChild(seccion);
     art.appendChild(crear('h3', null, n.titular));
-    // Pau (23-12-2026): que se noten los titulares y las opiniones. El resumen de la
-    // noticia queda plegado; la fuente, siempre a la vista.
+    // Pau (24-12-2026): bajo el titular, la noticia y su contexto contados por Kairos, en
+    // una letra más sobria que su opinión; después la opinión y la fuente.
+    const que = crear('p', 'que-paso', n.quePaso);
+    art.appendChild(que);
     const opina = crear('p', 'opina');
     opina.appendChild(crear('span', 'rotulo', 'Kairos opina'));
     opina.appendChild(document.createTextNode(n.opina));
     art.appendChild(opina);
-    const que = crear('details', 'que-paso');
-    que.appendChild(crear('summary', null, 'Qué pasó'));
-    que.appendChild(crear('p', null, n.quePaso));
-    art.appendChild(que);
     const fuente = crear('p', 'noticia-fuente', 'Fuente: ');
     const a = crear('a', null, n.medio);
     a.href = n.enlace;
@@ -2266,7 +2265,7 @@ function pintarDiario(diario) {
     // botón bajan a todo el ancho, debajo de la foto.
     if (i === 0) {
       lead.appendChild(art);
-      leadOpina.append(opina, que, fuente, btn, compartirBtn);
+      leadOpina.append(opina, fuente, btn, compartirBtn);
     } else lista.appendChild(art);
   });
   document.getElementById('diarioFecha').textContent = fechaLarga(diario.fecha) + (diario.nombreEdicion ? ' · ' + diario.nombreEdicion : '');
