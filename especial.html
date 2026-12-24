@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Especial · Kairos Del Río</title>
+<meta name="description" content="Un especial del Diario de Kairos: las noticias de un tema, contadas por Kairos, con cada fuente a la vista. Se pone al día en cada edición.">
+<meta name="theme-color" content="#12101a">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Un especial del Diario de Kairos">
+<meta property="og:description" content="Las noticias de un tema, contadas por un filósofo caído al Mapocho, con cada fuente a la vista.">
+<meta property="og:image" content="https://kairos.palanka.cl/img/mapocho-compartir.png">
+<meta property="og:locale" content="es_CL">
+<meta name="robots" content="noindex">
+<style>
+  @font-face { font-family: 'Atkinson Hyperlegible'; src: url('fonts/atkinson-hyperlegible-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+  @font-face { font-family: 'Atkinson Hyperlegible'; src: url('fonts/atkinson-hyperlegible-latin-400-italic.woff2') format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+  @font-face { font-family: 'Atkinson Hyperlegible'; src: url('fonts/atkinson-hyperlegible-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+  @font-face { font-family: 'Pixelify Sans'; src: url('fonts/pixelify-sans-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+  @font-face { font-family: 'Pixelify Sans'; src: url('fonts/pixelify-sans-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #12101a; color: #ece4d8; font-family: 'Atkinson Hyperlegible', system-ui, sans-serif; line-height: 1.65; }
+  main { max-width: 44rem; margin: 0 auto; padding: 1.5rem 1.2rem 4rem; }
+  h1, h2 { font-family: 'Pixelify Sans', ui-monospace, monospace; font-variant-ligatures: none; color: #d4b273; }
+  h1 { font-size: clamp(1.9rem, 7vw, 2.7rem); line-height: 1.1; margin: 0.4rem 0 0.8rem; }
+  h2 { font-size: 1.25rem; margin: 2.2rem 0 0.6rem; }
+  a { color: #d4b273; }
+  a:focus-visible, button:focus-visible { outline: 2px solid #d4b273; outline-offset: 2px; }
+  .volver { display: inline-block; margin-bottom: 0.6rem; }
+  .antetitulo { font-size: 0.78rem; letter-spacing: 0.16em; text-transform: uppercase; color: #7fd6a4; margin: 0; }
+  .bajada { font-size: 1.12rem; margin: 0 0 1rem; }
+  .actualizado { color: #b8afa2; font-size: 0.88rem; margin: 0 0 1rem; }
+  .foto { position: relative; margin: 0 0 1.2rem; }
+  .foto img { display: block; width: 100%; height: auto; image-rendering: pixelated; border: 4px solid #463f52; }
+  .foto .cuadro-2 { position: absolute; top: 0; left: 0; animation: rio 1.8s steps(1, end) infinite; }
+  @keyframes rio { 0% { opacity: 0; } 50% { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .foto .cuadro-2 { animation: none; opacity: 0; } }
+  .opina { position: relative; background: rgba(201, 169, 110, 0.08); border-left: 6px solid #d4b273; padding: 0.8rem 1rem; margin: 1rem 0; font-size: 1.08rem; }
+  .opina strong { display: block; color: #d4b273; margin-bottom: 0.3rem; }
+  .opina p { margin: 0 0 0.6rem; }
+  .opina p:last-child { margin: 0; }
+  ol.cronologia { list-style: none; padding: 0; margin: 0; border-left: 3px solid #2f6f55; }
+  ol.cronologia li { position: relative; padding: 0 0 1rem 1.1rem; }
+  ol.cronologia li::before { content: ""; position: absolute; left: -7px; top: 0.55rem; width: 11px; height: 11px; background: #7fd6a4; }
+  .fecha { display: block; font-weight: 700; color: #7fd6a4; }
+  .fuente { color: #b8afa2; font-size: 0.9rem; }
+  ul.nose li { margin-bottom: 0.5rem; }
+  .aviso { border: 3px solid #2f6f55; background: rgba(47, 111, 85, 0.15); padding: 0.7rem 1rem; }
+  .acciones { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 1.6rem 0; align-items: center; }
+  .boton { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0.4rem 1rem; background: #d4b273; color: #12101a; border: 3px solid #0a0a0c; font: 700 1rem 'Atkinson Hyperlegible', system-ui, sans-serif; text-decoration: none; cursor: pointer; }
+  .boton.secundario { background: none; color: #d4b273; border-color: #d4b273; }
+  .compartir-menu { display: inline-flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
+  .compartir-menu button { background: none; border: none; color: #d4b273; text-decoration: underline; font: inherit; cursor: pointer; min-height: 2.75rem; }
+  footer { margin-top: 3rem; color: #b8afa2; font-size: 0.9rem; }
+  .vacio { color: #b8afa2; }
+</style>
+</head>
+<body>
+<main>
+  <a class="volver" href="./">← volver al Diario de Kairos</a>
+  <article>
+    <p class="antetitulo" id="antetitulo">Especial del Diario de Kairos</p>
+    <h1 id="titulo">Cargando el especial…</h1>
+    <p class="bajada" id="bajada" hidden></p>
+    <p class="actualizado" id="actualizado"></p>
+    <div id="contenido"></div>
+    <div class="acciones">
+      <button type="button" class="boton secundario" id="compartirBtn" hidden>Compartir el especial ↗</button>
+    </div>
+  </article>
+  <footer><a href="./">El Diario de Kairos</a> · <a href="privacidad.html">Privacidad y términos</a> · Hecho por Palanka Estudio</footer>
+</main>
+<script src="js/especial.js"></script>
+<script>
+  (async function () {
+    const slug = new URLSearchParams(location.search).get('e') || '';
+    const titulo = document.getElementById('titulo');
+    const contenido = document.getElementById('contenido');
+    if (!/^[a-z0-9-]{2,40}$/.test(slug)) { titulo.textContent = 'Ese especial no existe'; return; }
+    let d;
+    try { d = await KairosEspecial.cargar(slug); } catch (e) { titulo.textContent = 'No pude traer el especial'; contenido.appendChild(Object.assign(document.createElement('p'), { className: 'vacio', textContent: 'Prueba de nuevo en un rato.' })); return; }
+    document.title = `${d.titulo} · Kairos Del Río`;
+    titulo.textContent = d.titulo;
+    if (d.bajada) { const b = document.getElementById('bajada'); b.textContent = d.bajada; b.hidden = false; }
+    if (d.vigente === false) document.getElementById('antetitulo').textContent = 'Especial del Diario de Kairos · ya pasó';
+    document.getElementById('actualizado').textContent = KairosEspecial.cuando(d);
+    if (d.opina) contenido.appendChild(KairosEspecial.opina(d.opina));
+    if (d.entradas && d.entradas.length) {
+      const h = document.createElement('h2'); h.textContent = 'Las noticias'; contenido.appendChild(h);
+      contenido.appendChild(KairosEspecial.lista(d.entradas));
+    } else {
+      contenido.appendChild(Object.assign(document.createElement('p'), { className: 'vacio', textContent: 'Kairos está juntando las noticias de esta edición. Vuelve en un rato.' }));
+    }
+    // Compartir, sin botones de redes que rastrean.
+    const URL_E = 'https://kairos.palanka.cl/especial.html?e=' + slug;
+    const TEXTO = `${d.titulo}: las noticias contadas por Kairos, con cada fuente a la vista.`;
+    const boton = document.getElementById('compartirBtn');
+    boton.hidden = false;
+    boton.addEventListener('click', async () => {
+      if (navigator.share) { try { await navigator.share({ title: d.titulo, text: TEXTO, url: URL_E }); } catch (e) {} return; }
+      const abierto = boton.nextElementSibling;
+      if (abierto) { abierto.remove(); boton.setAttribute('aria-expanded', 'false'); return; }
+      const menu = document.createElement('span'); menu.className = 'compartir-menu';
+      const wa = document.createElement('a'); wa.textContent = 'WhatsApp'; wa.href = 'https://wa.me/?text=' + encodeURIComponent(TEXTO + ' ' + URL_E); wa.target = '_blank'; wa.rel = 'noopener';
+      const copiar = document.createElement('button'); copiar.type = 'button'; copiar.textContent = 'Copiar enlace';
+      const estado = document.createElement('span'); estado.setAttribute('role', 'status');
+      copiar.addEventListener('click', async () => { try { await navigator.clipboard.writeText(URL_E); estado.textContent = 'Copiado.'; } catch (e) { estado.textContent = URL_E; } });
+      menu.append(wa, copiar, estado); boton.after(menu); boton.setAttribute('aria-expanded', 'true');
+    });
+  })();
+</script>
+</body>
+</html>

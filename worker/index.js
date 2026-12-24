@@ -21,6 +21,7 @@ import { crearPago, contarPago, confirmarPago, estadoDonaciones, leerExtra } fro
 import { atenderAvisos, CRONS_AVISO, estadoAvisos, HORA_AVISO, horaEnChile, mandarAvisos } from "./avisos.js";
 import { inscribir, mandarCorreo } from "./correo.js";
 import { atenderMuro, leerMuro, limpiarMuro } from "./muro.js";
+import { ESPECIALES, vigente, leerEspecial, actualizarEspecial, actualizarEspeciales, listaEspeciales, leFalta } from "./especiales.js";
 
 const MODELO_POR_DEFECTO = "@cf/deepseek-ai/deepseek-v4.1-flash-1017";
 const LARGO_MAXIMO_SYSTEM = 20000;
@@ -306,6 +307,12 @@ async function armarDiarioDeHoy(env, edicion) {
   await publicarSolo(env, borrador);
 }
 
+// Cada edición también pone al día los especiales vigentes (Pau, 24-12-2026).
+async function edicionCompleta(env, edicion) {
+  await armarDiarioDeHoy(env, edicion).catch(() => null);
+  await actualizarEspeciales(env, hoyEnChile(), new Date(), { edicion });
+}
+
 export default {
   async scheduled(evento, env, ctx) {
     // La cacerola tiene sus propios crons: uno cae a las 8:00 en verano y el otro en invierno.
@@ -317,11 +324,11 @@ export default {
       return;
     }
     const edicion = edicionPorCron(evento?.cron);
-    ctx.waitUntil(armarDiarioDeHoy(env, edicion));
+    ctx.waitUntil(edicionCompleta(env, edicion));
     if (edicion === EDICION_INICIAL) ctx.waitUntil(limpiarMuro(env));
   },
 
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     // Aviso de Mercado Pago (worker/donar.js): llega sin Origin. Igual se le pregunta a
     // Mercado Pago por el pago, así que un aviso falso no suma nada.
     if (request.method === "POST" && new URL(request.url).pathname === "/donar/aviso") {
@@ -356,6 +363,18 @@ export default {
       const publicado = await leerPublicado(env).catch(() => null);
       if (!publicado) return responder({ error: "sin-diario" }, 404, origen);
       return responder(publicado, 200, origen);
+    }
+    if (request.method === "GET" && ruta === "/especiales") {
+      return responder({ especiales: await listaEspeciales(env, hoyEnChile()) }, 200, origen);
+    }
+    if (request.method === "GET" && ruta.startsWith("/especial/")) {
+      const especial = ESPECIALES.find((e) => e.slug === ruta.slice("/especial/".length));
+      if (!especial) return responder({ error: "sin-especial" }, 404, origen);
+      const fecha = hoyEnChile();
+      const estado = await leerEspecial(env, especial.slug);
+      // Si el cron no alcanzó a ponerlo al día, se pone al día ahora, por detrás (con candado).
+      if (vigente(especial, fecha) && leFalta(estado, fecha) && ctx) ctx.waitUntil(actualizarEspecial(env, especial, fecha).catch(() => null));
+      return responder({ slug: especial.slug, titulo: especial.titulo, bajada: especial.bajada || null, vigente: vigente(especial, fecha), ...(estado || { entradas: [] }) }, 200, origen);
     }
     if (request.method === "GET" && ruta === "/avisos") {
       const r = await estadoAvisos(env).catch(() => null);

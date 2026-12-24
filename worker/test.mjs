@@ -368,3 +368,50 @@ console.log("ok: todas las pruebas del Worker pasan");
   assert.equal(maximo, 3);
   console.log("ok: tandas");
 }
+{
+  // Especiales (Pau, 24-12-2026): se ponen al día en cada edición, solo con lo que traen las notas.
+  const { ESPECIALES, vigente, revisarEspecial, unirEspecial, actualizarEspecial, listaEspeciales, leFalta } = await import("./especiales.js");
+  const navidad = ESPECIALES.find((e) => e.slug === "navidad");
+  const mapocho = ESPECIALES.find((e) => e.slug === "mapocho");
+  assert.ok(vigente(navidad, "2026-12-24") && vigente(navidad, "2026-12-25") && !vigente(navidad, "2026-12-26"));
+  assert.ok(vigente(mapocho, "2027-03-01"));
+  const notas = [
+    { id: 1, titulo: "SMA formula cargos contra Anglo American", resumen: "La SMA presentó 5 cargos por los vertidos al Mapocho.", medio: "CIPER", enlace: "https://ciper/1", fecha: "2026-12-24T10:00:00Z" },
+    { id: 2, titulo: "Vecinos marchan por el Mapocho", resumen: "Cientos de personas marcharon en Providencia.", medio: "Radio UChile", enlace: "https://uchile/2", fecha: "2026-12-24T11:00:00Z" },
+  ];
+  const r = revisarEspecial({
+    entradas: [
+      { id: 1, texto: "La SMA presentó 5 cargos contra Anglo American por los vertidos." },
+      { id: 1, texto: "Repetida de la misma nota." },
+      { id: 2, texto: "Según Radio UChile, marcharon 40.000 personas." }, // cifra inventada
+      { id: 9, texto: "Nota que no existe." },
+      { id: 2, texto: 'El ministro dijo "todo bajo control".' }, // cita inventada
+    ],
+    kairos_opina: "Cinco cargos. El río igual no se puede defender solo.",
+  }, notas);
+  assert.equal(r.entradas.length, 1);
+  assert.equal(r.entradas[0].enlace, "https://ciper/1");
+  assert.equal(r.entradas[0].medio, "CIPER");
+  assert.ok(r.opina);
+  const ahora = new Date("2026-12-24T13:30:00Z");
+  const u = unirEspecial({ entradas: [{ texto: "vieja", enlace: "https://ciper/1" }] }, r, ahora, "mediamanana", "2026-12-24");
+  assert.equal(u.entradas.length, 1); // no repite el mismo enlace
+  assert.equal(u.edicion, "2026-12-24:mediamanana");
+  // Actualizar: baja feeds (falsos), pide al modelo (falso), guarda; la segunda vez en la misma edición no hace nada.
+  const envE = { CONTADORES: kv() };
+  let pedidos = 0;
+  const bajar = async (f) => (f.medio === "CIPER" ? [{ titulo: notas[0].titulo, resumen: notas[0].resumen, enlace: notas[0].enlace, fecha: notas[0].fecha }, { titulo: "Otra cosa", resumen: "nada que ver", enlace: "https://x/3", fecha: notas[0].fecha }] : []);
+  const pedirE = async (e, esp, estado, ns) => { pedidos++; assert.equal(ns.length, 1); return JSON.stringify({ entradas: [{ id: 1, texto: "La SMA presentó 5 cargos." }], kairos_opina: "Bien." }); };
+  const est = await actualizarEspecial(envE, mapocho, "2026-12-24", ahora, { bajar, pedir: pedirE, edicion: "mediamanana" });
+  assert.equal(est.entradas.length, 1);
+  assert.equal(pedidos, 1);
+  envE.CONTADORES.m.delete("especial:candado:mapocho");
+  await actualizarEspecial(envE, mapocho, "2026-12-24", ahora, { bajar, pedir: pedirE, edicion: "mediamanana" });
+  assert.equal(pedidos, 1);
+  assert.ok(!leFalta(est, "2026-12-24", ahora));
+  const lista = await listaEspeciales(envE, "2026-12-24");
+  assert.ok(lista.some((e) => e.slug === "navidad") && !lista.some((e) => e.slug === "ano-nuevo"));
+  assert.equal(lista.find((e) => e.slug === "mapocho").pagina, "mapocho.html");
+  assert.equal(lista.find((e) => e.slug === "navidad").pagina, "especial.html?e=navidad");
+  console.log("ok: especiales");
+}
