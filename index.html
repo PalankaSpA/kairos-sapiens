@@ -903,6 +903,7 @@
   .sucucho .tarrito, html.tema-pixel .sucucho .tarrito { border: none; background: none; padding: 0; margin: 0; }
   .sucucho .contadores { max-width: none; margin: 0; }
   .sucucho .contadores-grilla { grid-template-columns: 1fr; }
+  .musica-btn[aria-pressed="false"] { text-decoration: line-through; opacity: 0.8; }
   .cabecera-link { background: none; border: none; padding: 0; font: inherit; color: var(--accent); text-decoration: underline; cursor: pointer; min-height: 1.5rem; }
   /* Las noticias: titular y opinión adelante; el resumen, plegado. */
   .noticia .que-paso { margin: 0.2rem 0 0.4rem; }
@@ -1255,6 +1256,7 @@
     <nav class="cabecera-nav" aria-label="Secciones">
       <button type="button" class="cabecera-link" onclick="abrirSucucho('quien-soy')">Quién soy</button>
       <button type="button" class="cabecera-link" onclick="abrirSucucho('sobre-kairos')">Quiénes somos</button>
+      <button type="button" class="cabecera-link musica-btn" id="musicaBtn" onclick="alternarMusica()" aria-pressed="false">♫ Música</button>
       <button type="button" class="header-tema-btn" id="cabeceraTemaBtn" onclick="alternarTema()">ver en pixel</button>
     </nav>
   </div>
@@ -3233,6 +3235,7 @@ function sonarMonedas(fuerte) {
     audioTarrito = audioTarrito || new (window.AudioContext || window.webkitAudioContext)();
     const ctx = audioTarrito;
     if (ctx.state === 'suspended') ctx.resume();
+    agacharMusica();
     const notas = fuerte ? [[1568, 0], [2093, 0.09], [2637, 0.18]] : [[2093, 0], [2637, 0.08]];
     notas.forEach(([frecuencia, cuando]) => {
       const osc = ctx.createOscillator();
@@ -3264,20 +3267,137 @@ function alternarSonidoTarrito() {
   localStorage.setItem('kairos_tarrito_silencio', silencio ? '1' : '0');
   pintarSonidoTarrito();
   if (!silencio) sonarMonedas(false);
+  actualizarMusica();
 }
 function pintarSonidoTarrito() {
   const silencio = tarritoSilencio();
-  const texto = silencio ? 'Devolverle el sonido al tarrito' : 'Silenciar el tarrito';
+  const texto = silencio ? 'Devolver el sonido (tarrito y música)' : 'Silenciar el sonido (tarrito y música)';
   document.querySelectorAll('.tarrito-sonido').forEach((b) => {
     b.setAttribute('aria-pressed', silencio ? 'true' : 'false');
     b.setAttribute('aria-label', texto); b.title = texto;
   });
 }
+
+// ---------- La música de Kairos (Pau, 24-12-2026: "algo más nostálgico, violines", relajante) ----------
+// Se genera en el navegador con Web Audio: cuerdas suaves en La menor, sin archivos que bajar
+// ni licencias. Parte recién cuando la persona toca la página (antes los navegadores no dejan),
+// bajita, y se apaga con "♫ Música" o con el ♪ que silencia todo. Se pausa si la pestaña no
+// está a la vista y baja cuando suenan las monedas del tarrito. Solo se guarda en este
+// dispositivo si la música está prendida o apagada.
+const MUSICA_VOLUMEN = 0.06;
+const ACORDES = [ // La menor nostálgico: Am, F, C, G, Am, Dm, E, E
+  [57, 60, 64], [53, 57, 60], [48, 55, 60], [55, 59, 62],
+  [57, 60, 64], [50, 53, 57], [52, 56, 59], [52, 56, 59],
+];
+const MELODIA = [76, 74, 72, 71, 72, 69, null, 67, 69, 72, 71, null, 69, 68, 69, null];
+const SEG_ACORDE = 6;
+let musica = null; // { ctx, salida, siguiente, paso, timer }
+const musicaApagada = () => localStorage.getItem('kairos_musica') === '0';
+const midiHz = (n) => 440 * Math.pow(2, (n - 69) / 12);
+function crearReverb(ctx) {
+  const largo = ctx.sampleRate * 2.6;
+  const buf = ctx.createBuffer(2, largo, ctx.sampleRate);
+  for (let c = 0; c < 2; c++) {
+    const d = buf.getChannelData(c);
+    for (let i = 0; i < largo; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / largo, 2.4);
+  }
+  const conv = ctx.createConvolver(); conv.buffer = buf; return conv;
+}
+// Una "cuerda": dos dientes de sierra un poco desafinados, filtrados, con vibrato lento.
+function cuerda(ctx, destino, nota, inicio, dura, vol, brillo) {
+  const filtro = ctx.createBiquadFilter();
+  filtro.type = 'lowpass'; filtro.frequency.value = brillo; filtro.Q.value = 0.6;
+  const env = ctx.createGain();
+  env.gain.setValueAtTime(0.0001, inicio);
+  env.gain.linearRampToValueAtTime(vol, inicio + Math.min(1.8, dura * 0.35));
+  env.gain.setValueAtTime(vol, inicio + dura * 0.7);
+  env.gain.linearRampToValueAtTime(0.0001, inicio + dura + 1.2);
+  const vib = ctx.createOscillator(); const vibAmt = ctx.createGain();
+  vib.frequency.value = 4.8 + Math.random() * 0.6; vibAmt.gain.value = midiHz(nota) * 0.004;
+  vib.connect(vibAmt);
+  [-6, 6].forEach((cents) => {
+    const o = ctx.createOscillator();
+    o.type = 'sawtooth'; o.frequency.value = midiHz(nota); o.detune.value = cents;
+    vibAmt.connect(o.frequency);
+    o.connect(filtro); o.start(inicio); o.stop(inicio + dura + 1.3);
+  });
+  vib.start(inicio); vib.stop(inicio + dura + 1.3);
+  filtro.connect(env).connect(destino);
+}
+function programarMusica() {
+  const m = musica; if (!m) return;
+  while (m.siguiente < m.ctx.currentTime + 2) {
+    const t = m.siguiente;
+    ACORDES[m.paso % ACORDES.length].forEach((n) => cuerda(m.ctx, m.salida, n, t, SEG_ACORDE, 0.22, 900));
+    cuerda(m.ctx, m.salida, ACORDES[m.paso % ACORDES.length][0] - 12, t, SEG_ACORDE, 0.18, 500);
+    // Un violín canta dos notas por acorde, con silencios para respirar.
+    [0, 1].forEach((k) => {
+      const nota = MELODIA[(m.paso * 2 + k) % MELODIA.length];
+      if (nota) cuerda(m.ctx, m.salida, nota, t + k * SEG_ACORDE / 2, SEG_ACORDE / 2, 0.16, 2200);
+    });
+    m.paso++; m.siguiente += SEG_ACORDE;
+  }
+}
+function prenderMusica() {
+  try {
+    audioTarrito = audioTarrito || new (window.AudioContext || window.webkitAudioContext)();
+    const ctx = audioTarrito;
+    if (ctx.state === 'suspended') ctx.resume();
+    if (!musica) {
+      const salida = ctx.createGain(); salida.gain.value = 0.0001;
+      const seco = ctx.createGain(); seco.gain.value = 0.6;
+      const reverb = crearReverb(ctx); const mojado = ctx.createGain(); mojado.gain.value = 0.7;
+      const general = ctx.createGain(); general.gain.value = 1;
+      salida.connect(seco).connect(general); salida.connect(reverb).connect(mojado).connect(general);
+      general.connect(ctx.destination);
+      musica = { ctx, salida, siguiente: ctx.currentTime + 0.1, paso: 0, timer: null };
+    }
+    const m = musica;
+    if (m.siguiente < ctx.currentTime) m.siguiente = ctx.currentTime + 0.1;
+    m.salida.gain.cancelScheduledValues(ctx.currentTime);
+    m.salida.gain.setTargetAtTime(MUSICA_VOLUMEN, ctx.currentTime, 1.5);
+    programarMusica();
+    if (!m.timer) m.timer = setInterval(programarMusica, 1000);
+  } catch (e) { /* sin audio: el sitio sigue igual */ }
+}
+function apagarMusica() {
+  const m = musica; if (!m) return;
+  m.salida.gain.cancelScheduledValues(m.ctx.currentTime);
+  m.salida.gain.setTargetAtTime(0.0001, m.ctx.currentTime, 0.4);
+  clearInterval(m.timer); m.timer = null;
+}
+function agacharMusica() {
+  const m = musica; if (!m || !m.timer) return;
+  const t = m.ctx.currentTime;
+  m.salida.gain.cancelScheduledValues(t);
+  m.salida.gain.setTargetAtTime(MUSICA_VOLUMEN * 0.3, t, 0.05);
+  m.salida.gain.setTargetAtTime(MUSICA_VOLUMEN, t + 0.6, 0.8);
+}
+function actualizarMusica() {
+  const suena = tarritoTocaron && !musicaApagada() && !tarritoSilencio() && !document.hidden;
+  if (suena) prenderMusica(); else apagarMusica();
+  pintarMusica();
+}
+function pintarMusica() {
+  const b = document.getElementById('musicaBtn'); if (!b) return;
+  const prendida = !musicaApagada() && !tarritoSilencio();
+  b.setAttribute('aria-pressed', prendida ? 'true' : 'false');
+  b.title = prendida ? 'Apagar la música' : 'Prender la música';
+}
+function alternarMusica() {
+  tarritoTocaron = true;
+  const prender = musicaApagada() || tarritoSilencio();
+  localStorage.setItem('kairos_musica', prender ? '1' : '0');
+  if (prender && tarritoSilencio()) { localStorage.setItem('kairos_tarrito_silencio', '0'); pintarSonidoTarrito(); }
+  actualizarMusica();
+}
+document.addEventListener('visibilitychange', actualizarMusica);
+pintarMusica();
 (function iniciarTarritoEsquina() {
   const caja = document.getElementById('tarritoEsquinaCaja');
   if (!caja) return;
   pintarSonidoTarrito();
-  const marcar = () => { tarritoTocaron = true; };
+  const marcar = () => { tarritoTocaron = true; actualizarMusica(); };
   ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, marcar, { once: true, capture: true }));
   setInterval(() => {
     if (document.hidden || caja.hidden) return;
@@ -3299,10 +3419,18 @@ function bienvenidaVista() {
     return version === BIENVENIDA_VERSION && Date.now() - Number(hora) < BIENVENIDA_CADA_CUANTO_MS;
   } catch (e) { return false; }
 }
+// Si alguien llega con un destino (#tarrito desde los michis, #conversar-mapocho desde el
+// especial) o ya tiene el sucucho abierto, la bienvenida no se le pone encima.
+function bienvenidaEstorba() {
+  const h = location.hash.slice(1);
+  return PESTANAS_SUCUCHO.includes(h) || h === 'conversar-mapocho' || document.getElementById('sucucho').open;
+}
 function mostrarBienvenidaSiToca() {
+  if (bienvenidaEstorba()) return;
   if (!bienvenidaVista() && !document.getElementById('bienvenida').open) abrirBienvenida();
 }
 function mostrarBienvenida() {
+  if (bienvenidaEstorba()) { marcarBienvenidaVista(); return; }
   if (!document.getElementById('bienvenida').open) abrirBienvenida();
 }
 document.getElementById('bienvenida').addEventListener('close', marcarBienvenidaVista);
