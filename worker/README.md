@@ -10,7 +10,10 @@ que no tenía tope y aceptaba pedidos de cualquier lado.
 - Modelo: DeepSeek V4.1 Flash en Workers AI (`MODELO`), sin API key: usa la cuenta de
   Cloudflare con Workers Paid, la misma de Melisa. Cloudflare retira modelos con fecha:
   si Kairos deja de responder siempre, revisar primero eso.
-- No guarda ni registra nada de la conversación. Lo único que guarda de la gente es lo que
+- **Capturas:** la persona puede subir una imagen y Kairos opina. La lee el mismo modelo. El
+  sitio la achica antes de mandarla; cuesta a lo más ~1.000 tokens más por mensaje (~USD 0,0003)
+  y cada mensaje sigue contando como una llamada del tope. Va una sola imagen por pedido.
+- No guarda ni registra nada de la conversación, tampoco las capturas. Lo único que guarda de la gente es lo que
   deja en la encuesta y en el muro, que es público.
 
 ## Publicarlo
