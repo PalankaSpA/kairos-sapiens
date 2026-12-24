@@ -227,7 +227,7 @@ export async function feedDePodcast(nombre, env, buscar = fetch) {
   }
 }
 
-async function bajarFeed(fuente, env, info = {}) {
+export async function bajarFeed(fuente, env, info = {}) {
   if (fuente.podcast && !fuente.url) {
     const url = await feedDePodcast(fuente.podcast, env);
     if (!url) { info.estado = "podcast-no-hallado"; return []; }
