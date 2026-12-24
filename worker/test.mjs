@@ -1,7 +1,7 @@
 // Pruebas del Worker sin Cloudflare: node worker/test.mjs
 import assert from "node:assert/strict";
 import worker, { validarPedido, reservarLlamada, hoyEnChile, validarEncuesta, crearRegalo } from "./index.js";
-import { FUENTES, listaParaElModelo, feedDePodcast, leerFeed, recolectar, revisarNoticia, citas, leerJson, armarBorrador, prepararPublicacion, publicacionAutomatica, claveCorrecta, EDICIONES, edicionPorCron, edicionPorHora, unirEdicion } from "./diario.js";
+import { FUENTES, listaParaElModelo, feedDePodcast, leerFeed, recolectar, revisarNoticia, citas, leerJson, armarBorrador, yaPublicadas, mismaNoticia, prepararPublicacion, publicacionAutomatica, claveCorrecta, EDICIONES, edicionPorCron, edicionPorHora, unirEdicion } from "./diario.js";
 
 const kv = () => {
   const m = new Map();
@@ -197,6 +197,37 @@ assert.equal(await crearRegalo({ TOPE_REGALOS_DIARIO: "5", CONTADORES: kv() }), 
     pedir: async () => JSON.stringify({ noticias: [1, 2, 3, 4].map((id) => ({ id, seccion: "chile", titular: `Tit ${id}`, que_paso: `R${id}`, kairos_opina: "Opino." })) }),
   });
   assert.deepEqual(b3.noticias.map((n) => n.id), [1, 2, 3]);
+
+  // La misma noticia por otro medio no se repite (24-12-2026: las bencinas salieron dos veces)
+  const clinic = "ENAP anuncia fuerte alza en el precio de los combustibles: bencina de 97 subirá $33,5 por litro y la de 93 $7,1";
+  const uchile = "ENAP: bencinas aumentarán hasta $33,5 por litro en vísperas de Navidad";
+  const periodista = "Sin regalo navideño: ENAP anuncia nuevas alzas en precio de combustibles";
+  const clausura = "Gobierno ordena clausurar Los Bronces tras nuevos incumplimientos de Anglo American";
+  const paralizada = "Anglo American confirma que Los Bronces permanecerá paralizada por 15 días hábiles y CEO global deja Chile";
+  assert.equal(mismaNoticia(clinic, uchile), true);
+  assert.equal(mismaNoticia(clinic, periodista), true);
+  assert.equal(mismaNoticia(clausura, paralizada), false); // mismo tema, hecho nuevo
+  assert.equal(mismaNoticia("", ""), false);
+  const titulos = [uchile, periodista, paralizada, "Alain Johannes lanza su disco debut en vinilo", "Júpiter y Venus se ven sin telescopio", "Ya salió anoche"];
+  const deTitulos = titulos.map((titulo, i) => ({ id: i + 1, titulo, resumen: "", enlace: `https://m.cl/t${i + 1}`, medio: "M", seccion: "chile", fecha: null }));
+  const elegirTodas = (vistas = {}) => async (_env, lista, nota) => {
+    Object.assign(vistas, { ids: lista.map((c) => c.id), nota });
+    return JSON.stringify({ noticias: lista.map((c) => ({ id: c.id, seccion: "chile", titular: `Tit ${c.id}`, que_paso: "Pasó.", kairos_opina: "Opino." })) });
+  };
+  const visto = {};
+  const anteriores = [{ enlace: "https://otro.cl/1", tituloOriginal: clinic }, { enlace: "https://otro.cl/2", tituloOriginal: clausura }, { enlace: "https://m.cl/t6", tituloOriginal: "Otro título" }];
+  const b4 = await armarBorrador({}, "2026-12-24", ahora, { recolectar: async () => deTitulos, pedir: elegirTodas(visto) }, "mediamanana", anteriores);
+  assert.deepEqual(b4.noticias.map((n) => n.id), [3, 4, 5]);
+  assert.ok(visto.nota.includes(clinic) && visto.nota.includes(clausura));
+  // Mira las ediciones anteriores de hoy y las de ayer; no la propia ni las de más tarde
+  const archivo = { CONTADORES: kv() };
+  for (const clave of ["2026-12-22:noche", "2026-12-23:noche", "2026-12-24:madrugada", "2026-12-24:mediamanana", "2026-12-24:noche"]) {
+    await archivo.CONTADORES.put(`diario:archivo:${clave}`, JSON.stringify({ noticias: [{ enlace: clave }] }));
+  }
+  assert.deepEqual((await yaPublicadas(archivo, "2026-12-24", "mediamanana")).map((n) => n.enlace), ["2026-12-23:noche", "2026-12-24:madrugada"]);
+  // Dentro de una misma edición tampoco, aunque el modelo elija las dos
+  const b5 = await armarBorrador({}, "2026-12-24", ahora, { recolectar: async () => [{ ...deTitulos[0], id: 9, titulo: clinic, enlace: "https://m.cl/t9" }, ...deTitulos.slice(0, 5)], pedir: elegirTodas() });
+  assert.deepEqual(b5.noticias.map((n) => n.id), [9, 3, 4, 5]);
 
   // Publicar: solo ids del borrador; el enlace no se puede cambiar
   const pub = prepararPublicacion(b, [{ id: 2, opina: "Editado por Pau", enlace: "https://malo.cl" }, { id: 1 }]);
