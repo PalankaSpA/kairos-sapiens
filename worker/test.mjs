@@ -32,6 +32,18 @@ assert.equal(validarPedido({ system: "x".repeat(20001), messages: [{ role: "user
 assert.equal(validarPedido({ system: "s", messages: Array(17).fill({ role: "user", content: "x" }) }), null);
 assert.ok(validarPedido({ system: "s", messages: [{ role: "user", content: "x" }] }));
 
+// Capturas: una por pedido, de la persona, JPEG adentro del pedido y de tamaño razonable
+const foto = "data:image/jpeg;base64,/9j/4AAQ";
+const conFoto = (imagen, role = "user") => ({ system: "s", messages: [{ role: "user", content: "hola" }, { role, content: "mira", imagen }] });
+assert.deepEqual(validarPedido(conFoto(foto)).messages[1].content, [
+  { type: "text", text: "mira" },
+  { type: "image_url", image_url: { url: foto } },
+]);
+for (const mala of ["https://malo.example/a.jpg", "data:image/svg+xml;base64,AAAA", "data:image/jpeg;base64,<x>", "", null, 3, foto + "A".repeat(2_000_000)])
+  assert.equal(validarPedido(conFoto(mala)), null);
+assert.equal(validarPedido(conFoto(foto, "assistant")), null);
+assert.equal(validarPedido({ system: "s", messages: [{ role: "user", content: "a", imagen: foto }, { role: "user", content: "b", imagen: foto }] }), null);
+
 // Fecha de Chile
 assert.equal(hoyEnChile(new Date("2026-12-20T02:00:00Z")), "2026-12-19");
 

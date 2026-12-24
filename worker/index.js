@@ -13,6 +13,7 @@
 //
 // Contrato (igual al anterior, para no tocar index.html):
 //   POST / con { system: string, messages: [{ role: "user"|"assistant", content: string }] }
+//   Un mensaje "user" por pedido puede traer además `imagen` (data URI JPEG): una captura.
 //   → 200 { text }  |  4xx/5xx { error }
 
 import { atenderContadores, atenderVoto, atenderFuente, leerSugerencias } from "./contadores.js";
@@ -26,6 +27,9 @@ const MODELO_POR_DEFECTO = "@cf/deepseek-ai/deepseek-v4.1-flash-1017";
 const LARGO_MAXIMO_SYSTEM = 20000;
 const LARGO_MAXIMO_MENSAJE = 4000;
 const MAXIMO_MENSAJES = 16;
+// Captura en base64. El sitio la achica a ~1300×1300 px (0,2 a 0,8 MB); esto deja holgura.
+const LARGO_MAXIMO_IMAGEN = 2_000_000;
+const FORMATO_IMAGEN = /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/;
 const TOKENS_SALIDA = 700;
 const PLAZO_MS = 55000;
 
@@ -71,12 +75,28 @@ export function validarPedido(datos) {
   if (!Array.isArray(messages) || messages.length === 0 || messages.length > MAXIMO_MENSAJES)
     return null;
   const limpios = [];
+  let conImagen = false;
   for (const m of messages) {
     if (typeof m !== "object" || m === null) return null;
     if (m.role !== "user" && m.role !== "assistant") return null;
     if (typeof m.content !== "string" || m.content.length === 0) return null;
     if (m.content.length > LARGO_MAXIMO_MENSAJE) return null;
-    limpios.push({ role: m.role, content: m.content });
+    if (m.imagen === undefined) {
+      limpios.push({ role: m.role, content: m.content });
+      continue;
+    }
+    // Una sola captura por pedido, y solo de la persona. Nunca una dirección web: el modelo
+    // iría a buscarla.
+    if (conImagen || m.role !== "user" || typeof m.imagen !== "string") return null;
+    if (m.imagen.length > LARGO_MAXIMO_IMAGEN || !FORMATO_IMAGEN.test(m.imagen)) return null;
+    conImagen = true;
+    limpios.push({
+      role: "user",
+      content: [
+        { type: "text", text: m.content },
+        { type: "image_url", image_url: { url: m.imagen } },
+      ],
+    });
   }
   if (limpios[0].role !== "user") return null;
   return { system, messages: limpios };
