@@ -2435,27 +2435,39 @@ async function cargarDiario() {
 }
 
 // ---------- Ediciones anteriores ----------
-// El Worker guarda cada edición 90 días (madrugada, media mañana y noche).
-async function cargarEdiciones() {
+// El Worker guarda todas las ediciones y entrega la lista por partes: `antes` pide las que siguen.
+async function cargarEdiciones(antes) {
   try {
-    const r = await fetch(PROXY_URL + 'diario/archivo');
+    const r = await fetch(PROXY_URL + 'diario/archivo' + (typeof antes === 'string' ? '?antes=' + encodeURIComponent(antes) : ''));
     if (!r.ok) return;
-    const { ediciones } = await r.json();
+    const { ediciones, hayMas } = await r.json();
     const actual = diarioDeHoy && `${diarioDeHoy.fecha}:${diarioDeHoy.edicion}`;
     const otras = (ediciones || []).filter((e) => e.clave !== actual);
     if (otras.length === 0) return;
     const lista = document.getElementById('edicionesLista');
-    lista.textContent = '';
+    if (typeof antes !== 'string') lista.textContent = '';
+    else if (lista.lastElementChild) lista.lastElementChild.remove(); // el botón "Ver más antiguas"
+    let primera = null;
     for (const e of otras) {
       const li = crear('li');
       const b = crear('button');
       b.type = 'button';
-      b.appendChild(crear('span', 'ed-cuando', fechaLarga(e.fecha) + (e.nombre ? ' · ' + e.nombre : '')));
+      b.appendChild(crear('span', 'ed-cuando', fechaLarga(e.fecha) + (e.fecha.slice(0, 4) === String(new Date().getFullYear()) ? '' : ' de ' + e.fecha.slice(0, 4)) + (e.nombre ? ' · ' + e.nombre : '')));
       b.appendChild(document.createTextNode(e.titular || 'Sin titular'));
       b.addEventListener('click', () => verEdicion(e.clave));
       li.appendChild(b);
       lista.appendChild(li);
+      primera = primera || b;
     }
+    if (hayMas) {
+      const li = crear('li');
+      const b = crear('button', null, 'Ver más antiguas');
+      b.type = 'button';
+      b.addEventListener('click', () => cargarEdiciones(otras[otras.length - 1].clave));
+      li.appendChild(b);
+      lista.appendChild(li);
+    }
+    if (typeof antes === 'string') primera.focus();
     document.getElementById('edicionesBtn').hidden = false;
   } catch (e) { /* sin archivo: queda solo la de hoy */ }
 }

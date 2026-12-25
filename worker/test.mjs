@@ -1,7 +1,7 @@
 // Pruebas del Worker sin Cloudflare: node worker/test.mjs
 import assert from "node:assert/strict";
 import worker, { validarPedido, reservarLlamada, hoyEnChile, validarEncuesta, crearRegalo } from "./index.js";
-import { FUENTES, listaParaElModelo, feedDePodcast, leerFeed, recolectar, revisarNoticia, citas, leerJson, armarBorrador, yaPublicadas, mismaNoticia, arreglarEnlace, prepararPublicacion, publicacionAutomatica, claveCorrecta, EDICIONES, edicionPorCron, edicionPorHora, unirEdicion } from "./diario.js";
+import { FUENTES, listaParaElModelo, feedDePodcast, leerFeed, recolectar, revisarNoticia, citas, leerJson, armarBorrador, yaPublicadas, mismaNoticia, arreglarEnlace, prepararPublicacion, publicacionAutomatica, claveCorrecta, EDICIONES, edicionPorCron, edicionPorHora, unirEdicion, archivar, conservarArchivo, paginaDelIndice } from "./diario.js";
 
 const kv = () => {
   const m = new Map();
@@ -308,6 +308,30 @@ assert.equal(await crearRegalo({ TOPE_REGALOS_DIARIO: "5", CONTADORES: kv() }), 
   assert.deepEqual(indice2.ediciones.map((x) => x.edicion), ["mediamanana"]);
   assert.equal((await ir(`/diario?ed=${hoyEnChile()}:mediamanana`, null, "GET")).status, 200);
   assert.equal((await ir("/diario?ed=../malo", null, "GET")).status, 404);
+  // El archivo no vence: lo nuevo se guarda sin plazo, lo viejo se renueva una vez
+  {
+    const m = new Map([["diario:archivo:2026-12-23:noche", "{}"], ["diario:archivo:indice", "[]"]]);
+    const puestos = [];
+    const viejo = { CONTADORES: {
+      get: async (k) => m.get(k) ?? null,
+      put: async (k, v, o) => { m.set(k, v); puestos.push([k, o]); },
+      list: async ({ prefix }) => ({ keys: [...m.keys()].filter((k) => k.startsWith(prefix)).map((name) => ({ name })), list_complete: true }),
+    } };
+    assert.equal(await conservarArchivo(viejo), 1);
+    assert.deepEqual(puestos[0], ["diario:archivo:2026-12-23:noche", undefined]);
+    assert.equal(await conservarArchivo(viejo), 0);
+    puestos.length = 0;
+    for (let i = 0; i < 400; i++) {
+      const fecha = new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10);
+      await archivar(viejo, { fecha, edicion: "noche", noticias: [{ titular: "T" }] });
+    }
+    assert.ok(puestos.every(([, o]) => o === undefined));
+    const p1 = await paginaDelIndice(viejo);
+    const p2 = await paginaDelIndice(viejo, p1.ediciones.at(-1).clave);
+    const p3 = await paginaDelIndice(viejo, p2.ediciones.at(-1).clave);
+    assert.deepEqual([p1, p2, p3].map((p) => [p.ediciones.length, p.hayMas]), [[180, true], [180, true], [40, false]]);
+    assert.equal(p3.ediciones.at(-1).clave, "2027-01-01:noche");
+  }
   // El diario no gasta del tope de conversaciones
   assert.equal(ed.CONTADORES.m.get(`llamadas:${hoyEnChile()}`), undefined);
 }

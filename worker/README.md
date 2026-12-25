@@ -57,7 +57,8 @@ En invierno (UTC-4) todo sale una hora antes. Para sumar una edición, se agrega
 Cada edición se publica sola si salió bien (al menos 3 noticias revisadas, o 1 nueva en la
 de media mañana); si no, queda la anterior. Pau puede corregirla después en
 `diario-admin.html`. El sitio muestra la última publicada (`GET /diario`), y cada edición
-queda 90 días en el archivo: `GET /diario/archivo` (lista) y `GET /diario?ed=AAAA-MM-DD:edicion`.
+queda para siempre en el archivo (Pau, 25-12-2026): unos 11 MB al año en el KV, que trae 1 GB
+incluido. `GET /diario/archivo` (lista, de a 180; con `?antes=AAAA-MM-DD:edicion`, las que siguen) y `GET /diario?ed=AAAA-MM-DD:edicion`.
 
 Antes del primer deploy con el diario, crear la clave de la página de revisión (una frase
 larga, de 12 caracteres o más):
