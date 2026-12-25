@@ -7,6 +7,7 @@
 <meta name="description" content="Kairos Del Río comenta tres veces al día las noticias de Chile y el mundo, con la fuente a la vista, y conversa contigo sobre ellas.">
 <meta name="theme-color" content="#0d0d0d">
 <link rel="stylesheet" href="css/cacerola.css">
+<link rel="stylesheet" href="css/auspicio.css">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/kairos-apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Kairos">
@@ -1590,6 +1591,11 @@
         <button type="button" class="conversar-btn" id="tarritoSinPublicidad">Un mes sin publicidad · $1.000</button>
       </div>
       <p class="tarrito-texto tarrito-estado" id="tarritoEstado" role="status"></p>
+      <!-- Para quien no puede donar (Pau, 24-12-2026). Lo llena js/auspicio.js. -->
+      <div id="tarritoAuspicio" hidden>
+        <p class="tarrito-texto">¿No tienes para donar? Todo bien. <button type="button" class="conversar-link compartir-btn" id="tarritoVerAuspicio" aria-expanded="false" aria-controls="tarritoAuspicioDetalle">Mira el aviso de hoy</button></p>
+        <div id="tarritoAuspicioDetalle" hidden></div>
+      </div>
       <p class="tarrito-texto">¿Sin monedas? Compartir también ayuda: <button type="button" class="conversar-link compartir-btn" onclick="compartirCausa(this)">Compartir el sucucho ↗</button></p>
       <div class="energia" id="energia" hidden>
         <p class="tarrito-texto"><strong>Energía de Kairos hoy, para todos</strong></p>
@@ -1667,6 +1673,7 @@
 <script src="js/ayuda.js"></script>
 <script src="js/muro-portada.js" defer></script>
 <script src="js/cacerola.js" defer></script>
+<script src="js/auspicio.js" defer></script>
 <script>
 const STATES = {
   default: {
@@ -2918,6 +2925,7 @@ function addAyudaCard() {
     <p><a href="ayuda.html" target="_blank" rel="noopener">Todas las líneas de ayuda de Chile</a></p>
   `;
   ayudaMostrada = true;
+  document.body.classList.add('con-ayuda'); // sin avisos al lado de las líneas de ayuda
   messages.appendChild(card);
   messages.scrollTop = messages.scrollHeight;
 }

@@ -475,3 +475,23 @@ console.log("ok: todas las pruebas del Worker pasan");
   assert.ok(mezclarConfig(ESPECIALES, []).find((e) => e.slug === "mapocho").activo);
   console.log("ok: temas");
 }
+
+// ---------- El banner de auspicios (js/auspicio.js) ----------
+{
+  const { readFileSync, existsSync } = await import("node:fs");
+  const modulo = { exports: {} };
+  new Function("module", readFileSync(new URL("../js/auspicio.js", import.meta.url), "utf8"))(modulo);
+  const { elegirAuspicio, AUSPICIOS, DE_LA_CASA } = modulo.exports;
+  const marca = { desde: "2027-01-04", hasta: "2027-01-05", marca: "X" };
+  // El día es el de Chile: a las 02:00 UTC del 4 todavía es 3 allá.
+  assert.equal(elegirAuspicio(new Date("2027-01-04T02:00:00Z"), [marca]).pagado, false);
+  assert.equal(elegirAuspicio(new Date("2027-01-04T12:00:00Z"), [marca]).marca, "X");
+  assert.equal(elegirAuspicio(new Date("2027-01-06T02:00:00Z"), [marca]).pagado, true);
+  assert.equal(elegirAuspicio(new Date("2027-01-06T12:00:00Z"), [marca]).pagado, false);
+  for (const a of [...AUSPICIOS, ...DE_LA_CASA]) {
+    assert.ok(a.texto.length <= 60 && a.boton.length <= 12, a.marca); // que quepa en el celular
+    assert.ok(a.marca && a.texto && a.boton && a.url.startsWith("https://"));
+    assert.ok(existsSync(new URL(`../${a.imagen}`, import.meta.url)), a.imagen); // sin imágenes de terceros
+  }
+  console.log("ok: auspicios");
+}
