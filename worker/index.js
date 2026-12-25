@@ -17,7 +17,7 @@
 //   → 200 { text }  |  4xx/5xx { error }
 
 import { atenderContadores, atenderVoto, atenderFuente, atenderTema, leerSugerencias } from "./contadores.js";
-import { armarBorrador, guardarBorrador, leerBorrador, leerPublicado, prepararPublicacion, publicacionAutomatica, claveCorrecta, EDICIONES, EDICION_INICIAL, unirEdicion, edicionPorCron, edicionPorHora, archivar, leerIndice, leerEdicion, yaPublicadas, estadoFuentes, bajarFeed } from "./diario.js";
+import { armarBorrador, guardarBorrador, leerBorrador, leerPublicado, prepararPublicacion, publicacionAutomatica, claveCorrecta, EDICIONES, EDICION_INICIAL, unirEdicion, edicionPorCron, edicionPorHora, archivar, conservarArchivo, paginaDelIndice, leerEdicion, yaPublicadas, estadoFuentes, bajarFeed } from "./diario.js";
 import { crearPago, contarPago, confirmarPago, estadoDonaciones, leerExtra } from "./donar.js";
 import { atenderAvisos, CRONS_AVISO, estadoAvisos, HORA_AVISO, horaEnChile, mandarAvisos } from "./avisos.js";
 import { inscribir, mandarCorreo } from "./correo.js";
@@ -324,6 +324,7 @@ async function armarDiarioDeHoy(env, edicion) {
 // Cada edición también pone al día los especiales vigentes (Pau, 24-12-2026).
 async function edicionCompleta(env, edicion) {
   await armarDiarioDeHoy(env, edicion).catch(() => null);
+  await conservarArchivo(env).catch(() => null);
   // Los feeds se bajan una vez y sirven para los especiales y para los temas propios.
   const yaBajadas = await bajarTodas((f) => bajarFeed(f, env));
   await actualizarEspeciales(env, hoyEnChile(), new Date(), { edicion, yaBajadas }).catch(() => null);
@@ -376,7 +377,7 @@ export default {
       return responder(await estadoFuentes(env), 200, origen);
     }
     if (request.method === "GET" && ruta === "/diario/archivo") {
-      return responder({ ediciones: await leerIndice(env) }, 200, origen);
+      return responder(await paginaDelIndice(env, new URL(request.url).searchParams.get("antes")), 200, origen);
     }
     if (request.method === "GET" && ruta === "/diario") {
       const ed = new URL(request.url).searchParams.get("ed");

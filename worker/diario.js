@@ -544,7 +544,8 @@ export async function armarBorrador(env, fecha, ahora = new Date(), deps = {}, e
 const CLAVE_BORRADOR = (fecha, edicion = EDICION_INICIAL) => `diario:borrador:${fecha}:${edicion}`;
 const CLAVE_ARCHIVO = (fecha, edicion) => `diario:archivo:${fecha}:${edicion}`;
 const CLAVE_INDICE = "diario:archivo:indice";
-const DIAS_ARCHIVO = 90;
+const CLAVE_PERMANENTE = "diario:archivo:permanente";
+const EDICIONES_POR_PAGINA = 180; // dos o tres meses de lista por pedido
 const CLAVE_PUBLICADO = "diario:publicado";
 
 export async function leerBorrador(env, fecha, edicion = EDICION_INICIAL) {
@@ -607,21 +608,47 @@ export function publicacionAutomatica(borrador, ahora = new Date()) {
 }
 
 // ---------- Ediciones anteriores ----------
-// Cada edición publicada queda guardada 90 días, con un índice corto para el botón
+// Cada edición publicada queda guardada para siempre (Pau, 25-12-2026), con un índice corto para el botón
 // "Ediciones anteriores" de la portada.
 export async function archivar(env, pub) {
   if (!pub?.fecha) return;
   const edicion = pub.edicion || EDICION_INICIAL;
-  const ttl = { expirationTtl: 60 * 60 * 24 * DIAS_ARCHIVO };
-  await env.CONTADORES.put(CLAVE_ARCHIVO(pub.fecha, edicion), JSON.stringify(pub), ttl);
+  await env.CONTADORES.put(CLAVE_ARCHIVO(pub.fecha, edicion), JSON.stringify(pub));
   const indice = await leerIndice(env);
   const clave = `${pub.fecha}:${edicion}`;
   const nuevo = [{ clave, fecha: pub.fecha, edicion, nombre: EDICIONES[edicion]?.nombre || "", titular: pub.noticias?.[0]?.titular || "" }]
     // La edición que crece reemplaza en la lista a la que contiene.
     .concat(indice.filter((x) => x.clave !== clave && x.clave !== `${pub.fecha}:${EDICIONES[edicion]?.crece}`))
-    .sort((a, b) => b.clave.localeCompare(a.clave))
-    .slice(0, DIAS_ARCHIVO * Object.keys(EDICIONES).length);
+    .sort((a, b) => b.clave.localeCompare(a.clave));
   await env.CONTADORES.put(CLAVE_INDICE, JSON.stringify(nuevo));
+}
+
+// Las ediciones del 23 al 25-12-2026 se guardaron con vencimiento a 90 días: se vuelven a
+// guardar sin él, una sola vez. Si algo falla, queda para la edición siguiente.
+export async function conservarArchivo(env) {
+  if (await env.CONTADORES.get(CLAVE_PERMANENTE)) return 0;
+  let cursor;
+  let guardadas = 0;
+  do {
+    const pagina = await env.CONTADORES.list({ prefix: "diario:archivo:", cursor });
+    for (const { name } of pagina.keys) {
+      if (!/^diario:archivo:\d{4}-\d{2}-\d{2}:[a-z]+$/.test(name)) continue;
+      const texto = await env.CONTADORES.get(name);
+      if (!texto) continue;
+      await env.CONTADORES.put(name, texto);
+      guardadas++;
+    }
+    cursor = pagina.list_complete ? null : pagina.cursor;
+  } while (cursor);
+  await env.CONTADORES.put(CLAVE_PERMANENTE, "1");
+  return guardadas;
+}
+
+// La lista crece sin fin, así que se entrega por partes: las más nuevas primero, y con
+// `antes` (una clave AAAA-MM-DD:edicion) las que siguen.
+export async function paginaDelIndice(env, antes, cuantas = EDICIONES_POR_PAGINA) {
+  const lista = (await leerIndice(env)).filter((e) => !antes || e.clave < antes);
+  return { ediciones: lista.slice(0, cuantas), hayMas: lista.length > cuantas };
 }
 
 export async function leerIndice(env) {
