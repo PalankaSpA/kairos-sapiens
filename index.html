@@ -711,6 +711,7 @@
   @media (max-width: 600px) { .modo-charla { padding: 0.5rem 0.8rem 0; } }
   .modo-charla ~ .input-area { border-top: none; }
   /* Con la conversación cerrada ya no se escribe: ese espacio es para la despedida y la cita. */
+  #chat:has(.duda-opciones button:enabled) .modo-charla { display: none; } /* que quepan la pregunta y sus botones */
   #chat.cerrada .modo-charla, #chat.cerrada .input-area { display: none; }
   .captura-previa { display: flex; gap: 0.8rem; align-items: center; margin: 0.6rem 1rem 0; padding: 0.6rem;
     border: 1px solid var(--accent-dim); flex-shrink: 0; }
@@ -2683,6 +2684,8 @@ function preguntarSiEsEnSerio() {
     fila.appendChild(b);
   }
   ponerEnlaceAyuda(fila);
+  const mensajes = document.getElementById('messages');
+  mensajes.scrollTop = mensajes.scrollHeight;
 }
 
 // El enlace a las líneas, discreto, bajo el último mensaje de Kairos.
