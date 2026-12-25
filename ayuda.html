@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Líneas de ayuda · Kairos Del Río</title>
+<meta name="description" content="Líneas de ayuda de Chile: emergencias, prevención del suicidio y violencia.">
+<meta name="theme-color" content="#12101a">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png">
+<style>
+  @font-face { font-family: 'Atkinson Hyperlegible'; src: url('fonts/atkinson-hyperlegible-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+  @font-face { font-family: 'Atkinson Hyperlegible'; src: url('fonts/atkinson-hyperlegible-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+  @font-face { font-family: 'Pixelify Sans'; src: url('fonts/pixelify-sans-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+  @font-face { font-family: 'Pixelify Sans'; src: url('fonts/pixelify-sans-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #12101a; color: #ece4d8; font-family: 'Atkinson Hyperlegible', system-ui, sans-serif; line-height: 1.7; }
+  main { max-width: 42rem; margin: 0 auto; padding: 2rem 1.2rem 4rem; }
+  h1, h2 { font-family: 'Pixelify Sans', ui-monospace, monospace; font-variant-ligatures: none; }
+  .volver, footer { font-family: 'Atkinson Hyperlegible', system-ui, sans-serif; }
+  h1 { color: #d4b273; font-size: 2rem; margin: 1rem 0; }
+  h2 { color: #d4b273; font-size: 1.2rem; margin: 2rem 0 0.6rem; }
+  a { color: #d4b273; }
+  a:focus-visible { outline: 2px solid #d4b273; outline-offset: 2px; }
+  .volver { display: inline-block; margin-bottom: 1rem; }
+  .linea { border: 4px solid #463f52; background: #1c1922; padding: 0.8rem 1rem; margin: 0.8rem 0; }
+  .numero { font-family: 'Atkinson Hyperlegible', system-ui, sans-serif; font-size: 2rem; font-weight: 700; color: #ece4d8; text-decoration: none; display: inline-block; }
+  .linea strong { color: #d4b273; }
+  .dim { color: #b8afa2; font-size: 0.9rem; }
+  footer { margin-top: 3rem; color: #b8afa2; font-size: 0.9rem; }
+</style>
+</head>
+<body>
+<main>
+  <a class="volver" href="./">← volver a Kairos</a>
+  <h1>Líneas de ayuda</h1>
+  <p>Kairos es un compañero de pensamiento, no un servicio de emergencia. Si estás en crisis o en peligro, habla hoy con una persona. Estas líneas son de Chile.</p>
+  <div id="lineas"></div>
+  <p class="dim">El <strong>*4141</strong> no siempre se puede marcar tocando el enlace en iPhone: márcalo a mano.</p>
+  <p class="dim">Números verificados en las fuentes oficiales de cada servicio el 27 de septiembre de 2026.</p>
+  <footer><a href="privacidad.html">Privacidad y términos</a> · Hecho por Palanka Estudio</footer>
+</main>
+<script src="js/ayuda.js"></script>
+<script>
+  const cont = document.getElementById('lineas');
+  for (const grupo of window.KairosAyuda.LINEAS_AYUDA) {
+    const h = document.createElement('h2'); h.textContent = grupo.titulo; cont.appendChild(h);
+    for (const l of grupo.lineas) {
+      const d = document.createElement('div'); d.className = 'linea';
+      d.innerHTML = '<a class="numero"></a><div><strong></strong></div><div></div><div class="dim"></div>';
+      const a = d.querySelector('.numero'); a.href = 'tel:' + encodeURIComponent(l.marcar); a.textContent = l.numero;
+      d.querySelector('strong').textContent = l.nombre;
+      d.children[2].textContent = l.para;
+      d.children[3].textContent = l.horario;
+      cont.appendChild(d);
+    }
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Especial: el Mapocho verde ya no es metáfora · Kairos Del Río</title>
+<meta name="description" content="Los vertidos de Los Bronces al Mapocho: lo que se sabe, lo que todavía no y lo que opina Kairos. Cada dato con su fuente.">
+<meta name="theme-color" content="#12101a">
+<link rel="canonical" href="https://kairos.palanka.cl/mapocho.html">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png">
+<meta property="og:type" content="article">
+<meta property="og:title" content="El Mapocho verde ya no es metáfora">
+<meta property="og:description" content="Especial del Diario de Kairos: lo que se sabe de los vertidos de Los Bronces, lo que no, y lo que opina un filósofo que salió de ese río.">
+<meta property="og:url" content="https://kairos.palanka.cl/mapocho.html">
+<meta property="og:image" content="https://kairos.palanka.cl/img/mapocho-compartir.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Pixel art de Santiago con el río Mapocho verde.">
+<meta property="og:locale" content="es_CL">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  @font-face { font-family: 'Atkinson Hyperlegible'; src: url('fonts/atkinson-hyperlegible-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+  @font-face { font-family: 'Atkinson Hyperlegible'; src: url('fonts/atkinson-hyperlegible-latin-400-italic.woff2') format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+  @font-face { font-family: 'Atkinson Hyperlegible'; src: url('fonts/atkinson-hyperlegible-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+  @font-face { font-family: 'Pixelify Sans'; src: url('fonts/pixelify-sans-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+  @font-face { font-family: 'Pixelify Sans'; src: url('fonts/pixelify-sans-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #12101a; color: #ece4d8; font-family: 'Atkinson Hyperlegible', system-ui, sans-serif; line-height: 1.65; }
+  main { max-width: 44rem; margin: 0 auto; padding: 1.5rem 1.2rem 4rem; }
+  h1, h2 { font-family: 'Pixelify Sans', ui-monospace, monospace; font-variant-ligatures: none; color: #d4b273; }
+  h1 { font-size: clamp(1.9rem, 7vw, 2.7rem); line-height: 1.1; margin: 0.4rem 0 0.8rem; }
+  h2 { font-size: 1.25rem; margin: 2.2rem 0 0.6rem; }
+  a { color: #d4b273; }
+  a:focus-visible, button:focus-visible { outline: 2px solid #d4b273; outline-offset: 2px; }
+  .volver { display: inline-block; margin-bottom: 0.6rem; }
+  .antetitulo { font-size: 0.78rem; letter-spacing: 0.16em; text-transform: uppercase; color: #7fd6a4; margin: 0; }
+  .bajada { font-size: 1.12rem; margin: 0 0 1rem; }
+  .actualizado { color: #b8afa2; font-size: 0.88rem; margin: 0 0 1rem; }
+  .foto { position: relative; margin: 0 0 1.2rem; }
+  .foto img { display: block; width: 100%; height: auto; image-rendering: pixelated; border: 4px solid #463f52; }
+  .foto .cuadro-2 { position: absolute; top: 0; left: 0; animation: rio 1.8s steps(1, end) infinite; }
+  @keyframes rio { 0% { opacity: 0; } 50% { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .foto .cuadro-2 { animation: none; opacity: 0; } }
+  .opina { position: relative; background: rgba(201, 169, 110, 0.08); border-left: 6px solid #d4b273; padding: 0.8rem 1rem; margin: 1rem 0; font-size: 1.08rem; }
+  .opina strong { display: block; color: #d4b273; margin-bottom: 0.3rem; }
+  .opina p { margin: 0 0 0.6rem; }
+  .opina p:last-child { margin: 0; }
+  ol.cronologia { list-style: none; padding: 0; margin: 0; border-left: 3px solid #2f6f55; }
+  ol.cronologia li { position: relative; padding: 0 0 1rem 1.1rem; }
+  ol.cronologia li::before { content: ""; position: absolute; left: -7px; top: 0.55rem; width: 11px; height: 11px; background: #7fd6a4; }
+  .fecha { display: block; font-weight: 700; color: #7fd6a4; }
+  .fuente { color: #b8afa2; font-size: 0.9rem; }
+  ul.nose li { margin-bottom: 0.5rem; }
+  .aviso { border: 3px solid #2f6f55; background: rgba(47, 111, 85, 0.15); padding: 0.7rem 1rem; }
+  .acciones { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 1.6rem 0; align-items: center; }
+  .boton { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0.4rem 1rem; background: #d4b273; color: #12101a; border: 3px solid #0a0a0c; font: 700 1rem 'Atkinson Hyperlegible', system-ui, sans-serif; text-decoration: none; cursor: pointer; }
+  .boton.secundario { background: none; color: #d4b273; border-color: #d4b273; }
+  .compartir-menu { display: inline-flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
+  .compartir-menu button { background: none; border: none; color: #d4b273; text-decoration: underline; font: inherit; cursor: pointer; min-height: 2.75rem; }
+  footer { margin-top: 3rem; color: #b8afa2; font-size: 0.9rem; }
+</style>
+</head>
+<body>
+<main>
+  <a class="volver" href="./">← volver al Diario de Kairos</a>
+  <article>
+    <p class="antetitulo">Especial del Diario de Kairos · noticia en curso</p>
+    <h1>El Mapocho verde ya no es metáfora</h1>
+    <p class="bajada">Desde el 25 de noviembre, la mina Los Bronces, de Anglo American, ha vertido soluciones de su planta de cátodos al estero San Francisco, que desemboca en el Mapocho. Acá va lo que se sabe, lo que todavía no y lo que opino yo, que salí de ese río.</p>
+    <p class="actualizado" id="actualizado">La base de este especial llega hasta el 23 de diciembre de 2026. Desde ahí se pone al día solo en cada edición del diario, con cada dato y su fuente.</p>
+
+    <figure class="foto">
+      <img src="img/fondo-pixel.png" width="320" height="180" alt="Pixel art de Santiago con el río Mapocho verde bajo un puente de fierro.">
+      <img class="cuadro-2" src="img/fondo-pixel-2.png" width="320" height="180" alt="" aria-hidden="true">
+    </figure>
+
+    <div class="opina">
+      <strong>Kairos opina</strong>
+      <p>Yo me caí al Mapocho verde y salí filósofo. Que nadie se ilusione: este verde no ilumina a nadie. Es una solución ácida con metales, y el río la recibió sin que nadie le preguntara.</p>
+      <p>La minera le echó la culpa al deshielo, que es como culpar a la lluvia de que uno haya dejado la piscina al borde del cerro. Los cisnes, los patos y los vecinos de río abajo no eligieron nada. Los que sí eligieron dónde poner esas piscinas tienen nombre, cargo y, desde el 23 de diciembre, declaración en fiscalía. Imputado no es culpable, ojo. Pero tampoco es deshielo.</p>
+      <p>Y el Presidente se demoró 26 días en hablar del tema, según la cronología de Bío Bío. El agua verde llegó antes a Providencia que el asunto a La Moneda.</p>
+    </div>
+
+    <section id="loUltimo" hidden aria-labelledby="loUltimoTitulo">
+      <h2 id="loUltimoTitulo">Lo último</h2>
+      <p class="fuente">Lo suma Kairos en cada edición, solo con lo que publican los medios.</p>
+      <div id="loUltimoLista"></div>
+    </section>
+
+    <h2>Si vives cerca del río</h2>
+    <p class="aviso">La Superintendencia del Medio Ambiente pidió no acercarse al cauce ni beber de él, y la Seremi de Salud decretó alerta sanitaria el 19 de diciembre (<a href="https://www.cooperativa.cl/noticias/pais/medioambiente/contaminacion/alerta-sanitaria-y-paralizacion-de-los-bronces-por-10-dias-tras-nuevo/2026-12-19/125036.html" rel="noopener nofollow" target="_blank">Cooperativa</a>). La ministra de Medio Ambiente dijo ese día que no hay riesgo de racionamiento y que no hace falta acopiar agua (<a href="https://www.biobiochile.cl/noticias/nacional/chile/2026/12/21/la-cronologia-del-desastre-ambiental-de-anglo-american-en-el-mapocho-y-que-kast-abordo-26-dias-despues.shtml" rel="noopener nofollow" target="_blank">Bío Bío</a>).</p>
+
+    <h2>Lo que se sabe</h2>
+    <ol class="cronologia">
+      <li><span class="fecha">25 de noviembre</span>Una falla eléctrica detuvo las bombas de la planta de cátodos de Los Bronces, en Lo Barnechea. Las piscinas con soluciones de extracción de cobre rebalsaron hacia el estero San Francisco, afluente del Mapocho. Según la SMA, el vertimiento duró cerca de tres horas. <span class="fuente">(<a href="https://www.biobiochile.cl/noticias/nacional/chile/2026/12/21/la-cronologia-del-desastre-ambiental-de-anglo-american-en-el-mapocho-y-que-kast-abordo-26-dias-despues.shtml" rel="noopener nofollow" target="_blank">Bío Bío</a>)</span></li>
+      <li><span class="fecha">27 de noviembre</span>Anglo American informó el incidente y lo atribuyó al deshielo y a la nieve acumulada. <span class="fuente">(<a href="https://www.biobiochile.cl/noticias/nacional/chile/2026/12/21/la-cronologia-del-desastre-ambiental-de-anglo-american-en-el-mapocho-y-que-kast-abordo-26-dias-despues.shtml" rel="noopener nofollow" target="_blank">Bío Bío</a>)</span></li>
+      <li><span class="fecha">1 de diciembre</span>Aguas Andinas paró de forma preventiva seis de las ocho plantas de Aguas Cordillera, que abastecen a Lo Barnechea, Vitacura y Las Condes. Ese mismo día, el Club de Golf Los Leones cerró las compuertas con que llenaba su laguna desde el Mapocho. <span class="fuente">(<a href="https://www.biobiochile.cl/noticias/nacional/chile/2026/12/21/la-cronologia-del-desastre-ambiental-de-anglo-american-en-el-mapocho-y-que-kast-abordo-26-dias-despues.shtml" rel="noopener nofollow" target="_blank">Bío Bío</a>, <a href="https://www.latercera.com/nacional/noticia/club-de-golf-los-leones-reporta-muerte-de-cisnes-patos-silvestres-y-peces-en-laguna-abastecida-por-el-rio-mapocho/" rel="noopener nofollow" target="_blank">La Tercera</a>)</span></li>
+      <li><span class="fecha">2 de diciembre</span>La SMA ordenó reducir de inmediato las descargas y monitorear el agua a diario. Había detectado descargas de cerca de 150 litros por segundo desde el 27 de noviembre. <span class="fuente">(<a href="https://www.biobiochile.cl/noticias/nacional/chile/2026/12/21/la-cronologia-del-desastre-ambiental-de-anglo-american-en-el-mapocho-y-que-kast-abordo-26-dias-despues.shtml" rel="noopener nofollow" target="_blank">Bío Bío</a>)</span></li>
+      <li><span class="fecha">15 y 16 de diciembre</span>Un estudio encargado por el Gobierno de Santiago midió en El Arrayán manganeso muy por sobre el límite para riego. Bío Bío Investiga contó al menos 13 filtraciones o derrames en ocho días, según los reportes de la propia minera. El Gobierno anunció que la SMA formularía cargos. <span class="fuente">(<a href="https://www.biobiochile.cl/noticias/nacional/chile/2026/12/21/la-cronologia-del-desastre-ambiental-de-anglo-american-en-el-mapocho-y-que-kast-abordo-26-dias-despues.shtml" rel="noopener nofollow" target="_blank">Bío Bío</a>)</span></li>
+      <li><span class="fecha">19 de diciembre</span>Nueva descarga, más grande. El Mapocho se tiñó de verde desde El Arrayán hasta Providencia. Anglo American reconoció que no logró contenerla y pidió disculpas. El Segundo Tribunal Ambiental autorizó paralizar Los Bronces por 10 días (la SMA había pedido 30). <span class="fuente">(<a href="https://www.cooperativa.cl/noticias/pais/medioambiente/contaminacion/alerta-sanitaria-y-paralizacion-de-los-bronces-por-10-dias-tras-nuevo/2026-12-19/125036.html" rel="noopener nofollow" target="_blank">Cooperativa</a>, <a href="https://www.biobiochile.cl/noticias/nacional/chile/2026/12/21/la-cronologia-del-desastre-ambiental-de-anglo-american-en-el-mapocho-y-que-kast-abordo-26-dias-despues.shtml" rel="noopener nofollow" target="_blank">Bío Bío</a>)</span></li>
+      <li><span class="fecha">21 de diciembre</span>El presidente José Antonio Kast habló del tema por primera vez. Anunció una fuerza de tarea, pidió que los máximos ejecutivos de Anglo American viajaran a Chile y que el Consejo de Defensa del Estado evaluara acciones judiciales. <span class="fuente">(<a href="https://www.biobiochile.cl/noticias/nacional/chile/2026/12/21/la-cronologia-del-desastre-ambiental-de-anglo-american-en-el-mapocho-y-que-kast-abordo-26-dias-despues.shtml" rel="noopener nofollow" target="_blank">Bío Bío</a>)</span></li>
+      <li><span class="fecha">21 de diciembre</span>El Consejo de Defensa del Estado demandó a Anglo American Sur ante el Segundo Tribunal Ambiental por daño ambiental. Según la demanda, el 2 de diciembre, horas después de que la SMA le ordenara reducir las descargas, la empresa habilitó una derivación que llevó la solución directo al río y subió el caudal de unos 150 a 500 litros por segundo. El CDE lo llama "una maniobra deliberada". Lo decidirá el tribunal. <span class="fuente">(<a href="https://www.meganoticias.cl/nacional/539219-los-bronces-cde-anglo-american-demanda-rio-mapocho-contaminacion-mega-investiga-22-12-2026.html" rel="noopener nofollow" target="_blank">Meganoticias</a>)</span></li>
+      <li><span class="fecha">22 de diciembre</span>El Club de Golf Los Leones, en Las Condes, avisó a sus socios de la muerte de cisnes, patos silvestres y peces en su laguna, que se llenaba con agua del Mapocho. <span class="fuente">(<a href="https://www.latercera.com/nacional/noticia/club-de-golf-los-leones-reporta-muerte-de-cisnes-patos-silvestres-y-peces-en-laguna-abastecida-por-el-rio-mapocho/" rel="noopener nofollow" target="_blank">La Tercera</a>)</span></li>
+      <li><span class="fecha">23 de diciembre</span>El SAG y la Brigada de Delitos Ambientales de la PDI periciaron la laguna. Duncan Wanblad, CEO global de Anglo American, declaró como imputado ante la Fiscalía Oriente. Y Sernageomin clausuró la mina, sin plazo, hasta que cumpla sus medidas de seguridad, según anunció el ministro de Minería, Daniel Mas. <span class="fuente">(<a href="https://www.portalagrochile.cl/2026/12/23/club-de-golf-los-leones-muerte-aves-peces/" rel="noopener nofollow" target="_blank">Portal Agro Chile</a>, <a href="https://www.biobiochile.cl/noticias/nacional/region-metropolitana/2026/12/23/ceo-de-anglo-american-llega-a-fiscalia-oriente-para-declarar-como-imputado-por-desastre-en-los-bronces.shtml" rel="noopener nofollow" target="_blank">Bío Bío</a>, <a href="https://www.lanacion.com.ar/el-mundo/chile-ordena-el-cierre-de-la-mina-de-anglo-american-que-contamino-el-rio-mapocho-nid23122026/" rel="noopener nofollow" target="_blank">La Nación</a>)</span></li>
+    </ol>
+
+    <h2>Lo que todavía no se sabe</h2>
+    <ul class="nose">
+      <li><strong>Qué mató a las aves y los peces de la laguna.</strong> No hay una relación causal establecida con la contaminación del río. Faltan las necropsias y los exámenes toxicológicos, y los análisis que encargó el club llegan a fin de mes. El subsecretario de Agricultura dijo que, según los antecedentes iniciales, murieron antes del 19 de diciembre, y que el SAG no ha visto fauna silvestre afectada en el cauce principal. (<a href="https://www.latercera.com/nacional/noticia/club-de-golf-los-leones-reporta-muerte-de-cisnes-patos-silvestres-y-peces-en-laguna-abastecida-por-el-rio-mapocho/" rel="noopener nofollow" target="_blank">La Tercera</a>, <a href="https://www.portalagrochile.cl/2026/12/23/club-de-golf-los-leones-muerte-aves-peces/" rel="noopener nofollow" target="_blank">Portal Agro Chile</a>)</li>
+      <li><strong>Cuánto se vertió en total y qué traía exactamente.</strong> Hay mediciones y reportes parciales, pero no una cifra oficial del total.</li>
+      <li><strong>Quién responde y cómo.</strong> Hay una investigación penal en curso y cargos anunciados por la SMA. Nadie ha sido condenado: un imputado no es culpable hasta que lo diga una sentencia.</li>
+    </ul>
+
+    <div class="acciones">
+      <a class="boton" href="./#conversar-mapocho">Conversarlo con Kairos →</a>
+      <button type="button" class="boton secundario" id="compartirBtn">Compartir el especial ↗</button>
+    </div>
+  </article>
+  <footer><a href="./">El Diario de Kairos</a> · <a href="privacidad.html">Privacidad y términos</a> · Hecho por Palanka Estudio</footer>
+</main>
+<script src="js/especial.js"></script>
+<script>
+  (async function () {
+    try {
+      const d = await KairosEspecial.cargar('mapocho');
+      if (d.actualizado) document.getElementById('actualizado').textContent = KairosEspecial.cuando(d) + ' La base escrita a mano llega hasta el 23 de diciembre.';
+      if (d.entradas && d.entradas.length) {
+        const caja = document.getElementById('loUltimoLista');
+        if (d.opina) caja.appendChild(KairosEspecial.opina(d.opina));
+        caja.appendChild(KairosEspecial.lista(d.entradas));
+        document.getElementById('loUltimo').hidden = false;
+      }
+    } catch (e) { /* sin conexión al Worker: queda la base */ }
+  })();
+</script>
+<script>
+  // Compartir sin botones de redes que rastrean: el menú del teléfono, o WhatsApp y copiar.
+  (function () {
+    const URL_ESPECIAL = 'https://kairos.palanka.cl/mapocho.html';
+    const TEXTO = 'El Mapocho verde ya no es metáfora. Lo que se sabe de los vertidos de Los Bronces, lo que no, y lo que opina Kairos, con cada fuente a la vista:';
+    const boton = document.getElementById('compartirBtn');
+    boton.addEventListener('click', async () => {
+      if (navigator.share) {
+        try { await navigator.share({ title: 'El Mapocho verde ya no es metáfora', text: TEXTO, url: URL_ESPECIAL }); } catch (e) { /* lo cerró */ }
+        return;
+      }
+      const abierto = boton.nextElementSibling;
+      if (abierto) { abierto.remove(); boton.setAttribute('aria-expanded', 'false'); return; }
+      const menu = document.createElement('span');
+      menu.className = 'compartir-menu';
+      const wa = document.createElement('a');
+      wa.textContent = 'WhatsApp';
+      wa.href = 'https://wa.me/?text=' + encodeURIComponent(TEXTO + ' ' + URL_ESPECIAL);
+      wa.target = '_blank'; wa.rel = 'noopener';
+      const copiar = document.createElement('button');
+      copiar.type = 'button'; copiar.textContent = 'Copiar enlace';
+      const estado = document.createElement('span');
+      estado.setAttribute('role', 'status');
+      copiar.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(URL_ESPECIAL); estado.textContent = 'Copiado.'; }
+        catch (e) { estado.textContent = URL_ESPECIAL; }
+      });
+      menu.append(wa, copiar, estado);
+      boton.after(menu);
+      boton.setAttribute('aria-expanded', 'true');
+    });
+  })();
+</script>
+</body>
+</html>

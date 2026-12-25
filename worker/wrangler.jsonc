@@ -1,0 +1,72 @@
+// Worker kairos-proxy. Se publica desde esta carpeta con: npx wrangler deploy
+// (reemplaza al kairos-proxy que hay hoy en Cloudflare, con el mismo nombre y la misma URL).
+{
+  "name": "kairos-proxy",
+  "main": "index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  // El diario de Kairos: tres ediciones que se arman y publican solas (EDICIONES en diario.js):
+  // madrugada 9:30, media mañana 13:00 y noche 23:00 UTC (6:30, 10:00 y 20:00 en Chile en
+  // verano; una hora antes en invierno). Pau corrige después en diario-admin.html si quiere.
+  // Se publica solo desde GitHub (Workers Builds, raíz `worker`): el deploy command cambia
+  // ID_DEL_KV_DE_MICHI por la variable de build MICHI_KV_ID antes de `npx wrangler deploy`.
+  // La clave de esa página es el secreto DIARIO_CLAVE: npx wrangler secret put DIARIO_CLAVE
+  // 11:00 y 12:00 UTC son la cacerola (avisos.js): solo manda el que cae a las 8:00 en Chile.
+  "triggers": { "crons": ["30 9 * * *", "0 13 * * *", "0 23 * * *", "0 11 * * *", "0 12 * * *"] },
+  // Workers AI: el modelo corre en la misma cuenta de Cloudflare, sin API key.
+  "ai": { "binding": "AI" },
+  // Contador del tope diario. Wrangler lo crea solo en el primer deploy.
+  "kv_namespaces": [
+    { "binding": "CONTADORES" },
+    // El KV de Michi Tarot (michi-tarot-contadores): aquí se crean los códigos de regalo
+    // para Melisa. Se escribe solo `codigo:MICHI-…` con 1 crédito.
+    { "binding": "MICHI_CODIGOS", "id": "ID_DEL_KV_DE_MICHI" }
+  ],
+  // El libro de visitas (muro.js). Wrangler crea la base solo en el primer deploy, y el
+  // Worker crea las tablas la primera vez que se usa.
+  "d1_databases": [{ "binding": "MURO", "database_name": "kairos-muro" }],
+  // Envíos por conexión en el muro: 6 por minuto. No es 3 porque en el celular mucha gente
+  // comparte la misma IP. Requiere wrangler 4.36 o posterior.
+  "ratelimits": [{ "name": "MURO_LIMITE", "namespace_id": "2212", "simple": { "limit": 6, "period": 60 } }],
+  // Encuesta anónima del final de la conversación (solo lo que escribe la persona).
+  "analytics_engine_datasets": [{ "binding": "ENCUESTA", "dataset": "kairos_encuesta" }],
+  "vars": {
+    // Llamadas al modelo por día (hora de Chile), para todo el sitio. Una conversación
+    // usa entre 7 y 16. Con DeepSeek V4.1 Flash cada llamada cuesta ~USD 0,0012:
+    // 300 al día son a lo más ~USD 11 al mes. Para subirlo, se sube este número.
+    "TOPE_DIARIO": "300",
+    "ORIGENES_PERMITIDOS": "https://kairos.palanka.cl,https://palankaspa.github.io,http://localhost:8000",
+    // Códigos de regalo para Melisa por día, para que nadie los acapare.
+    "TOPE_REGALOS_DIARIO": "20",
+    // Mensajes del muro por día (cada uno es una llamada corta al filtro), aparte del tope
+    // de conversaciones.
+    "TOPE_MURO_DIARIO": "200",
+    // La cacerola (avisos.js). "1" la muestra en la portada; con otro valor solo está en
+    // cacerola.html, para probarla. TOPE_AVISOS: cuántos dispositivos pueden activarla.
+    "AVISOS_ABIERTOS": "0",
+    "TOPE_AVISOS": "3000",
+    // El diario por correo (correo.js), con Brevo. Apagado hasta llenar estos tres y cargar el
+    // secreto BREVO_API_KEY. Pasos en README.md.
+    "BREVO_LISTA": "",
+    "BREVO_PLANTILLA": "",
+    "CORREO_DE": "",
+    // Brevo gratis manda 300 correos al día, compartidos con Michi Tarot. Si pasan de 300, el
+    // resto no recibe el de ese día: por eso hay tope de inscritos y de confirmaciones diarias.
+    "TOPE_CORREO": "200",
+    "TOPE_CONFIRMACIONES": "30",
+    // El tema propio (tema-propio.js): "0" apagado, "prueba" solo en tema-propio.html sin
+    // enlaces, "1" enlazado desde temas.html. El pago va aparte: TEMA_PROPIO_PAGO "1" vende
+    // el pase de $1.000 por 30 días. Antes de prenderlo: boleta y un pago real de prueba.
+    "TEMA_PROPIO": "prueba",
+    "TEMA_PROPIO_PAGO": "0",
+    // Cada prueba de 7 días cuesta a lo más ~USD 0,05 de IA.
+    "TOPE_PRUEBAS_DIARIO": "5",
+    "TOPE_PREVIAS_DIARIO": "100",
+    "TOPE_TEMAS_PROPIOS": "100",
+    // "filtro": lo limpio sale al tiro y lo dudoso espera a Pau (Pau, 22-12-2026).
+    // "aprobacion": todo espera a Pau.
+    "MURO_MODO": "filtro",
+    "MODELO": "@cf/deepseek-ai/deepseek-v4.1-flash-1017"
+  }
+}

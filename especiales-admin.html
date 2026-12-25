@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Temas que sigue Kairos · gestor</title>
+<meta name="theme-color" content="#12101a">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #12101a; color: #ece4d8; font-family: system-ui, sans-serif; line-height: 1.5; }
+  main { max-width: 44rem; margin: 0 auto; padding: 1.2rem 1rem 6rem; }
+  h1 { color: #d4b273; font-size: 1.5rem; margin: 0.5rem 0 1rem; }
+  label { display: block; font-size: 0.85rem; color: #b8afa2; margin: 0.6rem 0 0.2rem; }
+  input[type=password], textarea, select { width: 100%; background: #1c1922; color: #ece4d8; border: 1px solid #463f52; padding: 0.5rem; font: inherit; }
+  textarea { resize: vertical; }
+  button { background: #24202c; color: #d4b273; border: 1px solid #8a7048; padding: 0.55rem 0.9rem; font: inherit; cursor: pointer; }
+  button.principal { background: #d4b273; color: #12101a; font-weight: 600; }
+  button:disabled { opacity: 0.5; cursor: default; }
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible { outline: 2px solid #d4b273; outline-offset: 2px; }
+  a { color: #d4b273; }
+  .fila { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; margin: 0.8rem 0; }
+  .estado { color: #b8afa2; font-size: 0.95rem; }
+  .noticia { border: 1px solid #463f52; padding: 0.8rem; margin: 0.8rem 0; background: #1c1922; }
+  .noticia.fuera { border-style: dashed; background: #12101a; }
+  .noticia.fuera textarea { color: #948d9e; }
+  .original { font-size: 0.85rem; color: #b8afa2; }
+  .barra { position: fixed; left: 0; right: 0; bottom: 0; background: #12101a; border-top: 1px solid #463f52; padding: 0.7rem 1rem; }
+  .barra .fila { max-width: 44rem; margin: 0 auto; }
+  input[type=text], input[type=date] { width: 100%; background: #1c1922; color: #ece4d8; border: 1px solid #463f52; padding: 0.5rem; font: inherit; }
+  .tema { border: 1px solid #463f52; background: #1c1922; padding: 0.8rem; margin: 0.8rem 0; }
+  .tema h2 { margin: 0 0 0.3rem; font-size: 1.1rem; color: #d4b273; }
+  .chico { font-size: 0.85rem; color: #b8afa2; }
+  .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  .check { display: flex; gap: 0.4rem; align-items: center; color: #ece4d8; font-size: 0.95rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Temas que sigue Kairos</h1>
+  <p class="estado">Página privada para Pau. Cada tema activo se pone al día solo en las tres ediciones del diario, con las notas de los medios que traen alguna de sus palabras. Pausar lo deja quieto; cerrar lo saca de todas partes salvo la hoja de temas. <a href="diario-admin.html">Volver al diario</a> · <a href="temas.html">Ver la hoja pública</a></p>
+  <form id="entrar" class="fila">
+    <label for="clave" style="width:100%">Clave (la misma del diario)</label>
+    <input type="password" id="clave" autocomplete="current-password" required style="flex:1">
+    <button class="principal">Entrar</button>
+  </form>
+  <p id="aviso" class="estado" role="status"></p>
+  <div id="temas"></div>
+  <section id="nuevo" hidden>
+    <h2 style="color:#d4b273">Nuevo tema</h2>
+    <div class="tema" id="formNuevo"></div>
+  </section>
+</main>
+<script>
+const PROXY_URL = 'https://kairos-proxy.rojasgpaulina.workers.dev/';
+const $ = (id) => document.getElementById(id);
+const clave = () => sessionStorage.getItem('kairos_diario_clave') || '';
+const ERRORES = { 'clave-incorrecta': 'La clave no calza.', 'slug-invalido': 'El nombre corto solo puede tener minúsculas, números y guiones.', 'faltan-datos': 'Un tema nuevo necesita título, de qué se trata y palabras.', 'fecha-invalida': 'Revisa las fechas.', 'texto-largo': 'Algún texto quedó muy largo.' };
+async function pedir(accion, extra = {}) {
+  $('aviso').textContent = 'Un momento…';
+  const r = await fetch(PROXY_URL + 'especiales/admin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ clave: clave(), accion, ...extra }) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) { $('aviso').textContent = ERRORES[d.error] || 'No resultó. Prueba de nuevo.'; return null; }
+  $('aviso').textContent = accion === 'guardar' ? 'Guardado. Se pone al día en la próxima edición (o al abrir su página).' : '';
+  return d;
+}
+function campo(form, nombre, etiqueta, valor, tipo = 'text', ayuda = '') {
+  const id = form.dataset.slug + '-' + nombre;
+  const l = document.createElement('label'); l.htmlFor = id; l.textContent = etiqueta; form.appendChild(l);
+  const el = tipo === 'area' ? document.createElement('textarea') : document.createElement('input');
+  if (tipo !== 'area') el.type = tipo; else el.rows = 2;
+  el.id = id; el.name = nombre; el.value = valor || ''; form.appendChild(el);
+  if (ayuda) { const p = document.createElement('p'); p.className = 'chico'; p.textContent = ayuda; form.appendChild(p); }
+  return el;
+}
+function check(form, nombre, etiqueta, valor) {
+  const l = document.createElement('label'); l.className = 'check';
+  const c = document.createElement('input'); c.type = 'checkbox'; c.name = nombre; c.checked = Boolean(valor);
+  l.append(c, etiqueta); form.appendChild(l); return c;
+}
+function armarForm(caja, t, nuevo) {
+  caja.textContent = '';
+  const form = document.createElement('form'); form.dataset.slug = t.slug || 'nuevo';
+  if (nuevo) campo(form, 'slug', 'Nombre corto (va en el enlace)', '', 'text', 'Por ejemplo: futbol, elecciones, lluvias.');
+  else { const h = document.createElement('h2'); h.textContent = t.titulo; form.appendChild(h); const p = document.createElement('p'); p.className = 'chico'; p.textContent = `${t.estado === 'activo' ? 'Activo' : t.estado === 'cerrado' ? 'Cerrado' : 'Pausado'} · ${t.pagina || ('especial.html?e=' + t.slug)}`; form.appendChild(p); }
+  campo(form, 'titulo', 'Título', t.titulo);
+  campo(form, 'bajada', 'Bajada (una línea)', t.bajada);
+  campo(form, 'tema', 'De qué se trata (para Kairos)', t.tema, 'area');
+  campo(form, 'palabras', 'Palabras que busca, separadas por coma', nuevo ? '' : (t.palabras || ''), 'text', t.palabrasCodigo ? 'Vacío = las que vienen de fábrica: ' + t.palabrasCodigo.replace(/\\b/g, '') + '. Si escribes otras, reemplazan a esas.' : 'Si una nota trae alguna de estas palabras, Kairos la mira. Mínimo 3 letras cada una.');
+  const dos = document.createElement('div'); dos.className = 'dos';
+  const f1 = document.createElement('div'); f1.dataset.slug = form.dataset.slug; const f2 = document.createElement('div'); f2.dataset.slug = form.dataset.slug;
+  campo(f1, 'desde', 'Desde (opcional)', t.desde, 'date'); campo(f2, 'hasta', 'Hasta (opcional)', t.hasta, 'date');
+  dos.append(f1, f2); form.appendChild(dos);
+  check(form, 'enPortada', ' Mostrarlo en la portada (como banner)', t.enPortada);
+  check(form, 'breve', ' Mini especial (liviano, noticias sueltas)', nuevo ? true : t.breve);
+  const fila = document.createElement('div'); fila.className = 'fila';
+  for (const [estado, texto] of [['activo', nuevo ? 'Crear y activar' : 'Guardar activo'], ['pausado', 'Pausar'], ['cerrado', 'Cerrar']]) {
+    if (nuevo && estado !== 'activo') continue;
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = texto; if (estado === 'activo') b.className = 'principal';
+    b.addEventListener('click', async () => {
+      const v = (n) => form.querySelector(`[name=${n}]`);
+      const tema = { slug: nuevo ? v('slug').value.trim().toLowerCase() : t.slug, estado, enPortada: v('enPortada').checked, breve: v('breve').checked };
+      for (const n of ['titulo', 'bajada', 'tema', 'palabras', 'desde', 'hasta']) tema[n] = v(n).value.trim();
+      const d = await pedir('guardar', { tema });
+      if (d) pintar(d);
+    });
+    fila.appendChild(b);
+  }
+  form.appendChild(fila);
+  caja.appendChild(form);
+}
+function pintar(d) {
+  const cont = $('temas'); cont.textContent = '';
+  for (const t of d.temas) { const caja = document.createElement('div'); caja.className = 'tema'; armarForm(caja, t, false); cont.appendChild(caja); }
+  armarForm($('formNuevo'), {}, true); $('nuevo').hidden = false;
+}
+$('entrar').addEventListener('submit', async (e) => { e.preventDefault(); sessionStorage.setItem('kairos_diario_clave', $('clave').value); const d = await pedir('ver'); if (d) pintar(d); });
+if (clave()) { $('clave').value = clave(); pedir('ver').then((d) => d && pintar(d)); }
+</script>
+</body>
+</html>

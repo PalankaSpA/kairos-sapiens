@@ -1,7 +1,7 @@
 {
-  "name": "Kairos Sapiens",
+  "name": "Kairos Del Río",
   "short_name": "Kairos",
-  "description": "Filosofía del momento presente. Un espacio para pensar junto a otre.",
+  "description": "El diario de un filósofo caído al Mapocho: noticias comentadas y conversación.",
   "lang": "es-CL",
   "start_url": "./",
   "scope": "./",
@@ -9,8 +9,8 @@
   "background_color": "#0d0d0d",
   "theme_color": "#0d0d0d",
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "icons/kairos-icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/kairos-icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/kairos-icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
