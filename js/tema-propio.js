@@ -69,13 +69,14 @@
       caja.appendChild(el('p', null, 'En lo último que leí no hay nada de este tema, así que no te lo ofrezco: pagarías por una hoja en blanco. Puedes sugerirlo gratis en la hoja de temas.'));
       const a = el('a', 'boton secundario', 'Sugerirlo gratis →'); a.href = 'temas.html#sugerir'; caja.appendChild(a);
     } else {
-      caja.appendChild(el('p', null, d.notas === 1 ? 'Encontré 1 noticia reciente:' : `Encontré ${d.notas === 25 ? '25 o más' : d.notas} noticias recientes.${d.notas > 3 ? ' Por ejemplo:' : ''}`));
+      caja.appendChild(el('p', null, d.notas === 1 ? 'Encontré 1 noticia reciente:' : `Encontré ${d.notas >= 60 ? '60 o más' : d.notas} noticias recientes.${d.notas > 3 ? ' Por ejemplo:' : ''}`));
       const ul = el('ul');
       for (const t of d.titulares) {
         const li = el('li'); const a = el('a', null, t.titulo); a.href = t.enlace; a.target = '_blank'; a.rel = 'noopener nofollow';
         li.append(a, ` (${t.medio})`); ul.appendChild(li);
       }
       caja.appendChild(ul);
+      if (d.notas < 3) caja.appendChild(el('p', null, 'Es un tema tranquilo: va a haber días sin novedades. Usa la prueba para ver si te sirve.'));
       caja.appendChild(el('p', 'meta', `La prueba dura ${info.diasPrueba} días y no pide tarjeta. Al terminar no se cobra nada: el tema se pausa` + (info.pago ? ` y tú decides si pagas ${plata(info.precio)} por ${info.diasPase} días.` : '.')));
       const b = el('button', 'boton', `Probar ${info.diasPrueba} días gratis`); b.type = 'button';
       const err = el('p', 'error'); err.setAttribute('role', 'alert');
