@@ -192,6 +192,15 @@ async function notasRecientes(env, ahora, bajar) {
   return bajadas;
 }
 
+/** El mismo titular con dos enlaces (pasa con los feeds de un mismo medio) cuenta una vez. */
+export function sinRepetir(notas) {
+  const vistos = new Set();
+  return notas.filter((n) => {
+    const llave = sinTildes(n.titulo).replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+    return !vistos.has(llave) && vistos.add(llave);
+  });
+}
+
 // ---------- Poner al día ----------
 
 const especialDe = (fila) => ({
@@ -214,7 +223,7 @@ async function ponerAlDia(env, fila, fecha, ahora, edicion, bajadas, deps) {
   const especial = especialDe(fila);
   const anterior = JSON.parse(fila.contenido);
   const vistos = new Set((anterior.entradas || []).map((e) => e.enlace));
-  const porPalabras = (await notasDelTema(especial, ahora, null, bajadas, RED)).filter((n) => !vistos.has(n.enlace));
+  const porPalabras = sinRepetir(await notasDelTema(especial, ahora, null, bajadas, RED)).filter((n) => !vistos.has(n.enlace));
   const calzan = await notasQueCalzan(env, fila.titulo, porPalabras);
   if (!calzan) return null; // el modelo falló: la próxima edición lo retoma
   const notas = calzan.slice(0, POR_LECTURA);
@@ -309,7 +318,7 @@ async function previa(env, datos, { dia, ahora }, deps) {
   if (leido.veredicto === "falla") return mal(503, "kairos-dormido");
   if (leido.veredicto !== "ok") return mal(422, leido.veredicto === "no" ? "no-se-puede" : leido.veredicto);
   const bajadas = await notasRecientes(env, new Date(ahora), deps.bajar || ((f) => bajarFeed(f, env)));
-  const porPalabras = await notasDelTema({ claves: buscador(leido.palabras) }, new Date(ahora), null, bajadas, RED);
+  const porPalabras = sinRepetir(await notasDelTema({ claves: buscador(leido.palabras) }, new Date(ahora), null, bajadas, RED));
   const notas = await notasQueCalzan(env, leido.titulo, porPalabras);
   if (!notas) return mal(503, "kairos-dormido");
   // Una hora, para que la prueba use justo lo que la persona vio.
