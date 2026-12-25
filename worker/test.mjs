@@ -159,7 +159,7 @@ assert.equal(await crearRegalo({ TOPE_REGALOS_DIARIO: "5", CONTADORES: kv() }), 
   assert.deepEqual(filtro.map((c) => c.enlace), ["https://y/2"]);
   assert.match(listaParaElModelo(rr.slice(0, 1)), /^\[1\] A, independiente \(chile\)/);
   assert.ok(FUENTES.filter((f) => f.independiente).length >= 15);
-  assert.ok(FUENTES.every((f) => f.podcast || /^https:\/\//.test(f.url)));
+  assert.ok(FUENTES.every((f) => f.podcast || f.canal || /^https:\/\//.test(f.url)));
 
   // Ventana más larga para programas semanales
   const vieja = [{ titulo: "Capítulo semanal", enlace: "https://www.youtube.com/watch?v=1", resumen: "", fecha: "2026-12-18T12:00:00Z", medio: null }];
@@ -516,4 +516,11 @@ console.log("ok: todas las pruebas del Worker pasan");
   assert.equal(arreglarEnlace("https://interferencia.cl/%3Ca%20href%3D%22/articulos/antes%22%3EAntes%3C/a%3E"), "https://interferencia.cl/articulos/antes");
   assert.equal(arreglarEnlace("https://reportea.cl/a/"), "https://reportea.cl/a/");
   console.log("ok: enlaces");
+}
+{
+  const { feedDeCanal } = await import("./diario.js");
+  const html = '<link rel="canonical" href="https://www.youtube.com/channel/UCabcdefghijklmnopqrstuv">';
+  assert.equal(await feedDeCanal("x", null, async () => ({ ok: true, text: async () => html })), "https://www.youtube.com/feeds/videos.xml?channel_id=UCabcdefghijklmnopqrstuv");
+  assert.equal(await feedDeCanal("x", null, async () => ({ ok: true, text: async () => "nada" })), null);
+  console.log("ok: canales");
 }
