@@ -6,7 +6,7 @@
 // Igual que el diario: Kairos solo escribe con lo que traen las notas de los medios. Cada
 // entrada lleva el medio y el enlace que pone el código, no el modelo. Nada de la gente se
 // guarda: solo el texto del especial en KV.
-import { FUENTES, bajarFeed, repararEnlace, enTandas, leerJson, citas, edicionPorHora } from "./diario.js";
+import { FUENTES, bajarFeed, arreglarEnlace, enTandas, leerJson, citas, edicionPorHora } from "./diario.js";
 
 export const ESPECIALES = [
   {
@@ -123,7 +123,7 @@ export function vigente(especial, fecha) {
 }
 export const paginaDe = (e) => e.pagina || `especial.html?e=${e.slug}`;
 
-const VENTANA_HORAS = 36;
+const VENTANA_HORAS = 48;
 const MAXIMO_NOTAS = 25;
 const MAXIMO_ENTRADAS = 60;
 const PLAZO_MODELO_MS = 90000;
@@ -243,10 +243,10 @@ export function unirEspecial(anterior, nuevo, ahora, edicion, fecha) {
 
 export async function leerEspecial(env, slug) {
   const texto = await env.CONTADORES.get(CLAVE(slug)).catch(() => null);
-  try {
-    const estado = texto ? JSON.parse(texto) : null;
-    return estado?.entradas ? { ...estado, entradas: estado.entradas.map((e) => ({ ...e, enlace: repararEnlace(e.enlace) })) } : estado;
-  } catch { return null; }
+  let estado = null;
+  try { estado = texto ? JSON.parse(texto) : null; } catch { return null; }
+  if (estado?.entradas) estado.entradas = estado.entradas.map((e) => ({ ...e, enlace: arreglarEnlace(e.enlace) }));
+  return estado;
 }
 
 // Actualiza un especial para la edición de ahora. Si ya se hizo en esta edición, o si otro
@@ -254,7 +254,7 @@ export async function leerEspecial(env, slug) {
 export async function actualizarEspecial(env, especial, fecha, ahora = new Date(), deps = {}) {
   const edicion = deps.edicion || edicionPorHora(ahora);
   const anterior = await leerEspecial(env, especial.slug);
-  if (anterior?.edicion === `${fecha}:${edicion}`) return anterior;
+  if (!deps.forzar && anterior?.edicion === `${fecha}:${edicion}`) return anterior;
   if (await env.CONTADORES.get(CANDADO(especial.slug))) return anterior;
   await env.CONTADORES.put(CANDADO(especial.slug), "1", { expirationTtl: 600 });
   const notas = await notasDelTema(especial, ahora, deps.bajar || ((f) => bajarFeed(f, env)), deps.yaBajadas);

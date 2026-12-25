@@ -1,7 +1,7 @@
 // Pruebas del Worker sin Cloudflare: node worker/test.mjs
 import assert from "node:assert/strict";
 import worker, { validarPedido, reservarLlamada, hoyEnChile, validarEncuesta, crearRegalo } from "./index.js";
-import { FUENTES, listaParaElModelo, feedDePodcast, leerFeed, recolectar, revisarNoticia, citas, leerJson, armarBorrador, yaPublicadas, mismaNoticia, repararEnlace, prepararPublicacion, publicacionAutomatica, claveCorrecta, EDICIONES, edicionPorCron, edicionPorHora, unirEdicion } from "./diario.js";
+import { FUENTES, listaParaElModelo, feedDePodcast, leerFeed, recolectar, revisarNoticia, citas, leerJson, armarBorrador, yaPublicadas, mismaNoticia, arreglarEnlace, prepararPublicacion, publicacionAutomatica, claveCorrecta, EDICIONES, edicionPorCron, edicionPorHora, unirEdicion } from "./diario.js";
 
 const kv = () => {
   const m = new Map();
@@ -249,8 +249,8 @@ assert.equal(await crearRegalo({ TOPE_REGALOS_DIARIO: "5", CONTADORES: kv() }), 
 
   // El enlace de Interferencia venía con la etiqueta <a> adentro
   const roto = "https://interferencia.cl/%3Ca%20href%3D%22/articulos/cortes-de-luz%22%3ECortes%20de%20luz%3C/a%3E";
-  assert.equal(repararEnlace(roto), "https://interferencia.cl/articulos/cortes-de-luz");
-  assert.equal(repararEnlace("https://www.latercera.com/a/b?x=%22c%22"), "https://www.latercera.com/a/b?x=%22c%22");
+  assert.equal(arreglarEnlace(roto), "https://interferencia.cl/articulos/cortes-de-luz");
+  assert.equal(arreglarEnlace("https://www.latercera.com/a/b?x=%22c%22"), "https://www.latercera.com/a/b?x=%22c%22");
   assert.equal(leerFeed(`<rss><item><title>Hola</title><link>${roto}</link></item></rss>`)[0].enlace, "https://interferencia.cl/articulos/cortes-de-luz");
 
   // Publicar: solo ids del borrador; el enlace no se puede cambiar
@@ -506,4 +506,13 @@ console.log("ok: todas las pruebas del Worker pasan");
     assert.ok(existsSync(new URL(`../${a.imagen}`, import.meta.url)), a.imagen); // sin imágenes de terceros
   }
   console.log("ok: auspicios");
+}
+{
+  const { leerFeed } = await import("./diario.js");
+  const xml = `<rss><channel><item><title>Antes de la crisis</title><link>https://interferencia.cl/&lt;a href=&quot;/articulos/antes-de-la-crisis&quot;&gt;Antes&lt;/a&gt;</link></item><item><title>Doble</title><link>https://interferencia.cl/&amp;lt;a href=&amp;quot;/articulos/doble&amp;quot;&amp;gt;x&amp;lt;/a&amp;gt;</link></item><item><title>Normal</title><link>https://reportea.cl/2026/12/24/nota/</link></item></channel></rss>`;
+  const n = leerFeed(xml);
+  assert.deepEqual(n.map((x) => x.enlace), ["https://interferencia.cl/articulos/antes-de-la-crisis", "https://interferencia.cl/articulos/doble", "https://reportea.cl/2026/12/24/nota/"]);
+  assert.equal(arreglarEnlace("https://interferencia.cl/%3Ca%20href%3D%22/articulos/antes%22%3EAntes%3C/a%3E"), "https://interferencia.cl/articulos/antes");
+  assert.equal(arreglarEnlace("https://reportea.cl/a/"), "https://reportea.cl/a/");
+  console.log("ok: enlaces");
 }

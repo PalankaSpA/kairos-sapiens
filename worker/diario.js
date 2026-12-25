@@ -27,6 +27,7 @@ const LT = (seccion) => `https://www.latercera.com/arc/outboundfeeds/rss/categor
 export const FUENTES = [
   // Independientes, nacionales
   { medio: "CIPER", url: "https://www.ciperchile.cl/feed/", seccion: "chile", independiente: true },
+  { medio: "Reportea", url: ["https://reportea.cl/feed/", GN("reportea.cl")], seccion: "chile", independiente: true },
   { medio: "Interferencia", url: ["https://interferencia.cl/rss.xml", "https://interferencia.cl/feed", GN("interferencia.cl")], seccion: "chile", independiente: true },
   { medio: "El Desconcierto", url: ["https://www.eldesconcierto.cl/feed", GN("eldesconcierto.cl")], seccion: "chile", independiente: true },
   { medio: "El Ciudadano", url: "https://www.elciudadano.com/feed/", seccion: "chile", independiente: true },
@@ -179,13 +180,15 @@ function recortar(texto, largo) {
   return corte.slice(0, Math.max(corte.lastIndexOf(" "), largo - 40)).trim() + "…";
 }
 
-// El feed de Interferencia mete la etiqueta <a href="/articulos/…"> entera dentro de la
-// dirección, y el enlace no abre (visto el 24-12-2026): se rescata la ruta de adentro.
-export function repararEnlace(enlace) {
-  const m = String(enlace || "").match(/^(https:\/\/[^/]+)\/(?:%3C|<)a(?:%20|\s|\+)+href=?(?:%3D)?(?:%22|")(\/.*?)(?:%22|")/i);
-  return m ? m[1] + m[2] : enlace;
+// Antes del 25-12-2026 los enlaces de Interferencia se guardaban con un <a href> adentro.
+export function arreglarEnlace(enlace) {
+  let texto = String(enlace || "");
+  try { texto = decodeURIComponent(texto); } catch { /* se queda como venía */ }
+  const href = texto.match(/href=["']([^"']+)["']/i);
+  if (!href) return enlace;
+  try { return new URL(href[1], texto.match(/https:\/\/[^/<\s"]+/)?.[0]).href; } catch { return enlace; }
 }
-const conEnlacesSanos = (d) => (d?.noticias ? { ...d, noticias: d.noticias.map((n) => ({ ...n, enlace: repararEnlace(n.enlace) })) } : d);
+const conEnlacesSanos = (d) => (d?.noticias ? { ...d, noticias: d.noticias.map((n) => ({ ...n, enlace: arreglarEnlace(n.enlace) })) } : d);
 
 // RSS (<item>) y Atom (<entry>). Devuelve [{ titulo, enlace, resumen, fecha, medio? }].
 export function leerFeed(xml) {
@@ -198,14 +201,21 @@ export function leerFeed(xml) {
       const atom = b.match(/<link[^>]*href="([^"]+)"/i);
       enlace = atom ? atom[1].replace(/&amp;/g, "&") : "";
     }
-    enlace = repararEnlace(enlace);
     const resumen = limpiarTexto(
       etiqueta(b, "description") || etiqueta(b, "summary") || etiqueta(b, "media:description") || etiqueta(b, "content"),
     );
     const fechaTexto = limpiarTexto(etiqueta(b, "pubDate") || etiqueta(b, "published") || etiqueta(b, "updated") || etiqueta(b, "dc:date"));
     const fecha = fechaTexto ? new Date(fechaTexto) : null;
     const medio = limpiarTexto(etiqueta(b, "source"));
-    if (!titulo || !/^https:\/\//.test(enlace)) continue;
+    // Interferencia manda en <link> el dominio pegado a un <a href="/articulos/…">: se saca el href.
+    let crudo = String(etiqueta(b, "link") || "");
+    for (let i = 0; i < 3; i++) crudo = crudo.replace(/&amp;/gi, "&").replace(/&lt;/gi, "<").replace(/&gt;/gi, ">").replace(/&quot;|&#34;/gi, '"');
+    const href = crudo.match(/href=["']([^"']+)["']/i);
+    if (href) {
+      try { enlace = new URL(href[1], crudo.match(/https:\/\/[^/<\s"]+/)?.[0] || "https://x.invalid").href; } catch { enlace = ""; }
+    }
+    enlace = arreglarEnlace(enlace); // el mismo <a>, si viene ya codificado (%3Ca%20href…)
+    if (!titulo || !/^https:\/\//.test(enlace) || /[<>"\s]/.test(enlace)) continue;
     notas.push({
       titulo: recortar(titulo, 200),
       enlace,
@@ -278,7 +288,7 @@ async function bajarUno(url, info) {
 // leer, dilo"). Solo cuenta: no guarda titulares. Queda 6 horas en KV, para que nadie
 // pueda hacer que el Worker baje 50 feeds en cada visita.
 export async function estadoFuentes(env, ahora = new Date(), bajar = (f, info) => bajarFeed(f, env, info)) {
-  const clave = "diario:fuentes:v6";
+  const clave = "diario:fuentes:v7";
   try {
     const guardado = await env.CONTADORES?.get(clave, "json");
     if (guardado) return guardado;

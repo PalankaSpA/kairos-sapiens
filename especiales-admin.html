@@ -62,7 +62,7 @@ async function pedir(accion, extra = {}) {
   const r = await fetch(PROXY_URL + 'especiales/admin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ clave: clave(), accion, ...extra }) });
   const d = await r.json().catch(() => ({}));
   if (!r.ok) { $('aviso').textContent = ERRORES[d.error] || 'No resultó. Prueba de nuevo.'; return null; }
-  $('aviso').textContent = accion === 'guardar' ? 'Guardado. Se pone al día en la próxima edición (o al abrir su página).' : '';
+  $('aviso').textContent = accion === 'actualizar' ? '' : accion === 'guardar' ? 'Guardado. Se pone al día en la próxima edición (o al abrir su página).' : '';
   return d;
 }
 function campo(form, nombre, etiqueta, valor, tipo = 'text', ayuda = '') {
@@ -105,6 +105,11 @@ function armarForm(caja, t, nuevo) {
       const d = await pedir('guardar', { tema });
       if (d) pintar(d);
     });
+    fila.appendChild(b);
+  }
+  if (!nuevo && t.estado === 'activo') {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Ponerlo al día ahora';
+    b.addEventListener('click', async () => { b.disabled = true; const d = await pedir('actualizar', { slug: t.slug }); b.disabled = false; if (d) { $('aviso').textContent = 'Listo: ' + t.titulo + ' quedó al día.'; } });
     fila.appendChild(b);
   }
   form.appendChild(fila);

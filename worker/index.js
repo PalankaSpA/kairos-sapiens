@@ -429,6 +429,11 @@ export default {
       if (datos.accion === "guardar") {
         const r = await guardarTema(env, datos.tema);
         if (r.error) return responder(r, 400, origen);
+      } else if (datos.accion === "actualizar") {
+        // Pau pide ponerlo al día ahora, sin esperar la próxima edición.
+        const tema = (await especialesConfig(env)).find((e) => e.slug === datos.slug);
+        if (!tema) return responder({ error: "slug-invalido" }, 400, origen);
+        await actualizarEspecial(env, tema, hoyEnChile(), new Date(), { forzar: true });
       } else if (datos.accion !== "ver") return responder({ error: "pedido-invalido" }, 400, origen);
       const temas = (await especialesConfig(env)).map(({ claves, ...e }) => ({ ...e, palabras: e.palabras || "", palabrasCodigo: e.palabras ? null : String(claves.source) }));
       return responder({ temas, hoy: hoyEnChile() }, 200, origen);
