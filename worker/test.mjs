@@ -495,3 +495,13 @@ console.log("ok: todas las pruebas del Worker pasan");
   }
   console.log("ok: auspicios");
 }
+{
+  const { leerFeed } = await import("./diario.js");
+  const xml = `<rss><channel><item><title>Antes de la crisis</title><link>https://interferencia.cl/&lt;a href=&quot;/articulos/antes-de-la-crisis&quot;&gt;Antes&lt;/a&gt;</link></item><item><title>Doble</title><link>https://interferencia.cl/&amp;lt;a href=&amp;quot;/articulos/doble&amp;quot;&amp;gt;x&amp;lt;/a&amp;gt;</link></item><item><title>Normal</title><link>https://reportea.cl/2026/12/24/nota/</link></item></channel></rss>`;
+  const n = leerFeed(xml);
+  assert.deepEqual(n.map((x) => x.enlace), ["https://interferencia.cl/articulos/antes-de-la-crisis", "https://interferencia.cl/articulos/doble", "https://reportea.cl/2026/12/24/nota/"]);
+  const { arreglarEnlace } = await import("./especiales.js");
+  assert.equal(arreglarEnlace("https://interferencia.cl/%3Ca%20href%3D%22/articulos/antes%22%3EAntes%3C/a%3E"), "https://interferencia.cl/articulos/antes");
+  assert.equal(arreglarEnlace("https://reportea.cl/a/"), "https://reportea.cl/a/");
+  console.log("ok: enlaces");
+}
