@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Línea de tiempo · revisión</title>
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #12101a; color: #ece4d8; font-family: system-ui, sans-serif; line-height: 1.5; }
+  main { max-width: 44rem; margin: 0 auto; padding: 1.2rem 1rem 6rem; }
+  h1 { color: #d4b273; font-size: 1.5rem; margin: 0.5rem 0 1rem; }
+  label { display: block; font-size: 0.85rem; color: #b8afa2; margin: 0.6rem 0 0.2rem; }
+  input[type=password], textarea { width: 100%; background: #1c1922; color: #ece4d8; border: 1px solid #463f52; padding: 0.5rem; font: inherit; }
+  textarea { resize: vertical; }
+  button { background: #24202c; color: #d4b273; border: 1px solid #8a7048; padding: 0.55rem 0.9rem; font: inherit; cursor: pointer; }
+  button.principal { background: #d4b273; color: #12101a; font-weight: 600; }
+  button:disabled { opacity: 0.5; cursor: default; }
+  button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible { outline: 2px solid #d4b273; outline-offset: 2px; }
+  a { color: #d4b273; }
+  .fila { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; margin: 0.8rem 0; }
+  .estado { color: #b8afa2; font-size: 0.95rem; }
+  .noticia { border: 1px solid #463f52; padding: 0.8rem; margin: 0.8rem 0; background: #1c1922; }
+  .noticia.fuera { border-style: dashed; background: #12101a; }
+  .noticia.fuera textarea { color: #948d9e; }
+  .original { font-size: 0.85rem; color: #b8afa2; }
+  .barra { position: fixed; left: 0; right: 0; bottom: 0; background: #12101a; border-top: 1px solid #463f52; padding: 0.7rem 1rem; }
+  .barra .fila { max-width: 44rem; margin: 0 auto; }
+  h2 { color: #d4b273; font-size: 1.15rem; margin: 1.6rem 0 0.4rem; }
+  .texto { font-size: 1.1rem; margin: 0.3rem 0 0.6rem; overflow-wrap: anywhere; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Línea de tiempo: correcciones</h1>
+  <p class="estado">Página privada para Pau. Los hechos entran solos. Si alguno está mal, sácalo: deja de verse y no vuelve a entrar. <a href="linea.html">Ver la línea</a> · <a href="diario-admin.html">Revisar el diario</a></p>
+  <form id="entrar" class="fila">
+    <label for="clave" style="width:100%">Clave (la misma del diario)</label>
+    <input type="password" id="clave" autocomplete="current-password" required style="flex:1">
+    <button type="submit">Ver los hechos</button>
+  </form>
+  <p class="estado" id="estado" role="status"></p>
+  <div id="hechos"></div>
+</main>
+<script>
+const PROXY_URL = 'https://kairos-proxy.rojasgpaulina.workers.dev/';
+const $ = (id) => document.getElementById(id);
+const el = (tag, clase, texto) => { const e = document.createElement(tag); if (clase) e.className = clase; if (texto != null) e.textContent = texto; return e; };
+const ORIGEN = { base: 'escrito a mano', diario: 'del Diario', publico: 'lo avisó el público' };
+async function pedir(accion, extra = {}) {
+  const r = await fetch(PROXY_URL + 'linea/admin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ clave: sessionStorage.getItem('kairos_diario_clave') || '', accion, ...extra }) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error);
+  return d;
+}
+const error = (e) => { $('estado').textContent = { 'clave-incorrecta': 'La clave no calza.', 'muy-seguido': 'Muchos intentos. Espera un minuto.' }[e.message] || 'No se pudo. Prueba de nuevo.'; };
+async function ver(listo) {
+  $('estado').textContent = 'Cargando…';
+  try {
+    const { hechos } = await pedir('ver');
+    $('hechos').replaceChildren(...hechos.map((h) => {
+      const fuera = h.estado !== 'visible';
+      const art = el('article', 'noticia');
+      const p = el('p', 'original', `${h.fecha} · ${ORIGEN[h.origen] || h.origen}${fuera ? ' · fuera de la línea' : ''} · `);
+      const a = el('a', null, h.medio); a.href = h.enlace; a.target = '_blank'; a.rel = 'noopener'; p.appendChild(a);
+      const b = el('button', null, fuera ? 'Volver a ponerlo' : 'Sacarlo'); b.type = 'button';
+      b.addEventListener('click', async () => { b.disabled = true; try { await pedir(fuera ? 'mostrar' : 'esconder', { id: h.id }); await ver('Listo.'); } catch (e) { b.disabled = false; error(e); } });
+      art.append(p, el('p', 'texto', h.texto + (h.kairos ? ` Kairos: ${h.kairos}` : '')), b);
+      return art;
+    }));
+    $('estado').textContent = listo || '';
+  } catch (e) { error(e); }
+}
+$('entrar').addEventListener('submit', (ev) => { ev.preventDefault(); sessionStorage.setItem('kairos_diario_clave', $('clave').value); ver(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+# Respaldo semanal del Diario y la línea de tiempo en la rama `archivo` (Pau, 25-12-2026).
+# Esa rama no publica nada: el sitio y el Worker salen de `main`.
+name: Respaldo del archivo
+on:
+  schedule:
+    - cron: "17 5 * * 1" # lunes, 2:17 en Chile (verano)
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: respaldo
+jobs:
+  respaldo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copiar y guardar
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code origin refs/heads/archivo > /dev/null; then
+            git fetch --depth=1 origin archivo
+            git worktree add -B archivo ../archivo FETCH_HEAD
+          else
+            git worktree add --detach ../archivo
+            cd ../archivo
+            git checkout --orphan archivo
+            git rm -rfq .
+            cd "$GITHUB_WORKSPACE"
+          fi
+          node scripts/respaldo.mjs ../archivo
+          cd ../archivo
+          git add -A
+          git diff --cached --quiet || git commit -qm "Respaldo del $(TZ=America/Santiago date +%F) [skip ci]"
+          git push origin HEAD:archivo

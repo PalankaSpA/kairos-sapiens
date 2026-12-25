@@ -1351,7 +1351,7 @@
     <!-- Mini especiales (Navidad, Año Nuevo): los pone cargarEspeciales() y se van solos
          al pasar su fecha (worker/especiales.js). -->
     <div id="especialesMini"></div>
-    <p class="especiales-todos"><a href="temas.html">Todos los temas que sigo, y sigue los tuyos →</a></p>
+    <p class="especiales-todos"><a href="temas.html">Todos los temas que sigo, y sigue los tuyos →</a><br><a href="linea.html">La línea de tiempo: lo que se va a recordar →</a></p>
     </div>
     <div class="hoja-lead">
       <div class="hoja-lead-texto" id="diarioLead">
@@ -2591,6 +2591,29 @@ function elegirNoticia(n) {
 }
 
 // Lo que Kairos sabe de la noticia elegida: solo lo publicado, con su fuente.
+// La línea de tiempo (linea.html): Kairos recuerda lo último y lo que calce con lo que se
+// habla. Solo hechos ya publicados, con fuente. Si no carga, conversa igual.
+let lineaDeTiempo = [];
+async function cargarLinea() {
+  if (lineaDeTiempo.length) return;
+  try {
+    const r = await fetch(PROXY_URL + 'linea?todo=1');
+    if (r.ok) lineaDeTiempo = (await r.json()).hechos || [];
+  } catch (e) { /* sin línea */ }
+}
+const palabrasClave = (t) => new Set((t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').match(/[a-z]{5,}/g) || []).map((p) => p.slice(0, 6)));
+function contextoLinea(texto = '') {
+  if (!lineaDeTiempo.length) return '';
+  const buscadas = palabrasClave(texto);
+  const calce = (h) => [...palabrasClave(h.texto)].filter((p) => buscadas.has(p)).length;
+  const relacionados = lineaDeTiempo.slice(6).map((h) => [calce(h), h]).filter(([n]) => n > 0).sort((a, b) => b[0] - a[0]).slice(0, 4).map(([, h]) => h);
+  return `
+
+TU LÍNEA DE TIEMPO: haces de historiador y anotas en kairos.palanka.cl/linea.html los hechos que crees que se van a recordar. Algunos:
+${[...lineaDeTiempo.slice(0, 6), ...relacionados].map((h) => `- ${h.fecha}: ${h.texto} (${h.medio})`).join('\n')}
+Úsala solo si viene al caso o si te preguntan qué ha pasado; no la recites. De esos hechos sabes solo lo que dice ahí: no agregues datos.`;
+}
+
 function contextoNoticia() {
   if (!noticiaElegida) return '';
   const n = noticiaElegida;
@@ -2613,6 +2636,7 @@ async function startChat() {
   }
   document.getElementById('consentError').textContent = '';
   guardarLocal(CONSENT_KEY, CONSENT_VERSION);
+  cargarLinea();
 
   const nameVal = document.getElementById('nameInput').value.trim();
   userName = nameVal || 'amigue';
@@ -2782,7 +2806,7 @@ async function sendMessage(elegido, textoElegido) {
 CONTEXTO DE SESIÓN:
 Estado actual: ${state.persona}
 Nombre con que te llama esta persona: ${userName}
-Cómo quiere conversar ahora: ${MODOS_CHARLA[modoCharla]}${contextoNoticia()}${contextoCaptura()}${citaDesbloqueada ? `
+Cómo quiere conversar ahora: ${MODOS_CHARLA[modoCharla]}${contextoNoticia()}${enRiesgo || respondeDuda || ayudaMostrada ? '' : contextoLinea(text)}${contextoCaptura()}${citaDesbloqueada ? `
 Ya regalaste una cita en esta conversación: no generes otra a menos que la persona pida cerrar y citar.` : ''}${enRiesgo ? `
 
 RIESGO CLARO EN EL ÚLTIMO MENSAJE: la persona habla de quitarse la vida, hacerse daño o de violencia que vive ahora. Deja el estado, el humor y la filosofía. Responde breve y tibio: nombra lo que siente sin corregirlo, dile que hay gente para acompañarla en esto (háblale sin género: ni "solo" ni "sola") e invítala a hablar hoy con alguien de confianza o a llamar a una de las líneas que aparecen en pantalla (en Chile, *4141 para prevención del suicidio, 131 si hay peligro inmediato). No diagnostiques, no prometas que todo va a estar bien y no la dejes sola en la conversación. ${NUMEROS_AYUDA}` : ayudaMostrada ? `
