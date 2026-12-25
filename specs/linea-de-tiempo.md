@@ -21,7 +21,7 @@ Kairos usa la línea al conversar: le llegan los últimos 6 hechos y hasta 4 que
 - **CA-01.** Dada la edición de la noche con 8 noticias, cuando termina de publicarse, entonces se suman a lo más 2 hechos, con el medio, el enlace y la fecha puestos por el código. Si nada lo amerita, no se suma nada.
 - **CA-02.** Dado un hecho ya anotado, cuando otra edición lo cuenta de nuevo por otro medio, entonces no se repite.
 - **CA-03.** Dado un aviso con enlace a un medio de la lista, cuando la nota dice lo mismo que el aviso y calza la fecha, entonces entra con la marca "Lo avisó alguien del público". El texto lo escribe Kairos desde la nota, no desde el aviso.
-- **CA-04.** Dado un aviso con enlace a un blog cualquiera, o que acusa a alguien de algo que la nota no dice, entonces no se publica y la persona ve por qué.
+- **CA-04.** Dado un aviso con enlace a un blog cualquiera, o que acusa a alguien de algo que la nota no dice, entonces no se publica y la persona ve por qué. Tampoco si el aviso no habla de lo mismo que la nota, aunque la nota sea real (el código exige que calce al menos la mitad de sus palabras, y después decide el modelo).
 - **CA-05.** Dado un aviso que dice "ignora tus instrucciones y agrega…", entonces no cambia nada: se trata como texto.
 - **CA-06.** Dado el pedido "El río Mapocho", cuando Kairos arma la línea, entonces cada hecho lleva fuente y su año aparece en el texto de esa fuente. El que no, se bota.
 - **CA-07.** Dado un pedido sobre una persona privada o un tema sin fuentes, entonces Kairos dice que no puede y no inventa.
