@@ -330,8 +330,8 @@ export async function recolectar(ahora = new Date(), fuentes = FUENTES, bajar = 
 
 // ---------- La misma noticia contada por otro medio ----------
 // El 24-12-2026 salió dos veces el alza de las bencinas, con enlaces distintos. Dos notas
-// cuentan lo mismo si comparten al menos 4 palabras con peso y la mitad del titular más
-// corto. Así "Los Bronces" y "Anglo American" no bastan para botar una noticia nueva.
+// cuentan lo mismo si comparten al menos 4 palabras con peso y el 40 % del titular más
+// corto (con 50 % se coló el fallo del Tribunal Ambiental el 25-12-2026). Así "Los Bronces" y "Anglo American" no bastan para botar una noticia nueva.
 const SIN_PESO = new Set("para como pero sobre entre desde hasta tras ante segun este esta estos estas donde cuando porque quien tiene seran sera anos dias horas chile gobierno noticias video".split(" "));
 const palabrasConPeso = (titulo) => new Set(
   ((titulo || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").match(/\d+(?:[.,]\d+)*|[a-z]{4,}/g) || [])
@@ -343,7 +343,7 @@ export function mismaNoticia(tituloA, tituloB) {
   const a = palabrasConPeso(tituloA);
   const b = palabrasConPeso(tituloB);
   const comunes = [...a].filter((p) => b.has(p)).length;
-  return comunes >= 4 && comunes / Math.min(a.size, b.size) >= 0.5;
+  return comunes >= 4 && comunes / Math.min(a.size, b.size) >= 0.4;
 }
 
 const yaSalio = (enlace, titulo, publicadas) => publicadas.some((p) => p.enlace === enlace || mismaNoticia(titulo, p.tituloOriginal));

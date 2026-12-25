@@ -218,6 +218,7 @@ assert.equal(await crearRegalo({ TOPE_REGALOS_DIARIO: "5", CONTADORES: kv() }), 
   const paralizada = "Anglo American confirma que Los Bronces permanecerá paralizada por 15 días hábiles y CEO global deja Chile";
   assert.equal(mismaNoticia(clinic, uchile), true);
   assert.equal(mismaNoticia(clinic, periodista), true);
+  assert.equal(mismaNoticia("Tribunal Ambiental decreta nuevas cautelares en Los Bronces y reconoce “inminencia de un perjuicio irreparable” en el río Mapocho", "Emergencia ambiental del Mapocho: Tribunal Ambiental refuerza medidas cautelares tras derrames de Anglo American"), true);
   assert.equal(mismaNoticia(clausura, paralizada), false); // mismo tema, hecho nuevo
   assert.equal(mismaNoticia("", ""), false);
   const titulos = [uchile, periodista, paralizada, "Alain Johannes lanza su disco debut en vinilo", "Júpiter y Venus se ven sin telescopio", "Ya salió anoche"];
