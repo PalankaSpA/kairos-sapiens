@@ -93,6 +93,15 @@ assert.match(codigoNuevo(), /^TEMA(-[2-9A-Z]{4}){3}$/);
   await limpiarTemas(env, fin + 31 * DIA);
   assert.equal((await llamar(env, "/tema/ver", { codigo: p.codigo }, fin)).s, 404);
 }
+// En las ediciones, lo que no es del tema no llega a Kairos ni gasta su lectura
+{
+  const { env, p } = await conPrueba();
+  env.AI = lector(VINA, /ajena/);
+  const t1 = T0 + DIA;
+  let pedidos = 0;
+  await actualizarTemasPropios(env, "2027-01-03", new Date(t1), deps([nota("Quinta Vergara ajena", 8, t1)], { edicion: "noche", pedir: async () => { pedidos++; return null; } }));
+  assert.deepEqual([pedidos, (await temaDeCodigo(env, p.codigo)).edicion], [0, "2027-01-03:noche"]);
+}
 // Si el modelo falla, la edición no queda marcada
 {
   const { env, p } = await conPrueba();

@@ -136,7 +136,7 @@ const normalizar = (s) => String(s || "").toLowerCase().replace(/[“”«»"]/g
 export function bajarTodas(bajar) {
   return enTandas(FUENTES, 5, (f) => bajar(f).catch(() => []).then((notas) => [f, notas]));
 }
-export async function notasDelTema(especial, ahora = new Date(), bajar, yaBajadas) {
+export async function notasDelTema(especial, ahora = new Date(), bajar, yaBajadas, maximo = MAXIMO_NOTAS) {
   const resultados = await (yaBajadas || bajarTodas(bajar));
   const vistas = new Set();
   const out = [];
@@ -153,7 +153,7 @@ export async function notasDelTema(especial, ahora = new Date(), bajar, yaBajada
     }
   }
   out.sort((a, b) => new Date(b.fecha || 0) - new Date(a.fecha || 0));
-  return out.slice(0, MAXIMO_NOTAS).map((n, i) => ({ id: i + 1, ...n }));
+  return out.slice(0, maximo).map((n, i) => ({ id: i + 1, ...n }));
 }
 
 export function sistemaEspecial(especial) {
