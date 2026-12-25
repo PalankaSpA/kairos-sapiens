@@ -9,10 +9,16 @@ const DIA = 864e5;
 const T0 = Date.parse("2027-01-02T18:00:00Z"); // 15:00 en Chile
 const kv = () => { const m = new Map(); return { m, get: async (k) => m.get(k) ?? null, put: async (k, v) => void m.set(k, v), delete: async (k) => void m.delete(k) }; };
 const modelo = (o) => ({ n: 0, async run() { this.n++; return { choices: [{ message: { content: JSON.stringify(o) } }] }; } });
+// Entiende el tema con `o` y da por buenas las notas, salvo las que diga `fuera`.
+const lector = (o, fuera = /$^/) => ({ n: 0, async run(_, p) {
+  this.n++;
+  const u = JSON.parse(p.messages[1].content);
+  return { response: JSON.stringify(u.notas ? { ids: u.notas.filter((n) => !fuera.test(n.titulo)).map((n) => n.id) } : o) };
+} });
 const VINA = { veredicto: "ok", titulo: "Festival de Viña", palabras: ["Festival de Viña", "Quinta Vergara"] };
 const entorno = (extra = {}) => ({
   ORIGENES_PERMITIDOS: "https://k", TEMA_PROPIO: "prueba", TEMA_PROPIO_PAGO: "0", TOPE_PRUEBAS_DIARIO: "5", TOPE_PREVIAS_DIARIO: "50", TOPE_TEMAS_PROPIOS: "100",
-  MURO: d1(), CONTADORES: kv(), AI: modelo(VINA), ...extra,
+  MURO: d1(), CONTADORES: kv(), AI: lector(VINA), ...extra,
 });
 const nota = (titulo, k, ahora = T0) => ({ titulo, resumen: "", enlace: `https://ciper/${k}`, fecha: new Date(ahora - 3600e3).toISOString() });
 const NOTAS = [nota("Anuncian artistas para el festival de vina", 1), nota("Sube el IVA", 2), nota("La Quinta Vergara se prepara", 3)];
@@ -43,6 +49,16 @@ assert.match(codigoNuevo(), /^TEMA(-[2-9A-Z]{4}){3}$/);
   const env = entorno();
   const p = await llamar(env, "/tema/previa", { tema: "Festival de Viña" });
   assert.deepEqual([p.s, p.notas, p.titulares.length, p.titulares[0].medio], [200, 2, 2, "CIPER"]);
+}
+// Las que calzan por palabras pero son de otra cosa no se cuentan
+{
+  const env = entorno({ AI: lector(VINA, /Quinta/) });
+  assert.equal((await llamar(env, "/tema/previa", { tema: "Festival de Viña" })).notas, 1);
+  const nada = entorno({ AI: lector(VINA, /./) });
+  assert.equal((await llamar(nada, "/tema/previa", { tema: "Festival de Viña" })).notas, 0);
+  assert.equal((await llamar(nada, "/tema/prueba", { tema: "Festival de Viña" })).error, "sin-noticias");
+  const roto = entorno({ AI: modelo(VINA) }); // no devuelve ids
+  assert.equal((await llamar(roto, "/tema/previa", { tema: "Festival de Viña" })).error, "kairos-dormido");
 }
 // CA-02: sin noticias no hay prueba, aunque se pida directo. Sin vista previa, tampoco.
 {
