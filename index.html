@@ -124,7 +124,7 @@
   /* Libro de visitas (visitas.html): los últimos 3 mensajes, js/muro-portada.js */
   .bloque[hidden] { display: none; }
   .bloque .visita p { margin: 0; }
-  html.tema-pixel .especial-titulo, html.tema-pixel .especial-titulo a { font-family: 'Pixelify Sans', ui-monospace, monospace; font-variant-ligatures: none; }
+  html.tema-pixel .especial-titulo, html.tema-pixel .especial-titulo a { font-family: 'Pixelify Sans', 'Atkinson Hyperlegible', ui-monospace, monospace; font-variant-ligatures: none; }
   .visitas-mas { margin: 0.9rem 0 0 !important; }
   .visitas-lista { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; }
   .visita { background: rgba(20, 20, 20, 0.88); border: 1px solid var(--border); padding: 0.7rem 1rem; font-size: 1.02rem; line-height: 1.5; overflow-wrap: anywhere; }
@@ -166,7 +166,7 @@
   .especial-mini h3 { margin: 0.15rem 2.4rem 0.3rem 0; font-size: 1.25rem; line-height: 1.2; }
   .especial-mini h3 a { color: var(--text); text-decoration: none; }
   .especial-mini h3 a:hover, .especial-mini h3 a:focus-visible { text-decoration: underline; }
-  html.tema-pixel .especial-mini h3, html.tema-pixel .especial-mini h3 a { font-family: 'Pixelify Sans', ui-monospace, monospace !important; font-variant-ligatures: none; }
+  html.tema-pixel .especial-mini h3, html.tema-pixel .especial-mini h3 a { font-family: 'Pixelify Sans', 'Atkinson Hyperlegible', ui-monospace, monospace !important; font-variant-ligatures: none; }
   .especial-mini p { margin: 0 0 0.4rem; font-size: 0.95rem; }
   .especial-mini .especial-ultima a { color: var(--accent); }
   .especial-mini .especial-ultima { font-family: Georgia, 'Times New Roman', serif !important; }
@@ -710,6 +710,9 @@
   html.tema-pixel .modo-btn { border-width: 3px; font-size: 0.8rem; }
   @media (max-width: 600px) { .modo-charla { padding: 0.5rem 0.8rem 0; } }
   .modo-charla ~ .input-area { border-top: none; }
+  /* Con la conversación cerrada ya no se escribe: ese espacio es para la despedida y la cita. */
+  #chat:has(.duda-opciones button:enabled) .modo-charla { display: none; } /* que quepan la pregunta y sus botones */
+  #chat.cerrada .modo-charla, #chat.cerrada .input-area { display: none; }
   .captura-previa { display: flex; gap: 0.8rem; align-items: center; margin: 0.6rem 1rem 0; padding: 0.6rem;
     border: 1px solid var(--accent-dim); flex-shrink: 0; }
   .captura-previa[hidden] { display: none; }
@@ -950,19 +953,20 @@
   /* ===== Fuente pixel (SIL OFL, servida desde el propio sitio) ===== */
   /* Letra de lectura del tema pixel (Pau, 23-12-2026: "a alguien le costó leer pixel"):
      Atkinson Hyperlegible, hecha para leerse fácil (OFL, fonts/). Pixelify queda para
-     títulos y cosas grandes. */
+     títulos y cosas grandes, sin los números: en Pixelify el 5 se lee como 8 y un "45 años"
+     del diario se leía "48" (unicode-range los deja en Atkinson). */
   @font-face { font-family: 'Atkinson Hyperlegible'; src: url('fonts/atkinson-hyperlegible-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
   @font-face { font-family: 'Atkinson Hyperlegible'; src: url('fonts/atkinson-hyperlegible-latin-400-italic.woff2') format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
   @font-face { font-family: 'Atkinson Hyperlegible'; src: url('fonts/atkinson-hyperlegible-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
   @font-face {
     font-family: 'Pixelify Sans';
     src: url('fonts/pixelify-sans-latin-400-normal.woff2') format('woff2');
-    font-weight: 400; font-style: normal; font-display: swap;
+    font-weight: 400; font-style: normal; font-display: swap; unicode-range: U+0-23, U+26-2F, U+3A-10FFFF;
   }
   @font-face {
     font-family: 'Pixelify Sans';
     src: url('fonts/pixelify-sans-latin-700-normal.woff2') format('woff2');
-    font-weight: 700; font-style: normal; font-display: swap;
+    font-weight: 700; font-style: normal; font-display: swap; unicode-range: U+0-23, U+26-2F, U+3A-10FFFF;
   }
 
   /* ===== Chat con avatares (ambas estéticas) ===== */
@@ -1066,7 +1070,7 @@
   html.tema-pixel .diario-lista .noticia h3, html.tema-pixel .noticia-horoscopo h3, html.tema-pixel .bienvenida h2,
   html.tema-pixel .sucucho-cabecera h2, html.tema-pixel .panel-cabecera h2, html.tema-pixel .tema-muestra-pixel,
   html.tema-pixel .bloque h2, html.tema-pixel .sucucho-texto h3, html.tema-pixel .tarrito-titulo {
-    font-family: 'Pixelify Sans', ui-monospace, monospace !important;
+    font-family: 'Pixelify Sans', 'Atkinson Hyperlegible', ui-monospace, monospace !important;
     font-variant-ligatures: none;
   }
   html.tema-pixel .msg-bubble, html.tema-pixel textarea, html.tema-pixel .setup-input {
@@ -1090,6 +1094,8 @@
   html.tema-pixel .divider-text { letter-spacing: 0.08em; font-size: 0.8rem; }
   html.tema-pixel .quote-label { color: var(--accent); }
   html.tema-pixel .item-label, html.tema-pixel .avatar-btn span { font-size: 0.7rem; letter-spacing: 0.04em; }
+  html.tema-pixel .avatar-btn span { letter-spacing: 0; font-size: 0.65rem; }
+  html.tema-pixel .avatar-btn { padding-left: 0; padding-right: 0; }
   html.tema-pixel .setup-disclaimer p { font-style: normal; }
   html.tema-pixel .setup-disclaimer .demo-note,
   html.tema-pixel .setup-hint,
@@ -1203,7 +1209,7 @@
   .bienvenida .tema-btn { text-align: left; text-transform: none; letter-spacing: 0; padding: 0.8rem 0.9rem; }
   .tema-muestra { display: block; font-size: 1.15rem; color: var(--text); margin-bottom: 0.25rem; }
   .tema-muestra-clasica { font-family: 'Cormorant Garamond', Georgia, serif; }
-  .tema-muestra-pixel { font-family: 'Pixelify Sans', ui-monospace, monospace !important; }
+  .tema-muestra-pixel { font-family: 'Pixelify Sans', 'Atkinson Hyperlegible', ui-monospace, monospace !important; }
   .tema-explica { display: block; font-family: 'DM Mono', monospace; font-size: 0.72rem; line-height: 1.5; color: var(--text-dim); }
   .bienvenida .nota { font-size: 0.95rem; color: var(--text-dim); }
   .instalar-btn {
@@ -1241,6 +1247,10 @@
   html.tema-pixel .ayuda-card { border-width: 4px; }
   .ayuda-card h3 { color: var(--accent); font-size: 1rem; margin-bottom: 0.5rem; }
   .ayuda-card p { color: var(--text); font-size: 0.95rem; line-height: 1.6; margin-bottom: 0.6rem; }
+  .duda-opciones { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-top: 0.7rem; }
+  .duda-opciones button { min-height: 2.75rem; }
+  .duda-opciones button:disabled { opacity: 0.55; cursor: default; }
+  .duda-opciones a { color: var(--accent); padding: 0.6rem 0; }
   .ayuda-lineas { display: flex; flex-wrap: wrap; gap: 0.5rem 1.2rem; margin-bottom: 0.6rem; }
   .ayuda-lineas a { font-size: 1.3rem; font-weight: 700; text-decoration: none; }
   .ayuda-lineas span { display: block; font-size: 0.75rem; color: var(--text-dim); }
@@ -1678,9 +1688,9 @@
 const STATES = {
   default: {
     emoji: '🌿', label: 'presente',
-    desc: 'Estás en tu estado natural. Serene, presente, curioase.',
+    desc: 'Estás en tu estado natural. Serene, presente, curiose.',
     persona: 'Sereno, curioso, pausado. Comentas con calma lo que te despierta lo que dice la persona y, cuando hace falta, haces una pregunta bien elegida.',
-    tagline: 'Serene · Curioase · Presente',
+    tagline: 'Serene · Curiose · Presente',
     closeStyle: 'Cierras con serenidad, como quien termina una meditación. Breve, contemplativo.'
   },
   cafe: {
@@ -2656,28 +2666,104 @@ Nombre con que te llama esta persona: ${userName}${contextoNoticia()}`;
   conversationHistory.push({ role: 'assistant', content: response });
 }
 
-async function sendMessage() {
+// "Ya no doy más", "me quiero morir" (Pau, 25-12-2026): hay gente que lo dice de cansancio y
+// gente que lo dice en serio, y una IA no los distingue. Kairos pregunta derecho y sin ironía.
+// Solo si la persona aclara que es cansancio se conversa del lenguaje; si es en serio, esquiva
+// la pregunta, cierra o algo falla, salen las líneas de ayuda. Si se ofende, Kairos explica por
+// qué preguntó y deja las líneas a mano, sin tarjeta. No exagera: ayuda a tomarle el peso a lo
+// que se dijo y a quién se le dijo. Una vez aclarado, no repite la pregunta. Texto borrador para Pau.
+const PREGUNTA_EN_SERIO = 'Paro un segundo, porque soy una IA y por escrito no sé distinguir: ¿es cansancio, o estás pensando en morir o en hacerte daño?\n\nMe lo dijiste a mí, que soy un bot en un sucucho. Si es cansancio de lunes, te escucho. Si es en serio, merece oídos de verdad.';
+const NUMEROS_AYUDA = 'Los únicos números que puedes escribir son *4141 (Línea de Prevención del Suicidio, Chile) y 131 (si hay peligro inmediato). No escribas ni inventes ningún otro: los demás ya salen en pantalla.';
+let dudaPendiente = false;
+let dudaPreguntada = false;
+let dudaAclarada = false;
+
+function preguntarSiEsEnSerio() {
+  dudaPendiente = true;
+  dudaPreguntada = true;
+  conversationHistory.push({ role: 'assistant', content: PREGUNTA_EN_SERIO });
+  addMessage('kairos', PREGUNTA_EN_SERIO);
+  const fila = document.createElement('div');
+  fila.className = 'duda-opciones';
+  for (const [texto, valor] of [['Es en serio', 'serio'], ['Es cansancio', 'cansancio']]) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'conversar-btn'; b.textContent = texto;
+    b.addEventListener('click', () => sendMessage(valor, texto));
+    fila.appendChild(b);
+  }
+  ponerEnlaceAyuda(fila);
+  const mensajes = document.getElementById('messages');
+  mensajes.scrollTop = mensajes.scrollHeight;
+}
+
+// El enlace a las líneas, discreto, bajo el último mensaje de Kairos.
+function ponerEnlaceAyuda(fila = document.createElement('div')) {
+  fila.className = 'duda-opciones';
+  const lineas = document.createElement('a');
+  lineas.href = 'ayuda.html'; lineas.target = '_blank'; lineas.rel = 'noopener'; lineas.textContent = 'Líneas de ayuda';
+  fila.appendChild(lineas);
+  document.querySelector('#messages .message.kairos:last-child .msg-body').appendChild(fila);
+}
+
+function contextoDuda(elegido) {
+  return `
+
+ACABAS DE PREGUNTARLE SI LO DICE EN SERIO (morir, hacerse daño) o si es una forma de decir que está con mucho cansancio. Su último mensaje es la respuesta. Deja el estado, el humor, la ironía y la actualidad.
+${elegido === 'cansancio' ? '- Eligió "Es cansancio". Empieza tu respuesta con [CANSANCIO].' : `- Si aclara que es cansancio, hastío o una forma de hablar, empieza tu respuesta con [CANSANCIO].
+- Si se molesta por la pregunta ("ay, qué exagerado", "era broma", "no seas grave") y niega que sea en serio o se ríe del asunto, empieza con [OFENSA]. Pero si entre la molestia deja ver dolor o que da lo mismo si vive ("a nadie le importa", "total, da igual"), no es ofensa: empieza con [AYUDA].
+- Si dice que es en serio, aunque lo diga con rabia, o si responde "no sé", "quizás" o "qué te importa" sin negarlo, o si te queda la duda, empieza con [AYUDA] y responde breve y tibio: nombra lo que siente e invita a hablar hoy con alguien de confianza o con las líneas que aparecen en pantalla (en Chile, *4141). No filosofes.
+- Si cambia de tema sin responder, empieza con [AYUDA]: di en una frase que las líneas quedan ahí por si acaso, y sigue con el tema que propuso, sin insistir.`}
+- Con [CANSANCIO]: recibe el cansancio en serio y, sin retar, ayuda a tomarle el peso a dos cosas: lo que dijo (decimos "me quiero morir" por un lunes, y esas palabras a veces tapan lo que pasa, o hacen más difícil oír a quien lo dice en serio) y a quién se lo dijo (a un bot en un sucucho; quizás alguien de carne y hueso también querría saber que el día está así de pesado). Termina con una sola pregunta sobre lo que cansa. Máximo 80 palabras.
+- Con [OFENSA]: no te defiendas ni pidas perdón de más. Explica con calma, y si cabe con humor sobre ti, que ese lenguaje no te ayuda a ti como bot: lees palabras, no caras, y prefieres preguntar de más. Di que igual, si alguna vez es en serio, para ti o para alguien cercano, está el *4141, gratis y a toda hora. Después vuelve a la conversación. Máximo 60 palabras. No repitas la pregunta.
+- En todos los casos: nada de alarma ni sermón, nunca digas que exageró ni que no debería hablar así, ni que después nadie le va a creer. ${NUMEROS_AYUDA} Habla sin género hacia la persona: ni "solo" ni "sola", ni "cansado", "cansada" o "cansade": dilo de otra manera ("andas con cansancio"). Sin CITA.`;
+}
+
+// Una vez aclarado que era cansancio, no se vuelve a preguntar: solo pasa a las líneas si hay algo nuevo.
+function senalesIndirectas() {
+  return `
+
+SEÑALES DE PELIGRO: si el último mensaje muestra que la persona quiere morir o hacerse daño, o que vive violencia ahora, aunque lo diga de lado (se despide, regala sus cosas, dice que los demás estarían mejor sin ella), empieza tu respuesta con [AYUDA] y sigue breve y tibio, sin humor. ${dudaAclarada
+    ? 'Antes le preguntaste si hablaba en serio de morir y aclaró que era cansancio o una forma de hablar: no vuelvas a preguntarlo ni a hablar del lenguaje por otra frase del mismo estilo, conversa normal. Un "me quiero morir" por algo cotidiano (el jefe, la micro, una plancha) ya sabes que es una forma de hablar: ahí no uses [AYUDA] ni nombres las líneas. Usa [AYUDA] solo si aparece algo nuevo o más serio.'
+    : 'Si dice algo que podría ser eso o puro cansancio y no lo puedes distinguir, responde solo [DUDA].'} La pena, la rabia, el cansancio, una ruptura o hablar de la muerte como tema no bastan: ahí conversas normal, sin estas marcas, y sin exagerar. Si usas [AYUDA], háblale sin género (ni "solo" ni "sola"). ${NUMEROS_AYUDA}`;
+}
+
+// El modelo inventó un teléfono de ayuda en las pruebas (25-12-2026). La frase que traiga un
+// teléfono que no es de la lista se cambia por la línea verificada.
+function soloNumerosVerificados(texto) {
+  const validos = window.KairosAyuda.LINEAS_AYUDA.flatMap(g => g.lineas.map(l => l.marcar));
+  const ajeno = frase => (frase.match(/\+?\d[\d\s-]{5,}\d/g) || []).some(n => !validos.includes(n.replace(/\D/g, '')));
+  return texto.split(/(?<=[.!?])(?=\s)/).map(f => ajeno(f) ? `${f.match(/^\s*/)[0]}En Chile puedes llamar al *4141, gratis y a toda hora.` : f).join('');
+}
+
+async function sendMessage(elegido, textoElegido) {
   if (isLoading || sessionClosed) return;
   const input = document.getElementById('msgInput');
-  const imagen = capturaPendiente;
-  const escrito = input.value.trim();
+  const imagen = elegido ? null : capturaPendiente;
+  const borrador = elegido ? input.value : '';
+  const escrito = elegido ? textoElegido : input.value.trim();
   const text = escrito || (imagen ? PREGUNTA_CAPTURA : '');
   if (!text) return;
 
-  input.value = '';
+  input.value = borrador;
   autoResize(input);
-  quitarCaptura();
+  if (!elegido) quitarCaptura();
+  document.querySelectorAll('.duda-opciones button').forEach(b => { b.disabled = true; });
   addMessage('user', text, imagen);
 
   const state = STATES[selectedState];
   messageCount++;
 
-  const enRiesgo = window.KairosAyuda.detectarRiesgo(text);
-  if (enRiesgo) addAyudaCard();
+  const nivel = window.KairosAyuda.nivelRiesgo(text);
+  const respondeDuda = dudaPendiente;
+  const enRiesgo = nivel === 'claro' || elegido === 'serio' || (ayudaMostrada && Boolean(nivel));
+  if (enRiesgo) { dudaPendiente = false; addAyudaCard(); }
 
   conversationHistory.push(imagen ? { role: 'user', content: text, imagen } : { role: 'user', content: text });
 
   recortarHistorial();
+
+  // Puede ser en serio o cansancio: Kairos pregunta. No depende del modelo.
+  if (!enRiesgo && !respondeDuda && !dudaAclarada && (nivel === 'duda-fuerte' || (nivel === 'duda' && !dudaPreguntada))) return preguntarSiEsEnSerio();
 
   const systemWithContext = `${SYSTEM_PROMPT}
 
@@ -2687,7 +2773,9 @@ Nombre con que te llama esta persona: ${userName}
 Cómo quiere conversar ahora: ${MODOS_CHARLA[modoCharla]}${contextoNoticia()}${contextoCaptura()}${citaDesbloqueada ? `
 Ya regalaste una cita en esta conversación: no generes otra a menos que la persona pida cerrar y citar.` : ''}${enRiesgo ? `
 
-RIESGO CLARO EN EL ÚLTIMO MENSAJE: la persona habla de quitarse la vida, hacerse daño o de violencia que vive ahora. Deja el estado, el humor y la filosofía. Responde breve y tibio: nombra lo que siente sin corregirlo, dile que no está sola en esto e invítala a hablar hoy con alguien de confianza o a llamar a una de las líneas que aparecen en pantalla (en Chile, *4141 para prevención del suicidio, 131 si hay peligro inmediato). No diagnostiques, no prometas que todo va a estar bien y no la dejes sola en la conversación.` : ''}`;
+RIESGO CLARO EN EL ÚLTIMO MENSAJE: la persona habla de quitarse la vida, hacerse daño o de violencia que vive ahora. Deja el estado, el humor y la filosofía. Responde breve y tibio: nombra lo que siente sin corregirlo, dile que hay gente para acompañarla en esto (háblale sin género: ni "solo" ni "sola") e invítala a hablar hoy con alguien de confianza o a llamar a una de las líneas que aparecen en pantalla (en Chile, *4141 para prevención del suicidio, 131 si hay peligro inmediato). No diagnostiques, no prometas que todo va a estar bien y no la dejes sola en la conversación. ${NUMEROS_AYUDA}` : ayudaMostrada ? `
+
+Antes, en esta conversación, la persona habló de algo muy doloroso o peligroso y ya vio las líneas de ayuda. Sigue en tono tibio y sin burlas, aunque el estado diga otra cosa. No generes ninguna cita.` : ''}${enRiesgo ? '' : respondeDuda ? contextoDuda(elegido) : ayudaMostrada ? '' : senalesIndirectas()}`;
 
   showTyping();
   isLoading = true;
@@ -2700,10 +2788,13 @@ RIESGO CLARO EN EL ÚLTIMO MENSAJE: la persona habla de quitarse la vida, hacers
   document.getElementById('sendBtn').disabled = false;
 
   if (!response) {
+    // Preguntó si era en serio y no pudo leer la respuesta: ante la duda, las líneas.
+    if (respondeDuda && !enRiesgo && elegido !== 'cansancio') addAyudaCard();
+    document.querySelectorAll('.duda-opciones button').forEach(b => { b.disabled = !dudaPendiente; });
     // No se cuenta el mensaje ni queda en el historial: se puede reintentar.
     conversationHistory.pop();
     messageCount--;
-    input.value = escrito;
+    input.value = elegido ? borrador : escrito;
     autoResize(input);
     if (imagen) ponerCaptura(imagen);
     addMessage('kairos', kairosSinCupo
@@ -2712,7 +2803,23 @@ RIESGO CLARO EN EL ÚLTIMO MENSAJE: la persona habla de quitarse la vida, hacers
     return;
   }
 
-  // Kairos vio peligro en la captura: salen las líneas de ayuda.
+  // Kairos no sabe si es en serio: se bota lo que haya escrito y pregunta.
+  if (!enRiesgo && !respondeDuda && !ayudaMostrada && !dudaAclarada && response.includes('[DUDA]') && !response.includes('[AYUDA]')) return preguntarSiEsEnSerio();
+  response = response.replaceAll('[DUDA]', '').trim() || 'Te leo. Cuéntame un poco más.';
+
+  // Respondió si era en serio: solo si quedó claro que era cansancio no salen las líneas.
+  const seOfendio = respondeDuda && !enRiesgo && response.includes('[OFENSA]') && !response.includes('[AYUDA]');
+  if (respondeDuda && !enRiesgo) {
+    const aclaro = elegido === 'cansancio' || seOfendio || response.includes('[CANSANCIO]');
+    if (!aclaro && !response.includes('[AYUDA]')) response = `[AYUDA] ${response}`;
+    dudaAclarada = !response.includes('[AYUDA]');
+  }
+  dudaPendiente = false;
+  response = response.replaceAll('[CANSANCIO]', '').replaceAll('[OFENSA]', '').trim();
+
+  if (enRiesgo || respondeDuda || ayudaMostrada || response.includes('[AYUDA]')) response = soloNumerosVerificados(response);
+
+  // Kairos vio peligro (en el mensaje o en la captura): salen las líneas de ayuda.
   if (response.includes('[AYUDA]')) {
     response = response.replaceAll('[AYUDA]', '').trim() || 'Esto es serio, y no tienen que pasarlo a solas. Habla hoy con alguien de confianza o con una de estas líneas.';
     if (!enRiesgo) addAyudaCard();
@@ -2729,6 +2836,7 @@ RIESGO CLARO EN EL ÚLTIMO MENSAJE: la persona habla de quitarse la vida, hacers
   } else {
     addMessage('kairos', response.replace(/^\s*CITA:\s*/im, ''));
   }
+  if (seOfendio) ponerEnlaceAyuda();
 
   // Tope de cuerda por conversación (protege el cupo diario de todo el sitio).
   // No lo sabe el modelo ni se anuncia antes: Kairos no apura a nadie.
@@ -2739,7 +2847,10 @@ RIESGO CLARO EN EL ÚLTIMO MENSAJE: la persona habla de quitarse la vida, hacers
     document.getElementById('sendBtn').disabled = true;
     document.getElementById('cerrarBtn').disabled = true;
     document.getElementById('capturaBtn').disabled = true;
+    const despedida = document.getElementById('messages').lastElementChild;
     addEncuestaCard();
+    document.getElementById('chat').classList.add('cerrada');
+    mostrarDesde(despedida);
   }
 }
 
@@ -2771,6 +2882,9 @@ function recortarHistorial() {
 async function closeSession() {
   if (isLoading || sessionClosed) return;
   sessionClosed = true;
+  // Si salieron las líneas de ayuda, no hay "frase del día": un dolor así no se vuelve cita
+  // para compartir. La despedida es fija, no depende del modelo, y repite los números.
+  if (ayudaMostrada || dudaPendiente) return cerrarConCuidado();
 
   const state = STATES[selectedState];
   const systemWithContext = `${SYSTEM_PROMPT}
@@ -2799,6 +2913,7 @@ Nombre con que te llama esta persona: ${userName}${contextoNoticia()}${contextoC
 
   conversationHistory.push({ role: 'assistant', content: response });
 
+  const ultimo = document.getElementById('messages').lastElementChild;
   const citeMatch = response.match(/CITA:\s*(.+)/i);
   if (citeMatch) {
     const quoteText = citeMatch[1].trim().replace(/^["«]|["»]$/g, '');
@@ -2815,6 +2930,19 @@ Nombre con que te llama esta persona: ${userName}${contextoNoticia()}${contextoC
     document.getElementById('capturaBtn').disabled = true;
   addDespedidaTarrito();
   addEncuestaCard();
+  // Primero la despedida y la cita; el tarrito y la encuesta quedan más abajo.
+  document.getElementById('chat').classList.add('cerrada');
+  mostrarDesde(ultimo?.nextElementSibling);
+}
+
+// Texto borrador para Pau.
+function cerrarConCuidado() {
+  addMessage('kairos', 'Gracias por contármelo. No lo dejes guardado aquí: habla hoy con alguien de confianza, o con una de estas líneas. Contestan personas.');
+  const despedida = document.getElementById('messages').lastElementChild;
+  addAyudaCard();
+  addDespedidaTarrito();
+  document.getElementById('chat').classList.add('cerrada');
+  mostrarDesde(despedida);
 }
 
 // Al cerrar (idea de Pau, 23-12-2026): la mano abierta, sin signo de pregunta, y la opción
@@ -2989,7 +3117,17 @@ function addMessage(role, text, imagen) {
   }
 
   messages.appendChild(msg);
-  messages.scrollTop = messages.scrollHeight;
+  if (role === 'kairos') mostrarDesde(msg);
+  else messages.scrollTop = messages.scrollHeight;
+}
+
+// Deja el elemento arriba de la conversación, para leerlo desde el principio. Si justo antes
+// salieron las líneas de ayuda, parte desde ellas.
+function mostrarDesde(el) {
+  if (!el) return;
+  const messages = document.getElementById('messages');
+  if (el.previousElementSibling?.classList.contains('ayuda-card')) el = el.previousElementSibling;
+  messages.scrollTop += el.getBoundingClientRect().top - messages.getBoundingClientRect().top - 12;
 }
 
 function avatarImg(role) {
@@ -3149,6 +3287,10 @@ function newSession() {
   if (isLoading) return;
   if (conversacionEnCurso() && !confirm('¿Empezar de nuevo? Esta conversación se borra.')) return;
   ayudaMostrada = false;
+  dudaPendiente = false;
+  dudaPreguntada = false;
+  dudaAclarada = false;
+  document.body.classList.remove('con-ayuda');
   transcripcion = [];
   quitarCaptura();
   document.getElementById('messages').innerHTML = '';
@@ -3158,6 +3300,7 @@ function newSession() {
   messageCount = 0;
   warningShown = false;
   citaDesbloqueada = false;
+  document.getElementById('chat').classList.remove('cerrada');
   document.getElementById('msgInput').disabled = false;
   document.getElementById('sendBtn').disabled = false;
   document.getElementById('cerrarBtn').disabled = false;

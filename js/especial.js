@@ -16,8 +16,16 @@
       const ed = EDICION[String(datos.edicion || '').split(':')[1]];
       return `Actualizado el ${dia(datos.actualizado)}${ed ? ', en ' + ed : ''}. Se pone al día solo en cada edición del diario.`;
     },
-    // Lista de entradas: fecha, lo que pasó (contado por Kairos) y el medio enlazado.
-    lista(entradas) {
+    // Lista de entradas: fecha, lo que pasó (contado por Kairos) y el medio enlazado. Las más
+    // nuevas a la vista; si hay muchas, el resto queda plegado para no tapar lo que sigue.
+    lista(entradas, visibles = 8) {
+      if (entradas.length > visibles + 2) {
+        const caja = el('div');
+        const mas = el('details', 'mas-entradas');
+        mas.append(el('summary', null, `Ver las ${entradas.length - visibles} anteriores`), this.lista(entradas.slice(visibles), Infinity));
+        caja.append(this.lista(entradas.slice(0, visibles), Infinity), mas);
+        return caja;
+      }
       const ol = el('ol', 'cronologia');
       for (const e of entradas) {
         const li = el('li');

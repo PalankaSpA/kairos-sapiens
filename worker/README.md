@@ -35,6 +35,7 @@ sitio no cambia. El contador (KV) se crea solo en el primer deploy.
 ```
 node worker/test.mjs
 node worker/test-muro.mjs
+node worker/test-ayuda.mjs
 node worker/test-avisos.mjs
 node worker/test-correo.mjs
 node worker/test-tema-propio.mjs

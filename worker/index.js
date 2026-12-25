@@ -266,7 +266,7 @@ async function atenderDiarioAdmin(env, datos, origen) {
     const hechos = Number(await env.CONTADORES.get(clave)) || 0;
     if (hechos >= 3) return responder({ error: "sin-cupo" }, 429, origen);
     await env.CONTADORES.put(clave, String(hechos + 1), { expirationTtl: 60 * 60 * 48 });
-    const borrador = await armarBorrador(env, fecha, new Date(), {}, edicion, await yaPublicadas(env, fecha, edicion), minimoDe(edicion));
+    const borrador = await armarBorrador(env, fecha, new Date(), {}, edicion, await yaPublicadas(env, fecha, edicion), minimoDe(edicion), await temasLargos(env, fecha));
     await guardarBorrador(env, borrador);
     const publicado = await publicarSolo(env, borrador);
     return responder({ fecha, edicion, borrador, publicado }, 200, origen);
@@ -308,11 +308,15 @@ async function publicarSolo(env, borrador) {
 // Lo nuevo de media mañana puede ser poco: basta 1 noticia, porque se suma a lo de antes.
 const minimoDe = (edicion) => (EDICIONES[edicion]?.crece ? 1 : undefined);
 
+// Las palabras de los especiales en curso (no los mini): tienen tope de noticias por edición.
+const temasLargos = async (env, fecha) =>
+  (await especialesConfig(env)).filter((e) => !e.breve && vigente(e, fecha)).map((e) => e.claves);
+
 // Crons (wrangler.jsonc, "triggers"): cada uno arma su edición y la publica sola.
 async function armarDiarioDeHoy(env, edicion) {
   const fecha = hoyEnChile();
   if (await leerBorrador(env, fecha, edicion)) return;
-  const borrador = await armarBorrador(env, fecha, new Date(), {}, edicion, await yaPublicadas(env, fecha, edicion), minimoDe(edicion));
+  const borrador = await armarBorrador(env, fecha, new Date(), {}, edicion, await yaPublicadas(env, fecha, edicion), minimoDe(edicion), await temasLargos(env, fecha));
   await guardarBorrador(env, borrador);
   await publicarSolo(env, borrador);
 }

@@ -6,7 +6,7 @@
 // Igual que el diario: Kairos solo escribe con lo que traen las notas de los medios. Cada
 // entrada lleva el medio y el enlace que pone el código, no el modelo. Nada de la gente se
 // guarda: solo el texto del especial en KV.
-import { FUENTES, bajarFeed, enTandas, leerJson, citas, edicionPorHora } from "./diario.js";
+import { FUENTES, bajarFeed, arreglarEnlace, enTandas, leerJson, citas, edicionPorHora } from "./diario.js";
 
 export const ESPECIALES = [
   {
@@ -239,15 +239,6 @@ export function unirEspecial(anterior, nuevo, ahora, edicion, fecha) {
     opina: nuevo.opina || anterior?.opina || null,
     opinaFecha: nuevo.opina ? ahora.toISOString() : anterior?.opinaFecha || null,
   };
-}
-
-// Antes del 25-12-2026 los enlaces de Interferencia se guardaban con un <a href> adentro.
-export function arreglarEnlace(enlace) {
-  let texto = String(enlace || "");
-  try { texto = decodeURIComponent(texto); } catch { /* se queda como venía */ }
-  const href = texto.match(/href=["']([^"']+)["']/i);
-  if (!href) return enlace;
-  try { return new URL(href[1], texto.match(/https:\/\/[^/<\s"]+/)?.[0]).href; } catch { return enlace; }
 }
 
 export async function leerEspecial(env, slug) {

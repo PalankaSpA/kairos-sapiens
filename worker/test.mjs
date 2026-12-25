@@ -1,7 +1,7 @@
 // Pruebas del Worker sin Cloudflare: node worker/test.mjs
 import assert from "node:assert/strict";
 import worker, { validarPedido, reservarLlamada, hoyEnChile, validarEncuesta, crearRegalo } from "./index.js";
-import { FUENTES, listaParaElModelo, feedDePodcast, leerFeed, recolectar, revisarNoticia, citas, leerJson, armarBorrador, yaPublicadas, mismaNoticia, prepararPublicacion, publicacionAutomatica, claveCorrecta, EDICIONES, edicionPorCron, edicionPorHora, unirEdicion } from "./diario.js";
+import { FUENTES, listaParaElModelo, feedDePodcast, leerFeed, recolectar, revisarNoticia, citas, leerJson, armarBorrador, yaPublicadas, mismaNoticia, arreglarEnlace, prepararPublicacion, publicacionAutomatica, claveCorrecta, EDICIONES, edicionPorCron, edicionPorHora, unirEdicion } from "./diario.js";
 
 const kv = () => {
   const m = new Map();
@@ -241,6 +241,18 @@ assert.equal(await crearRegalo({ TOPE_REGALOS_DIARIO: "5", CONTADORES: kv() }), 
   // Dentro de una misma edición tampoco, aunque el modelo elija las dos
   const b5 = await armarBorrador({}, "2026-12-24", ahora, { recolectar: async () => [{ ...deTitulos[0], id: 9, titulo: clinic, enlace: "https://m.cl/t9" }, ...deTitulos.slice(0, 5)], pedir: elegirTodas() });
   assert.deepEqual(b5.noticias.map((n) => n.id), [9, 3, 4, 5]);
+
+  // Un tema en curso ocupa a lo más 2 noticias por edición (24-12-2026: 4 de 8 del Mapocho)
+  const delRio = ["Tribunal Ambiental ordena medidas por el Mapocho", "La SMA tardó 16 días en Los Bronces", "Eliminan lechugas regadas con el Mapocho", "Tregua navideña en Ucrania", "Trump firmará ley de chips"]
+    .map((titulo, i) => ({ id: i + 1, titulo, resumen: "", enlace: `https://m.cl/r${i + 1}`, medio: "M", seccion: "chile", fecha: null }));
+  const b6 = await armarBorrador({}, "2026-12-24", ahora, { recolectar: async () => delRio, pedir: elegirTodas() }, "noche", [], undefined, [/mapocho|los bronces/i]);
+  assert.deepEqual(b6.noticias.map((n) => n.id), [1, 2, 4, 5]);
+
+  // El enlace de Interferencia venía con la etiqueta <a> adentro
+  const roto = "https://interferencia.cl/%3Ca%20href%3D%22/articulos/cortes-de-luz%22%3ECortes%20de%20luz%3C/a%3E";
+  assert.equal(arreglarEnlace(roto), "https://interferencia.cl/articulos/cortes-de-luz");
+  assert.equal(arreglarEnlace("https://www.latercera.com/a/b?x=%22c%22"), "https://www.latercera.com/a/b?x=%22c%22");
+  assert.equal(leerFeed(`<rss><item><title>Hola</title><link>${roto}</link></item></rss>`)[0].enlace, "https://interferencia.cl/articulos/cortes-de-luz");
 
   // Publicar: solo ids del borrador; el enlace no se puede cambiar
   const pub = prepararPublicacion(b, [{ id: 2, opina: "Editado por Pau", enlace: "https://malo.cl" }, { id: 1 }]);
@@ -501,7 +513,6 @@ console.log("ok: todas las pruebas del Worker pasan");
   const xml = `<rss><channel><item><title>Antes de la crisis</title><link>https://interferencia.cl/&lt;a href=&quot;/articulos/antes-de-la-crisis&quot;&gt;Antes&lt;/a&gt;</link></item><item><title>Doble</title><link>https://interferencia.cl/&amp;lt;a href=&amp;quot;/articulos/doble&amp;quot;&amp;gt;x&amp;lt;/a&amp;gt;</link></item><item><title>Normal</title><link>https://reportea.cl/2026/12/24/nota/</link></item></channel></rss>`;
   const n = leerFeed(xml);
   assert.deepEqual(n.map((x) => x.enlace), ["https://interferencia.cl/articulos/antes-de-la-crisis", "https://interferencia.cl/articulos/doble", "https://reportea.cl/2026/12/24/nota/"]);
-  const { arreglarEnlace } = await import("./especiales.js");
   assert.equal(arreglarEnlace("https://interferencia.cl/%3Ca%20href%3D%22/articulos/antes%22%3EAntes%3C/a%3E"), "https://interferencia.cl/articulos/antes");
   assert.equal(arreglarEnlace("https://reportea.cl/a/"), "https://reportea.cl/a/");
   console.log("ok: enlaces");

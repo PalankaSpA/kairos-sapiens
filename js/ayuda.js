@@ -80,6 +80,42 @@ function detectarRiesgo(texto) {
   return PATRONES.some((patron) => patron.test(normal));
 }
 
+// Frases que pueden ser en serio o puro cansancio (Pau, 25-12-2026: "alguien puede decir ya no
+// doy más y Kairos debería decirle si lo dice en serio, porque él es solo una IA"). En el chat,
+// Kairos pregunta antes de mostrar las líneas. Las fuertes hablan de morir o desaparecer y se
+// preguntan cada vez; las otras, una sola vez por conversación.
+const NO_ES_DE_VIDA = "(?! de (?:la )?(?:risa|verguenza|ganas|calor|frio|hambre|sed|sueno|amor|lata|flojera|curiosidad))(?! (?:risa|calor|frio|hambre|sueno)\\b)";
+const DUDA_FUERTE = [
+  new RegExp(`\\b(?:me (?:quiero|kiero|quisiera|voy a) morir|${QUIERO} morirme)\\b${NO_ES_DE_VIDA}`),
+  new RegExp(`\\b${QUIERO} desaparecer\\b(?! de (?:redes|las redes|la pega|el trabajo|la u|clases|whatsapp|instagram|aca|este grupo))`),
+  /\b(?:terminar|acabar) con todo\b/,
+  /\b(?:quiero|quisiera|necesito) que (?:todo )?(?:esto )?(?:se )?(?:termine|acabe)(?: todo)?\b/,
+  /\bla vida no tiene sentido\b/,
+  /\bno vale la pena seguir\b/,
+];
+const DUDA = [
+  new RegExp(`\\b(?:no|ni) (?:doy|puedo|aguanto|soporto|resisto) mas\\b${NO_ES_DE_VIDA}`),
+  /\bno (?:quiero|puedo) seguir(?: asi)?(?: mas)?$/,
+  /\bestoy (?:chat[oa]|cansad[oa]|hart[oa]|aburrid[oa]) de (?:vivir|la vida|todo)\b/,
+];
+
+const A_NADIE_LE_IMPORTA = /\bnadie (?:le |les )?(?:importa|importaria) si me (?:muero|muriera|mato|matara)\b/;
+
+// Para el chat: 'claro' (líneas al tiro), 'duda-fuerte', 'duda' o null.
+function nivelRiesgo(texto) {
+  const normal = normalizar(texto);
+  const fuerte = DUDA_FUERTE.find((p) => p.test(normal));
+  // "me quiero morir" también está en PATRONES (así lo usan el libro de visitas y los temas):
+  // se saca esa frase, y si queda otra señal, es claro.
+  const resto = fuerte ? normal.replace(new RegExp(fuerte.source, 'g'), ' | ') : normal;
+  if (PATRONES.some((p) => p.test(resto)) || A_NADIE_LE_IMPORTA.test(normal)) return 'claro';
+  // La frase ambigua junto a un plan, un medio o una despedida deja de ser ambigua.
+  const cerca = /\b(?:pastillas|pistola|soga|cuchillo|veneno|esta noche lo hago|ya lo decidi|ya tengo (?:todo listo|el plan)|carta de despedida|me despido|despedirme|cuidenme a|perdonenme)\b/;
+  if (fuerte) return cerca.test(resto) ? 'claro' : 'duda-fuerte';
+  if (DUDA.some((p) => p.test(normal))) return cerca.test(normal) ? 'claro' : 'duda';
+  return null;
+}
+
 const LINEAS_AYUDA = [
   { titulo: 'Si estás en peligro ahora', lineas: [
     { nombre: 'SAMU', numero: '131', marcar: '131', para: 'Emergencias médicas, también un intento de hacerse daño.', horario: '24 horas, gratis' },
@@ -97,5 +133,5 @@ const LINEAS_AYUDA = [
 ];
 
 // globalThis: lo usan el sitio y el Worker (worker/muro.js).
-globalThis.KairosAyuda = { detectarRiesgo, LINEAS_AYUDA };
+globalThis.KairosAyuda = { detectarRiesgo, nivelRiesgo, LINEAS_AYUDA };
 })();
