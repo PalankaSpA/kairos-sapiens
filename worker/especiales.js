@@ -6,7 +6,7 @@
 // Igual que el diario: Kairos solo escribe con lo que traen las notas de los medios. Cada
 // entrada lleva el medio y el enlace que pone el código, no el modelo. Nada de la gente se
 // guarda: solo el texto del especial en KV.
-import { FUENTES, bajarFeed, enTandas, leerJson, citas, edicionPorHora } from "./diario.js";
+import { FUENTES, bajarFeed, repararEnlace, enTandas, leerJson, citas, edicionPorHora } from "./diario.js";
 
 export const ESPECIALES = [
   {
@@ -243,7 +243,10 @@ export function unirEspecial(anterior, nuevo, ahora, edicion, fecha) {
 
 export async function leerEspecial(env, slug) {
   const texto = await env.CONTADORES.get(CLAVE(slug)).catch(() => null);
-  try { return texto ? JSON.parse(texto) : null; } catch { return null; }
+  try {
+    const estado = texto ? JSON.parse(texto) : null;
+    return estado?.entradas ? { ...estado, entradas: estado.entradas.map((e) => ({ ...e, enlace: repararEnlace(e.enlace) })) } : estado;
+  } catch { return null; }
 }
 
 // Actualiza un especial para la edición de ahora. Si ya se hizo en esta edición, o si otro

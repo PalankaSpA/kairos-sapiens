@@ -14,13 +14,13 @@
 <link rel="manifest" href="cacerola.webmanifest">
 <link rel="stylesheet" href="css/cacerola.css">
 <style>
-  @font-face { font-family: 'Pixelify Sans'; src: url('fonts/pixelify-sans-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+  @font-face { font-family: 'Pixelify Sans'; src: url('fonts/pixelify-sans-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; unicode-range: U+0-23, U+26-2F, U+3A-10FFFF; }
   @font-face { font-family: 'Atkinson Hyperlegible'; src: url('fonts/atkinson-hyperlegible-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
   :root { --accent: #d4b273; --accent-dim: #8a6f43; --text: #ece4d8; --text-dim: #b8afa2; }
   * { box-sizing: border-box; }
   body { margin: 0; background: #12101a; color: var(--text); font-family: 'Atkinson Hyperlegible', system-ui, sans-serif; line-height: 1.6; }
   main { max-width: 34rem; margin: 0 auto; padding: 2rem 1.2rem 4rem; }
-  h1, h2 { font-family: 'Pixelify Sans', ui-monospace, monospace; }
+  h1, h2 { font-family: 'Pixelify Sans', 'Atkinson Hyperlegible', ui-monospace, monospace; }
   h1 { color: var(--accent); font-weight: 400; font-size: 2rem; margin: 1rem 0; }
   a { color: var(--accent); }
   a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

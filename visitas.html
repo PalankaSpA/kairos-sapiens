@@ -30,8 +30,8 @@
 <style>
   @font-face { font-family: 'Atkinson Hyperlegible'; src: url('fonts/atkinson-hyperlegible-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
   @font-face { font-family: 'Atkinson Hyperlegible'; src: url('fonts/atkinson-hyperlegible-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-display: swap; }
-  @font-face { font-family: 'Pixelify Sans'; src: url('fonts/pixelify-sans-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
-  @font-face { font-family: 'Pixelify Sans'; src: url('fonts/pixelify-sans-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+  @font-face { font-family: 'Pixelify Sans'; src: url('fonts/pixelify-sans-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; unicode-range: U+0-23, U+26-2F, U+3A-10FFFF; }
+  @font-face { font-family: 'Pixelify Sans'; src: url('fonts/pixelify-sans-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-display: swap; unicode-range: U+0-23, U+26-2F, U+3A-10FFFF; }
   :root {
     --bg: #0d0d0d; --surface: #141414; --border: #2a2a2a; --campo: #6b655c; --text: #e8e0d4; --text-dim: #a39a8e;
     --accent: #c9a96e; --user: #a3b8a3; --glow: rgba(201, 169, 110, 0.08); --borde: 1px;
@@ -40,8 +40,8 @@
   html.tema-pixel {
     --bg: #12101a; --surface: #1c1922; --border: #463f52; --campo: #7d748c; --text: #ece4d8; --text-dim: #b8afa2;
     --accent: #d4b273; --user: #d6e6d6; --glow: rgba(212, 178, 115, 0.12); --borde: 3px;
-    --titulo: 'Pixelify Sans', ui-monospace, monospace; --chica: 'Atkinson Hyperlegible', system-ui, sans-serif;
-    --cuerpo: ui-monospace, 'Cascadia Mono', Consolas, 'DejaVu Sans Mono', monospace;
+    --titulo: 'Pixelify Sans', 'Atkinson Hyperlegible', ui-monospace, monospace; --chica: 'Atkinson Hyperlegible', system-ui, sans-serif;
+    --cuerpo: 'Atkinson Hyperlegible', system-ui, sans-serif;
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   [hidden] { display: none !important; }

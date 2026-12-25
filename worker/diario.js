@@ -144,6 +144,9 @@ export async function enTandas(lista, n, fn) {
 const PLAZO_MODELO_MS = 90000;
 const MINIMO = 3;
 const MAXIMO = 8;
+// Un tema en curso (los especiales largos, como el Mapocho) no puede comerse la edición: el
+// 24-12-2026 en la noche salieron 4 de 8 noticias del Mapocho, aunque el prompt pide 2.
+const MAXIMO_POR_TEMA = 2;
 
 // ---------- Leer feeds ----------
 
@@ -176,6 +179,14 @@ function recortar(texto, largo) {
   return corte.slice(0, Math.max(corte.lastIndexOf(" "), largo - 40)).trim() + "…";
 }
 
+// El feed de Interferencia mete la etiqueta <a href="/articulos/…"> entera dentro de la
+// dirección, y el enlace no abre (visto el 24-12-2026): se rescata la ruta de adentro.
+export function repararEnlace(enlace) {
+  const m = String(enlace || "").match(/^(https:\/\/[^/]+)\/(?:%3C|<)a(?:%20|\s|\+)+href=?(?:%3D)?(?:%22|")(\/.*?)(?:%22|")/i);
+  return m ? m[1] + m[2] : enlace;
+}
+const conEnlacesSanos = (d) => (d?.noticias ? { ...d, noticias: d.noticias.map((n) => ({ ...n, enlace: repararEnlace(n.enlace) })) } : d);
+
 // RSS (<item>) y Atom (<entry>). Devuelve [{ titulo, enlace, resumen, fecha, medio? }].
 export function leerFeed(xml) {
   const notas = [];
@@ -187,6 +198,7 @@ export function leerFeed(xml) {
       const atom = b.match(/<link[^>]*href="([^"]+)"/i);
       enlace = atom ? atom[1].replace(/&amp;/g, "&") : "";
     }
+    enlace = repararEnlace(enlace);
     const resumen = limpiarTexto(
       etiqueta(b, "description") || etiqueta(b, "summary") || etiqueta(b, "media:description") || etiqueta(b, "content"),
     );
@@ -481,7 +493,9 @@ async function pedirDiario(env, candidatas, nota = "") {
   }
 }
 
-export async function armarBorrador(env, fecha, ahora = new Date(), deps = {}, edicion = EDICION_INICIAL, publicadas = [], minimo = MINIMO) {
+const delTema = (n) => `${n.tituloOriginal} ${n.titular} ${n.quePaso}`;
+
+export async function armarBorrador(env, fecha, ahora = new Date(), deps = {}, edicion = EDICION_INICIAL, publicadas = [], minimo = MINIMO, temas = []) {
   const todas = await (deps.recolectar || ((a) => recolectar(a, FUENTES, (f) => bajarFeed(f, env))))(ahora);
   // Ninguna edición repite lo que ya salió en las anteriores, tampoco contado por otro medio.
   const candidatas = todas.filter((c) => !yaSalio(c.enlace, c.titulo, publicadas));
@@ -494,6 +508,8 @@ export async function armarBorrador(env, fecha, ahora = new Date(), deps = {}, e
     const ok = revisarNoticia(n, porId);
     if (!ok || vistas.has(ok.id) || yaSalio(ok.enlace, ok.tituloOriginal, noticias)) continue;
     if (porId.get(ok.id)?.formato === "conversacion" && noticias.some((x) => porId.get(x.id)?.formato === "conversacion")) continue;
+    const tema = temas.findIndex((t) => t.test(delTema(ok)));
+    if (tema >= 0 && noticias.filter((x) => temas[tema].test(delTema(x))).length >= MAXIMO_POR_TEMA) continue;
     vistas.add(ok.id);
     noticias.push(ok);
     if (noticias.length >= MAXIMO) break;
@@ -529,7 +545,7 @@ export async function guardarBorrador(env, borrador) {
 
 export async function leerPublicado(env) {
   const t = await env.CONTADORES.get(CLAVE_PUBLICADO);
-  return t ? JSON.parse(t) : null;
+  return t ? conEnlacesSanos(JSON.parse(t)) : null;
 }
 
 // Pau manda la lista final: qué noticias quedan (por id del borrador), en qué orden, y
@@ -609,7 +625,7 @@ export async function leerEdicion(env, clave) {
   if (!/^\d{4}-\d{2}-\d{2}:[a-z]+$/.test(clave || "")) return null;
   const [fecha, edicion] = clave.split(":");
   const t = await env.CONTADORES.get(CLAVE_ARCHIVO(fecha, edicion));
-  return t ? JSON.parse(t) : null;
+  return t ? conEnlacesSanos(JSON.parse(t)) : null;
 }
 
 // Lo que ya salió: las ediciones anteriores de hoy y todas las de ayer.

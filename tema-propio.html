@@ -13,12 +13,12 @@
   @font-face { font-family: 'Atkinson Hyperlegible'; src: url('fonts/atkinson-hyperlegible-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
   @font-face { font-family: 'Atkinson Hyperlegible'; src: url('fonts/atkinson-hyperlegible-latin-400-italic.woff2') format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
   @font-face { font-family: 'Atkinson Hyperlegible'; src: url('fonts/atkinson-hyperlegible-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-display: swap; }
-  @font-face { font-family: 'Pixelify Sans'; src: url('fonts/pixelify-sans-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
-  @font-face { font-family: 'Pixelify Sans'; src: url('fonts/pixelify-sans-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+  @font-face { font-family: 'Pixelify Sans'; src: url('fonts/pixelify-sans-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; unicode-range: U+0-23, U+26-2F, U+3A-10FFFF; }
+  @font-face { font-family: 'Pixelify Sans'; src: url('fonts/pixelify-sans-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-display: swap; unicode-range: U+0-23, U+26-2F, U+3A-10FFFF; }
   * { box-sizing: border-box; }
   body { margin: 0; background: #12101a; color: #ece4d8; font-family: 'Atkinson Hyperlegible', system-ui, sans-serif; line-height: 1.65; }
   main { max-width: 44rem; margin: 0 auto; padding: 1.5rem 1.2rem 4rem; }
-  h1, h2 { font-family: 'Pixelify Sans', ui-monospace, monospace; font-variant-ligatures: none; color: #d4b273; }
+  h1, h2 { font-family: 'Pixelify Sans', 'Atkinson Hyperlegible', ui-monospace, monospace; font-variant-ligatures: none; color: #d4b273; }
   h1 { font-size: clamp(1.9rem, 7vw, 2.7rem); line-height: 1.1; margin: 0.4rem 0 0.8rem; }
   h2 { font-size: 1.25rem; margin: 2.2rem 0 0.6rem; }
   a { color: #d4b273; }
@@ -55,6 +55,7 @@
   .boton:disabled { opacity: 0.6; cursor: default; }
   h1:focus, h2:focus { outline: none; }
   [hidden] { display: none !important; }
+  .mas-entradas summary { cursor: pointer; color: #d4b273; text-decoration: underline; min-height: 2.75rem; padding: 0.6rem 0; }
 </style>
 </head>
 <body>
