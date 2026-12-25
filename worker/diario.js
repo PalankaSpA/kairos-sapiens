@@ -53,6 +53,9 @@ export const FUENTES = [
   // Pau, 23-12-2026. Su feed directo (Casa Editorial Lo Que Importa, en Spotify for
   // Creators): el directorio de Apple no responde al Worker.
   { medio: "Lo Que Importa (Daniel Matamala)", formato: "podcast", url: "https://anchor.fm/s/110684f50/podcast/rss", seccion: "chile", independiente: true, ventanaHoras: 8 * 24 },
+  // Pau, 25-12-2026: "son puros hombres". La Informante: podcast de La Neta (Corporación Humanas),
+  // conducido por Luna Grado, sobre debates de derechos de las mujeres (podcast-chile.com).
+  { medio: "La Informante (La Neta)", formato: "podcast", url: "https://anchor.fm/s/dbbaf230/podcast/rss", seccion: "chile", independiente: true, ventanaHoras: 8 * 24 },
   { medio: "Democracia en LSD", formato: "podcast", podcast: "Democracia en LSD", seccion: "chile", independiente: true, ventanaHoras: 8 * 24 },
   { medio: "Radar CIPER", formato: "podcast", podcast: "Radar CIPER", seccion: "chile", independiente: true, ventanaHoras: 8 * 24 },
   { medio: "Expediente Mónica", formato: "podcast", podcast: "Expediente Mónica, el podcast de Mónica González", seccion: "chile", independiente: true, ventanaHoras: 8 * 24 },
@@ -288,7 +291,7 @@ async function bajarUno(url, info) {
 // leer, dilo"). Solo cuenta: no guarda titulares. Queda 6 horas en KV, para que nadie
 // pueda hacer que el Worker baje 50 feeds en cada visita.
 export async function estadoFuentes(env, ahora = new Date(), bajar = (f, info) => bajarFeed(f, env, info)) {
-  const clave = "diario:fuentes:v7";
+  const clave = "diario:fuentes:v8";
   try {
     const guardado = await env.CONTADORES?.get(clave, "json");
     if (guardado) return guardado;
