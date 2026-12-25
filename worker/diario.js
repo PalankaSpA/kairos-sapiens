@@ -74,6 +74,10 @@ export const FUENTES = [
   { medio: "ADN Radio", url: ["https://www.adnradio.cl/arc/outboundfeeds/rss/?outputType=xml", GN("adnradio.cl")], seccion: "chile" },
   { medio: "Chilevisión Noticias", formato: "video", url: "https://www.youtube.com/feeds/videos.xml?channel_id=UCRsUoZYC1ULUspipMRnMhwg", seccion: "chile" },
   { medio: "CNN Chile", formato: "video", url: "https://www.youtube.com/feeds/videos.xml?channel_id=UCpOAcjJNAp0Y0fhznRrXIJQ", seccion: "chile" },
+  // Pau, 25-12-2026 ("más medios", captura de YouTube). T13: id del canal según vidIQ.
+  // Tele13 Radio: el id se busca por su @nombre en YouTube (si no calza, /diario/fuentes dice "canal-no-hallado").
+  { medio: "T13", formato: "video", url: "https://www.youtube.com/feeds/videos.xml?channel_id=UCsRnhjcUCR78Q3Ud6OXCTNg", seccion: "chile" },
+  { medio: "Tele13 Radio", formato: "video", canal: "tele13radio", seccion: "chile" },
   { medio: "La Tercera", url: LT("nacional"), seccion: "chile" },
   { medio: "La Tercera", url: LT("mundo"), seccion: "mundo" },
   { medio: "La Tercera", url: LT("pulso"), seccion: "economia" },
@@ -252,7 +256,33 @@ export async function feedDePodcast(nombre, env, buscar = fetch) {
   }
 }
 
+// Busca el feed de un canal de YouTube por su @nombre (la página trae su id UC…).
+export async function feedDeCanal(handle, env, buscar = fetch) {
+  const clave = `diario:canal:${handle.toLowerCase()}`;
+  try {
+    const guardado = await env?.CONTADORES?.get(clave);
+    if (guardado) return guardado;
+  } catch { /* sin KV: se busca igual */ }
+  try {
+    const r = await buscar(`https://www.youtube.com/@${encodeURIComponent(handle)}`, { headers: { "Accept-Language": "es-CL" } });
+    if (!r.ok) return null;
+    const html = await r.text();
+    const id = (html.match(/<link rel="canonical" href="https:\/\/www\.youtube\.com\/channel\/(UC[\w-]{22})"/) || html.match(/"externalId":"(UC[\w-]{22})"/) || [])[1];
+    if (!id) return null;
+    const feed = `https://www.youtube.com/feeds/videos.xml?channel_id=${id}`;
+    try { await env?.CONTADORES?.put(clave, feed, { expirationTtl: 60 * 60 * 24 * 30 }); } catch { /* da igual */ }
+    return feed;
+  } catch {
+    return null;
+  }
+}
+
 export async function bajarFeed(fuente, env, info = {}) {
+  if (fuente.canal && !fuente.url) {
+    const url = await feedDeCanal(fuente.canal, env);
+    if (!url) { info.estado = "canal-no-hallado"; return []; }
+    fuente = { ...fuente, url };
+  }
   if (fuente.podcast && !fuente.url) {
     const url = await feedDePodcast(fuente.podcast, env);
     if (!url) { info.estado = "podcast-no-hallado"; return []; }
@@ -291,7 +321,7 @@ async function bajarUno(url, info) {
 // leer, dilo"). Solo cuenta: no guarda titulares. Queda 6 horas en KV, para que nadie
 // pueda hacer que el Worker baje 50 feeds en cada visita.
 export async function estadoFuentes(env, ahora = new Date(), bajar = (f, info) => bajarFeed(f, env, info)) {
-  const clave = "diario:fuentes:v8";
+  const clave = "diario:fuentes:v9";
   try {
     const guardado = await env.CONTADORES?.get(clave, "json");
     if (guardado) return guardado;
