@@ -64,6 +64,8 @@
     "TOPE_PRUEBAS_DIARIO": "5",
     "TOPE_PREVIAS_DIARIO": "100",
     "TOPE_TEMAS_PROPIOS": "100",
+    // Avisos del público para la línea de tiempo (linea.js) que se revisan por día.
+    "TOPE_LINEA_DIARIO": "50",
     // "filtro": lo limpio sale al tiro y lo dudoso espera a Pau (Pau, 22-12-2026).
     // "aprobacion": todo espera a Pau.
     "MURO_MODO": "filtro",

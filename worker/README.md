@@ -39,6 +39,7 @@ node worker/test-ayuda.mjs
 node worker/test-avisos.mjs
 node worker/test-correo.mjs
 node worker/test-tema-propio.mjs
+node worker/test-linea.mjs
 ```
 
 ## El diario de Kairos
@@ -67,6 +68,21 @@ larga, de 12 caracteres o más):
 
 Para probar sin esperar la mañana: entrar a `diario-admin.html` y apretar "Armar de nuevo"
 (máximo 3 veces al día; cada vez es una llamada al modelo).
+
+## La línea de tiempo (`linea.js`)
+
+`linea.html`, spec en `specs/linea-de-tiempo.md`. Se guarda para siempre en D1 (`kairos-muro`, tablas
+`linea_*`, que crea el Worker).
+
+- Después de la edición de la noche, Kairos elige hasta 2 hechos de las noticias publicadas ese día.
+  Si un día falla, se reintenta en las ediciones siguientes, hasta 3 días.
+- **Avisos del público:** entran solos si el enlace es de un medio de la lista (`MEDIOS`) y la nota los
+  respalda. A lo más `TOPE_LINEA_DIARIO` revisiones y 10 publicados al día. No se guarda lo que
+  escribió la persona.
+- Para sacar un hecho: `linea-admin.html`, con la clave del diario. Queda escondido y no vuelve a entrar.
+- Kairos recibe en cada conversación los últimos 6 hechos y hasta 4 que calcen con lo que se habla.
+- **Respaldo:** cada lunes, `.github/workflows/respaldo.yml` copia el Diario y la línea a la rama
+  `archivo`. Se puede correr a mano en la pestaña Actions.
 
 ## La cacerola (`avisos.js`, `push.js`)
 

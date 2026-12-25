@@ -23,6 +23,7 @@ import { atenderAvisos, CRONS_AVISO, estadoAvisos, HORA_AVISO, horaEnChile, mand
 import { inscribir, mandarCorreo } from "./correo.js";
 import { actualizarTemasPropios, atenderTemaPropio, estadoTemaPropio, limpiarTemas, temaAbierto } from "./tema-propio.js";
 import { atenderMuro, leerMuro, limpiarMuro } from "./muro.js";
+import { actualizarLinea, atenderLinea, leerLinea } from "./linea.js";
 import { especialesConfig, guardarTema, vigente, bajarTodas, leerEspecial, actualizarEspecial, actualizarEspeciales, listaEspeciales, leFalta } from "./especiales.js";
 
 const MODELO_POR_DEFECTO = "@cf/deepseek-ai/deepseek-v4.1-flash-1017";
@@ -325,6 +326,7 @@ async function armarDiarioDeHoy(env, edicion) {
 async function edicionCompleta(env, edicion) {
   await armarDiarioDeHoy(env, edicion).catch(() => null);
   await conservarArchivo(env).catch(() => null);
+  await actualizarLinea(env, hoyEnChile(), edicion).catch(() => null);
   // Los feeds se bajan una vez y sirven para los especiales y para los temas propios.
   const yaBajadas = await bajarTodas((f) => bajarFeed(f, env));
   await actualizarEspeciales(env, hoyEnChile(), new Date(), { edicion, yaBajadas }).catch(() => null);
@@ -410,6 +412,10 @@ export default {
       const r = estadoTemaPropio(env);
       return responder(r.cuerpo, r.estado, origen);
     }
+    if (request.method === "GET" && ruta === "/linea") {
+      const r = await leerLinea(env, new URL(request.url)).catch(() => null);
+      return r ? responder(r.cuerpo, r.estado, origen) : responder({ error: "linea-caida" }, 503, origen);
+    }
     if (request.method === "GET" && ruta === "/muro") {
       const r = await leerMuro(env, new URL(request.url)).catch(() => null);
       return r ? responder(r.cuerpo, r.estado, origen) : responder({ error: "muro-caido" }, 503, origen);
@@ -454,6 +460,14 @@ export default {
         despues: ctx && ((p) => ctx.waitUntil(p)),
       }).catch(() => null);
       return r ? responder(r.cuerpo, r.estado, origen) : responder({ error: "tema-caido" }, 503, origen);
+    }
+    if (ruta.startsWith("/linea/")) {
+      const r = await atenderLinea(ruta, env, datos, {
+        ip: request.headers.get("CF-Connecting-IP") || "",
+        dia: hoyEnChile(),
+        claveOk: claveCorrecta(datos?.clave, env.DIARIO_CLAVE),
+      }).catch(() => null);
+      return r ? responder(r.cuerpo, r.estado, origen) : responder({ error: "linea-caida" }, 503, origen);
     }
     if (ruta === "/muro" || ruta.startsWith("/muro/")) {
       // El muro (worker/muro.js) usa la misma clave de revisión que el diario.
