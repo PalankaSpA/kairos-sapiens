@@ -17,12 +17,13 @@
 //   → 200 { text }  |  4xx/5xx { error }
 
 import { atenderContadores, atenderVoto, atenderFuente, atenderTema, leerSugerencias } from "./contadores.js";
-import { armarBorrador, guardarBorrador, leerBorrador, leerPublicado, prepararPublicacion, publicacionAutomatica, claveCorrecta, EDICIONES, EDICION_INICIAL, unirEdicion, edicionPorCron, edicionPorHora, archivar, leerIndice, leerEdicion, yaPublicadas, estadoFuentes } from "./diario.js";
+import { armarBorrador, guardarBorrador, leerBorrador, leerPublicado, prepararPublicacion, publicacionAutomatica, claveCorrecta, EDICIONES, EDICION_INICIAL, unirEdicion, edicionPorCron, edicionPorHora, archivar, leerIndice, leerEdicion, yaPublicadas, estadoFuentes, bajarFeed } from "./diario.js";
 import { crearPago, contarPago, confirmarPago, estadoDonaciones, leerExtra } from "./donar.js";
 import { atenderAvisos, CRONS_AVISO, estadoAvisos, HORA_AVISO, horaEnChile, mandarAvisos } from "./avisos.js";
 import { inscribir, mandarCorreo } from "./correo.js";
+import { actualizarTemasPropios, atenderTemaPropio, estadoTemaPropio, limpiarTemas, temaAbierto } from "./tema-propio.js";
 import { atenderMuro, leerMuro, limpiarMuro } from "./muro.js";
-import { especialesConfig, guardarTema, vigente, leerEspecial, actualizarEspecial, actualizarEspeciales, listaEspeciales, leFalta } from "./especiales.js";
+import { especialesConfig, guardarTema, vigente, bajarTodas, leerEspecial, actualizarEspecial, actualizarEspeciales, listaEspeciales, leFalta } from "./especiales.js";
 
 const MODELO_POR_DEFECTO = "@cf/deepseek-ai/deepseek-v4.1-flash-1017";
 const LARGO_MAXIMO_SYSTEM = 20000;
@@ -319,7 +320,10 @@ async function armarDiarioDeHoy(env, edicion) {
 // Cada edición también pone al día los especiales vigentes (Pau, 24-12-2026).
 async function edicionCompleta(env, edicion) {
   await armarDiarioDeHoy(env, edicion).catch(() => null);
-  await actualizarEspeciales(env, hoyEnChile(), new Date(), { edicion });
+  // Los feeds se bajan una vez y sirven para los especiales y para los temas propios.
+  const yaBajadas = await bajarTodas((f) => bajarFeed(f, env));
+  await actualizarEspeciales(env, hoyEnChile(), new Date(), { edicion, yaBajadas }).catch(() => null);
+  if (temaAbierto(env)) await actualizarTemasPropios(env, hoyEnChile(), new Date(), { edicion, yaBajadas }).catch(() => null);
 }
 
 export default {
@@ -334,7 +338,10 @@ export default {
     }
     const edicion = edicionPorCron(evento?.cron);
     ctx.waitUntil(edicionCompleta(env, edicion));
-    if (edicion === EDICION_INICIAL) ctx.waitUntil(limpiarMuro(env));
+    if (edicion === EDICION_INICIAL) {
+      ctx.waitUntil(limpiarMuro(env));
+      ctx.waitUntil(limpiarTemas(env).catch(() => null));
+    }
   },
 
   async fetch(request, env, ctx) {
@@ -345,7 +352,11 @@ export default {
       const cuerpo = await request.json().catch(() => ({}));
       const id = cuerpo?.data?.id || url.searchParams.get("data.id") || url.searchParams.get("id");
       const tipo = cuerpo?.type || cuerpo?.topic || url.searchParams.get("type") || url.searchParams.get("topic");
-      if ((tipo === "order" || String(tipo || "").startsWith("order")) && id) await contarPago(env, id, undefined, hoyEnChile()).catch(() => null);
+      if ((tipo === "order" || String(tipo || "").startsWith("order")) && id) {
+        const r = await contarPago(env, id, undefined, hoyEnChile()).catch(() => null);
+        // Si falló algo pasajero, un 500 hace que Mercado Pago vuelva a avisar.
+        if (!r || r.estado === 502) return new Response(null, { status: 500 });
+      }
       return new Response(null, { status: 200 });
     }
     const origen = request.headers.get("Origin") || "";
@@ -390,6 +401,10 @@ export default {
       const r = await estadoAvisos(env).catch(() => null);
       return r ? responder(r.cuerpo, r.estado, origen) : responder({ error: "avisos-caidos" }, 503, origen);
     }
+    if (request.method === "GET" && ruta === "/tema") {
+      const r = estadoTemaPropio(env);
+      return responder(r.cuerpo, r.estado, origen);
+    }
     if (request.method === "GET" && ruta === "/muro") {
       const r = await leerMuro(env, new URL(request.url)).catch(() => null);
       return r ? responder(r.cuerpo, r.estado, origen) : responder({ error: "muro-caido" }, 503, origen);
@@ -421,6 +436,14 @@ export default {
     if (ruta === "/avisos" || ruta.startsWith("/avisos/")) {
       const r = await atenderAvisos(ruta, env, datos, { ip: request.headers.get("CF-Connecting-IP") || "", dia: hoyEnChile() }).catch(() => null);
       return r ? responder(r.cuerpo, r.estado, origen) : responder({ error: "avisos-caidos" }, 503, origen);
+    }
+    if (ruta.startsWith("/tema/")) {
+      const r = await atenderTemaPropio(ruta, env, datos, {
+        ip: request.headers.get("CF-Connecting-IP") || "",
+        dia: hoyEnChile(),
+        despues: ctx && ((p) => ctx.waitUntil(p)),
+      }).catch(() => null);
+      return r ? responder(r.cuerpo, r.estado, origen) : responder({ error: "tema-caido" }, 503, origen);
     }
     if (ruta === "/muro" || ruta.startsWith("/muro/")) {
       // El muro (worker/muro.js) usa la misma clave de revisión que el diario.

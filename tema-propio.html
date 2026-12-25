@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tu tema, seguido por Kairos · Kairos Del Río</title>
+<meta name="description" content="Escribe un tema de noticias y Kairos te lo pone al día tres veces al día, con cada fuente a la vista. 7 días de prueba, sin cuenta ni tarjeta.">
+<meta name="theme-color" content="#12101a">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png">
+<style>
+  @font-face { font-family: 'Atkinson Hyperlegible'; src: url('fonts/atkinson-hyperlegible-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+  @font-face { font-family: 'Atkinson Hyperlegible'; src: url('fonts/atkinson-hyperlegible-latin-400-italic.woff2') format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+  @font-face { font-family: 'Atkinson Hyperlegible'; src: url('fonts/atkinson-hyperlegible-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+  @font-face { font-family: 'Pixelify Sans'; src: url('fonts/pixelify-sans-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+  @font-face { font-family: 'Pixelify Sans'; src: url('fonts/pixelify-sans-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #12101a; color: #ece4d8; font-family: 'Atkinson Hyperlegible', system-ui, sans-serif; line-height: 1.65; }
+  main { max-width: 44rem; margin: 0 auto; padding: 1.5rem 1.2rem 4rem; }
+  h1, h2 { font-family: 'Pixelify Sans', ui-monospace, monospace; font-variant-ligatures: none; color: #d4b273; }
+  h1 { font-size: clamp(1.9rem, 7vw, 2.7rem); line-height: 1.1; margin: 0.4rem 0 0.8rem; }
+  h2 { font-size: 1.25rem; margin: 2.2rem 0 0.6rem; }
+  a { color: #d4b273; }
+  a:focus-visible, button:focus-visible { outline: 2px solid #d4b273; outline-offset: 2px; }
+  .volver { display: inline-block; margin-bottom: 0.6rem; }
+  .antetitulo { font-size: 0.78rem; letter-spacing: 0.16em; text-transform: uppercase; color: #7fd6a4; margin: 0; }
+  .bajada { font-size: 1.12rem; margin: 0 0 1rem; }
+  .actualizado { color: #b8afa2; font-size: 0.88rem; margin: 0 0 1rem; }
+  .opina { position: relative; background: rgba(201, 169, 110, 0.08); border-left: 6px solid #d4b273; padding: 0.8rem 1rem; margin: 1rem 0; font-size: 1.08rem; }
+  .opina strong { display: block; color: #d4b273; margin-bottom: 0.3rem; }
+  .opina p { margin: 0 0 0.6rem; }
+  .opina p:last-child { margin: 0; }
+  ol.cronologia { list-style: none; padding: 0; margin: 0; border-left: 3px solid #2f6f55; }
+  ol.cronologia li { position: relative; padding: 0 0 1rem 1.1rem; }
+  ol.cronologia li::before { content: ""; position: absolute; left: -7px; top: 0.55rem; width: 11px; height: 11px; background: #7fd6a4; }
+  .fecha { display: block; font-weight: 700; color: #7fd6a4; }
+  .fuente { color: #b8afa2; font-size: 0.9rem; }
+  .aviso { border: 3px solid #2f6f55; background: rgba(47, 111, 85, 0.15); padding: 0.7rem 1rem; }
+  .acciones { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 1.6rem 0; align-items: center; }
+  .boton { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0.4rem 1rem; background: #d4b273; color: #12101a; border: 3px solid #0a0a0c; font: 700 1rem 'Atkinson Hyperlegible', system-ui, sans-serif; text-decoration: none; cursor: pointer; }
+  .boton.secundario { background: none; color: #d4b273; border-color: #d4b273; }
+  footer { margin-top: 3rem; color: #b8afa2; font-size: 0.9rem; }
+  .meta { color: #b8afa2; font-size: 0.88rem; }
+  .fila { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
+  .sugerir { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .sugerir input { flex: 1; min-width: 12rem; min-height: 2.75rem; background: #1c1922; color: #ece4d8; border: 3px solid #463f52; padding: 0.4rem 0.7rem; font: inherit; }
+  .sugerir input:focus-visible { outline: 2px solid #d4b273; outline-offset: 2px; }
+  .vacio { color: #b8afa2; }
+  .caja { border: 3px solid #463f52; background: #1c1922; padding: 0.8rem 1rem; margin: 1rem 0; }
+  .caja > :first-child { margin-top: 0; }
+  .caja ul { padding-left: 1.2rem; margin: 0.4rem 0 0.8rem; }
+  .codigo { display: block; font-size: 1.25rem; font-weight: 700; letter-spacing: 0.04em; margin: 0.3rem 0; overflow-wrap: anywhere; }
+  .error { color: #ffb4a6; }
+  .boton:disabled { opacity: 0.6; cursor: default; }
+  h1:focus, h2:focus { outline: none; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<!-- Textos: borrador de Claude para que Pau los revise (24-12-2026). -->
+<main>
+  <a class="volver" href="temas.html">← volver a los temas que sigo</a>
+  <p id="aviso" role="status" class="aviso" hidden></p>
+
+  <section id="nuevo" hidden>
+    <p class="antetitulo">Tema propio</p>
+    <h1 tabindex="-1">Dime qué noticia sigues tú</h1>
+    <p class="bajada">Escribes un tema y yo lo leo por ti en las tres ediciones del diario: qué pasó, quién lo publicó y qué opino.</p>
+    <form class="sugerir" id="formTema">
+      <label for="tema" class="antetitulo" style="width:100%">Tu tema</label>
+      <input id="tema" maxlength="100" required autocomplete="off" aria-describedby="ayudaTema" placeholder="Por ejemplo: reforma de pensiones, Colo Colo…">
+      <button class="boton" type="submit">Ver qué hay</button>
+    </form>
+    <p id="ayudaTema" class="meta">Temas de noticias, no personas privadas. No escribas datos tuyos: el texto lo lee un modelo de inteligencia artificial en Cloudflare, fuera de Chile. Para mayores de 18. <a href="privacidad.html#tema-propio">Qué guardamos</a>.</p>
+    <p id="errorTema" class="error" role="alert"></p>
+    <div id="previa" class="caja" hidden></div>
+    <details id="conCodigo">
+      <summary>Ya tengo un código</summary>
+      <form class="sugerir" id="formCodigo" style="margin-top:0.8rem">
+        <label for="codigo" class="antetitulo" style="width:100%">Tu código</label>
+        <input id="codigo" maxlength="24" required autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="TEMA-XXXX-XXXX-XXXX">
+        <button class="boton secundario" type="submit">Abrir mi tema</button>
+      </form>
+      <p id="errorCodigo" class="error" role="alert"></p>
+    </details>
+  </section>
+
+  <section id="mio" hidden>
+    <p class="antetitulo">Tu tema</p>
+    <h1 id="titulo" tabindex="-1"></h1>
+    <p class="actualizado" id="cuando"></p>
+    <div id="contenido"></div>
+    <div class="caja">
+      <h2 id="estadoPase"></h2>
+      <p id="textoPase"></p>
+      <button type="button" class="boton" id="pagar" hidden></button>
+      <p id="condiciones" class="meta" hidden>Es una compra a Palanka SpA, con boleta, por Mercado Pago. No se renueva sola. Si te arrepientes en los primeros 10 días, escríbenos a <a href="mailto:hola@palanka.cl">hola@palanka.cl</a> y te devolvemos la plata.</p>
+      <p id="errorPago" class="error" role="alert"></p>
+    </div>
+    <div class="caja">
+      <h2>Tu código</h2>
+      <p>Abre tu tema en otro dispositivo o si borras los datos del navegador. No hay cuenta: guárdalo.</p>
+      <code class="codigo" id="verCodigo"></code>
+      <div class="fila">
+        <button type="button" class="boton secundario" id="copiar">Copiar código</button>
+        <button type="button" class="boton secundario" id="borrar">Borrar mi tema</button>
+      </div>
+      <p id="estadoCodigo" class="meta" role="status"></p>
+    </div>
+  </section>
+
+  <footer><a href="./">El Diario de Kairos</a> · <a href="privacidad.html#tema-propio">Privacidad y términos</a> · Hecho por Palanka Estudio</footer>
+</main>
+<script src="js/especial.js"></script>
+<script src="js/tema-propio.js"></script>
+</body>
+</html>

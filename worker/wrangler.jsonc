@@ -55,6 +55,15 @@
     // resto no recibe el de ese día: por eso hay tope de inscritos y de confirmaciones diarias.
     "TOPE_CORREO": "200",
     "TOPE_CONFIRMACIONES": "30",
+    // El tema propio (tema-propio.js): "0" apagado, "prueba" solo en tema-propio.html sin
+    // enlaces, "1" enlazado desde temas.html. El pago va aparte: TEMA_PROPIO_PAGO "1" vende
+    // el pase de $1.000 por 30 días. Antes de prenderlo: boleta y un pago real de prueba.
+    "TEMA_PROPIO": "prueba",
+    "TEMA_PROPIO_PAGO": "0",
+    // Cada prueba de 7 días cuesta a lo más ~USD 0,05 de IA.
+    "TOPE_PRUEBAS_DIARIO": "5",
+    "TOPE_PREVIAS_DIARIO": "100",
+    "TOPE_TEMAS_PROPIOS": "100",
     // "filtro": lo limpio sale al tiro y lo dudoso espera a Pau (Pau, 22-12-2026).
     // "aprobacion": todo espera a Pau.
     "MURO_MODO": "filtro",

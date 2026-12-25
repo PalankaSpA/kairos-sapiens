@@ -177,7 +177,7 @@ function listaNotas(notas) {
   return notas.map((n) => `[${n.id}] ${n.medio}${n.formato !== "nota" ? `, ${n.formato}` : ""}${n.fecha ? ` (${n.fecha.slice(0, 10)})` : ""} | ${n.titulo}${n.resumen ? ` | ${n.resumen}` : ""}`).join("\n");
 }
 
-async function pedirEspecial(env, especial, estado, notas) {
+export async function pedirEspecial(env, especial, estado, notas) {
   let t;
   const plazo = new Promise((r) => (t = setTimeout(() => r(null), PLAZO_MODELO_MS)));
   const yaEsta = (estado?.entradas || []).slice(0, 25).map((e) => `- ${e.fecha?.slice(0, 10) || ""} ${e.texto} (${e.medio})`).join("\n") || `(todavía nada automático. ${especial.base || ""})`;
@@ -264,9 +264,8 @@ export async function actualizarEspecial(env, especial, fecha, ahora = new Date(
 
 export async function actualizarEspeciales(env, fecha, ahora = new Date(), deps = {}) {
   const temas = (await especialesConfig(env)).filter((x) => vigente(x, fecha));
-  if (!temas.length) return;
   // Los feeds se bajan una sola vez para todos los temas.
-  const yaBajadas = bajarTodas(deps.bajar || ((f) => bajarFeed(f, env)));
+  const yaBajadas = deps.yaBajadas || bajarTodas(deps.bajar || ((f) => bajarFeed(f, env)));
   for (const e of temas) await actualizarEspecial(env, e, fecha, ahora, { ...deps, yaBajadas }).catch(() => null);
 }
 
