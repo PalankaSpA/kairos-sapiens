@@ -90,12 +90,26 @@ const insertar = (db, h, ahora) =>
     .prepare("INSERT OR IGNORE INTO linea_hechos (id, fecha, texto, medio, enlace, titulo, kairos, origen, creado) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
     .bind(h.id, h.fecha, h.texto, h.medio, h.enlace, h.titulo || h.texto, h.kairos || "", h.origen, ahora);
 
+// Avisos de prueba publicados por error el 25-12-2026: ninguno lo mandó el público. Se esconden una
+// sola vez, así Pau puede volver a mostrar alguno en linea-admin.html sin que se esconda de nuevo.
+export const PRUEBAS_ESCONDIDAS = [
+  "47e72453-8b6e-4e4e-b266-63b06f694402",
+  "13dc974f-4657-48bd-bb8b-aaa3401965a4",
+  "e72481a7-c0d2-419d-ad68-c9354d64bf1a",
+  "d04c01c7-ed16-4e74-946c-0c7baf97f056",
+  "843b93df-bc2c-4b9f-9fb5-4790a42af277",
+];
+const MARCA_PRUEBAS = "pruebas-2026-12-25";
+
 const preparadas = new WeakSet();
 async function base(env) {
   if (!preparadas.has(env.MURO)) {
     await env.MURO.batch([
       ...TABLAS.map((t) => env.MURO.prepare(t)),
       ...BASE.map((h) => insertar(env.MURO, { ...h, origen: "base" }, Date.parse(`${h.fecha}T12:00:00Z`))),
+      env.MURO.prepare(`UPDATE linea_hechos SET estado = 'escondido' WHERE id IN (${PRUEBAS_ESCONDIDAS.map(() => "?").join(", ")})
+        AND NOT EXISTS (SELECT 1 FROM linea_ajustes WHERE clave = ?)`).bind(...PRUEBAS_ESCONDIDAS, MARCA_PRUEBAS),
+      env.MURO.prepare("INSERT OR IGNORE INTO linea_ajustes (clave, valor) VALUES (?, 'listo')").bind(MARCA_PRUEBAS),
     ]);
     preparadas.add(env.MURO);
   }

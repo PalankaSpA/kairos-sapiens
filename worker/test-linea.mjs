@@ -1,7 +1,7 @@
 // Pruebas de la línea de tiempo: node worker/test-linea.mjs
 import assert from "node:assert/strict";
 import { d1 } from "./d1-de-prueba.mjs";
-import { actualizarLinea, atenderLinea, bajarNota, BASE, enlaceLimpio, leerLinea, leerNota, medioDe, hablaDeLaNota, respaldado } from "./linea.js";
+import { actualizarLinea, atenderLinea, bajarNota, BASE, enlaceLimpio, leerLinea, leerNota, medioDe, hablaDeLaNota, PRUEBAS_ESCONDIDAS, respaldado } from "./linea.js";
 
 const kv = (m = new Map()) => ({ m, get: async (k) => m.get(k) ?? null, put: async (k, v) => void m.set(k, v) });
 const entorno = () => ({ MURO: d1(), CONTADORES: kv(), TOPE_LINEA_DIARIO: "50" });
@@ -17,6 +17,22 @@ const edicion = (env, clave, noticias) => env.CONTADORES.put(`diario:archivo:${c
   assert.equal(l.hechos.at(-1).id, "nacimiento");
   assert.equal(l.hechos.at(-1).fecha, "2026-12-19");
   for (const h of BASE) assert.ok(medioDe(h.enlace), h.enlace);
+}
+
+// Los avisos de prueba del 25-12-2026 se esconden una sola vez; los demás ni se tocan
+{
+  const env = entorno();
+  await leer(env);
+  const { db } = env.MURO;
+  db.prepare("DELETE FROM linea_ajustes").run(); // como estaba la base publicada
+  for (const id of [...PRUEBAS_ESCONDIDAS, "de-verdad"]) db.prepare("INSERT INTO linea_hechos (id, fecha, texto, medio, enlace, origen, creado) VALUES (?, '2026-12-25', 't', 'm', ?, 'publico', 1)").run(id, `https://m.cl/${id}`);
+  const reiniciar = () => (env.MURO = Object.assign(Object.create(Object.getPrototypeOf(env.MURO)), env.MURO));
+  reiniciar();
+  const l = await leer(env);
+  assert.deepEqual([l.total, l.hechos[0].id], [BASE.length + 1, "de-verdad"]);
+  await atenderLinea("/linea/admin", env, { accion: "mostrar", id: PRUEBAS_ESCONDIDAS[0] }, { claveOk: true });
+  reiniciar();
+  assert.equal((await leer(env)).total, BASE.length + 2); // si Pau muestra uno, se queda
 }
 
 // Del diario: a lo más 2 por día, con enlace, medio y fecha del código; sin repetir (CA-01, CA-02)
