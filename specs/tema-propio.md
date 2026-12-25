@@ -60,7 +60,7 @@ Por cada pase de $1.000 al mes:
 ## 5. Diseño
 
 1. `tema-propio.html`: vista previa, prueba, tema, código y pago. `temas.html` la enlaza cuando está abierta. Sugerir sigue igual.
-2. `POST /tema/previa`: busca el tema en las notas ya bajadas (caché corta en KV). Una llamada corta al modelo rechaza temas sobre personas privadas y da las palabras de búsqueda.
+2. `POST /tema/previa`: busca el tema en las notas ya bajadas (caché corta en KV). Una llamada corta al modelo rechaza temas sobre personas privadas y da las palabras de búsqueda. Una segunda llamada descarta las notas que calzan por palabras pero son de otra cosa.
 3. `POST /tema/prueba`: revisa el tope diario, crea el tema y devuelve el código.
 4. `POST /donar` con `tipo: "tema"`: usa el mismo camino de pago y `contarPago`. Al aprobarse, suma 30 días.
 5. En cada edición, `actualizarEspeciales` procesa también los temas propios vigentes, con las notas ya bajadas una vez y el mismo revisor. Van en tandas, después del diario.
