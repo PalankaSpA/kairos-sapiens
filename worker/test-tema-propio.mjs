@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import worker from "./index.js";
 import { confirmarPago, contarPago, crearPago, claveExtra, claveMes } from "./donar.js";
-import { actualizarTemasPropios, atenderTemaPropio, buscador, codigoNuevo, entenderTema, limpiarTemas, temaDeCodigo } from "./tema-propio.js";
+import { actualizarTemasPropios, atenderTemaPropio, buscador, codigoNuevo, entenderTema, limpiarTemas, sinRepetir, temaDeCodigo } from "./tema-propio.js";
 import { d1 } from "./d1-de-prueba.mjs";
 
 const DIA = 864e5;
@@ -43,6 +43,8 @@ const conPrueba = async (extra, ahora = T0) => {
 assert.ok(!buscador(["IVA"]).test("El festival cultiva") && buscador(["IVA"]).test("Sube el IVA."));
 assert.ok(buscador(["Festival de Viña"]).test("FESTIVAL DE VINA 2027") && !buscador(["C++"]).test("c"));
 assert.match(codigoNuevo(), /^TEMA(-[2-9A-Z]{4}){3}$/);
+
+assert.equal(sinRepetir([nota("El arte, como terapia", 1), nota("El arte como terapia", 2), nota("Otra", 3)]).length, 2);
 
 // CA-01: cuántas notas hay y hasta 3 titulares
 {
