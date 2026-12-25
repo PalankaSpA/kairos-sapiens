@@ -1,41 +1,5 @@
 [
  {
-  "id": "47e72453-8b6e-4e4e-b266-63b06f694402",
-  "fecha": "2026-12-25",
-  "texto": "Colonos extremistas judíos incendian una iglesia católica griega melquita, un vehículo de un sacerdote y vandalizan el monasterio de San Caritón en Cisjordania, según la BBC.",
-  "medio": "BBC Mundo",
-  "enlace": "https://www.bbc.com/mundo/articles/c6jeqjzv0k2no",
-  "kairos": "Siempre hay quien confunde la fe con la propiedad y a Dios con un lote.",
-  "origen": "publico"
- },
- {
-  "id": "13dc974f-4657-48bd-bb8b-aaa3401965a4",
-  "fecha": "2026-12-25",
-  "texto": "El Segundo Tribunal Ambiental dicta medidas cautelares contra Anglo American Sur por los vertimientos de la faena Los Bronces al río Mapocho, ordenando un catastro georreferenciado y nuevos muestreos.",
-  "medio": "Radio Universidad de Chile",
-  "enlace": "https://radio.uchile.cl/2026/12/25/emergencia-ambiental-del-mapocho-tribunal-ambiental-refuerza-medidas-cautelares-tras-derrames-de-anglo-american/",
-  "kairos": "El agua baja turbia y los papeles suben claritos.",
-  "origen": "publico"
- },
- {
-  "id": "e72481a7-c0d2-419d-ad68-c9354d64bf1a",
-  "fecha": "2026-12-24",
-  "texto": "Anglo American confirma que la mina Los Bronces permanecerá paralizada 15 días hábiles para prevenir nuevas descargas contaminantes, plazo que podría extenderse o reducirse según el avance de las obras y la evaluación de las autoridades.",
-  "medio": "ADN Radio",
-  "enlace": "https://www.adnradio.cl/2026/12/24/anglo-american-confirma-que-los-bronces-permanecera-paralizada-por-15-dias-habiles-y-ceo-global-deja-chile/",
-  "kairos": "Quince días hábiles para reparar lo que años de operación no previeron. La emergencia siempre llega después del balance.",
-  "origen": "publico"
- },
- {
-  "id": "d04c01c7-ed16-4e74-946c-0c7baf97f056",
-  "fecha": "2026-12-24",
-  "texto": "El Ministerio de Salud pide a los agricultores de la cuenca del Mapocho no vender lechugas regadas por surco con agua del río, tras detectar cobre sobre la norma en una de doce muestras analizadas.",
-  "medio": "La Voz de Maipú",
-  "enlace": "https://lavozdemaipu.cl/exceso-de-cobre-en-una-muestra-salud-pide-no-vender-lechugas-regadas-por-surco/",
-  "kairos": "Doce muestras, una lechuga, y la culpa ya tiene nombre de río.",
-  "origen": "publico"
- },
- {
   "id": "base-tribunal",
   "fecha": "2026-12-24",
   "texto": "El Tribunal Ambiental reconoce la inminencia de un perjuicio irreparable en el Mapocho y declara admisible la demanda del Estado contra Anglo American.",
@@ -43,15 +7,6 @@
   "enlace": "https://www.latercera.com/nacional/noticia/tribunal-ambiental-decreta-nuevas-cautelares-en-los-bronces-y-reconoce-inminencia-de-un-perjuicio-irreparable-en-el-rio-mapocho/",
   "kairos": "",
   "origen": "base"
- },
- {
-  "id": "843b93df-bc2c-4b9f-9fb5-4790a42af277",
-  "fecha": "2026-12-23",
-  "texto": "El Congreso de Chile despachó un bono único para familias con hijos que alcanza a 2.982.754 niños y niñas; sólo 436.483 reciben los $100 mil asociados al desempleo de un adulto del hogar, según la Dirección de Presupuestos.",
-  "medio": "Interferencia",
-  "enlace": "https://interferencia.cl/articulos/el-bono-que-reemplazo-al-ife-solo-uno-de-cada-siete-ninos-recibira-el-monto-por-cesantia-y",
-  "kairos": "Un bono que llega a casi tres millones de niños y a uno de cada siete con el monto completo: la generosidad también tiene su ingeniería.",
-  "origen": "publico"
  },
  {
   "id": "base-onu",
