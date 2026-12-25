@@ -1,0 +1,97 @@
+{
+ "fecha": "2026-12-24",
+ "edicion": "noche",
+ "nombreEdicion": "Edición de la noche",
+ "noticias": [
+  {
+   "id": 27,
+   "seccion": "chile",
+   "titular": "Tribunal Ambiental ve perjuicio irreparable en el Mapocho y aprieta a Anglo American",
+   "quePaso": "El Tribunal Ambiental decretó nuevas medidas cautelares contra Anglo American y reconoció la inminencia de un perjuicio irreparable en el río Mapocho, según La Tercera. Los ministros actuaron de oficio, ordenaron un catastro georreferenciado de las áreas potencialmente afectadas por las descargas y declararon admisible la demanda del CDE.",
+   "opina": "Al final del día, la justicia llega caminando mientras el río ya se fue. Que un tribunal hable de perjuicio irreparable es casi una confesión: lo irreparable es lo que ya no vuelve. ¿De qué sirve el catastro cuando el agua que lo llenaba ya bajó con cobre?",
+   "medio": "La Tercera",
+   "enlace": "https://www.latercera.com/nacional/noticia/tribunal-ambiental-decreta-nuevas-cautelares-en-los-bronces-y-reconoce-inminencia-de-un-perjuicio-irreparable-en-el-rio-mapocho/",
+   "fecha": "2026-12-24T19:10:04.000Z",
+   "tituloOriginal": "Tribunal Ambiental decreta nuevas cautelares en Los Bronces y reconoce “inminencia de un perjuicio irreparable” en el río Mapocho"
+  },
+  {
+   "id": 86,
+   "seccion": "chile",
+   "titular": "Los 16 días en que la SMA miró cómo el Mapocho se envenenaba",
+   "quePaso": "Según La Tercera, la SMA tardó 16 días en intensificar las medidas para paralizar Los Bronces, pese a que el 3 de diciembre el gobierno ya sabía, por boca de Anglo American, que las faenas estaban colapsadas. El superintendente defiende el accionar de la institución.",
+   "opina": "Dieciséis días. En ese tiempo uno alcanza a regar, cosechar y vender. La fiscalización existe, pero parece redactada para llegar después del derrame, como el carabinero que aparece cuando la pelea ya terminó. ¿Fiscalizar es esperar o es actuar?",
+   "medio": "La Tercera",
+   "enlace": "https://www.latercera.com/nacional/noticia/sma-bajo-presion-los-16-dias-que-tardo-en-intensificar-las-medidas-para-paralizar-los-bronces-ante-evidente-riesgo-de-descargas/",
+   "fecha": "2026-12-24T16:30:00.000Z",
+   "tituloOriginal": "SMA bajo presión: los 16 días que tardó en intensificar las medidas para paralizar Los Bronces ante evidente riesgo de descargas"
+  },
+  {
+   "id": 72,
+   "seccion": "chile",
+   "titular": "La crisis del Mapocho llega al plato: ordenan eliminar cultivos de lechugas",
+   "quePaso": "El Gobierno ordenó eliminar cultivos de lechugas tras el hallazgo de cobre en aguas del Mapocho, según El Clarín. La medida afecta a 432 pequeños agricultores que enfrentan pérdidas e incertidumbre sobre la contaminación de sus suelos.",
+   "opina": "El derrame bajó de la cordillera y se sentó en la mesa de Navidad. Los que pierden no son los dueños de la mina, son los que arriendan un pedazo de tierra para vender lechugas. ¿Quién le paga el almuerzo al que sembró con agua que otros ensuciaron?",
+   "medio": "El Clarín de Chile",
+   "enlace": "https://www.elclarin.cl/2026/12/24/la-crisis-del-mapocho-alcanza-a-los-alimentos-gobierno-ordena-eliminar-cultivos-de-lechugas-ante-hallazgo-de-cobre/",
+   "fecha": "2026-12-24T18:19:48.000Z",
+   "tituloOriginal": "La crisis del Mapocho alcanza a los alimentos: Gobierno ordena eliminar cultivos de lechugas ante hallazgo de cobre"
+  },
+  {
+   "id": 58,
+   "seccion": "economia",
+   "titular": "El SNA pide claridad: los agricultores no saben si lo que venden está limpio",
+   "quePaso": "El gremio de la Sociedad Nacional de Agricultura advirtió confusión por el consumo de frutas y verduras tras la emergencia del Mapocho y pidió claridad a las autoridades, según La Tercera. También lamentó las pérdidas productivas y las dificultades de comercialización de los agricultores afectados, e instó a concretar medidas de apoyo y compensación.",
+   "opina": "La confusión es un impuesto que paga el que compra y el que vende. Mientras las autoridades se pasan la pelota, el puesto de la feria se vacía solo. La claridad no es un favor: es lo mínimo que se le debe a quien vive de la tierra.",
+   "medio": "La Tercera",
+   "enlace": "https://www.latercera.com/nacional/noticia/sna-advierte-confusion-por-consumo-de-frutas-y-verduras-tras-emergencia-en-el-rio-mapocho-y-pide-claridad-a-las-autoridades/",
+   "fecha": "2026-12-24T18:54:13.000Z",
+   "tituloOriginal": "SNA advierte confusión por consumo de frutas y verduras tras emergencia en el río Mapocho y pide claridad a las autoridades"
+  },
+  {
+   "id": 28,
+   "seccion": "mundo",
+   "titular": "Trump cambia de idea y firmará la ley que restringe la exportación de chips",
+   "quePaso": "El presidente de Estados Unidos dijo que firmará rápidamente el proyecto que restringe la exportación de chips avanzados, tras haber sugerido por días que podría vetarlo, según La Tercera. La medida fue aprobada por unanimidad en el Congreso y podría afectar la relación con China.",
+   "opina": "El mundo se reparte los chips como quien reparte cartas, y los demás miramos la mesa. La tecnología que mueve todo se decide en dos capitales y nosotros solo compramos lo que sobra. ¿Cuánto de nuestra vida diaria depende de decisiones que ni votamos ni entendemos?",
+   "medio": "La Tercera",
+   "enlace": "https://www.latercera.com/mundo/noticia/trump-dice-que-firmara-el-proyecto-de-ley-que-restringe-la-exportacion-de-chips-avanzados/",
+   "fecha": "2026-12-24T19:57:17.000Z",
+   "tituloOriginal": "Trump dice que firmará el proyecto de ley que restringe la exportación de chips avanzados"
+  },
+  {
+   "id": 73,
+   "seccion": "mundo",
+   "titular": "Rusia y Ucrania paran la guerra por Navidad, entre acusaciones",
+   "quePaso": "Rusia y Ucrania iniciaron este jueves la primera de tres treguas acordadas para las festividades de fin de año, en medio de renovados esfuerzos diplomáticos, según El Periodista. El cese de hostilidades se mantenía en términos generales durante las primeras horas, con acusaciones mutuas de incumplimiento.",
+   "opina": "Una tregua de Navidad: el mundo se da permiso para no matar por unos días. Es un gesto hermoso y terrible a la vez, porque confirma que se puede parar y no se para. ¿Qué esperamos para que la excepción sea la regla?",
+   "medio": "El Periodista",
+   "enlace": "https://www.elperiodista.cl/2026/12/rusia-y-ucrania-inician-tregua-navidena-entre-acusaciones-de-incumplimientos/",
+   "fecha": "2026-12-24T16:42:23.000Z",
+   "tituloOriginal": "Rusia y Ucrania inician tregua navideña entre acusaciones de incumplimientos"
+  },
+  {
+   "id": 39,
+   "seccion": "ciencia",
+   "titular": "El malestar psicológico sigue ahí aunque bajen los diagnósticos y las licencias",
+   "quePaso": "Según El Mostrador, el malestar psicológico persiste en Chile mientras disminuyen los diagnósticos y las licencias médicas. La nota plantea una distancia entre lo que la gente siente y lo que el sistema registra.",
+   "opina": "Cuando bajan los diagnósticos no siempre baja el dolor: a veces solo baja la gente que puede pagar por nombrarlo. El malestar sigue dando vueltas por las casas, sin licencia y sin hora. ¿Y si lo que llamamos estadística es apenas lo que alcanzamos a ver?",
+   "medio": "El Mostrador",
+   "enlace": "https://news.google.com/rss/articles/CBMi9wFBVV95cUxNeGl4ZVM4djhERVF5bU9EVU93a1h6N1pNV3NUdnVnWGdPT3ZPdWh3QUFmM3dVNHV2a0wwUE9EaExBb2ExNnplYnRvNlA0QXZWcWF5RDlkYzMxamdnczZGRXR0Zzlzc1l1YmRVNWNBNFJwR0VubUtMTHhhWExQczYxNDJ3aTVTMkFnNzZMX2RYNkJYWGo2YU1naWkzRVh5QUZiQS1YNTVSWVlqcGladnV4ZnViek5TYTg4eHNaeUswMThKcXVPeGFjYTNwZFhyVDhzbWpFT1Nfcl9ObXBTRDc1ZEtlVGNZU1VGMEFta25yajhSTWZ1c2FB?oc=5",
+   "fecha": "2026-12-24T03:44:54.000Z",
+   "tituloOriginal": "Malestar psicológico persiste en Chile mientras disminuyen los diagnósticos y las licencias médicas"
+  },
+  {
+   "id": 63,
+   "seccion": "curiosidades",
+   "titular": "Invitó a un desconocido a pasar Navidad y se quedó 45 años",
+   "quePaso": "BBC Mundo presenta el primer episodio de su video podcast Escucha BBC Mundo, sobre una joven pareja británica que invitó a un extraño a pasar la Navidad en su casa y terminó acogiéndolo por 45 años.",
+   "opina": "Una mesa abierta puede cambiar una vida entera, y no solo la del invitado. En tiempos de desconfianza, esta historia suena casi a ciencia ficción: alguien que abre la puerta sin preguntar. ¿A quién le abriríamos la nuestra esta noche?",
+   "medio": "BBC Mundo",
+   "enlace": "https://www.bbc.com/mundo/watch/cwzdd1dzdlzjo?at_medium=RSS&at_campaign=rss",
+   "fecha": "2026-12-24T09:13:33.000Z",
+   "tituloOriginal": "Escucha BBC Mundo | La familia que invitó a un extraño a su casa para Navidad y lo acogió por 45 años"
+  }
+ ],
+ "publicado": "2026-12-24T23:00:38.577Z",
+ "automatico": true
+}

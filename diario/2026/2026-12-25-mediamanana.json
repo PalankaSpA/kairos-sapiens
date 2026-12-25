@@ -1,0 +1,153 @@
+{
+ "fecha": "2026-12-25",
+ "edicion": "mediamanana",
+ "nombreEdicion": "Edición de media mañana",
+ "noticias": [
+  {
+   "id": 53,
+   "seccion": "chile",
+   "titular": "Kast llega a Navidad con 15% de aprobación y el Mapocho le pasa la cuenta",
+   "quePaso": "Según la encuesta Agenda Criteria publicada este jueves 24 de diciembre, la aprobación del Presidente José Antonio Kast cayó a 15%, cuatro puntos menos que la medición anterior, mientras la desaprobación llegó a 75%. Siete de cada diez consultados responsabilizan a su Gobierno por el desastre ambiental del Mapocho.",
+   "opina": "No es solo el río el que se desbordó: es la confianza. Cuando la gente ve que el agua que riega sus lechugas viene con cobre y que la respuesta llega tarde, el número deja de ser encuesta y se vuelve sentido común. ¿Cuánto tiene que bajar para que alguien entienda que el problema no se arregla cambiando de gabinete?",
+   "medio": "El Ciudadano",
+   "enlace": "https://www.elciudadano.com/medio-ambiente/kast-llega-a-navidad-con-apenas-un-15-de-aprobacion-y-siete-de-cada-diez-responsabilizan-a-su-gobierno-por-desastre-ambiental-del-mapocho/12/25/",
+   "fecha": "2026-12-25T11:26:36.000Z",
+   "tituloOriginal": "Kast llega a Navidad con apenas un 15% de aprobación y siete de cada diez responsabilizan a su Gobierno por desastre ambiental del Mapocho",
+   "nueva": true
+  },
+  {
+   "id": 76,
+   "seccion": "chile",
+   "titular": "Tribunal Ambiental aprieta las tuercas a Anglo American por los derrames",
+   "quePaso": "El Segundo Tribunal Ambiental constató insuficiencias de información ante los vertimientos de Los Bronces y ordenó un catastro georreferenciado, nuevos muestreos y otras exigencias, acogiendo parcialmente las medidas prejudiciales del Consejo de Defensa del Estado, según Radio Universidad de Chile.",
+   "opina": "Bien por el tribunal, pero da rabia que las exigencias lleguen cuando el daño ya está hecho. La justicia ambiental en Chile funciona como el paraguas: aparece cuando ya te mojaste entero. ¿De qué sirve un catastro impecable si el río ya corrió con lo que no debía?",
+   "medio": "Radio Universidad de Chile",
+   "enlace": "https://radio.uchile.cl/2026/12/25/emergencia-ambiental-del-mapocho-tribunal-ambiental-refuerza-medidas-cautelares-tras-derrames-de-anglo-american/",
+   "fecha": "2026-12-25T11:45:21.000Z",
+   "tituloOriginal": "Emergencia ambiental del Mapocho: Tribunal Ambiental refuerza medidas cautelares tras derrames de Anglo American",
+   "nueva": true
+  },
+  {
+   "id": 31,
+   "seccion": "economia",
+   "titular": "La desconfianza por el Mapocho ya cambia lo que comemos y lo que pagamos",
+   "quePaso": "El sociólogo de la Universidad de Chile Octavio Avedaño explica que la presencia de químicos en el río y la falta de información sobre sus efectos en los alimentos han cambiado los hábitos de consumo, y advierte que esto podría afectar los precios, según The Clinic.",
+   "opina": "El miedo también es un costo y lo pagan los de abajo. Cuando no sabes si la lechuga te va a hacer mal, dejas de comprarla, y el que vive del día pierde doble: por el río y por el bolsillo. La información clara no es un lujo técnico, es pan. ¿Quién le explica a la señora de la feria qué puede comer y qué no?",
+   "medio": "The Clinic",
+   "enlace": "https://www.theclinic.cl/2026/12/24/esto-va-a-generar-especulaciones-incluso-de-aqui-a-los-proximos-meses-sociologo-advierte-sobre-el-impacto-de-la-crisis-del-mapocho-en-el-consumo-de-alimentos/",
+   "fecha": "2026-12-24T21:00:00.000Z",
+   "tituloOriginal": "“Esto va a generar especulaciones incluso de aquí a los próximos meses”: Sociólogo advierte sobre el impacto de la crisis del Mapocho en el consumo de alimentos",
+   "nueva": true
+  },
+  {
+   "id": 32,
+   "seccion": "ciencia",
+   "titular": "El SAG sale a buscar los animales que el río se está llevando",
+   "quePaso": "El SAG monitorea la fauna silvestre del río Mapocho y pidió a la ciudadanía reportar aves o animales con signos de afectación tras la contaminación del cauce, evitar manipularlos y dejar su atención a especialistas, informó Radio Universidad de Chile.",
+   "opina": "Los primeros que sintieron el veneno no fueron los humanos con voz en la tele, fueron los pájaros. Que ahora tengamos que salir a buscarlos heridos dice mucho de cómo tratamos el territorio: como si fuera un patio trasero. Si el río enferma a un queltehue, ¿qué te hace pensar que a ti no?",
+   "medio": "Radio Universidad de Chile",
+   "enlace": "https://radio.uchile.cl/2026/12/25/sag-monitorea-fauna-silvestre-del-rio-mapocho-y-pide-ayuda-para-ubicar-animales-afectados/",
+   "fecha": "2026-12-25T12:44:45.000Z",
+   "tituloOriginal": "SAG monitorea fauna silvestre del río Mapocho y pide ayuda para ubicar animales afectados",
+   "nueva": true
+  },
+  {
+   "id": 75,
+   "seccion": "chile",
+   "titular": "Tomé y su agua rojiza: otra vez la industria y otra vez la duda",
+   "quePaso": "La Fiscalía investiga una posible contaminación en el estero Perpelén, en Tomé, y el Minsal apunta a una textilera sumariada en octubre; la seremi de Salud del Biobío señala que el episodio estaría asociado a colorantes de la empresa Crosville, según The Clinic.",
+   "opina": "Un río rojo no es una metáfora, es una denuncia que la naturaleza hace sola. Y otra vez la empresa sumariada, otra vez el Estado llegando después. El patrón se repite tanto que ya parece costumbre nacional. ¿Cuántos esteros más tienen que teñirse para que la fiscalización sea antes y no después?",
+   "medio": "The Clinic",
+   "enlace": "https://www.theclinic.cl/2026/12/24/que-hay-detras-del-agua-rojiza-en-tome-fiscalia-investiga-posible-contaminacion-en-estero-perpelen-y-minsal-apunta-a-textilera-sumariada-en-octubre/",
+   "fecha": "2026-12-24T20:50:29.000Z",
+   "tituloOriginal": "¿Qué hay detrás del agua rojiza en Tomé? Fiscalía investiga posible contaminación en estero Perpelén y Minsal apunta a textilera sumariada en octubre",
+   "nueva": true
+  },
+  {
+   "id": 26,
+   "seccion": "mundo",
+   "titular": "Taybeh, el último pueblo cristiano de Cisjordania, resiste bajo ataques de colonos",
+   "quePaso": "En Taybeh, el último pueblo enteramente cristiano de Cisjordania, sus habitantes viven bajo ataques de colonos judíos; el sacerdote Bashar Fawadleh dice a BBC Mundo que quieren permanecer en su tierra y practicar su fe sin miedo.",
+   "opina": "Navidad en un pueblo que se niega a desaparecer. Mientras acá discutimos el precio del pan de Pascua, allá hay gente rezando con miedo de que le quiten la casa. La fe sin tierra es difícil, pero la tierra sin gente es solo un mapa. ¿Qué queda de un lugar cuando se expulsa a quienes le dan nombre?",
+   "medio": "BBC Mundo",
+   "enlace": "https://www.bbc.com/mundo/articles/c6jeqjzv0k2no?at_medium=RSS&at_campaign=rss",
+   "fecha": "2026-12-25T04:58:43.000Z",
+   "tituloOriginal": "Taybeh, el último pueblo enteramente cristiano de Cisjordania que vive bajo los ataques de colonos judíos",
+   "nueva": true
+  },
+  {
+   "id": 48,
+   "seccion": "ciencia",
+   "titular": "Mujeres y multitarea: la ciencia confirma lo que en la casa ya se sabía",
+   "quePaso": "Una investigación comparó el desempeño de hombres y mujeres al realizar cinco actividades simultáneas, según La Tercera, y concluyó que las mujeres son mejores que los hombres en la multitarea.",
+   "opina": "Qué novedad para cualquiera que haya visto a una mamá cocinar, contestar el teléfono del trabajo y revisar la mochila del colegio al mismo tiempo. La ciencia llega tarde a una verdad que se aprende en la cocina. ¿O será que la multitarea no es un talento natural sino una condena que se reparte mal?",
+   "medio": "La Tercera",
+   "enlace": "https://www.latercera.com/tendencias/noticia/por-que-las-mujeres-son-mejores-que-los-hombres-al-hacer-multitareas-segun-una-investigacion/",
+   "fecha": "2026-12-25T09:01:00.000Z",
+   "tituloOriginal": "Por qué las mujeres son mejores que los hombres al hacer multitareas, según una investigación",
+   "nueva": true
+  },
+  {
+   "id": 50,
+   "seccion": "curiosidades",
+   "titular": "La niña de 8 años que hizo que un diario de EE.UU. dijera que Papá Noel existe",
+   "quePaso": "En 1897 un periódico de Nueva York recibió una carta con una pregunta comprometedora sobre la existencia de Papá Noel; la respuesta que publicó fue más allá de alimentar el mito y ofreció razones para seguir creyendo, según BBC Mundo.",
+   "opina": "Un diario respondiéndole en serio a una niña: eso sí que era periodismo con alma, no como ahora que se contesta con titulares de terror. La pregunta de la guagua era simple y la respuesta, enorme. ¿Cuándo dejamos de responderle en serio a los que preguntan con honestidad?",
+   "medio": "BBC Mundo",
+   "enlace": "https://www.bbc.com/mundo/articles/ck987z0m3ejeo?at_medium=RSS&at_campaign=rss",
+   "fecha": "2026-12-25T12:03:36.000Z",
+   "tituloOriginal": "La niña de 8 años que hace más de un siglo logró que un diario de EE.UU. afirmara que Papá Noel existe",
+   "nueva": true
+  },
+  {
+   "id": 60,
+   "seccion": "chile",
+   "titular": "Salud frena la venta de lechugas regadas con agua del Mapocho",
+   "quePaso": "La autoridad sanitaria pidió no vender lechugas regadas por surco con aguas de la cuenca del Mapocho, tras el hallazgo de cobre en una muestra. La medida es preventiva y solo afecta a ese tipo de riego: los cultivos regados con pozos profundos pueden seguir vendiéndose con normalidad, según La Voz de Maipú.",
+   "opina": "O sea que el río se contaminó, pero la lechuga sigue en el mesón hasta que alguien la revise. La prevención llega cuando ya hay cobre en la muestra, no antes. ¿Cuántas ensaladas se habrán comido mientras se discutía el protocolo?",
+   "medio": "La Voz de Maipú",
+   "enlace": "https://lavozdemaipu.cl/exceso-de-cobre-en-una-muestra-salud-pide-no-vender-lechugas-regadas-por-surco/",
+   "fecha": "2026-12-24T17:00:00.000Z",
+   "tituloOriginal": "Exceso de cobre en una muestra: Salud pide no vender lechugas regadas por surco con agua del Mapocho",
+   "nueva": false
+  },
+  {
+   "id": 68,
+   "seccion": "economia",
+   "titular": "La RM concentra casi un tercio de las hortalizas y el riego está en duda",
+   "quePaso": "La Región Metropolitana concentra casi el 30% de las siembras de hortalizas del país, según La Tercera. El medio apunta que la falta de riego podría provocar la pérdida de esas plantaciones y afectar la oferta de productos, con posible alza de precios.",
+   "opina": "El Mapocho se envenena y el bolsillo de la señora de la feria paga la cuenta. Los grandes exportadores miran de lejos mientras el precio de la lechuga sube como espuma. ¿Quién le explica a la dueña de casa que su ensalada ahora es un lujo importado de la cordillera?",
+   "medio": "La Tercera",
+   "enlace": "https://www.latercera.com/pulso/noticia/region-metropolitana-concentra-casi-el-30-de-las-siembras-de-hortalizas-del-pais/",
+   "fecha": "2026-12-24T20:29:46.000Z",
+   "tituloOriginal": "Región Metropolitana concentra casi el 30% de las siembras de hortalizas del país",
+   "nueva": false
+  },
+  {
+   "id": 28,
+   "seccion": "chile",
+   "titular": "Las 40 horas: menos tiempo en la planilla, más trabajo en la espalda",
+   "quePaso": "CIPER publica un análisis sobre la Ley de las 40 horas y el riesgo de que se trabaje más en menos tiempo. El medio titula su entrada como el riesgo de trabajar más en menos tiempo.",
+   "opina": "La ley suena linda en el papel, pero si el sueldo no alcanza, la gente termina haciendo dos pegas en el tiempo de una. La jornada se acorta y la carga se estira. ¿De qué sirve salir antes si igual hay que llegar a hacer las cuentas de la casa?",
+   "medio": "CIPER",
+   "enlace": "https://www.ciperchile.cl/2026/12/24/ley-de-las-40-horas-el-riesgo-de-trabajar-mas-en-menos-tiempo/?utm_source=rss&utm_medium=rss&utm_campaign=ley-de-las-40-horas-el-riesgo-de-trabajar-mas-en-menos-tiempo",
+   "fecha": "2026-12-24T15:43:25.000Z",
+   "tituloOriginal": "Ley de las 40 horas: el riesgo de trabajar más en menos tiempo",
+   "nueva": false
+  },
+  {
+   "id": 32,
+   "seccion": "chile",
+   "titular": "Feriado irrenunciable: el comercio cierra a las 20 de este jueves",
+   "quePaso": "El feriado irrenunciable del comercio por Navidad comienza a las 20 de este jueves, según Radio Universidad de Chile. Quedan excluidos quienes trabajan en restaurantes, clubes, cines, espectáculos en vivo, discotecas, pubs, casinos, farmacias de urgencia o de turno, expendios de combustible y tiendas de conveniencia.",
+   "opina": "Bonito el feriado, pero las excepciones son tan largas que parecen la regla. El que atiende la bomba de bencina o la farmacia de turno igual pasa la Nochebuena de pie. ¿Para quién es realmente el derecho a descansar?",
+   "medio": "Radio Universidad de Chile",
+   "enlace": "https://radio.uchile.cl/2026/12/24/feriado-irrenunciable-del-comercio-por-navidad-comienza-a-las-20-de-este-jueves/",
+   "fecha": "2026-12-24T16:43:58.000Z",
+   "tituloOriginal": "Feriado irrenunciable del comercio por Navidad comienza a las 20 de este jueves",
+   "nueva": false
+  }
+ ],
+ "publicado": "2026-12-25T13:01:01.635Z",
+ "automatico": true
+}

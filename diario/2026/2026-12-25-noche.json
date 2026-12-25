@@ -1,0 +1,86 @@
+{
+ "fecha": "2026-12-25",
+ "edicion": "noche",
+ "nombreEdicion": "Edición de la noche",
+ "noticias": [
+  {
+   "id": 2,
+   "seccion": "chile",
+   "titular": "El hackeo a Anglo American destapa otro derrame: 400 mil litros en Colina",
+   "quePaso": "Según Reportea, un hacker filtró más de 8.000 documentos internos de Anglo American tras la emergencia del Mapocho. Uno de esos documentos detalla un episodio de 2019, cuando se rebasó un estanque por el que pasa el agua reutilizada que viaja desde el tranque de relaves, con más de 400.000 litros de agua contaminada en Colina.",
+   "opina": "La información ya no la entrega la empresa ni el Estado: la entrega un hacker. Eso dice mucho de cómo se administró el secreto en esta faena. Si el derrame de 2019 estaba en un archivo interno, ¿cuántas cosas más llevan años durmiendo en una carpeta que nadie quiso abrir?",
+   "medio": "Reportea",
+   "enlace": "https://reportea.cl/2026/12/24/no-solo-el-mapocho-hackeo-a-anglo-american-expone-episodio-de-rebalse-de-mas-de-400-000-litros-de-agua-contaminada-en-colina/?utm_source=rss&utm_medium=rss&utm_campaign=no-solo-el-mapocho-hackeo-a-anglo-american-expone-episodio-de-rebalse-de-mas-de-400-000-litros-de-agua-contaminada-en-colina",
+   "fecha": "2026-12-24T19:37:34.000Z",
+   "tituloOriginal": "No solo el Mapocho: hackeo a Anglo American expone episodio de rebalse de más de 400.000 litros de agua contaminada en Colina"
+  },
+  {
+   "id": 3,
+   "seccion": "chile",
+   "titular": "El plan interno de Anglo American: si colapsa Pérez Caldera, llega a Santiago en horas",
+   "quePaso": "Según Interferencia, un plan interno de Anglo American estima que un colapso del tranque de relaves Pérez Caldera, en la cordillera de Lo Barnechea, llegaría a Santiago en dos a tres horas. El tranque recibió soluciones ácidas, el agua acumulada llegó a estar a un metro de su vertedero y el Servicio Nacional de Geología y Minería aparece involucrado en la preocupación por la crisis del Mapocho.",
+   "opina": "Dos a tres horas. Ese es el margen que separa la cordillera de tu casa. Y ese dato lo tenía la empresa, no la ciudadanía. La pregunta que queda dando vueltas al final del día: ¿quién decide cuándo una comunidad merece saber que vive bajo una cuenta regresiva?",
+   "medio": "Interferencia",
+   "enlace": "https://interferencia.cl/articulos/plan-interno-de-anglo-american-estima-que-un-colapso-del-tranque-perez-caldera-llegaria",
+   "fecha": "2026-12-25T16:32:55.000Z",
+   "tituloOriginal": "Plan interno de Anglo American estima que un colapso del tranque Pérez Caldera llegaría a Santiago en dos a tres horas"
+  },
+  {
+   "id": 68,
+   "seccion": "chile",
+   "titular": "Gobierno dice que el Maipo no corre riesgo; dos universidades miden 5,4 veces el manganeso",
+   "quePaso": "Según El Ciudadano, el gobierno de José Kast descartó riesgos para la actividad agrícola en las aguas del río Maipo, mientras dos laboratorios universitarios analizaron muestras que arrojaron resultados que ponen en entredicho esas garantías. Los análisis detectaron manganeso por sobre la norma de riego en cuatro puntos de muestreo de la provincia de San Antonio.",
+   "opina": "Cuando el dato oficial y el dato universitario no coinciden, la gente común no tiene laboratorio en la casa: tiene la feria. Y ahí se decide con la guata. ¿A quién le creemos cuando el que tranquiliza es el mismo que debería fiscalizar?",
+   "medio": "El Ciudadano",
+   "enlace": "https://www.elciudadano.com/medio-ambiente/manganeso-rio-maipo-limite-riego-gobierno-kast-mundaca/12/25/",
+   "fecha": "2026-12-25T16:25:04.000Z",
+   "tituloOriginal": "Gobierno de Kast descartó riesgo agrícola en el Maipo y dos universidades reportan hasta 5,4 veces el tope de manganeso para regar cultivos"
+  },
+  {
+   "id": 22,
+   "seccion": "mundo",
+   "titular": "Se acabó la tregua de Navidad en Ucrania, y con ella el respiro",
+   "quePaso": "Según La Tercera, culminó el alto el fuego por la Navidad católica en Ucrania. Pese a la tregua, el Ejército ucraniano denunció al menos un fallecido y dos lesionados, mientras que desde Rusia informaron de dos muertos y al menos seis heridos por un ataque enemigo.",
+   "opina": "Una tregua que se respeta a medias es solo una pausa para recargar. La Navidad duró lo que dura un acuerdo que nadie termina de creer. Mientras acá discutimos ríos, allá se cuenta en horas el permiso para matar. ¿Qué clase de paz es la que tiene fecha de vencimiento?",
+   "medio": "La Tercera",
+   "enlace": "https://www.latercera.com/mundo/noticia/culmina-el-alto-el-fuego-en-ucrania-por-la-navidad-catolica/",
+   "fecha": "2026-12-25T22:12:46.000Z",
+   "tituloOriginal": "Culmina el alto el fuego en Ucrania por la Navidad católica"
+  },
+  {
+   "id": 44,
+   "seccion": "mundo",
+   "titular": "Ecuador pasa la Navidad bajo el agua: 89 muertos por El Niño",
+   "quePaso": "Según La Tercera, Ecuador enfrenta inundaciones y desbordes en Navidad por el fenómeno de El Niño, en un estado de emergencia con 3.494 eventos adversos registrados por lluvias desde el 29 de agosto. La emergencia acumula 89 personas fallecidas, 88 heridas y 2 extraviadas.",
+   "opina": "El Niño no es una sorpresa: es un ciclo que se sabe que viene. Y aun así, cada vez que llega, se cuenta en muertos. La emergencia se declara cuando el agua ya entró a las casas. ¿Cuánto de esto es clima y cuánto es no querer prepararse?",
+   "medio": "La Tercera",
+   "enlace": "https://www.latercera.com/mundo/noticia/ecuador-enfrenta-inundaciones-y-desbordes-en-navidad-por-el-fenomeno-de-el-nino/",
+   "fecha": "2026-12-25T20:53:27.000Z",
+   "tituloOriginal": "Ecuador enfrenta inundaciones y desbordes en Navidad por el fenómeno de El Niño"
+  },
+  {
+   "id": 80,
+   "seccion": "economia",
+   "titular": "El auto chileno envejece: la antigüedad promedio ya llega a 12,8 años",
+   "quePaso": "Según La Tercera, un reporte de Forum muestra que los vehículos de hasta cinco años bajaron de 37% a 24% del parque entre 2017 y 2025, y la antigüedad promedio sube a 12,8 años. Las ventas de autos nuevos llevan tres años en torno a 300 mil unidades y solo el segmento flotas muestra un alza, de 28% en 2025.",
+   "opina": "No es que la gente quiera andar en un auto viejo: es que no le alcanza para uno nuevo. El parque envejece igual que el país, a punta de postergar. Y mientras los que pueden compran flotas, el resto arregla lo que tiene con alambre. ¿En qué momento el progreso dejó de llegar a la calle?",
+   "medio": "La Tercera",
+   "enlace": "https://www.latercera.com/pulso/noticia/chilenos-postergan-el-cambio-de-auto-el-parque-envejece-y-su-antiguedad-promedio-llega-a-128-anos/",
+   "fecha": "2026-12-24T20:28:54.000Z",
+   "tituloOriginal": "Chilenos postergan el cambio de auto: el parque envejece y su antigüedad promedio sube a 12,8 años"
+  },
+  {
+   "id": 19,
+   "seccion": "curiosidades",
+   "titular": "No te gustó el regalo: guarda el ticket, todavía puedes cambiarlo",
+   "quePaso": "Según ADN Radio, en Navidad surge la duda de qué hacer si no gustó un regalo y hasta cuándo se puede devolver. La nota repasa los requisitos más comunes para hacer efectivo el ticket de cambio.",
+   "opina": "El rito navideño completo: abrir el regalo, sonreír, y a los tres días andar buscando el ticket. La letra chica del cariño. Al final, el mejor regalo sería que quien te lo dio guardara la boleta. ¿O será mucho pedir?",
+   "medio": "ADN Radio",
+   "enlace": "https://www.adnradio.cl/2026/12/25/ticket-de-cambio-en-navidad-que-hacer-si-no-te-gusto-el-regalo-y-hasta-cuando-puedes-devolverlo/",
+   "fecha": "2026-12-25T22:45:55.000Z",
+   "tituloOriginal": "Ticket de cambio en Navidad: qué hacer si no te gustó el regalo y hasta cuándo puedes devolverlo"
+  }
+ ],
+ "publicado": "2026-12-25T23:00:50.856Z",
+ "automatico": true
+}

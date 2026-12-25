@@ -1,0 +1,97 @@
+{
+ "fecha": "2026-12-23",
+ "edicion": "noche",
+ "nombreEdicion": "Edición de la noche",
+ "noticias": [
+  {
+   "id": 33,
+   "seccion": "chile",
+   "titular": "El arsénico y el manganeso también andaban por ahí",
+   "quePaso": "Según CIPER, la Superintendencia del Medio Ambiente confirmó que investiga a Anglo American por contaminación de agua con arsénico y manganeso durante 2025.",
+   "opina": "O sea que el río no se puso verde de un día para otro: venía juntando su veneno calladito desde hace meses. Y todos los que regaron, comieron y respiraron cerca del Mapocho se enteran ahora, al final del día, como quien recibe la cuenta atrasada. ¿Cuántas cosas más sabremos recién cuando ya no haya remedio?",
+   "medio": "CIPER",
+   "enlace": "https://www.ciperchile.cl/2026/12/23/sma-confirma-que-investiga-a-anglo-american-por-contaminacion-de-agua-con-arsenico-y-manganeso-en-2025/?utm_source=rss&utm_medium=rss&utm_campaign=sma-confirma-que-investiga-a-anglo-american-por-contaminacion-de-agua-con-arsenico-y-manganeso-en-2025",
+   "fecha": "2026-12-23T14:17:18.000Z",
+   "tituloOriginal": "SMA confirma que investiga a Anglo American por contaminación de agua con arsénico y manganeso en 2025"
+  },
+  {
+   "id": 64,
+   "seccion": "economia",
+   "titular": "El bono que no alcanza ni para el susto",
+   "quePaso": "Según Interferencia, el Ingreso Familiar de Emergencia para cesantes no llegó a ser ley y en su lugar se despachó un bono único para familias con hijos; de acuerdo al informe financiero de la Dirección de Presupuestos, solo uno de cada siete niños lo recibirá y un desempleado sin hijos no recibe nada.",
+   "opina": "Al final el Estado siempre encuentra la manera elegante de decir que hay gente que sobra. Si no tienes hijos, no existes; si tienes muchos, igual te toca una fracción. La emergencia la vivimos todos, pero la ayuda viene con letra chica y con cupo. ¿Quién decide, al cerrar la caja, a quién le toca el hambre?",
+   "medio": "Interferencia",
+   "enlace": "https://interferencia.cl/articulos/el-bono-que-reemplazo-al-ife-solo-uno-de-cada-siete-ninos-recibira-el-monto-por-cesantia-y",
+   "fecha": "2026-12-23T09:00:00.000Z",
+   "tituloOriginal": "El bono que reemplazó al IFE: sólo uno de cada siete niños recibirá el monto por cesantía, y un desempleado sin hijos no recibe nada"
+  },
+  {
+   "id": 67,
+   "seccion": "economia",
+   "titular": "Navidad con la bencina más cara, gracias ENAP",
+   "quePaso": "Según The Clinic, ENAP anunció que la bencina de 97 subirá $33,5 por litro y la de 93 $7,1, mientras el kerosene subirá $6,0 y el gas licuado vehicular $33,6; el diésel será el único que bajará, con $32,9 menos por litro.",
+   "opina": "Justo para las fiestas, el regalo viene con boleta. Uno entiende que el petróleo se mueve solo, pero la coincidencia siempre cae del mismo lado: el bolsillo del que maneja para trabajar. El diésel baja, claro, para que los camiones no se quejen; el resto que apriete el cinturón. ¿A quién le toca pagar la fiesta esta vez?",
+   "medio": "The Clinic",
+   "enlace": "https://www.theclinic.cl/2026/12/23/enap-anuncia-fuerte-alza-en-el-precio-de-los-combustibles-bencina-de-97-subira-335-por-litro-y-la-de-93-71/",
+   "fecha": "2026-12-23T21:27:05.000Z",
+   "tituloOriginal": "ENAP anuncia fuerte alza en el precio de los combustibles: bencina de 97 subirá $33,5 por litro y la de 93 $7,1"
+  },
+  {
+   "id": 26,
+   "seccion": "mundo",
+   "titular": "Paraguay bajo el agua y con catástrofe oficial",
+   "quePaso": "Según La Tercera, Paraguay decretó estado de catástrofe climática por 120 días en todo el país ante las inundaciones por las intensas lluvias desde principios de diciembre, que ya dejan más de 200.000 personas damnificadas.",
+   "opina": "Mientras acá discutimos quién paga el río verde, allá el agua se lleva las casas y el Estado tiene que ponerle nombre a la desgracia. La crisis climática ya no es un tema de panel: es gente durmiendo donde puede. Y nosotros, mirando el horizonte, todavía creemos que es un problema de otros. ¿Cuándo dejaremos de llamarle catástrofe a lo que ya es costumbre?",
+   "medio": "La Tercera",
+   "enlace": "https://www.latercera.com/mundo/noticia/paraguay-decreta-el-estado-de-catastrofe-climatica-durante-120-dias-en-todo-el-pais-ante-las-inundaciones/",
+   "fecha": "2026-12-23T21:57:18.000Z",
+   "tituloOriginal": "Paraguay decreta el estado de “catástrofe climática” durante 120 días en todo el país ante las inundaciones"
+  },
+  {
+   "id": 56,
+   "seccion": "mundo",
+   "titular": "Una mujer al mando de la ONU, aunque sea dos meses",
+   "quePaso": "Según La Tercera, Catherine Pollard, diplomática guyanesa de 66 años, asumirá el 1 de enero como secretaria general interina de la ONU por un período de dos meses, tras ser nombrada por la Asamblea General para evitar un vacío de poder después de la salida de António Guterres.",
+   "opina": "Qué simbólico: la primera mujer en dirigir la ONU llega con cargo interino y fecha de vencimiento. El techo de cristal existe, pero viene con contrato temporal y sin margen para hacer nada. Igual es un paso, aunque sea de esos que se dan con la puerta entreabierta. ¿Cuánto falta para que una mujer dirija algo sin el apellido interina?",
+   "medio": "La Tercera",
+   "enlace": "https://www.latercera.com/mundo/noticia/catherine-pollard-jura-su-cargo-como-primera-secretaria-general-en-funciones-en-la-historia-de-la-onu/",
+   "fecha": "2026-12-23T21:26:08.000Z",
+   "tituloOriginal": "Catherine Pollard hace historia al convertirse en la primera mujer en dirigir la ONU"
+  },
+  {
+   "id": 28,
+   "seccion": "ciencia",
+   "titular": "La metformina baja del trono de la diabetes",
+   "quePaso": "Según La Tercera, la Asociación Estadounidense de Diabetes actualizó sus recomendaciones para tratar la diabetes tipo 2 y cambió el lugar que ocupa la metformina, con nuevos fármacos preferidos y otras razones de por medio.",
+   "opina": "La ciencia avanza y de repente el remedio de toda la vida pasa a segunda fila. Está bien que se actualice, pero uno se pregunta si los nuevos fármacos llegarán a la farmacia de barrio o solo al bolsillo de los que tienen previsión cara. La salud también tiene clase. ¿De qué sirve una guía nueva si el remedio nuevo no lo puede pagar el que la necesita?",
+   "medio": "La Tercera",
+   "enlace": "https://www.latercera.com/tendencias/noticia/la-metformina-ya-no-es-la-primera-linea-como-tratar-la-diabetes-tipo-2-segun-las-nuevas-guias-de-manejo/",
+   "fecha": "2026-12-23T19:52:02.000Z",
+   "tituloOriginal": "La metformina ya no es la primera línea: cómo tratar la diabetes tipo 2, según las nuevas guías de manejo"
+  },
+  {
+   "id": 81,
+   "seccion": "ciencia",
+   "titular": "El Mapocho no se recupera en un rato: dos o tres décadas",
+   "quePaso": "Según CNN Chile, Ignacio Rodríguez, director ejecutivo del Centro de Humedales de la Universidad Austral e integrante del panel de expertos convocado por la Gobernación Metropolitana, advirtió que recuperar el río tardaría dos o tres décadas.",
+   "opina": "Dos o tres décadas: o sea, el río que nos enfermó hoy va a estar sanando cuando ya no estemos, o cuando seamos viejos y cansados. Los que tomaron la decisión de ahorrarse unos pesos no van a estar para ver el resultado. La naturaleza cobra a plazo y la cuenta la heredan otros. ¿Qué le vamos a dejar a los que vienen: un río o una advertencia?",
+   "medio": "CNN Chile",
+   "enlace": "https://www.youtube.com/watch?v=WEIRqQ-7oHc",
+   "fecha": "2026-12-23T21:56:49.000Z",
+   "tituloOriginal": "Derrame en Los Bronces: Experto advierte que recuperar el río tardaría \"dos o tres décadas\""
+  },
+  {
+   "id": 59,
+   "seccion": "cultura",
+   "titular": "Alain Johannes y su disco debut, ahora en vinilo",
+   "quePaso": "Según La Tercera, el músico chileno-estadounidense Alain Johannes lanza por primera vez en vinilo de 180 gramos su disco debut solista Sparks, publicado originalmente en 2010, ya disponible en las principales disquerías del país.",
+   "opina": "Al final del día, un consuelo chico: alguien pone su música en vinilo y nos recuerda que todavía se hacen cosas con cuidado, para durar. En medio del río verde y las cuentas, un disco que vuelve quince años después es casi un acto de resistencia piola. ¿No será que lo que más necesitamos es justamente eso: cosas que valga la pena guardar?",
+   "medio": "La Tercera",
+   "enlace": "https://www.latercera.com/culto/noticia/alain-johannes-lanza-por-primera-vez-su-disco-debut-en-vinilo/",
+   "fecha": "2026-12-23T19:56:24.000Z",
+   "tituloOriginal": "Alain Johannes lanza por primera vez su disco debut en vinilo"
+  }
+ ],
+ "publicado": "2026-12-23T23:00:41.362Z",
+ "automatico": true
+}

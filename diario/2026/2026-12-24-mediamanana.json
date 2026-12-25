@@ -1,0 +1,153 @@
+{
+ "fecha": "2026-12-24",
+ "edicion": "mediamanana",
+ "nombreEdicion": "Edición de media mañana",
+ "noticias": [
+  {
+   "id": 23,
+   "seccion": "chile",
+   "titular": "Los Bronces para 15 días hábiles y el CEO global se va de Chile",
+   "quePaso": "Anglo American confirmó que la faena Los Bronces seguirá paralizada por 15 días hábiles, plazo que podría alargarse o acortarse según avance de las obras para evitar nuevas descargas contaminantes. Además, el CEO global de la minera dejó el país, según ADN Radio.",
+   "opina": "Quince días hábiles suena a calendario de oficina, no a reparación de un río envenenado. Y el jefe global se va justo cuando más se le necesita: la responsabilidad corporativa tiene pasaje de avión. ¿Cuánto de esto es solución y cuánto es gestión de imagen?",
+   "medio": "ADN Radio",
+   "enlace": "https://www.adnradio.cl/2026/12/24/anglo-american-confirma-que-los-bronces-permanecera-paralizada-por-15-dias-habiles-y-ceo-global-deja-chile/",
+   "fecha": "2026-12-24T12:51:42.000Z",
+   "tituloOriginal": "Anglo American confirma que Los Bronces permanecerá paralizada por 15 días hábiles y CEO global deja Chile",
+   "nueva": true
+  },
+  {
+   "id": 72,
+   "seccion": "economia",
+   "titular": "Las bencinas suben hasta $33,5 justo en la víspera de Navidad",
+   "quePaso": "ENAP informó que las bencinas subirán hasta $33,5 por litro en vísperas de Navidad: la de 93 sube $7,1 y la de 97, $33,5. El gas licuado vehicular también sube $33,6 por litro, según Radio Universidad de Chile.",
+   "opina": "Nada más navideño que llenar el estanque para ir donde la familia y que te reciba el surtidor con un alza. El que anda en auto viejo paga la fiesta, mientras las grandes mineras negocian plazos. ¿Quién paga realmente los costos de este país?",
+   "medio": "Radio Universidad de Chile",
+   "enlace": "https://radio.uchile.cl/2026/12/24/enap-bencinas-aumentaran-hasta-335-por-litro-en-visperas-de-navidad/",
+   "fecha": "2026-12-24T11:43:31.000Z",
+   "tituloOriginal": "ENAP: bencinas aumentarán hasta $33,5 por litro en vísperas de Navidad",
+   "nueva": true
+  },
+  {
+   "id": 56,
+   "seccion": "chile",
+   "titular": "Kast pide la renuncia al presidente de ENAP por su vínculo con Anglo American",
+   "quePaso": "El Presidente José Antonio Kast solicitó la renuncia de Cristián Muga, presidente del directorio de ENAP, tras revelarse que integra el equipo jurídico del CEO global de Anglo American, Duncan Wanblad. La Presidencia sostuvo que se configura una incompatibilidad absoluta, según CHV Noticias.",
+   "opina": "Incompatibilidad absoluta, dicen, como si nadie hubiera revisado el currículum antes de nombrarlo. Uno se pregunta si el problema es el vínculo o que lo pillaron. ¿Cuántos otros sillones del Estado están ocupados por gente que defiende a los mismos de siempre?",
+   "medio": "Chilevisión Noticias",
+   "enlace": "https://www.youtube.com/watch?v=EfdSesHYyng",
+   "fecha": "2026-12-24T01:23:06.000Z",
+   "tituloOriginal": "Kast solicita RENUNCIA de presidente de ENAP al revelar su vínculo con Anglo American - CHV Noticias",
+   "nueva": true
+  },
+  {
+   "id": 39,
+   "seccion": "chile",
+   "titular": "El Gobierno convoca a la OPS y la ONU por la crisis del Mapocho",
+   "quePaso": "El Gobierno convocó a la OPS y a la ONU: un experto en desastres brindará asistencia técnica y los organismos elaborarán propuestas para solucionar la crisis del Mapocho. La ONU emitió un informe con riesgos por la contaminación, incluyendo más probabilidades de protestas si la información sigue siendo insuficiente o aumentan las pérdidas agrícolas, según The Clinic.",
+   "opina": "Cuando el problema es local y la respuesta es internacional, algo falla en la cadena. Que la ONU te advierta que la gente se va a enojar más si no le informan bien es casi una obviedad pagada con viático. ¿No sería más simple decir la verdad a los regantes y a los vecinos?",
+   "medio": "The Clinic",
+   "enlace": "https://www.theclinic.cl/2026/12/23/gobierno-convoca-a-la-ops-y-la-onu-experto-en-desastres-brindara-asistencia-tecnica-y-organismos-elaboraran-propuestas-para-solucionar-crisis-del-mapocho/",
+   "fecha": "2026-12-24T01:57:01.000Z",
+   "tituloOriginal": "Gobierno convoca a la OPS y la ONU: experto en desastres brindará asistencia técnica y organismos elaborarán propuestas para solucionar crisis del Mapocho",
+   "nueva": true
+  },
+  {
+   "id": 89,
+   "seccion": "ciencia",
+   "titular": "Una inyección revirtió la osteoartritis en cuatro semanas en pruebas iniciales",
+   "quePaso": "Científicos con sede en Estados Unidos trabajan en nuevos tratamientos contra la osteoartritis, con resultados prometedores en pruebas iniciales. La investigadora principal, Stephanie Bryant, dijo que el objetivo no es solo tratar el dolor y detener la enfermedad, sino acabar con ella, según La Tercera.",
+   "opina": "Ojalá llegue a las rodillas de las señoras que llevan años aguantando el dolor con paracetamol y lista de espera. La ciencia avanza, pero el acceso en Chile siempre llega tarde y caro. ¿De qué sirve un hallazgo si la mitad del país no puede pagarlo?",
+   "medio": "La Tercera",
+   "enlace": "https://www.latercera.com/tendencias/noticia/la-inyeccion-que-logro-revertir-la-osteoartritis-en-solo-4-semanas-segun-estudios/",
+   "fecha": "2026-12-24T09:02:00.000Z",
+   "tituloOriginal": "La inyección que logró revertir la osteoartritis en solo 4 semanas, según estudios",
+   "nueva": true
+  },
+  {
+   "id": 27,
+   "seccion": "mundo",
+   "titular": "Brasil advierte que las maniobras de EE.UU. cerca de Cuba amenazan la paz",
+   "quePaso": "Brasil subrayó que las maniobras de Estados Unidos cerca de Cuba son una amenaza más para la paz y la seguridad. Según La Tercera, EE.UU. incrementó su presión sobre la isla en enero con un bloqueo petrolero, además de sanciones y aranceles a cualquier país que le entregue energía a Cuba.",
+   "opina": "El patio trasero sigue siendo patio y las sanciones las paga el que hace fila por el pan. Brasil lo dice diplomáticamente, pero el fondo es el mismo de siempre: los grandes deciden y los chicos aguantan. ¿Hasta cuándo la política exterior se hace a punta de ahogar economías enteras?",
+   "medio": "La Tercera",
+   "enlace": "https://www.latercera.com/mundo/noticia/brasil-subraya-que-las-maniobras-de-estados-unidos-cerca-de-cuba-son-una-amenaza-mas-para-la-paz-y-la-seguridad/",
+   "fecha": "2026-12-24T09:40:03.000Z",
+   "tituloOriginal": "Brasil subraya que las maniobras de Estados Unidos cerca de Cuba son “una amenaza más para la paz y la seguridad”",
+   "nueva": true
+  },
+  {
+   "id": 62,
+   "seccion": "cultura",
+   "titular": "Confirman que Clint Eastwood murió a los 96 años por causas naturales",
+   "quePaso": "La oficina del forense y del sheriff del condado californiano de Monterey corroboró que el actor y realizador estadounidense Clint Eastwood falleció por causas naturales a los 96 años, según La Tercera.",
+   "opina": "Se va un tipo que filmó el cansancio y la violencia de su país como pocos, y que en sus últimos años ni siquiera tuvo estreno en cines chilenos. El streaming se lo tragó antes que la muerte. ¿Cuántos grandes del cine se están yendo sin que nadie los vea en pantalla grande?",
+   "medio": "La Tercera",
+   "enlace": "https://www.latercera.com/culto/noticia/confirman-la-causa-de-muerte-de-clint-eastwood-a-los-96-anos/",
+   "fecha": "2026-12-24T00:39:21.000Z",
+   "tituloOriginal": "Confirman la causa de muerte de Clint Eastwood a los 96 años",
+   "nueva": true
+  },
+  {
+   "id": 55,
+   "seccion": "curiosidades",
+   "titular": "Júpiter, Venus y Marte se alinean y se pueden ver sin telescopio en Chile",
+   "quePaso": "Entre este 24 y el 31 de diciembre, Júpiter, Venus y Marte estarán visibles al mismo tiempo en Chile. La astrónoma Catalina Urrejola explicó que hay que mirar antes del amanecer en dirección noreste: primero aparece Venus y, hacia el norte, Júpiter y Marte, según ADN Radio.",
+   "opina": "Un regalo gratis en una semana donde todo sube: mirar el cielo antes del amanecer, sin entrada ni estacionamiento. Ojalá la contaminación lumínica de la ciudad no nos robe el show. ¿Cuándo fue la última vez que levantaste la vista del celular para ver algo así?",
+   "medio": "ADN Radio",
+   "enlace": "https://www.adnradio.cl/2026/12/24/como-ver-la-alineacion-jupiter-venus-y-marte-en-chile-sin-telescopio-astronoma-lo-explica/",
+   "fecha": "2026-12-24T12:41:25.000Z",
+   "tituloOriginal": "¿Cómo ver la alineación Júpiter, Venus y Marte en Chile sin telescopio? Astrónoma lo explica",
+   "nueva": true
+  },
+  {
+   "id": 35,
+   "seccion": "chile",
+   "titular": "Clausuran Los Bronces hasta que Anglo American cumpla",
+   "quePaso": "El gobierno ordenó clausurar la faena Los Bronces tras nuevos incumplimientos de Anglo American, según informó El Clarín de Chile. La medida, anunciada por el ministro de Minería Daniel Mas, se mantendrá hasta que la empresa cumpla las exigencias de seguridad de Sernageomin, y las autoridades advierten que el calor en la cordillera podría agravar la emergencia.",
+   "opina": "Una clausura que llega después de que el río ya estaba contaminado se parece más a un gesto que a una solución. La pregunta de fondo es por qué una faena pudo operar tanto tiempo con tuberías y generadores pendientes desde hace años. ¿De qué sirve cerrar la puerta cuando el agua ya salió?",
+   "medio": "El Clarín de Chile",
+   "enlace": "https://www.elclarin.cl/2026/12/24/gobierno-ordena-clausurar-los-bronces-tras-nuevos-incumplimientos-de-anglo-american/",
+   "fecha": "2026-12-24T03:14:52.000Z",
+   "tituloOriginal": "Gobierno ordena clausurar Los Bronces tras nuevos incumplimientos de Anglo American",
+   "nueva": false
+  },
+  {
+   "id": 15,
+   "seccion": "chile",
+   "titular": "El Mapocho sigue fuera de norma para riego",
+   "quePaso": "Un informe de Achipia con muestras del 21 de diciembre concluye que el agua de los canales que riegan con el Mapocho sigue fuera de la norma de riego, según La Voz de Maipú. El riesgo por comer verduras se estima insignificante, pero todavía no hay mediciones en hortalizas ni en suelos.",
+   "opina": "Que el riesgo sea insignificante según un papel no tranquiliza a quien compra verduras en la feria. Lo que falta no es un informe más, sino mediciones reales en lo que llega al plato. Mientras eso no exista, la desconfianza también se riega.",
+   "medio": "La Voz de Maipú",
+   "enlace": "https://lavozdemaipu.cl/agua-del-mapocho-no-cumple-norma-de-riego-informe-achipia-verduras/",
+   "fecha": "2026-12-24T00:03:49.000Z",
+   "tituloOriginal": "Agua del Mapocho sigue sin cumplir la norma de riego: informe estatal ve riesgo «insignificante» en las verduras, pero aún no hay mediciones",
+   "nueva": false
+  },
+  {
+   "id": 84,
+   "seccion": "economia",
+   "titular": "Las bencinas suben justo para Navidad",
+   "quePaso": "ENAP confirmó una nueva alza en el precio de varios combustibles que regirá desde este jueves 24 de diciembre y se extenderá por las tres próximas semanas, según El Periodista. El anuncio coincide con la víspera de Navidad.",
+   "opina": "Justo cuando la gente arma el viaje o llena el estanque para las fiestas, el precio sube y se queda arriba tres semanas. No hay sorpresa ni mala suerte: es un calendario que siempre cae mal para el bolsillo popular. ¿Cuántas alzas más vamos a llamar coincidencia?",
+   "medio": "El Periodista",
+   "enlace": "https://www.elperiodista.cl/2026/12/sin-regalo-navideno-enap-anuncia-nuevas-alzas-en-precio-de-combustibles/",
+   "fecha": "2026-12-23T21:12:33.000Z",
+   "tituloOriginal": "Sin regalo navideño: ENAP anuncia nuevas alzas en precio de combustibles",
+   "nueva": false
+  },
+  {
+   "id": 79,
+   "seccion": "chile",
+   "titular": "El bono que reemplazó al IFE deja a muchos fuera",
+   "quePaso": "El Ingreso Familiar de Emergencia para cesantes no llegó a ser ley y en su lugar el Congreso despachó un bono único para familias con hijos, según Interferencia. De acuerdo con el informe financiero de la Dirección de Presupuestos, el beneficio alcanzará a una de cada siete personas menores, y un desempleado sin hijos no recibe nada.",
+   "opina": "Se reemplazó un apoyo amplio por uno focalizado, y los que quedan fuera simplemente no existen en la estadística. Un cesante sin hijos también compra pan. ¿Con qué cara se le explica que su cesantía no califica?",
+   "medio": "Interferencia",
+   "enlace": "https://interferencia.cl/articulos/el-bono-que-reemplazo-al-ife-solo-uno-de-cada-siete-ninos-recibira-el-monto-por-cesantia-y",
+   "fecha": "2026-12-23T09:00:00.000Z",
+   "tituloOriginal": "El bono que reemplazó al IFE: sólo uno de cada siete niños recibirá el monto por cesantía, y un desempleado sin hijos no recibe nada",
+   "nueva": false
+  }
+ ],
+ "publicado": "2026-12-24T13:00:49.868Z",
+ "automatico": true
+}
