@@ -163,3 +163,15 @@ verdad desde `tema-propio.html` y ver que sume 30 días. Recién ahí, `TEMA_PRO
 
 Si alguien pide la devolución, se hace desde Mercado Pago con el número de operación. El pase no se
 corta solo: devolver la plata no toca el tema.
+
+## El banner y los auspicios (`js/auspicio.js`)
+
+Banner fijo abajo en la portada y "Mira el aviso de hoy" en el tarrito, para quien no puede
+donar. Auspicio directo: la marca le paga a Palanka un monto fijo, sin rastreo ni conteos.
+
+- **Sumar una marca:** subir su imagen cuadrada a `img/auspicios/` y agregarla a
+  `AUSPICIOS` con `desde` y `hasta`. Sin marca vigente salen los avisos de la casa.
+- **Al entrar la primera marca** se puede prender la venta de "un mes sin publicidad"
+  (`SIN_PUBLICIDAD_ABIERTA = "1"`): el banner ya respeta a quien la compró.
+- **Google AdSense** prohíbe pedir o premiar que la gente vea sus avisos. Si se usa, hay
+  que sacar antes el aviso del tarrito.
