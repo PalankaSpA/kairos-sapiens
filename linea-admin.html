@@ -35,7 +35,7 @@
 <body>
 <main>
   <h1>Línea de tiempo: correcciones</h1>
-  <p class="estado">Página privada para Pau. Los hechos entran solos. Si alguno está mal, sácalo: deja de verse y no vuelve a entrar. <a href="linea.html">Ver la línea</a> · <a href="diario-admin.html">Revisar el diario</a></p>
+  <p class="estado">Página privada para Pau. Los hechos del Diario entran solos. Los que avisa el público esperan tu sí y salen primero en la lista. Si alguno está mal, sácalo: deja de verse y no vuelve a entrar. <a href="linea.html">Ver la línea</a> · <a href="diario-admin.html">Revisar el diario</a></p>
   <form id="entrar" class="fila">
     <label for="clave" style="width:100%">Clave (la misma del diario)</label>
     <input type="password" id="clave" autocomplete="current-password" required style="flex:1">
@@ -61,13 +61,20 @@ async function ver(listo) {
   try {
     const { hechos } = await pedir('ver');
     $('hechos').replaceChildren(...hechos.map((h) => {
-      const fuera = h.estado !== 'visible';
+      const espera = h.estado === 'espera';
+      const fuera = h.estado === 'escondido';
       const art = el('article', 'noticia');
-      const p = el('p', 'original', `${h.fecha} · ${ORIGEN[h.origen] || h.origen}${fuera ? ' · fuera de la línea' : ''} · `);
+      const p = el('p', 'original', `${h.fecha} · ${ORIGEN[h.origen] || h.origen}${espera ? ' · esperando tu sí' : fuera ? ' · fuera de la línea' : ''} · `);
       const a = el('a', null, h.medio); a.href = h.enlace; a.target = '_blank'; a.rel = 'noopener'; p.appendChild(a);
-      const b = el('button', null, fuera ? 'Volver a ponerlo' : 'Sacarlo'); b.type = 'button';
-      b.addEventListener('click', async () => { b.disabled = true; try { await pedir(fuera ? 'mostrar' : 'esconder', { id: h.id }); await ver('Listo.'); } catch (e) { b.disabled = false; error(e); } });
-      art.append(p, el('p', 'texto', h.texto + (h.kairos ? ` Kairos: ${h.kairos}` : '')), b);
+      const boton = (texto, accion) => {
+        const b = el('button', null, texto); b.type = 'button';
+        b.addEventListener('click', async () => { b.disabled = true; try { await pedir(accion, { id: h.id }); await ver('Listo.'); } catch (e) { b.disabled = false; error(e); } });
+        return b;
+      };
+      const botones = el('div', 'fila');
+      if (espera || fuera) botones.append(boton(espera ? 'Publicarlo' : 'Volver a ponerlo', 'mostrar'));
+      if (!fuera) botones.append(boton(espera ? 'Dejarlo fuera' : 'Sacarlo', 'esconder'));
+      art.append(p, el('p', 'texto', h.texto + (h.kairos ? ` Kairos: ${h.kairos}` : '')), botones);
       return art;
     }));
     $('estado').textContent = listo || '';

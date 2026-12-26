@@ -23,7 +23,7 @@ import { atenderAvisos, CRONS_AVISO, estadoAvisos, HORA_AVISO, horaEnChile, mand
 import { inscribir, mandarCorreo } from "./correo.js";
 import { actualizarTemasPropios, atenderTemaPropio, estadoTemaPropio, limpiarTemas, temaAbierto } from "./tema-propio.js";
 import { atenderMuro, leerMuro, limpiarMuro } from "./muro.js";
-import { actualizarLinea, atenderLinea, leerLinea } from "./linea.js";
+import { actualizarLinea, atenderLinea, leerEspera, leerLinea } from "./linea.js";
 import { especialesConfig, guardarTema, vigente, bajarTodas, leerEspecial, actualizarEspecial, actualizarEspeciales, listaEspeciales, leFalta } from "./especiales.js";
 
 const MODELO_POR_DEFECTO = "@cf/deepseek-ai/deepseek-v4.1-flash-1017";
@@ -414,6 +414,10 @@ export default {
     }
     if (request.method === "GET" && ruta === "/linea") {
       const r = await leerLinea(env, new URL(request.url)).catch(() => null);
+      return r ? responder(r.cuerpo, r.estado, origen) : responder({ error: "linea-caida" }, 503, origen);
+    }
+    if (request.method === "GET" && ruta === "/linea/espera") {
+      const r = await leerEspera(env).catch(() => null);
       return r ? responder(r.cuerpo, r.estado, origen) : responder({ error: "linea-caida" }, 503, origen);
     }
     if (request.method === "GET" && ruta === "/muro") {

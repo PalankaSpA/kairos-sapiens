@@ -90,6 +90,7 @@
     'no-calza': 'Leí la nota y no dice eso, o dice menos. No lo puedo anotar así.',
     privado: 'Eso es la vida de una persona particular. Aquí no va.',
     menor: 'Te creo, pero en diez años nadie va a buscar esa fecha. Queda fuera.',
+    'en-espera': 'Ese ya me lo contaron. Está esperando que lo revise una persona.',
     sacado: 'Esa nota ya la revisamos y quedó fuera.',
     'sin-cupo': 'Por hoy ya revisé todo lo que podía. Vuelve mañana.',
     'muy-seguido': 'Muchos avisos seguidos. Espera un minuto.',
@@ -111,8 +112,8 @@
       });
       const d = await r.json();
       if (r.ok) {
-        decir(d.yaEstaba ? `Ese ya lo tenía anotado: "${d.hecho.texto}" Buen ojo igual.` : `Anotado, con fecha y fuente: "${d.hecho.texto}" Gracias.`);
-        if (!d.yaEstaba) { $('aviso').reset(); cargar(true).catch(() => null); }
+        decir(d.yaEstaba ? `Ese ya lo tenía anotado: "${d.hecho.texto}" Buen ojo igual.` : `Leí la nota y calza: "${d.hecho.texto}" Ahora lo mira una persona antes de que entre. Se revisa cada ciertos días. Gracias.`);
+        if (!d.yaEstaba) $('aviso').reset();
       } else if (d.error === 'riesgo') {
         decir('Esto suena a algo que te está pasando a ti, y me importa más que la línea. Hay gente para hablarlo hoy: ');
         const a = el('a', null, 'líneas de ayuda'); a.href = 'ayuda.html'; $('respuesta').append(a, '.');
