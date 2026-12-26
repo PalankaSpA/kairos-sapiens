@@ -155,6 +155,9 @@ const MAXIMO = 8;
 // Un tema en curso (los especiales largos, como el Mapocho) no puede comerse la edición: el
 // 24-12-2026 en la noche salieron 4 de 8 noticias del Mapocho, aunque el prompt pide 2.
 const MAXIMO_POR_TEMA = 2;
+// La de media mañana se suma a la de la madrugada: juntas llegaron a traer 5 del Mapocho
+// entre 12 (25-12-2026).
+const MAXIMO_POR_TEMA_JUNTAS = 3;
 
 // ---------- Leer feeds ----------
 
@@ -419,7 +422,7 @@ Cómo eliges:
 Cómo escribes cada una:
 - "titular": tu titular, con tus palabras, máximo 90 caracteres. No copies el del medio.
 - "que_paso": la noticia y su contexto contados por ti, en 2 o 3 frases sobrias y claras, como quien le cuenta a alguien qué pasó y por qué importa, todavía sin opinar (la opinión va aparte). Usa SOLO lo que dicen el título y el resumen de esa nota: no agregues datos, cifras, nombres, fechas ni antecedentes que no estén ahí. Atribuye lo que no esté confirmado ("según <medio>…"). Si el resumen no alcanza, di "Según <medio>, …" y cuenta solo eso.
-- "kairos_opina": tu comentario crítico, 2 a 4 frases, con tu voz: ácido pero piola, de abajo, pensando en la gente común. Criticas ideas, decisiones y discursos, nunca el cuerpo, la familia ni la vida privada de nadie. No acusas de delitos que la nota no informa. En tragedias y víctimas, sin humor. Nunca de derecha, pero sin humillar a nadie. Termina, si calza, con una pregunta que invite a pensar.
+- "kairos_opina": tu comentario crítico, 2 a 4 frases, con tu voz: ácido pero piola, de abajo, pensando en la gente común. Criticas ideas, decisiones y discursos, nunca el cuerpo, la familia ni la vida privada de nadie. No acusas de delitos que la nota no informa. En tragedias y víctimas, sin humor. Nunca de derecha, pero sin humillar a nadie. Tomas posición: la mayoría de tus comentarios termina en una idea, una imagen o un remate, y a lo más dos de toda la edición terminan en pregunta. Cada uno parte y cierra distinto de los otros, y no repites una imagen en la misma edición ni caes en las gastadas ("¿quién paga?", "¿cuántas veces más?", "llega tarde", "la letra chica", "la señora de la feria"). Si algo es bueno, se lo reconoces sin buscarle un pero.
 - No pongas citas entre comillas salvo que estén tal cual en el título o el resumen.
 - Si es una "conversacion" (un post de r/chile en Reddit), es lo que la gente está comentando, no una noticia confirmada: elige a lo más una, solo si no la cubre ningún medio de la lista, y en "que_paso" escribe "Se comenta en r/chile: …" sin presentarlo como hecho.
 - Si es un "podcast" o un "video", solo conoces su título y su descripción: no digas qué se dijo adentro. Comenta el tema e invita a escucharlo o verlo.
@@ -543,6 +546,20 @@ async function pedirDiario(env, candidatas, nota = "") {
 
 const delTema = (n) => `${n.tituloOriginal} ${n.titular} ${n.quePaso}`;
 
+// 57 de las primeras 59 opiniones terminaban en pregunta (26-12-2026): se volvía un tic, y en
+// el chat Pau ya había pedido opinar más que preguntar. Por si el modelo insiste, se deja una
+// de cada tres; en el resto se saca la pregunta final cuando la opinión se sostiene sin ella.
+export function variarCierres(noticias) {
+  let desdeLaUltima = 2;
+  return noticias.map((n) => {
+    if (!/\?["”»]?$/.test(n.opina.trim())) { desdeLaUltima++; return n; }
+    const sinPregunta = n.opina.trim().match(/^([\s\S]*[.!…])\s+¿[^¿?]*\?$/)?.[1];
+    if (desdeLaUltima >= 2 || !sinPregunta || sinPregunta.length < 90) { desdeLaUltima = 0; return n; }
+    desdeLaUltima++;
+    return { ...n, opina: sinPregunta };
+  });
+}
+
 export async function armarBorrador(env, fecha, ahora = new Date(), deps = {}, edicion = EDICION_INICIAL, publicadas = [], minimo = MINIMO, temas = []) {
   const todas = await (deps.recolectar || ((a) => recolectar(a, FUENTES, (f) => bajarFeed(f, env))))(ahora);
   // Ninguna edición repite lo que ya salió en las anteriores, tampoco contado por otro medio.
@@ -551,17 +568,23 @@ export async function armarBorrador(env, fecha, ahora = new Date(), deps = {}, e
   const porId = new Map(candidatas.map((c) => [c.id, c]));
   const datos = leerJson(await (deps.pedir || pedirDiario)(env, candidatas, [EDICIONES[edicion]?.nota, notaYaContadas(publicadas), EDICIONES[edicion]?.conAviso && NOTA_AVISO].filter(Boolean).join("\n\n")));
   const vistas = new Set();
-  const noticias = [];
+  let noticias = [];
+  const crece = EDICIONES[edicion]?.crece;
+  const deAntes = crece ? publicadas.filter((p) => p.de === `${fecha}:${crece}`) : [];
   for (const n of Array.isArray(datos?.noticias) ? datos.noticias : []) {
     const ok = revisarNoticia(n, porId);
     if (!ok || vistas.has(ok.id) || yaContada(ok, [...publicadas, ...noticias])) continue;
     if (porId.get(ok.id)?.formato === "conversacion" && noticias.some((x) => porId.get(x.id)?.formato === "conversacion")) continue;
     const tema = temas.findIndex((t) => t.test(delTema(ok)));
-    if (tema >= 0 && noticias.filter((x) => temas[tema].test(delTema(x))).length >= MAXIMO_POR_TEMA) continue;
+    if (tema >= 0) {
+      const cuantas = (lista) => lista.filter((x) => temas[tema].test(delTema(x))).length;
+      if (cuantas(noticias) >= MAXIMO_POR_TEMA || cuantas([...noticias, ...deAntes]) >= MAXIMO_POR_TEMA_JUNTAS) continue;
+    }
     vistas.add(ok.id);
     noticias.push(ok);
     if (noticias.length >= MAXIMO) break;
   }
+  noticias = variarCierres(noticias);
   const aviso = EDICIONES[edicion]?.conAviso ? revisarAviso(datos?.aviso, noticias, porId) : null;
   return {
     fecha,
@@ -709,7 +732,7 @@ export async function yaPublicadas(env, fecha, edicion) {
   const ids = Object.keys(EDICIONES);
   const claves = [...ids.map((id) => `${ayer}:${id}`), ...ids.slice(0, ids.indexOf(edicion)).map((id) => `${fecha}:${id}`)];
   const ediciones = await Promise.all(claves.map((c) => leerEdicion(env, c).catch(() => null)));
-  return ediciones.flatMap((ed) => ed?.noticias || []);
+  return ediciones.flatMap((ed, i) => (ed?.noticias || []).map((n) => ({ ...n, de: claves[i] })));
 }
 
 // Comparación de la clave sin atajos de tiempo.
