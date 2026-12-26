@@ -238,6 +238,15 @@ assert.equal(await crearRegalo({ TOPE_REGALOS_DIARIO: "5", CONTADORES: kv() }), 
     await archivo.CONTADORES.put(`diario:archivo:${clave}`, JSON.stringify({ noticias: [{ enlace: clave }] }));
   }
   assert.deepEqual((await yaPublicadas(archivo, "2026-12-24", "mediamanana")).map((n) => n.enlace), ["2026-12-23:noche", "2026-12-24:madrugada"]);
+  // Anglo American cuenta como una palabra: dos hechos distintos de la mina no se juntan
+  assert.equal(mismaNoticia("SMA solicita autorización judicial para renovar la paralización del proyecto Los Bronces de Anglo American", paralizada), false);
+  // Titulares de medios muy distintos, pero Kairos las cuenta igual (26-12-2026: las bocatomas)
+  const bocatomas = [["Gobierno reabre bocatomas del Mapocho pero mantiene restricción de venta de lechugas", "Reabren bocatomas del Mapocho pero las lechugas siguen prohibidas"], ["Algo de cultura", "Un disco"], ["Algo de ciencia", "Un eclipse"]];
+  const b6 = await armarBorrador({}, "2026-12-26", ahora, {
+    recolectar: async () => bocatomas.map(([titulo], i) => ({ ...deTitulos[0], id: i + 1, titulo, enlace: `https://m.cl/b${i}` })),
+    pedir: async () => JSON.stringify({ noticias: bocatomas.map(([, titular], i) => ({ id: i + 1, seccion: "chile", titular, que_paso: "Pasó.", kairos_opina: "Opino." })) }),
+  }, "mediamanana", [{ enlace: "https://otro.cl/9", tituloOriginal: "Emergencia en Los Bronces: Gobierno confirma apertura de las bocatomas del río Mapocho", titular: "Abren las bocatomas del Mapocho, pero las lechugas siguen prohibidas" }], 1);
+  assert.deepEqual(b6.noticias.map((n) => n.id), [2, 3]);
   // Dentro de una misma edición tampoco, aunque el modelo elija las dos
   const b5 = await armarBorrador({}, "2026-12-24", ahora, { recolectar: async () => [{ ...deTitulos[0], id: 9, titulo: clinic, enlace: "https://m.cl/t9" }, ...deTitulos.slice(0, 5)], pedir: elegirTodas() });
   assert.deepEqual(b5.noticias.map((n) => n.id), [9, 3, 4, 5]);
