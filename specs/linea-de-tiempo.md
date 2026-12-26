@@ -26,6 +26,10 @@ Kairos usa la línea al conversar: le llegan los últimos 6 hechos y hasta 4 que
 - **CA-06.** Dado el pedido "El río Mapocho", cuando Kairos arma la línea, entonces cada hecho lleva fuente y su año aparece en el texto de esa fuente. El que no, se bota.
 - **CA-07.** Dado un pedido sobre una persona privada o un tema sin fuentes, entonces Kairos dice que no puede y no inventa.
 - **CA-08.** Dado un tema ya pedido, cuando otra persona lo pide, entonces ve la línea guardada y no se gasta IA.
+- **CA-10.** Dada una nota del 27-12 que dice "ayer" o "el 26 de diciembre", cuando el hecho entra, entonces su fecha es el 26. Si la nota no nombra el día, vale la fecha de la nota, aunque el modelo proponga otra.
+- **CA-11.** Dado un hecho ya anotado, cuando otro medio cuenta lo mismo, entonces su nota se suma como otra fuente (a lo más 4) y no como otro hecho. Si la mandó el público, espera el sí de Pau.
+- **CA-12.** Dado un paso nuevo de una historia que ya está, entonces la línea muestra una sola entrada con lo último arriba y los pasos anteriores adentro.
+- **CA-13.** Dada una corrección de Pau, entonces el hecho muestra "Corregido el…" con el motivo.
 - **CA-09.** Dado un hecho del 19-12-2026, cuando pasan 2 años, entonces sigue ahí y sale en "Descargar todo".
 
 ## 3. Diseño
@@ -37,6 +41,14 @@ Kairos usa la línea al conversar: le llegan los últimos 6 hechos y hasta 4 que
 - **Datos personales:** no se guarda quién avisa ni quién pide. Los hechos hablan de personas públicas y quedan para siempre, así que la página dice a qué correo escribir para corregir algo.
 
 **Riesgo principal:** Wikipedia a veces frena los pedidos automáticos, y no se pudo probar desde aquí. Por eso la primera tarea del pasado es probarlo publicado. Si falla, el pasado parte con unas pocas líneas escritas a mano.
+
+### La lógica (Pau, 25-12-2026: "pensemos en la lógica", "Sigue")
+
+- **Qué entra:** lo que cambió algo y se va a buscar en años, también lo de barrio. No entran polémicas, encuestas ni promesas. Es el mismo criterio (`QUE_ENTRA`) para el Diario y para los avisos.
+- **Historias largas:** un caso (`linea_casos`) nace cuando un hecho sigue a otro. Lo propone el modelo, y el nombre tiene que salir de las notas. Un paso mal puesto se suelta en `linea-admin.html`.
+- **Repetidos y fecha:** los propone el modelo y los comprueba el código (`repiteA`, `fechaRespaldada`).
+- **Correcciones:** en `linea-admin.html`, o en `CORRECCIONES` de `worker/linea-decisiones.js`.
+- **Pendiente de Pau:** qué quiere guardar sí o sí, aunque no salga en los grandes medios.
 
 ## 4. Almacenamiento
 

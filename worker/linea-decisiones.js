@@ -5,3 +5,8 @@
 // Solo toca avisos que siguen en espera: lo que Pau cambie después en linea-admin.html manda.
 export const APROBADOS = [];
 export const RECHAZADOS = [];
+
+// Correcciones que se ven en la línea ("Corregido el…", con el motivo). Cambia solo lo que venga:
+// { id, dia: "AAAA-MM-DD", motivo, texto?, fecha?, kairos? }. Se aplica una vez: si después Pau
+// corrige lo mismo en linea-admin.html, queda lo de Pau.
+export const CORRECCIONES = [];

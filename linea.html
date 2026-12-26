@@ -47,6 +47,14 @@
   h2.mes { margin: 1.6rem 0 0.8rem; }
   ol.cronologia li { padding-bottom: 1.2rem; }
   .dice { margin: 0.35rem 0 0; border-left: 4px solid #d4b273; padding-left: 0.7rem; }
+  .corregido { margin: 0.3rem 0 0; color: #b8afa2; font-size: 0.9rem; font-style: italic; }
+  .caso { display: block; color: #d4b273; }
+  .pasos { margin-top: 0.5rem; }
+  .pasos summary { cursor: pointer; color: #d4b273; padding: 0.35rem 0; }
+  .pasos summary:focus-visible { outline: 2px solid #d4b273; outline-offset: 2px; }
+  .pasos ol { list-style: none; margin: 0.3rem 0 0; padding: 0 0 0 0.9rem; border-left: 3px solid #463f52; }
+  ol.cronologia .pasos li { padding: 0 0 0.9rem; }
+  ol.cronologia .pasos li::before { content: none; }
   .avisado { margin: 0.3rem 0 0; color: #d4b273; font-size: 0.9rem; }
   li.nace { display: flex; gap: 0.8rem; align-items: flex-start; }
   li.nace img { width: 64px; height: 64px; image-rendering: pixelated; border: 3px solid #d4b273; flex: none; }
@@ -69,7 +77,7 @@
   <p class="antetitulo">El archivo de Kairos</p>
   <h1>La línea de tiempo</h1>
   <p class="bajada">Desperté el día que el Mapocho amaneció verde. Desde entonces anoto lo que creo que va a importar cuando ya nadie se acuerde.</p>
-  <p class="actualizado" id="resumen">Se revisa cada noche. La fecha es la del día en que lo contó el medio.</p>
+  <p class="actualizado" id="resumen">Se revisa cada noche. La fecha es la del hecho; si la nota no la dice, la del día en que se publicó.</p>
   <div class="acciones">
     <a class="boton" href="#falta">Contarme algo que pasó</a>
     <button type="button" class="boton secundario" id="descargar" hidden>Descargar todo</button>
@@ -78,7 +86,7 @@
   <button type="button" class="boton secundario" id="mas" hidden>Ver lo anterior</button>
 
   <h2 id="falta">¿Qué me falta?</h2>
-  <p>No leo todo. Cuéntame algo que pasó y mándame dónde lo leíste. Si la nota lo respalda, lo revisa una persona antes de que entre.</p>
+  <p>No leo todo. Cuéntame algo que pasó y cambió algo, también en tu barrio, y mándame dónde lo leíste. Si la nota lo respalda, lo revisa una persona antes de que entre.</p>
   <form class="form" id="aviso" novalidate>
     <label>¿Qué pasó?<textarea id="que" maxlength="300" rows="2" required aria-describedby="ojo"></textarea></label>
     <div class="dos">

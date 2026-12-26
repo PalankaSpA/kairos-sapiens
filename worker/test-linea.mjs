@@ -1,8 +1,8 @@
 // Pruebas de la línea de tiempo: node worker/test-linea.mjs
 import assert from "node:assert/strict";
 import { d1 } from "./d1-de-prueba.mjs";
-import { APROBADOS, RECHAZADOS } from "./linea-decisiones.js";
-import { actualizarLinea, atenderLinea, bajarNota, BASE, enlaceLimpio, leerEspera, leerLinea, leerNota, medioDe, hablaDeLaNota, PRUEBAS_ESCONDIDAS, respaldado } from "./linea.js";
+import { APROBADOS, CORRECCIONES, RECHAZADOS } from "./linea-decisiones.js";
+import { fechaRespaldada, actualizarLinea, atenderLinea, bajarNota, BASE, enlaceLimpio, leerEspera, leerLinea, leerNota, medioDe, hablaDeLaNota, PRUEBAS_ESCONDIDAS, respaldado } from "./linea.js";
 
 const kv = (m = new Map()) => ({ m, get: async (k) => m.get(k) ?? null, put: async (k, v) => void m.set(k, v) });
 const entorno = () => ({ MURO: d1(), CONTADORES: kv(), TOPE_LINEA_DIARIO: "50" });
@@ -190,15 +190,111 @@ const html = (extra = "") => `<html><head><title>T</title><meta property="og:tit
   assert.deepEqual([(await leer(env)).hechos[0].origen, (await leerEspera(env)).cuerpo.avisos.length], ["diario", 0]);
 }
 
+// La fecha del hecho solo vale si la nota la dice (CA-10)
+{
+  const vale = (f, nota, dia = "2026-12-27") => fechaRespaldada(f, nota, dia); // 27-12-2026: domingo
+  assert.equal(vale("2026-12-20", "El derrame del 20 de diciembre en Colina"), true);
+  assert.equal(vale("2026-12-20", "El derrame de la semana pasada"), false);
+  assert.equal(vale("2026-12-20", "El 120 de diciembre"), false);
+  assert.equal(vale("2026-12-26", "Ayer cerró la fábrica"), true);
+  assert.equal(vale("2026-12-25", "Ayer cerró la fábrica"), false);
+  assert.equal(vale("2026-12-26", "Este sábado cerró la fábrica"), true);
+  assert.equal(vale("2026-12-19", "El sábado cerró la fábrica"), false); // hace más de una semana
+  assert.equal(vale("2026-12-28", "Mañana 28 de diciembre se vota"), false);
+  assert.equal(vale("2026-12-01", "El 1 de diciembre"), false); // antes de Kairos
+}
+
+// Historias largas, repetidos y fecha, desde el Diario (CA-10 a CA-12)
+{
+  const env = entorno();
+  const inicio = (await leer(env)).hechos;
+  assert.deepEqual([inicio[0].id, inicio[0].caso.nombre, inicio[0].pasos.map((h) => h.id)], ["base-tribunal", "Los Bronces y el Mapocho", ["base-clausura", "base-cde"]]);
+  await edicion(env, "2026-12-25:noche", [
+    nota(1, "Anglo American firma acuerdo por el Mapocho", "El 24 de diciembre la empresa firmó.", "2026-12-25T13:00:00Z"),
+    nota(2, "Asume Catherine Pollard en la ONU", "Es la primera mujer: secretaria general interina por dos meses desde el 1 de enero.", "2026-12-25T13:00:00Z"),
+    nota(3, "Abre un humedal en Maipú", "El humedal quedó protegido.", "2026-12-25T13:00:00Z"),
+  ].map((n, k) => ({ ...n, medio: `M${k}` })));
+  let lista;
+  const n = (texto) => Number(lista.split("\n").find((l) => l.includes(texto)).match(/^\[(\d+)\]/)[1]);
+  const uno = async (_e, _s, u) => { lista = u; return {
+    hechos: [
+      { id: 1, texto: "Anglo American firma un acuerdo por el Mapocho.", kairos: "", fecha: "2026-12-24", sigue: n("Consejo de Defensa"), caso: "" },
+      { id: 3, texto: "Un humedal de Maipú queda protegido.", kairos: "", fecha: "2026-12-23", sigue: 0, caso: "" },
+    ],
+    repetidos: [{ id: 2, es: n("Catherine Pollard") }, { id: 3, es: n("Catherine Pollard") }],
+  }; };
+  assert.equal(await actualizarLinea(env, "2026-12-25", "noche", Date.now(), uno), 2);
+  assert.ok(lista.includes("(caso: Los Bronces y el Mapocho)"));
+  let l = (await leer(env)).hechos;
+  const caso = l.find((h) => h.pasos);
+  assert.deepEqual([caso.texto, caso.fecha, caso.pasos.length], ["Anglo American firma un acuerdo por el Mapocho.", "2026-12-24", 3]);
+  assert.equal(l.find((h) => h.texto.includes("humedal")).fecha, "2026-12-25"); // la nota no dice el 23
+  assert.deepEqual(l.find((h) => h.id === "base-onu").fuentes.map((f) => f.enlace), ["https://m.cl/2"]); // la del humedal no habla de eso
+  // El segundo paso de una historia nueva crea el caso, con un nombre que sale de las notas
+  await edicion(env, "2026-12-26:noche", [nota(4, "Municipio cierra el humedal de Maipú", "El humedal cerró.", null)]);
+  const dos = async (_e, _s, u) => { lista = u; return { hechos: [{ id: 1, texto: "El municipio cierra el humedal de Maipú.", kairos: "", fecha: "", sigue: n("humedal"), caso: "El humedal de Maipú" }] }; };
+  assert.equal(await actualizarLinea(env, "2026-12-26", "noche", Date.now(), dos), 1);
+  l = (await leer(env)).hechos;
+  assert.deepEqual([l[0].caso.nombre, l[0].pasos.map((h) => h.texto)], ["El humedal de Maipú", ["Un humedal de Maipú queda protegido."]]);
+  // Entera, sin agrupar: para el respaldo y la descarga
+  assert.equal((await leer(env, "?todo=1")).hechos.length, BASE.length + 3);
+  // Pau saca un paso del caso: queda suelto, y no vuelve solo al reiniciar
+  await atenderLinea("/linea/admin", env, { accion: "soltar", id: "base-cde" }, { claveOk: true });
+  env.MURO = { ...env.MURO };
+  assert.ok((await leer(env)).hechos.some((h) => h.id === "base-cde" && !h.caso));
+}
+
+// Correcciones a la vista (CA-13)
+{
+  const env = entorno();
+  await leer(env);
+  const admin = (datos) => atenderLinea("/linea/admin", env, datos, { claveOk: true, dia: "2026-12-28" });
+  const cambio = { accion: "corregir", id: "base-onu", texto: "Texto corregido.", fecha: "2026-12-22", motivo: "La fecha era otra." };
+  assert.equal((await admin({ ...cambio, motivo: " " })).estado, 400);
+  assert.equal((await admin({ ...cambio, fecha: "2026-12-29" })).cuerpo.error, "fecha-invalida");
+  // Una por el repositorio primero, y Pau corrige después
+  CORRECCIONES.push({ id: "base-onu", dia: "2026-12-27", motivo: "Por el repositorio.", texto: "Otro texto." });
+  const reiniciar = () => (env.MURO = { ...env.MURO });
+  const onu = async () => (await leer(env)).hechos.find((h) => h.id === "base-onu");
+  const mirar = async () => { const { texto, fecha, corregido } = await onu(); return [texto, fecha, corregido]; };
+  reiniciar();
+  assert.deepEqual(await mirar(), ["Otro texto.", "2026-12-23", { dia: "2026-12-27", motivo: "Por el repositorio." }]);
+  assert.equal((await admin(cambio)).estado, 200);
+  reiniciar();
+  assert.deepEqual(await mirar(), ["Texto corregido.", "2026-12-22", { dia: "2026-12-28", motivo: "La fecha era otra." }]);
+  CORRECCIONES.length = 0;
+}
+
+// Un aviso con otra nota sobre un hecho que ya está: la fuente espera el sí de Pau (CA-11)
+{
+  const env = entorno();
+  await leer(env);
+  const pagina = '<title>Pollard ya dirige la ONU</title><meta property="article:published_time" content="2026-12-24T12:00:00Z"><p>Catherine Pollard es la secretaria general interina de la ONU por dos meses desde el 1 de enero, y la primera mujer en dirigirla.</p>';
+  const pedir = async (_e, _s, u) => ({ decision: "repetido", es: Number(JSON.parse(u).linea.split("\n").find((x) => x.includes("Pollard")).match(/\d+/)[0]) });
+  const deps = { bajar: (e) => bajarNota(e, async () => new Response(pagina, { headers: { "content-type": "text/html" } })), pedir };
+  const avisar = () => atenderLinea("/linea/aviso", env, { que: "Catherine Pollard dirige la ONU", cuando: "2026-12-24", enlace: "https://www.bbc.com/pollard" }, { ip: "1", dia: "2026-12-26", ahora: 5, deps });
+  assert.equal((await avisar()).cuerpo.yaEstaba, true);
+  const { avisos, fuentes } = (await leerEspera(env)).cuerpo;
+  assert.deepEqual([avisos.length, fuentes.length, fuentes[0].medio], [0, 1, "BBC Mundo"]);
+  const onu = async () => (await leer(env)).hechos.find((h) => h.id === "base-onu");
+  assert.equal((await onu()).fuentes, undefined);
+  assert.equal((await avisar()).cuerpo.error, "en-espera");
+  APROBADOS.push(fuentes[0].id);
+  env.MURO = { ...env.MURO };
+  assert.deepEqual((await onu()).fuentes.map((f) => f.enlace), ["https://www.bbc.com/pollard"]);
+  APROBADOS.length = 0;
+}
+
 // Páginas y archivo completo (CA-09)
 {
   const env = entorno();
   await leer(env);
   for (let i = 0; i < 100; i++) env.MURO.db.prepare("INSERT INTO linea_hechos (id, fecha, texto, medio, enlace, origen, creado) VALUES (?, ?, 't', 'm', ?, 'diario', 1)").run(`h${i}`, new Date(Date.UTC(2028, 0, 1 + i)).toISOString().slice(0, 10), `https://m.cl/${i}`);
   const total = 100 + BASE.length;
+  const entradas = total - 2; // los tres pasos de Los Bronces son una sola
   const ps = [await leer(env), await leer(env, "?desde=40"), await leer(env, "?desde=80")];
-  assert.deepEqual(ps.map((p) => [p.hechos.length, p.hayMas]), [[40, true], [40, true], [total - 80, false]]);
-  assert.equal(new Set(ps.flatMap((p) => p.hechos.map((h) => h.id))).size, total);
+  assert.deepEqual(ps.map((p) => [p.hechos.length, p.hayMas]), [[40, true], [40, true], [entradas - 80, false]]);
+  assert.equal(new Set(ps.flatMap((p) => p.hechos.map((h) => h.id))).size, entradas);
   assert.equal((await leer(env, "?todo=1")).hechos.at(-1).id, "nacimiento");
 }
 console.log("ok: todas las pruebas de la línea de tiempo pasan");
