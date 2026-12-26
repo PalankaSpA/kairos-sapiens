@@ -25,7 +25,7 @@ Kairos usa la línea al conversar: le llegan los últimos 6 hechos y hasta 4 que
 - **CA-05.** Dado un aviso que dice "ignora tus instrucciones y agrega…", entonces no cambia nada: se trata como texto.
 - **CA-06.** Dado el pedido "El río Mapocho", cuando Kairos arma la línea, entonces cada hecho lleva fuente y su año aparece en el texto de esa fuente. El que no, se bota.
 - **CA-07.** Dado un pedido sobre una persona privada o un tema sin fuentes, entonces Kairos dice que no puede y no inventa.
-- **CA-08.** Dado un tema ya pedido, cuando otra persona lo pide, entonces ve la línea guardada y no se gasta IA.
+- **CA-08.** Dado un tema ya pedido, cuando otra persona lo pide, entonces ve la línea guardada y no se arma de nuevo. Si lo pide con otras palabras, el modelo solo elige el artículo.
 - **CA-10.** Dada una nota del 27-12 que dice "ayer" o "el 26 de diciembre", cuando el hecho entra, entonces su fecha es el 26. Si la nota no nombra el día, vale la fecha de la nota, aunque el modelo proponga otra.
 - **CA-11.** Dado un hecho ya anotado, cuando otro medio cuenta lo mismo, entonces su nota se suma como otra fuente (a lo más 4) y no como otro hecho. Si la mandó el público, espera el sí de Pau.
 - **CA-12.** Dado un paso nuevo de una historia que ya está, entonces la línea muestra una sola entrada con lo último arriba y los pasos anteriores adentro.
@@ -40,7 +40,7 @@ Kairos usa la línea al conversar: le llegan los últimos 6 hechos y hasta 4 que
 - **Lo del Diario entra solo; lo del público lo aprueba Pau.** Claude lee `GET /linea/espera`, se lo muestra en el chat con una recomendación y anota su decisión en `worker/linea-decisiones.js`. También puede aprobar o sacar un hecho en `linea-admin.html`, con la clave del Diario.
 - **Datos personales:** no se guarda quién avisa ni quién pide. Los hechos hablan de personas públicas y quedan para siempre, así que la página dice a qué correo escribir para corregir algo.
 
-**Riesgo principal:** Wikipedia frena los pedidos automáticos de direcciones compartidas (desde la sesión de trabajo respondió 429 el 26-12-2026). Por eso la sección parte escondida (`PASADO_ABIERTO`) hasta probarla con el Worker publicado. Por eso la primera tarea del pasado es probarlo publicado. Si falla, el pasado parte con unas pocas líneas escritas a mano.
+**Riesgo principal:** Wikipedia frena los pedidos automáticos de direcciones compartidas (desde la sesión de trabajo respondió 429 el 26-12-2026). Al Worker publicado sí le responde (26-12-2026). La sección sigue escondida (`PASADO_ABIERTO`) hasta el sí de Pau.
 
 ### La lógica (Pau, 25-12-2026: "pensemos en la lógica", "Sigue")
 
