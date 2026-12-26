@@ -18,6 +18,16 @@
 <meta property="og:title" content="Kairos Del Río">
 <meta property="og:description" content="El diario de un filósofo caído al Mapocho: noticias comentadas, con la fuente a la vista, y conversación.">
 <meta property="og:url" content="https://kairos.palanka.cl/">
+<meta property="og:site_name" content="Kairos Del Río">
+<meta property="og:image" content="https://kairos.palanka.cl/img/kairos-compartir.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Kairos Del Río en pixel art, frente a Santiago con el río Mapocho verde.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebSite","name":"Kairos Del Río","alternateName":"El Diario de Kairos","url":"https://kairos.palanka.cl/","inLanguage":"es-CL"}
+</script>
+<script src="js/paginas.js"></script>
 <meta property="og:locale" content="es_CL">
 <script>
   // Estética elegida (solo en este dispositivo).
@@ -1398,6 +1408,7 @@
   <footer class="site-footer">
     <button type="button" class="footer-btn" onclick="abrirBienvenida()">¿Quién es Kairos?</button> ·
     <button type="button" class="footer-btn compartir-btn" onclick="compartirCausa(this)">Compartir Kairos ↗</button> ·
+    <a href="diario/">Todas las ediciones</a> ·
     <a href="ayuda.html">Líneas de ayuda</a> ·
     <a href="privacidad.html">Privacidad y términos</a> ·
     <a href="https://michitarot.cl" rel="noopener">Michi Tarot</a>, su hermano ·
@@ -2373,6 +2384,11 @@ function pintarDiario(diario) {
   lista.textContent = '';
   lead.textContent = '';
   leadOpina.textContent = '';
+  // Al compartir, la página fija de esta edición (scripts/paginas.mjs). Sale unos minutos
+  // después que el diario: mientras no esté, se comparte la portada.
+  let urlEdicion = SITIO_KAIROS;
+  const pagina = KairosPaginas.paginaDeEdicion(diario.fecha, diario.edicion);
+  if (pagina) fetch(pagina, { method: 'HEAD' }).then((r) => { if (r.ok) urlEdicion = SITIO_KAIROS + pagina; }).catch(() => {});
   diario.noticias.forEach((n, i) => {
     const art = crear('article', 'noticia');
     const seccion = crear('div', 'noticia-seccion', NOMBRES_SECCION[n.seccion] || n.seccion);
@@ -2405,8 +2421,10 @@ function pintarDiario(diario) {
     compartirBtn.setAttribute('aria-label', 'Compartir esta noticia: ' + n.titular);
     compartirBtn.addEventListener('click', () => compartir({
       titulo: n.titular,
-      texto: `${n.titular}\n\nKairos opina: ${n.opina}\n\nFuente: ${n.medio} ${n.enlace}\n\nLo leí en el Diario de Kairos:`,
-      url: SITIO_KAIROS,
+      // Sin el enlace del medio: WhatsApp arma la vista previa con el primer enlace del
+      // texto, y salía la del medio. La fuente está enlazada en la página de la edición.
+      texto: `${n.titular}\n\nKairos opina: ${n.opina}\n\nFuente: ${n.medio}. Lo leí en el Diario de Kairos:`,
+      url: urlEdicion + (urlEdicion === SITIO_KAIROS ? '' : '#' + KairosPaginas.anclaDeNoticia(n.titular)),
     }, compartirBtn));
     art.appendChild(compartirBtn);
     // La primera va de titular, junto a la foto del Mapocho; su opinión, la fuente y el

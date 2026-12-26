@@ -1,0 +1,43 @@
+# Una página fija por edición del Diario, para Google y para compartir (scripts/paginas.mjs).
+# Corre un rato después de cada edición; las horas de las ediciones están en worker/diario.js.
+name: Páginas del Diario
+on:
+  schedule:
+    - cron: "47 9 * * *"
+    - cron: "17 13 * * *"
+    - cron: "17 23 * * *"
+  workflow_dispatch:
+    inputs:
+      todo:
+        description: Rehacer también las ediciones antiguas (si se corrigió o quitó algo)
+        type: boolean
+        default: false
+permissions:
+  contents: write
+  pages: write
+concurrency: paginas
+jobs:
+  paginas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Escribir las páginas
+        env:
+          TODO: ${{ inputs.todo }}
+        run: |
+          node scripts/test-paginas.mjs
+          if [ "$TODO" = "true" ]; then node scripts/paginas.mjs todo; else node scripts/paginas.mjs; fi
+      - name: Guardar y publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add diario sitemap.xml
+          if git diff --cached --quiet; then echo "Nada nuevo"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qm "Páginas del Diario al $(TZ=America/Santiago date '+%F %H:%M') [skip ci]"
+          git pull -q --rebase origin main
+          git push -q origin HEAD:main
+          # Lo que empuja una tarea de GitHub no publica Pages solo: hay que pedirlo.
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
