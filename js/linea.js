@@ -9,17 +9,44 @@
   let mesAbierto = '';
   let lista = null;
 
+  const enlaceA = (f) => { const a = el('a', null, f.medio); a.href = f.enlace; a.target = '_blank'; a.rel = 'noopener nofollow'; return a; };
+
+  // Lo que va debajo de la fecha: el hecho, sus fuentes, el comentario y las marcas.
+  function contar(caja, h) {
+    caja.append(h.texto + ' ');
+    const f = el('span', 'fuente', '(');
+    f.append(enlaceA(h));
+    for (const otra of h.fuentes || []) f.append(', ', enlaceA(otra));
+    f.append(')'); caja.append(f);
+    if (h.kairos) { const p = el('p', 'dice'); p.append(el('strong', null, 'Kairos: '), h.kairos); caja.append(p); }
+    if (h.origen === 'publico') caja.append(el('p', 'avisado', '★ Lo avisó alguien del público'));
+    if (h.corregido) caja.append(el('p', 'corregido', `Corregido el ${fecha(h.corregido.dia, { day: 'numeric', month: 'long', year: 'numeric' })}: ${h.corregido.motivo}`));
+  }
+
+  // Una historia larga es una sola entrada: arriba lo último, y adentro los pasos anteriores.
+  function anteriores(pasos) {
+    const d = el('details', 'pasos');
+    d.append(el('summary', null, pasos.length === 1 ? 'Cómo venía: 1 paso antes' : `Cómo venía: ${pasos.length} pasos antes`));
+    const ol = el('ol');
+    for (const p of pasos) {
+      const li = el('li');
+      li.append(el('span', 'fecha', fecha(p.fecha, { day: 'numeric', month: 'long', year: 'numeric' })));
+      contar(li, p);
+      ol.append(li);
+    }
+    d.append(ol);
+    return d;
+  }
+
   function item(h) {
     const nace = h.id === 'nacimiento';
     const li = el('li', nace ? 'nace' : null);
     const caja = nace ? el('div') : li;
     if (nace) { const img = el('img'); img.src = 'img/kairos-avatar.png'; img.alt = ''; li.append(img, caja); }
-    caja.append(el('span', 'fecha', fecha(h.fecha, { day: 'numeric', month: 'long' }) + (nace ? ' · Despierto' : '')), h.texto + ' ');
-    const f = el('span', 'fuente', '(');
-    const a = el('a', null, h.medio); a.href = h.enlace; a.target = '_blank'; a.rel = 'noopener nofollow';
-    f.append(a, ')'); caja.append(f);
-    if (h.kairos) { const p = el('p', 'dice'); p.append(el('strong', null, 'Kairos: '), h.kairos); caja.append(p); }
-    if (h.origen === 'publico') caja.append(el('p', 'avisado', '★ Lo avisó alguien del público'));
+    caja.append(el('span', 'fecha', fecha(h.fecha, { day: 'numeric', month: 'long' }) + (nace ? ' · Despierto' : '')));
+    if (h.pasos) caja.append(el('strong', 'caso', h.caso.nombre));
+    contar(caja, h);
+    if (h.pasos) caja.append(anteriores(h.pasos));
     return li;
   }
 
@@ -41,13 +68,13 @@
     if (!r.ok) throw new Error();
     const d = await r.json();
     if (desdeCero) { $('linea').textContent = ''; mesAbierto = ''; }
-    const antes = document.querySelectorAll('#linea li').length;
+    const antes = document.querySelectorAll('#linea .cronologia > li').length;
     pintar(d.hechos);
     vistos += d.hechos.length;
-    $('resumen').textContent = `${d.total} ${d.total === 1 ? 'hecho' : 'hechos'} hasta ahora. Se revisa cada noche. La fecha es la del día en que lo contó el medio.`;
+    $('resumen').textContent = `${d.total} ${d.total === 1 ? 'hecho' : 'hechos'} hasta ahora. Se revisa cada noche. La fecha es la del hecho; si la nota no la dice, la del día en que se publicó.`;
     $('mas').hidden = !d.hayMas;
     $('descargar').hidden = false;
-    return document.querySelectorAll('#linea li')[antes];
+    return document.querySelectorAll('#linea .cronologia > li')[antes];
   }
 
   $('mas').addEventListener('click', async () => {
@@ -66,7 +93,7 @@
       const { hechos } = await r.json();
       const hoy = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Santiago' });
       const texto = ['LA LÍNEA DE TIEMPO DE KAIROS', `kairos.palanka.cl/linea.html · copia del ${hoy} · ${hechos.length} hechos`, '',
-        ...hechos.reverse().map((h) => [h.fecha, h.texto, h.kairos && `Kairos: ${h.kairos}`, `Fuente: ${h.medio}, ${h.enlace}`, h.origen === 'publico' && 'Lo avisó alguien del público', ''].filter((x) => x !== '' && x).join('\n') + '\n')].join('\n');
+        ...hechos.reverse().map((h) => [h.fecha, h.caso && `Caso: ${h.caso.nombre}`, h.texto, h.kairos && `Kairos: ${h.kairos}`, ...[h, ...(h.fuentes || [])].map((f) => `Fuente: ${f.medio}, ${f.enlace}`), h.corregido && `Corregido el ${h.corregido.dia}: ${h.corregido.motivo}`, h.origen === 'publico' && 'Lo avisó alguien del público', ''].filter((x) => x !== '' && x).join('\n') + '\n')].join('\n');
       const a = el('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + texto], { type: 'text/plain;charset=utf-8' })); a.download = `linea-de-tiempo-kairos-${hoy}.txt`;
       document.body.append(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 10000);
@@ -86,10 +113,10 @@
     'medio-desconocido': 'Ese sitio no está entre los que puedo comprobar. ¿Lo publicó algún medio conocido?',
     'no-pude-leer': 'Ese medio no me dejó leer la nota. Prueba con otro que cuente lo mismo.',
     'nota-sin-fecha': 'Abrí la nota, pero no le encontré la fecha. Prueba con otra.',
-    'fecha-no-calza': 'La fecha de la nota no calza con la que me diste. Revísala.',
+    'fecha-no-calza': 'La nota es de otros días y no dice la fecha que me diste. Revísala.',
     'no-calza': 'Leí la nota y no dice eso, o dice menos. No lo puedo anotar así.',
     privado: 'Eso es la vida de una persona particular. Aquí no va.',
-    menor: 'Te creo, pero en diez años nadie va a buscar esa fecha. Queda fuera.',
+    menor: 'Te creo, pero aquí anoto lo que cambió algo, aunque sea en un barrio. Polémicas, encuestas y promesas quedan fuera.',
     'en-espera': 'Ese ya me lo contaron. Está esperando que lo revise una persona.',
     sacado: 'Esa nota ya la revisamos y quedó fuera.',
     'sin-cupo': 'Por hoy ya revisé todo lo que podía. Vuelve mañana.',

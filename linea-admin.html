@@ -55,26 +55,60 @@ async function pedir(accion, extra = {}) {
   if (!r.ok) throw new Error(d.error);
   return d;
 }
-const error = (e) => { $('estado').textContent = { 'clave-incorrecta': 'La clave no calza.', 'muy-seguido': 'Muchos intentos. Espera un minuto.' }[e.message] || 'No se pudo. Prueba de nuevo.'; };
+const error = (e) => { $('estado').textContent = { 'clave-incorrecta': 'La clave no calza.', 'muy-seguido': 'Muchos intentos. Espera un minuto.', 'pedido-invalido': 'Falta el texto o el motivo, o son muy largos.', 'fecha-invalida': 'Esa fecha no sirve: tiene que estar entre el 19-12-2026 y hoy.' }[e.message] || 'No se pudo. Prueba de nuevo.'; };
+const enlaceA = (h) => { const a = el('a', null, h.medio); a.href = h.enlace; a.target = '_blank'; a.rel = 'noopener'; return a; };
+function boton(id, texto, accion) {
+  const b = el('button', null, texto); b.type = 'button';
+  b.addEventListener('click', async () => { b.disabled = true; try { await pedir(accion, { id }); await ver('Listo.'); } catch (e) { b.disabled = false; error(e); } });
+  return b;
+}
+// Una fuente sumada de más se puede sacar sin tocar el hecho.
+function fuenteDe(f) {
+  const p = el('p', 'original', 'También: ');
+  p.append(enlaceA(f), ' ', boton(f.id, `Sacar la fuente ${f.medio}`, 'esconder'));
+  return p;
+}
+// Corregir deja la marca a la vista en la línea, con la fecha de hoy y el motivo.
+function correccion(h) {
+  const d = el('details');
+  const form = el('form');
+  const campo = (nombre, control, valor) => { const l = el('label', null, nombre); l.style.display = 'block'; control.required = true; control.value = valor; control.style.width = '100%'; l.append(control); form.append(l); return control; };
+  const area = el('textarea'); area.maxLength = 260; area.rows = 3;
+  const dia = el('input'); dia.type = 'date'; dia.min = '2026-12-19';
+  const porque = el('input'); porque.maxLength = 200;
+  const texto = campo('El hecho', area, h.texto);
+  const fecha = campo('Fecha', dia, h.fecha);
+  const motivo = campo('Motivo (se ve en la línea)', porque, '');
+  const b = el('button', null, 'Guardar la corrección');
+  form.append(b);
+  form.addEventListener('submit', async (ev) => { ev.preventDefault(); b.disabled = true; try { await pedir('corregir', { id: h.id, texto: texto.value, fecha: fecha.value, motivo: motivo.value }); await ver('Corregido.'); } catch (e) { b.disabled = false; error(e); } });
+  d.append(el('summary', null, 'Corregir'), form);
+  return d;
+}
 async function ver(listo) {
   $('estado').textContent = 'Cargando…';
   try {
-    const { hechos } = await pedir('ver');
-    $('hechos').replaceChildren(...hechos.map((h) => {
+    const { hechos, fuentes } = await pedir('ver');
+    const deFuentes = fuentes.map((f) => {
+      const art = el('article', 'noticia');
+      const p = el('p', 'original', 'otra nota para un hecho que ya está · esperando tu sí · ');
+      p.append(enlaceA(f));
+      const botones = el('div', 'fila');
+      botones.append(boton(f.id, 'Sumarla', 'mostrar'), boton(f.id, 'Dejarla fuera', 'esconder'));
+      art.append(p, el('p', 'texto', f.hecho), botones);
+      return art;
+    });
+    $('hechos').replaceChildren(...deFuentes, ...hechos.map((h) => {
       const espera = h.estado === 'espera';
       const fuera = h.estado === 'escondido';
       const art = el('article', 'noticia');
       const p = el('p', 'original', `${h.fecha} · ${ORIGEN[h.origen] || h.origen}${espera ? ' · esperando tu sí' : fuera ? ' · fuera de la línea' : ''} · `);
-      const a = el('a', null, h.medio); a.href = h.enlace; a.target = '_blank'; a.rel = 'noopener'; p.appendChild(a);
-      const boton = (texto, accion) => {
-        const b = el('button', null, texto); b.type = 'button';
-        b.addEventListener('click', async () => { b.disabled = true; try { await pedir(accion, { id: h.id }); await ver('Listo.'); } catch (e) { b.disabled = false; error(e); } });
-        return b;
-      };
+      p.append(enlaceA(h), h.caso ? ` · caso: ${h.caso.nombre}` : '');
       const botones = el('div', 'fila');
-      if (espera || fuera) botones.append(boton(espera ? 'Publicarlo' : 'Volver a ponerlo', 'mostrar'));
-      if (!fuera) botones.append(boton(espera ? 'Dejarlo fuera' : 'Sacarlo', 'esconder'));
-      art.append(p, el('p', 'texto', h.texto + (h.kairos ? ` Kairos: ${h.kairos}` : '')), botones);
+      if (espera || fuera) botones.append(boton(h.id, espera ? 'Publicarlo' : 'Volver a ponerlo', 'mostrar'));
+      if (!fuera) botones.append(boton(h.id, espera ? 'Dejarlo fuera' : 'Sacarlo', 'esconder'));
+      if (h.caso) botones.append(boton(h.id, 'Sacarlo del caso', 'soltar'));
+      art.append(p, el('p', 'texto', h.texto + (h.kairos ? ` Kairos: ${h.kairos}` : '')), botones, ...(h.fuentes || []).map(fuenteDe), correccion(h));
       return art;
     }));
     $('estado').textContent = listo || '';

@@ -81,7 +81,12 @@ Para probar sin esperar la mañana: entrar a `diario-admin.html` y apretar "Arma
   `linea-decisiones.js` (por pull request) o se publica en `linea-admin.html`. A lo más
   `TOPE_LINEA_DIARIO` revisiones y 10 en espera nuevos al día. No se guarda lo que
   escribió la persona.
-- Para sacar un hecho: `linea-admin.html`, con la clave del diario. Queda escondido y no vuelve a entrar.
+- **Historias largas:** los pasos de un mismo caso son una sola entrada (tablas `linea_casos` y
+  `linea_extra`). Con `?todo=1` vienen sueltos. **Repetidos:** otra nota sobre lo mismo se suma como
+  fuente (`linea_fuentes`). **Fecha:** la del hecho si la nota la dice; si no, la de la nota.
+- Para sacar un hecho, corregirlo o soltarlo de un caso: `linea-admin.html`, con la clave del diario.
+  Lo escondido no vuelve a entrar. Las correcciones se ven en la línea, con fecha y motivo; también se
+  pueden anotar en `linea-decisiones.js`.
 - Kairos recibe en cada conversación los últimos 6 hechos y hasta 4 que calcen con lo que se habla.
 - **Respaldo:** cada lunes, `.github/workflows/respaldo.yml` copia el Diario y la línea a la rama
   `archivo`. Se puede correr a mano en la pestaña Actions.
