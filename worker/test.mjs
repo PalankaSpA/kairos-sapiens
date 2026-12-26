@@ -28,7 +28,7 @@ const pedir = (e, { origen = "https://palankaspa.github.io", cuerpo, metodo = "P
 assert.equal(validarPedido({ system: "s", messages: [{ role: "assistant", content: "x" }] }), null);
 assert.equal(validarPedido({ system: "", messages: [{ role: "user", content: "x" }] }), null);
 assert.equal(validarPedido({ system: "s", messages: [{ role: "system", content: "x" }] }), null);
-assert.equal(validarPedido({ system: "x".repeat(20001), messages: [{ role: "user", content: "x" }] }), null);
+assert.equal(validarPedido({ system: "x".repeat(32001), messages: [{ role: "user", content: "x" }] }), null);
 assert.equal(validarPedido({ system: "s", messages: Array(17).fill({ role: "user", content: "x" }) }), null);
 assert.ok(validarPedido({ system: "s", messages: [{ role: "user", content: "x" }] }));
 
@@ -502,6 +502,24 @@ console.log("ok: todas las pruebas del Worker pasan");
   assert.ok(lista.some((e) => e.slug === "navidad") && !lista.some((e) => e.slug === "ano-nuevo"));
   assert.equal(lista.find((e) => e.slug === "mapocho").pagina, "mapocho.html");
   assert.equal(lista.find((e) => e.slug === "navidad").pagina, "especial.html?e=navidad");
+  // La cronología de un caso largo no bota lo antiguo.
+  const muchas = Array.from({ length: 200 }, (_, i) => ({ texto: "e" + i, enlace: "https://m.cl/" + i }));
+  assert.equal(unirEspecial({ entradas: muchas }, r, ahora, "noche", "2026-12-24").entradas.length, 201);
+  // Un mini especial suma solo las notas que tratan del tema; si el filtro falla, siguen todas.
+  const nuevo = ESPECIALES.find((e) => e.slug === "ano-nuevo");
+  assert.ok(!nuevo.claves.test("Bridgerton regresa en 2027") && nuevo.claves.test("Qué cambia desde el 1 de enero"));
+  const hoy = new Date("2026-12-27T13:30:00Z");
+  const bajarN = async (f) => (f.medio === "CIPER" ? ["Fuegos artificiales en Valparaíso", "Récord de ventas a fin de año"].map((titulo, i) => ({ titulo, resumen: "x", enlace: "https://ciper/n" + i, fecha: "2026-12-27T10:00:00Z" })) : []);
+  for (const [calzan, cuantas] of [[async (e, tema, ns) => ns.slice(0, 1), 1], [async () => null, 2], [async () => [], 0]]) {
+    let llegaron = 0;
+    await actualizarEspecial({ CONTADORES: kv() }, nuevo, "2026-12-27", hoy, { bajar: bajarN, calzan, pedir: async (e, esp, est2, ns) => { llegaron = ns.length; return "{}"; } });
+    assert.equal(llegaron, cuantas);
+  }
+  // Las que se colaron antes se sacan al leer.
+  const { leerEspecial } = await import("./especiales.js");
+  const envN = { CONTADORES: kv() };
+  await envN.CONTADORES.put("especial:ano-nuevo", JSON.stringify({ entradas: [{ enlace: "https://x.cl/bridgerton-regresa-en-2027/" }, { enlace: "https://x.cl/fuegos/" }] }));
+  assert.deepEqual((await leerEspecial(envN, "ano-nuevo")).entradas.map((e) => e.enlace), ["https://x.cl/fuegos/"]);
   console.log("ok: especiales");
 }
 {
@@ -556,4 +574,27 @@ console.log("ok: todas las pruebas del Worker pasan");
   assert.equal(await feedDeCanal("x", null, async () => ({ ok: true, text: async () => html })), "https://www.youtube.com/feeds/videos.xml?channel_id=UCabcdefghijklmnopqrstuv");
   assert.equal(await feedDeCanal("x", null, async () => ({ ok: true, text: async () => "nada" })), null);
   console.log("ok: canales");
+}
+
+// Opiniones que no terminan todas en pregunta
+{
+  const { variarCierres } = await import("./diario.js");
+  const larga = "La feria sabe más de precios que cualquier informe, y lo sabe desde las seis de la mañana, con frío y sin gráfico.";
+  const salida = variarCierres(Array(4).fill(0).map((_, i) => ({ id: i, opina: larga + " ¿Quién le pregunta?" })));
+  assert.deepEqual(salida.map((n) => n.opina.endsWith("?")), [true, false, false, true]);
+  assert.equal(salida[1].opina, larga);
+  // Si quedaría muy corta, no se toca.
+  assert.equal(variarCierres([{ opina: larga + " ¿Sí?" }, { opina: "Ya. ¿Y ahora?" }])[1].opina, "Ya. ¿Y ahora?");
+  console.log("ok: cierres");
+}
+// Un tema en curso no se come la edición que crece: cuenta lo que ya trae la madrugada
+{
+  const ahora = new Date("2026-12-26T13:00:00Z");
+  const notas = ["Mapocho: vecinos piden agua", "Mapocho: marcha en Providencia", "Concierto gratis en el parque", "Suben los arriendos en Santiago"].map((titulo, i) => ({ id: i + 1, titulo, resumen: titulo, enlace: "https://m.cl/" + i, medio: "CIPER", fecha: "2026-12-26T10:00:00Z" }));
+  const antes = ["Mapocho: habla la SMA", "Mapocho: reabren bocatomas"].map((t, i) => ({ titular: t, tituloOriginal: t, quePaso: t, enlace: "https://m.cl/a" + i, de: "2026-12-26:madrugada" }));
+  const pedirTodas = async (e, cs) => JSON.stringify({ noticias: cs.map((c) => ({ id: c.id, seccion: "chile", titular: c.titulo, que_paso: `Según CIPER, ${c.titulo}.`, kairos_opina: "Una idea que se sostiene sola." })) });
+  const b = await armarBorrador({}, "2026-12-26", ahora, { recolectar: async () => notas, pedir: pedirTodas }, "mediamanana", antes, undefined, [/mapocho/i]);
+  assert.equal(b.noticias.filter((n) => /mapocho/i.test(n.titular)).length, 1);
+  assert.equal(b.noticias.length, 3);
+  console.log("ok: tema en la edición que crece");
 }
