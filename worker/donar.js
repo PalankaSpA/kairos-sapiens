@@ -16,10 +16,11 @@
 //      monto válido y con referencia de Kairos, y recién ahí lo suma. Cada pago cuenta una
 //      sola vez (huella HMAC del número de pago).
 //
-// Lo que se guarda (KV CONTADORES): el total del mes, la huella de cada orden contada y,
-// por 3 días, qué orden corresponde a cada referencia.
+// Lo que se guarda: el total del mes y la huella de cada orden contada (D1, cupos.js) y, por
+// 3 días, qué orden corresponde a cada referencia (KV CONTADORES).
 // Nada de quien pagó: Mercado Pago responde con su nombre y correo, y eso no se lee.
 
+import { baseCupos, claveExtra } from "./cupos.js";
 import { anotarPagoTema, pagoTemaAbierto, PRECIO_TEMA, sumarPase, temaDeCodigo } from "./tema-propio.js";
 
 const API_MP = "https://api.mercadopago.com";
@@ -40,25 +41,8 @@ export const claveMes = (mes) => `donaciones:${mes}`;
 // "si alguien dona se liberan más"). $1.000 = 120 llamadas al modelo (unas 8 a 17
 // conversaciones), que cuestan ~USD 0,15. Borrador para Pau.
 export const LLAMADAS_POR_1000 = 120;
-export const claveExtra = (dia) => `extra:${dia}`;
 export const llamadasLiberadas = (monto) => Math.round((monto * LLAMADAS_POR_1000) / 1000);
 
-export async function leerExtra(env, dia) {
-  try {
-    return Number(await env.CONTADORES.get(claveExtra(dia))) || 0;
-  } catch {
-    return 0;
-  }
-}
-
-async function sumarExtra(env, dia, llamadas) {
-  try {
-    const actual = await leerExtra(env, dia);
-    await env.CONTADORES.put(claveExtra(dia), String(actual + llamadas), { expirationTtl: 60 * 60 * 72 });
-  } catch {
-    // Sin KV no se suma el regalo; el pago igual quedó contado en el mes.
-  }
-}
 const mesDe = (dia) => dia.slice(0, 7);
 
 function referenciaNueva(tipo) {
@@ -96,9 +80,32 @@ async function huella(env, pago) {
   return "donacion:pago:" + [...new Uint8Array(firma)].slice(0, 16).map((x) => x.toString(16).padStart(2, "0")).join("");
 }
 
+// Hasta el 26-12-2026 el total del mes estaba en KV: desde ahí parte la cuenta en D1.
+const totalAnterior = async (env, mes) => Number(await env.CONTADORES.get(claveMes(mes))) || 0;
+
+/**
+ * Suma el pago una sola vez, todo o nada (batch es una transacción). La vuelta de la persona y el
+ * aviso de Mercado Pago llegan casi juntos: con KV los dos podían sumarlo.
+ */
+async function sumarPago(env, h, dia, monto, liberadas) {
+  if (await env.CONTADORES.get(h)) return; // contado antes de pasar a D1
+  const db = await baseCupos(env);
+  const mes = mesDe(dia);
+  const nuevo = "NOT EXISTS (SELECT 1 FROM donaciones_pagos WHERE huella = ?)";
+  await db.batch([
+    db.prepare("INSERT OR IGNORE INTO donaciones_mes (mes, total) VALUES (?, ?)").bind(mes, await totalAnterior(env, mes)),
+    db.prepare(`UPDATE donaciones_mes SET total = total + ? WHERE mes = ? AND ${nuevo}`).bind(monto, mes, h),
+    db.prepare(`INSERT INTO cupos (clave, dia, n) SELECT ?, ?, ? WHERE ${nuevo} ON CONFLICT (clave) DO UPDATE SET n = n + excluded.n`).bind(claveExtra(dia), dia, liberadas, h),
+    db.prepare("INSERT OR IGNORE INTO donaciones_pagos (huella) VALUES (?)").bind(h),
+  ]);
+}
+
 export async function totalDelMes(env, dia) {
+  const mes = mesDe(dia);
   try {
-    return Number(await env.CONTADORES.get(claveMes(mesDe(dia)))) || 0;
+    const db = await baseCupos(env);
+    const fila = await db.prepare("SELECT total FROM donaciones_mes WHERE mes = ?").bind(mes).first();
+    return fila ? fila.total : await totalAnterior(env, mes);
   } catch {
     return 0;
   }
@@ -212,14 +219,11 @@ export async function contarPago(env, orden, referencia, dia, f = fetch) {
     // Antes de contarlo en el mes: si la base falla, el próximo intento lo repite sin duplicar.
     try { await sumarPase(env, o.external_reference); } catch { return { estado: 502, cuerpo: { error: "tema-caido" } }; }
   }
-  const h = await huella(env, orden);
-  if (!(await env.CONTADORES.get(h))) {
-    await env.CONTADORES.put(h, "1", { expirationTtl: 60 * 60 * 24 * 400 });
-    const clave = claveMes(mesDe(dia));
-    const total = (Number(await env.CONTADORES.get(clave)) || 0) + monto;
-    await env.CONTADORES.put(clave, String(total));
-    // El pase paga su propia IA: no libera conversaciones.
-    if (tipo !== "tema") await sumarExtra(env, dia, llamadasLiberadas(monto));
+  // El pase paga su propia IA: no libera conversaciones.
+  try {
+    await sumarPago(env, await huella(env, orden), dia, monto, tipo === "tema" ? 0 : llamadasLiberadas(monto));
+  } catch {
+    return { estado: 502, cuerpo: { error: "tarrito-caido" } }; // Mercado Pago vuelve a avisar
   }
   return { estado: 200, cuerpo: { ok: true, tipo, monto } };
 }

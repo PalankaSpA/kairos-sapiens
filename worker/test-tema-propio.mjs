@@ -1,7 +1,8 @@
 // Pruebas del tema propio sin Cloudflare: node worker/test-tema-propio.mjs (Node 22.5 o posterior)
 import assert from "node:assert/strict";
 import worker from "./index.js";
-import { confirmarPago, contarPago, crearPago, claveExtra, claveMes } from "./donar.js";
+import { leerCupo } from "./cupos.js";
+import { confirmarPago, contarPago, crearPago, totalDelMes } from "./donar.js";
 import { actualizarTemasPropios, atenderTemaPropio, buscador, codigoNuevo, entenderTema, limpiarTemas, sinRepetir, temaDeCodigo } from "./tema-propio.js";
 import { d1 } from "./d1-de-prueba.mjs";
 
@@ -131,8 +132,8 @@ assert.equal(sinRepetir([nota("El arte, como terapia", 1), nota("El arte como te
   const fila = await temaDeCodigo(env, p.codigo);
   assert.equal(fila.vence, p.vence + 30 * DIA);
   assert.equal(Math.round((fila.vence - Date.now()) / DIA), 35);
-  assert.equal(await env.CONTADORES.get(claveMes("2027-01")), "1000");
-  assert.equal(await env.CONTADORES.get(claveExtra("2027-01-04")), null); // no libera conversaciones
+  assert.equal(await totalDelMes(env, "2027-01-04"), 1000);
+  assert.equal(await leerCupo(env, "extra", "2027-01-04"), 0); // no libera conversaciones
 }
 // Con un pago en camino, el tema vencido no se borra
 {
