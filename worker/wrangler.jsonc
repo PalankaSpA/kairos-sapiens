@@ -66,6 +66,10 @@
     "TOPE_TEMAS_PROPIOS": "100",
     // Avisos del público para la línea de tiempo (linea.js) que se revisan por día.
     "TOPE_LINEA_DIARIO": "50",
+    // Líneas del pasado nuevas al día. Pedir una que ya está no cuenta.
+    "TOPE_PASADO_DIARIO": "20",
+    // "1" muestra "Antes de mí" en linea.html. Mientras tanto se prueba en linea.html?prueba=1.
+    "PASADO_ABIERTO": "0",
     // "filtro": lo limpio sale al tiro y lo dudoso espera a Pau (Pau, 22-12-2026).
     // "aprobacion": todo espera a Pau.
     "MURO_MODO": "filtro",

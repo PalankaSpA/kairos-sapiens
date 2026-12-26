@@ -1,6 +1,6 @@
 # Línea de tiempo de Kairos
 
-Estado: **aprobada por Pau (25-12-2026: "Todo, por etapas")**. Construidas las tareas 1 a 5. Falta la 6, el pasado a petición.
+Estado: **aprobada por Pau (25-12-2026: "Todo, por etapas")**. Construidas las seis tareas.
 
 ## 1. Problema y alcance
 
@@ -10,7 +10,7 @@ Una página, `linea.html`, con tres partes:
 
 1. **Desde que desperté.** Parte el 19-12-2026, el día que el Mapocho se tiñó de verde. Cada noche Kairos elige del Diario entre 0 y 2 hechos que cree que se van a recordar.
 2. **¿Qué me falta?** Cualquiera avisa de un hecho con fecha y enlace. Si se puede comprobar, queda en espera y entra con el sí de Pau (cambiado el 25-12-2026: "Lo que sugiera la gente pasa mi filtro contigo", cada ciertos días).
-3. **Antes de mí.** La persona pide un tema o una época y Kairos arma la línea con fuentes. Queda pública para quien venga después.
+3. **Antes de mí.** La persona pide un tema o una época y Kairos arma la línea con fuentes. Quien la pide la ve al tiro, y queda pública para quien venga después con el sí de Pau (por su regla del 25-12-2026: lo que sugiere la gente pasa su filtro).
 
 Kairos usa la línea al conversar: le llegan los últimos 6 hechos y hasta 4 que calcen con lo que se habla.
 
@@ -36,11 +36,11 @@ Kairos usa la línea al conversar: le llegan los últimos 6 hechos y hasta 4 que
 
 - `worker/linea.js`: después de la edición de la noche, una llamada corta al modelo elige entre las noticias ya publicadas.
 - **Avisos:** solo se abren enlaces de medios conocidos (lista `MEDIOS`) y sitios .gob.cl. Wikipedia y Memoria Chilena quedan para el pasado. El modelo compara la nota con el aviso. Tope de 50 al día.
-- **Pasado:** el Worker busca en Wikipedia en español y le pasa el texto al modelo. El código revisa que el año esté en la fuente. Memoria Chilena se cita cuando alguien manda el enlace o cuando se escribe a mano. Tope de 20 líneas nuevas al día.
+- **Pasado:** el Worker busca en Wikipedia en español y le pasa el texto al modelo. El modelo elige entre frases numeradas que traen un año, y el código revisa que el año y las cifras estén en la frase elegida (`worker/pasado.js`). Memoria Chilena se cita cuando alguien manda el enlace o cuando se escribe a mano. Tope de 20 líneas nuevas al día.
 - **Lo del Diario entra solo; lo del público lo aprueba Pau.** Claude lee `GET /linea/espera`, se lo muestra en el chat con una recomendación y anota su decisión en `worker/linea-decisiones.js`. También puede aprobar o sacar un hecho en `linea-admin.html`, con la clave del Diario.
 - **Datos personales:** no se guarda quién avisa ni quién pide. Los hechos hablan de personas públicas y quedan para siempre, así que la página dice a qué correo escribir para corregir algo.
 
-**Riesgo principal:** Wikipedia a veces frena los pedidos automáticos, y no se pudo probar desde aquí. Por eso la primera tarea del pasado es probarlo publicado. Si falla, el pasado parte con unas pocas líneas escritas a mano.
+**Riesgo principal:** Wikipedia frena los pedidos automáticos de direcciones compartidas (desde la sesión de trabajo respondió 429 el 26-12-2026). Por eso la sección parte escondida (`PASADO_ABIERTO`) hasta probarla con el Worker publicado. Por eso la primera tarea del pasado es probarlo publicado. Si falla, el pasado parte con unas pocas líneas escritas a mano.
 
 ### La lógica (Pau, 25-12-2026: "pensemos en la lógica", "Sigue")
 

@@ -99,7 +99,13 @@ const TABLAS = [
   `CREATE TABLE IF NOT EXISTS linea_fuentes (
     id TEXT PRIMARY KEY, hecho TEXT NOT NULL, medio TEXT NOT NULL, enlace TEXT NOT NULL UNIQUE,
     creado INTEGER NOT NULL, estado TEXT NOT NULL DEFAULT 'visible')`,
+  // Las líneas del pasado a petición (pasado.js). `hechos` es un JSON.
+  `CREATE TABLE IF NOT EXISTS linea_pasado (
+    id TEXT PRIMARY KEY, titulo TEXT NOT NULL, enlace TEXT NOT NULL, hechos TEXT NOT NULL,
+    opina TEXT NOT NULL DEFAULT '', creado INTEGER NOT NULL, estado TEXT NOT NULL DEFAULT 'espera')`,
 ];
+// Lo que se puede aprobar o esconder por su id
+const CON_ESTADO = ["linea_hechos", "linea_fuentes", "linea_pasado"];
 
 const insertar = (db, h, ahora) =>
   db
@@ -107,7 +113,7 @@ const insertar = (db, h, ahora) =>
     .bind(h.id, h.fecha, h.texto, h.medio, h.enlace, h.titulo || h.texto, h.kairos || "", h.origen, ahora, h.estado || "visible");
 
 const decidir = (db, ids, estado) =>
-  ids.flatMap((id) => ["linea_hechos", "linea_fuentes"].map((t) => db.prepare(`UPDATE ${t} SET estado = ? WHERE id = ? AND estado = 'espera'`).bind(estado, id)));
+  ids.flatMap((id) => CON_ESTADO.map((t) => db.prepare(`UPDATE ${t} SET estado = ? WHERE id = ? AND estado = 'espera'`).bind(estado, id)));
 
 const ponerEnCaso = (db, hecho, caso) =>
   db.prepare("INSERT INTO linea_extra (hecho, caso) VALUES (?, ?) ON CONFLICT (hecho) DO UPDATE SET caso = excluded.caso").bind(hecho, caso);
@@ -141,7 +147,7 @@ export const PRUEBAS_ESCONDIDAS = [
 const MARCA_PRUEBAS = "pruebas-2026-12-25";
 
 const preparadas = new WeakSet();
-async function base(env) {
+export async function base(env) {
   if (!preparadas.has(env.MURO)) {
     await env.MURO.batch([
       ...TABLAS.map((t) => env.MURO.prepare(t)),
@@ -211,20 +217,24 @@ export async function leerLinea(env, url) {
 const fuentesEnEspera = async (db) =>
   (await db.prepare(`SELECT f.id, f.medio, f.enlace, h.texto AS hecho FROM linea_fuentes f JOIN linea_hechos h ON h.id = f.hecho WHERE f.estado = 'espera' ORDER BY f.creado, f.id LIMIT 200`).all()).results;
 
+const pasadoCon = async (db, donde) =>
+  (await db.prepare(`SELECT id, titulo, enlace, hechos, opina, estado FROM linea_pasado WHERE ${donde} ORDER BY estado = 'espera' DESC, creado DESC LIMIT 200`).all()).results.map((l) => ({ ...l, hechos: JSON.parse(l.hechos) }));
+
 /**
  * GET /linea/espera: los avisos que esperan el sí de Pau, para leerlos sin la clave. Trae solo lo que
  * se publicaría (la frase de Kairos y el enlace a la nota), nunca lo que escribió la persona.
- * `fuentes` son notas nuevas para un hecho que ya está. Desde aquí no se aprueba nada.
+ * `fuentes` son notas nuevas para un hecho que ya está, y `pasado`, líneas pedidas por
+ * el público. Desde aquí no se aprueba nada.
  */
 export async function leerEspera(env) {
   const db = await base(env);
   const avisos = (await leerHechos(db, "estado = 'espera'")).map(({ titulo, estado, ...h }) => h);
-  return { estado: 200, cuerpo: { avisos, fuentes: await fuentesEnEspera(db) } };
+  return { estado: 200, cuerpo: { avisos, fuentes: await fuentesEnEspera(db), pasado: await pasadoCon(db, "estado = 'espera'") } };
 }
 
 // ---------- El modelo y el revisor ----------
 
-async function pedir(env, sistema, usuario) {
+export async function pedir(env, sistema, usuario, largo = 800) {
   let t;
   const plazo = new Promise((r) => (t = setTimeout(() => r(null), PLAZO_MODELO_MS)));
   try {
@@ -232,7 +242,7 @@ async function pedir(env, sistema, usuario) {
       messages: [{ role: "system", content: sistema }, { role: "user", content: usuario }],
       temperature: 0.4,
       reasoning_effort: "none",
-      max_completion_tokens: 800,
+      max_completion_tokens: largo,
     });
     const c = await Promise.race([pedido, plazo]);
     const x = c?.choices?.[0]?.message?.content ?? c?.response;
@@ -258,7 +268,7 @@ export function respaldado(texto, fuente, largo) {
 }
 
 // Primeras 5 letras de las palabras con contenido, sin tildes: "canalizaron" y "canalización" calzan.
-const sinTildes = (s) => normalizar(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+export const sinTildes = (s) => normalizar(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 const raices = (s) => new Set((sinTildes(s).match(/[a-z0-9]{4,}/g) || []).map((p) => p.slice(0, 5)));
 
 /**
@@ -531,7 +541,7 @@ export async function bajarNota(enlace, buscar = fetch) {
 const ok = (cuerpo) => ({ estado: 200, cuerpo });
 const mal = (estado, error) => ({ estado, cuerpo: { error } });
 
-async function reservar(db, clave, tope) {
+export async function reservar(db, clave, tope) {
   if (!(tope > 0)) return false;
   const fila = await db.prepare("INSERT INTO linea_dias (clave, n) VALUES (?, 1) ON CONFLICT (clave) DO UPDATE SET n = n + 1 WHERE n < ? RETURNING n").bind(clave, tope).first();
   return fila !== null;
@@ -617,7 +627,7 @@ async function administrar(env, datos, dia) {
   if (datos.accion === "ver") {
     const hechos = (await leerHechos(db, "1 = 1")).map(({ titulo, ...h }) => h);
     const espera = (h) => Number(h.estado === "espera");
-    return ok({ hechos: hechos.sort((a, b) => espera(b) - espera(a)).slice(0, 200), fuentes: await fuentesEnEspera(db) });
+    return ok({ hechos: hechos.sort((a, b) => espera(b) - espera(a)).slice(0, 200), fuentes: await fuentesEnEspera(db), pasado: await pasadoCon(db, "1 = 1") });
   }
   const { id, accion } = datos;
   if (typeof id !== "string") return mal(400, "pedido-invalido");
@@ -635,9 +645,9 @@ async function administrar(env, datos, dia) {
     return ok({ ok: true });
   }
   if (!["esconder", "mostrar"].includes(accion)) return mal(400, "pedido-invalido");
-  // Se esconde en vez de borrar: así no vuelve a entrar sola. Sirve para un hecho o para una fuente.
+  // Se esconde en vez de borrar: así no vuelve a entrar sola. Sirve para un hecho, una fuente o una línea del pasado.
   const estado = accion === "mostrar" ? "visible" : "escondido";
-  await db.batch(["linea_hechos", "linea_fuentes"].map((t) => db.prepare(`UPDATE ${t} SET estado = ? WHERE id = ?`).bind(estado, id)));
+  await db.batch(CON_ESTADO.map((t) => db.prepare(`UPDATE ${t} SET estado = ? WHERE id = ?`).bind(estado, id)));
   return ok({ ok: true });
 }
 
