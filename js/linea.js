@@ -240,5 +240,6 @@
     if (pedida && !$('antes-de-mi').hidden) return abrirPublicada(pedida);
   }).catch(() => null);
 
-  cargar(true).catch(() => { $('linea').textContent = ''; $('linea').append(el('p', 'vacio', 'No pude abrir el archivo. Prueba de nuevo en un rato.')); });
+  cargar(true).catch(() => { $('linea').textContent = ''; $('linea').append(el('p', 'vacio', 'No pude abrir el archivo. Prueba de nuevo en un rato.')); })
+    .finally(() => $('linea').removeAttribute('aria-busy'));
 })();

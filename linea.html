@@ -14,6 +14,8 @@
 <meta property="og:image" content="https://kairos.palanka.cl/img/mapocho-compartir.png">
 <meta property="og:locale" content="es_CL">
 <meta property="og:url" content="https://kairos.palanka.cl/linea.html">
+<link rel="preload" href="fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/pixelify-sans-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
   @font-face { font-family: 'Atkinson Hyperlegible'; src: url('fonts/atkinson-hyperlegible-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
   @font-face { font-family: 'Atkinson Hyperlegible'; src: url('fonts/atkinson-hyperlegible-latin-400-italic.woff2') format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
@@ -29,7 +31,7 @@
   h2 { font-size: 1.25rem; margin: 2.2rem 0 0.6rem; }
   a { color: #d4b273; }
   a:focus-visible, button:focus-visible { outline: 2px solid #d4b273; outline-offset: 2px; }
-  .volver { display: inline-block; margin-bottom: 0.6rem; }
+  .volver { display: inline-flex; align-items: center; min-height: 2.75rem; }
   .antetitulo { font-size: 0.78rem; letter-spacing: 0.16em; text-transform: uppercase; color: #7fd6a4; margin: 0; }
   .bajada { font-size: 1.12rem; margin: 0 0 1rem; }
   .actualizado { color: #b8afa2; font-size: 0.88rem; margin: 0 0 1rem; }
@@ -43,6 +45,7 @@
   .boton { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0.4rem 1rem; background: #d4b273; color: #12101a; border: 3px solid #0a0a0c; font: 700 1rem 'Atkinson Hyperlegible', system-ui, sans-serif; text-decoration: none; cursor: pointer; }
   .boton.secundario { background: none; color: #d4b273; border-color: #d4b273; }
   footer { margin-top: 3rem; color: #b8afa2; font-size: 0.9rem; }
+  footer a { display: inline-block; padding: 0.7rem 0; }
   .vacio { color: #b8afa2; }
   h2.mes { margin: 1.6rem 0 0.8rem; }
   ol.cronologia li { padding-bottom: 1.2rem; }
@@ -77,6 +80,8 @@
   .meta { color: #b8afa2; font-size: 0.88rem; margin: 0; }
   .boton:disabled { opacity: 0.6; cursor: default; }
   #respuesta:not(:empty) { border-left: 4px solid #d4b273; padding-left: 0.7rem; margin: 0; }
+  /* Mientras carga, guarda el espacio para que lo de abajo no salte. */
+  [aria-busy=true] { min-height: 100vh; }
 </style>
 </head>
 <body>
@@ -90,7 +95,7 @@
     <a class="boton" href="#falta">Contarme algo que pasó</a>
     <button type="button" class="boton secundario" id="descargar" hidden>Descargar todo</button>
   </div>
-  <div id="linea"><p class="vacio">Abriendo el archivo…</p></div>
+  <div id="linea" aria-busy="true"><p class="vacio">Abriendo el archivo…</p></div>
   <button type="button" class="boton secundario" id="mas" hidden>Ver lo anterior</button>
 
   <h2 id="falta">¿Qué me falta?</h2>
