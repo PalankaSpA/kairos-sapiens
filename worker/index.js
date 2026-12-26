@@ -28,7 +28,9 @@ import { leerPasado, pedirPasado } from "./pasado.js";
 import { especialesConfig, guardarTema, vigente, bajarTodas, leerEspecial, actualizarEspecial, actualizarEspeciales, listaEspeciales, leFalta } from "./especiales.js";
 
 const MODELO_POR_DEFECTO = "@cf/deepseek-ai/deepseek-v4.1-flash-1017";
-const LARGO_MAXIMO_SYSTEM = 20000;
+// 26-12-2026: con 20.000, conversar del Mapocho y subir una captura pasaba el límite y Kairos
+// no respondía nunca. El prompt solo ya mide 14.000; el sitio no arma más de 28.000.
+const LARGO_MAXIMO_SYSTEM = 32000;
 const LARGO_MAXIMO_MENSAJE = 4000;
 const MAXIMO_MENSAJES = 16;
 // Captura en base64. El sitio la achica a ~1300×1300 px (0,2 a 0,8 MB); esto deja holgura.

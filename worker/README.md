@@ -40,6 +40,7 @@ node worker/test-avisos.mjs
 node worker/test-correo.mjs
 node worker/test-tema-propio.mjs
 node worker/test-linea.mjs
+node scripts/test-paginas.mjs
 ```
 
 ## El diario de Kairos
@@ -60,6 +61,11 @@ de media mañana); si no, queda la anterior. Pau puede corregirla después en
 `diario-admin.html`. El sitio muestra la última publicada (`GET /diario`), y cada edición
 queda para siempre en el archivo (Pau, 25-12-2026): unos 11 MB al año en el KV, que trae 1 GB
 incluido. `GET /diario/archivo` (lista, de a 180; con `?antes=AAAA-MM-DD:edicion`, las que siguen) y `GET /diario?ed=AAAA-MM-DD:edicion`.
+
+Cada edición tiene además una página fija en `diario/` (para Google y para compartir), que
+escribe `scripts/paginas.mjs` con `.github/workflows/paginas.yml` un rato después de cada
+edición. Las de los últimos 10 días se rehacen solas; si se corrige o se quita algo más viejo,
+en GitHub: Actions, "Páginas del Diario", Run workflow, con "todo" marcado.
 
 Antes del primer deploy con el diario, crear la clave de la página de revisión (una frase
 larga, de 12 caracteres o más):
