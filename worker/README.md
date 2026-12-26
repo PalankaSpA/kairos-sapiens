@@ -76,8 +76,10 @@ Para probar sin esperar la mañana: entrar a `diario-admin.html` y apretar "Arma
 
 - Después de la edición de la noche, Kairos elige hasta 2 hechos de las noticias publicadas ese día.
   Si un día falla, se reintenta en las ediciones siguientes, hasta 3 días.
-- **Avisos del público:** entran solos si el enlace es de un medio de la lista (`MEDIOS`) y la nota los
-  respalda. A lo más `TOPE_LINEA_DIARIO` revisiones y 10 publicados al día. No se guarda lo que
+- **Avisos del público:** si el enlace es de un medio de la lista (`MEDIOS`) y la nota los respalda,
+  quedan en espera. Se leen en `GET /linea/espera` y entran solo con el sí de Pau: se anota el id en
+  `linea-decisiones.js` (por pull request) o se publica en `linea-admin.html`. A lo más
+  `TOPE_LINEA_DIARIO` revisiones y 10 en espera nuevos al día. No se guarda lo que
   escribió la persona.
 - Para sacar un hecho: `linea-admin.html`, con la clave del diario. Queda escondido y no vuelve a entrar.
 - Kairos recibe en cada conversación los últimos 6 hechos y hasta 4 que calcen con lo que se habla.

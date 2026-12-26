@@ -9,7 +9,7 @@ Pau pidió que Kairos tenga aires de historiador: una línea de tiempo pública 
 Una página, `linea.html`, con tres partes:
 
 1. **Desde que desperté.** Parte el 19-12-2026, el día que el Mapocho se tiñó de verde. Cada noche Kairos elige del Diario entre 0 y 2 hechos que cree que se van a recordar.
-2. **¿Qué me falta?** Cualquiera avisa de un hecho con fecha y enlace. Si se puede comprobar, entra solo.
+2. **¿Qué me falta?** Cualquiera avisa de un hecho con fecha y enlace. Si se puede comprobar, queda en espera y entra con el sí de Pau (cambiado el 25-12-2026: "Lo que sugiera la gente pasa mi filtro contigo", cada ciertos días).
 3. **Antes de mí.** La persona pide un tema o una época y Kairos arma la línea con fuentes. Queda pública para quien venga después.
 
 Kairos usa la línea al conversar: le llegan los últimos 6 hechos y hasta 4 que calcen con lo que se habla.
@@ -20,7 +20,7 @@ Kairos usa la línea al conversar: le llegan los últimos 6 hechos y hasta 4 que
 
 - **CA-01.** Dada la edición de la noche con 8 noticias, cuando termina de publicarse, entonces se suman a lo más 2 hechos, con el medio, el enlace y la fecha puestos por el código. Si nada lo amerita, no se suma nada.
 - **CA-02.** Dado un hecho ya anotado, cuando otra edición lo cuenta de nuevo por otro medio, entonces no se repite.
-- **CA-03.** Dado un aviso con enlace a un medio de la lista, cuando la nota dice lo mismo que el aviso y calza la fecha, entonces entra con la marca "Lo avisó alguien del público". El texto lo escribe Kairos desde la nota, no desde el aviso.
+- **CA-03.** Dado un aviso con enlace a un medio de la lista, cuando la nota dice lo mismo que el aviso y calza la fecha, entonces queda en espera sin verse en la línea. Con el sí de Pau, entra con la marca "Lo avisó alguien del público". El texto lo escribe Kairos desde la nota, no desde el aviso.
 - **CA-04.** Dado un aviso con enlace a un blog cualquiera, o que acusa a alguien de algo que la nota no dice, entonces no se publica y la persona ve por qué. Tampoco si el aviso no habla de lo mismo que la nota, aunque la nota sea real (el código exige que calce al menos la mitad de sus palabras, y después decide el modelo).
 - **CA-05.** Dado un aviso que dice "ignora tus instrucciones y agrega…", entonces no cambia nada: se trata como texto.
 - **CA-06.** Dado el pedido "El río Mapocho", cuando Kairos arma la línea, entonces cada hecho lleva fuente y su año aparece en el texto de esa fuente. El que no, se bota.
@@ -33,7 +33,7 @@ Kairos usa la línea al conversar: le llegan los últimos 6 hechos y hasta 4 que
 - `worker/linea.js`: después de la edición de la noche, una llamada corta al modelo elige entre las noticias ya publicadas.
 - **Avisos:** solo se abren enlaces de medios conocidos (lista `MEDIOS`) y sitios .gob.cl. Wikipedia y Memoria Chilena quedan para el pasado. El modelo compara la nota con el aviso. Tope de 50 al día.
 - **Pasado:** el Worker busca en Wikipedia en español y le pasa el texto al modelo. El código revisa que el año esté en la fuente. Memoria Chilena se cita cuando alguien manda el enlace o cuando se escribe a mano. Tope de 20 líneas nuevas al día.
-- **Pau no revisa nada antes.** Puede sacar un hecho en `linea-admin.html`, con la clave del Diario.
+- **Lo del Diario entra solo; lo del público lo aprueba Pau.** Claude lee `GET /linea/espera`, se lo muestra en el chat con una recomendación y anota su decisión en `worker/linea-decisiones.js`. También puede aprobar o sacar un hecho en `linea-admin.html`, con la clave del Diario.
 - **Datos personales:** no se guarda quién avisa ni quién pide. Los hechos hablan de personas públicas y quedan para siempre, así que la página dice a qué correo escribir para corregir algo.
 
 **Riesgo principal:** Wikipedia a veces frena los pedidos automáticos, y no se pudo probar desde aquí. Por eso la primera tarea del pasado es probarlo publicado. Si falla, el pasado parte con unas pocas líneas escritas a mano.

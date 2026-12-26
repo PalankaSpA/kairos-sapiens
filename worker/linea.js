@@ -3,13 +3,15 @@
 //
 // Entran por dos lados, siempre con fuente:
 // - Después de la edición de la noche, Kairos elige hasta 2 noticias del día ya publicadas.
-// - El público avisa de un hecho con fecha y enlace, y entra solo si la nota lo respalda.
+// - El público avisa de un hecho con fecha y enlace. Si la nota lo respalda queda en espera, y
+//   entra solo con el sí de Pau (linea-decisiones.js o linea-admin.html).
 //
 // Igual que en el diario, el medio, el enlace y la fecha los pone el código, nunca el modelo.
 // Se guarda para siempre en D1 (binding MURO, tablas `linea_*`). No se guarda quién avisa.
 
 import "../js/ayuda.js";
 import { EDICIONES, citas, leerEdicion, leerJson, limpiarTexto, mismaNoticia } from "./diario.js";
+import { APROBADOS, RECHAZADOS } from "./linea-decisiones.js";
 import { datoPersonal, limpiar } from "./muro.js";
 
 export const NACIMIENTO = "2026-12-19";
@@ -17,7 +19,7 @@ const PRIMER_DIA_AUTOMATICO = "2026-12-25"; // lo anterior va en BASE, escrito a
 const MAXIMO_POR_DIA = 2;
 const MAXIMO_DIAS_POR_VEZ = 5;
 const DIAS_DE_REINTENTO = 3;
-const MAXIMO_PUBLICO_POR_DIA = 10;
+const MAXIMO_EN_ESPERA_POR_DIA = 10;
 const POR_PAGINA = 40;
 const LARGO_QUE = 300;
 const LARGO_HECHO = 260;
@@ -87,8 +89,11 @@ const TABLAS = [
 
 const insertar = (db, h, ahora) =>
   db
-    .prepare("INSERT OR IGNORE INTO linea_hechos (id, fecha, texto, medio, enlace, titulo, kairos, origen, creado) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
-    .bind(h.id, h.fecha, h.texto, h.medio, h.enlace, h.titulo || h.texto, h.kairos || "", h.origen, ahora);
+    .prepare("INSERT OR IGNORE INTO linea_hechos (id, fecha, texto, medio, enlace, titulo, kairos, origen, creado, estado) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+    .bind(h.id, h.fecha, h.texto, h.medio, h.enlace, h.titulo || h.texto, h.kairos || "", h.origen, ahora, h.estado || "visible");
+
+const decidir = (db, ids, estado) =>
+  ids.map((id) => db.prepare("UPDATE linea_hechos SET estado = ? WHERE id = ? AND estado = 'espera'").bind(estado, id));
 
 // Avisos de prueba publicados por error el 25-12-2026: ninguno lo mandó el público. Se esconden una
 // sola vez, así Pau puede volver a mostrar alguno en linea-admin.html sin que se esconda de nuevo.
@@ -110,6 +115,8 @@ async function base(env) {
       env.MURO.prepare(`UPDATE linea_hechos SET estado = 'escondido' WHERE id IN (${PRUEBAS_ESCONDIDAS.map(() => "?").join(", ")})
         AND NOT EXISTS (SELECT 1 FROM linea_ajustes WHERE clave = ?)`).bind(...PRUEBAS_ESCONDIDAS, MARCA_PRUEBAS),
       env.MURO.prepare("INSERT OR IGNORE INTO linea_ajustes (clave, valor) VALUES (?, 'listo')").bind(MARCA_PRUEBAS),
+      ...decidir(env.MURO, APROBADOS, "visible"),
+      ...decidir(env.MURO, RECHAZADOS, "escondido"),
     ]);
     preparadas.add(env.MURO);
   }
@@ -127,6 +134,17 @@ export async function leerLinea(env, url) {
   const { results } = await db.prepare(`SELECT ${COLUMNAS} FROM linea_hechos WHERE estado = 'visible' ${ORDEN} LIMIT ? OFFSET ?`).bind(todo ? 100000 : POR_PAGINA, desde).all();
   const { n } = await db.prepare("SELECT count(*) AS n FROM linea_hechos WHERE estado = 'visible'").first();
   return { estado: 200, cuerpo: { nacimiento: NACIMIENTO, total: n, hechos: results, hayMas: desde + results.length < n } };
+}
+
+/**
+ * GET /linea/espera: los avisos que esperan el sí de Pau, para leerlos sin la clave. Trae solo lo que
+ * se publicaría (la frase de Kairos y el enlace a la nota), nunca lo que escribió la persona.
+ * Desde aquí no se aprueba nada.
+ */
+export async function leerEspera(env) {
+  const db = await base(env);
+  const { results } = await db.prepare(`SELECT ${COLUMNAS} FROM linea_hechos WHERE estado = 'espera' ORDER BY creado, id LIMIT 200`).all();
+  return { estado: 200, cuerpo: { avisos: results } };
 }
 
 // ---------- El modelo y el revisor ----------
@@ -262,13 +280,14 @@ export async function actualizarLinea(env, hoy, edicion, ahora = Date.now(), ped
   for (let i = 0; i < MAXIMO_DIAS_POR_VEZ && dia <= hasta; i++, dia = sumarDias(dia, 1)) {
     const noticias = await noticiasDelDia(env, dia);
     if (noticias.length) {
-      const { results: yaEstan } = await db.prepare(`SELECT fecha, texto, enlace, titulo FROM linea_hechos ${ORDEN} LIMIT 60`).all();
+      const { results: yaEstan } = await db.prepare(`SELECT fecha, texto, enlace, titulo FROM linea_hechos WHERE estado != 'espera' ${ORDEN} LIMIT 60`).all();
       const lista = noticias.map((n, k) => `[${k + 1}] ${n.medio} | ${n.tituloOriginal} | ${n.quePaso}`).join("\n");
       const linea = yaEstan.slice(0, 30).map((h) => `- ${h.fecha}: ${h.texto}`).join("\n");
       const datos = await pedirModelo(env, SISTEMA_HECHOS, `Ya está en la línea:\n${linea}\n\nNoticias del ${dia}:\n${lista}`);
       if (!Array.isArray(datos?.hechos) && distancia(dia, hoy) < DIAS_DE_REINTENTO) return sumados;
       const hechos = revisarHechos(datos, noticias, yaEstan, dia);
-      if (hechos.length) await db.batch(hechos.map((h) => insertar(db, h, ahora)));
+      // Si alguien ya había avisado de la misma nota y seguía en espera, gana la del Diario.
+      if (hechos.length) await db.batch(hechos.flatMap((h) => [db.prepare("DELETE FROM linea_hechos WHERE enlace = ? AND estado = 'espera'").bind(h.enlace), insertar(db, h, ahora)]));
       sumados += hechos.length;
     } else if (dia === hoy) return sumados; // la edición de la noche no salió: se mira mañana
     await db.prepare("INSERT INTO linea_ajustes (clave, valor) VALUES ('revisado', ?) ON CONFLICT (clave) DO UPDATE SET valor = excluded.valor").bind(dia).run();
@@ -350,7 +369,7 @@ async function reservar(db, clave, tope) {
 }
 
 const buscarEnlace = (db, enlace) => db.prepare(`SELECT ${COLUMNAS}, estado FROM linea_hechos WHERE enlace = ?`).bind(enlace).first();
-const responderExistente = ({ estado, ...hecho }) => (estado === "visible" ? ok({ yaEstaba: true, hecho }) : mal(422, "sacado"));
+const responderExistente = ({ estado, ...hecho }) => (estado === "visible" ? ok({ yaEstaba: true, hecho }) : mal(422, estado === "espera" ? "en-espera" : "sacado"));
 
 async function avisar(env, datos, dia, ahora, deps) {
   const que = limpiar(datos?.que);
@@ -381,7 +400,8 @@ async function avisar(env, datos, dia, ahora, deps) {
   if (nota.dia > dia || distancia(nota.dia, cuando) > HOLGURA_FECHA) return mal(422, "fecha-no-calza");
 
   const { results } = await db.prepare(`SELECT ${COLUMNAS}, titulo, estado FROM linea_hechos WHERE fecha >= ? AND fecha <= ?`).bind(sumarDias(nota.dia, -4), sumarDias(nota.dia, 4)).all();
-  const igual = results.find((h) => mismaNoticia(nota.titulo, h.titulo));
+  const iguales = results.filter((h) => mismaNoticia(nota.titulo, h.titulo));
+  const igual = iguales.find((h) => h.estado === "visible") || iguales[0];
   if (igual) { const { titulo, ...h } = igual; return responderExistente(h); }
 
   const fuente = `${nota.titulo} ${nota.bajada} ${nota.texto}`;
@@ -391,14 +411,13 @@ async function avisar(env, datos, dia, ahora, deps) {
   if (r.decision !== "entra") return mal(422, ["privado", "menor"].includes(r.decision) ? r.decision : "no-calza");
   const texto = respaldado(r.texto, fuente, LARGO_HECHO);
   if (!texto) return mal(422, "no-calza");
-  if (!(await reservar(db, `publicos:${dia}`, MAXIMO_PUBLICO_POR_DIA))) return mal(429, "sin-cupo");
+  if (!(await reservar(db, `publicos:${dia}`, MAXIMO_EN_ESPERA_POR_DIA))) return mal(429, "sin-cupo");
   const hecho = {
     id: crypto.randomUUID(), fecha: nota.dia, texto, medio: medioDe(nota.enlace), enlace: nota.enlace,
-    titulo: nota.titulo, kairos: respaldado(r.kairos, fuente, LARGO_COMENTARIO) || "", origen: "publico",
+    titulo: nota.titulo, kairos: respaldado(r.kairos, fuente, LARGO_COMENTARIO) || "", origen: "publico", estado: "espera",
   };
   await insertar(db, hecho, ahora).run();
-  const { titulo, ...visible } = hecho;
-  return ok({ hecho: visible });
+  return ok({ enEspera: true, hecho: { texto } });
 }
 
 // ---------- La página de Pau (linea-admin.html). La clave ya la revisó index.js ----------
@@ -406,7 +425,7 @@ async function avisar(env, datos, dia, ahora, deps) {
 async function administrar(env, datos) {
   const db = await base(env);
   if (datos.accion === "ver") {
-    const { results } = await db.prepare(`SELECT ${COLUMNAS}, estado FROM linea_hechos ${ORDEN} LIMIT 200`).all();
+    const { results } = await db.prepare(`SELECT ${COLUMNAS}, estado FROM linea_hechos ORDER BY estado = 'espera' DESC, fecha DESC, creado DESC, id DESC LIMIT 200`).all();
     return ok({ hechos: results });
   }
   if (typeof datos.id !== "string" || !["esconder", "mostrar"].includes(datos.accion)) return mal(400, "pedido-invalido");
