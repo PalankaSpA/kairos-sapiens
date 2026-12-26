@@ -378,7 +378,8 @@ export async function recolectar(ahora = new Date(), fuentes = FUENTES, bajar = 
 // corto (con 50 % se coló el fallo del Tribunal Ambiental el 25-12-2026). Así "Los Bronces" y "Anglo American" no bastan para botar una noticia nueva.
 const SIN_PESO = new Set("para como pero sobre entre desde hasta tras ante segun este esta estos estas donde cuando porque quien tiene seran sera anos dias horas chile gobierno noticias video".split(" "));
 const palabrasConPeso = (titulo) => new Set(
-  ((titulo || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").match(/\d+(?:[.,]\d+)*|[a-z]{4,}/g) || [])
+  // "Anglo American" es un solo nombre: si contara doble, juntaría noticias distintas de la mina.
+  ((titulo || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/anglo american/g, "angloamerican").match(/\d+(?:[.,]\d+)*|[a-z]{4,}/g) || [])
     .filter((p) => !SIN_PESO.has(p))
     .map((p) => (/^\d/.test(p) ? p : p.slice(0, 6))),
 );
@@ -391,6 +392,10 @@ export function mismaNoticia(tituloA, tituloB) {
 }
 
 const yaSalio = (enlace, titulo, publicadas) => publicadas.some((p) => p.enlace === enlace || mismaNoticia(titulo, p.tituloOriginal));
+
+// Ya escrita, también se comparan los titulares de Kairos: dos medios pueden titular muy
+// distinto y él contarlas igual (26-12-2026: "Abren las bocatomas…" y "Reabren bocatomas…").
+const yaContada = (n, publicadas) => yaSalio(n.enlace, n.tituloOriginal, publicadas) || publicadas.some((p) => mismaNoticia(n.titular, p.titular));
 
 // Lo que no pilla la comparación de palabras lo ve Kairos con esta lista.
 export function notaYaContadas(publicadas) {
@@ -549,7 +554,7 @@ export async function armarBorrador(env, fecha, ahora = new Date(), deps = {}, e
   const noticias = [];
   for (const n of Array.isArray(datos?.noticias) ? datos.noticias : []) {
     const ok = revisarNoticia(n, porId);
-    if (!ok || vistas.has(ok.id) || yaSalio(ok.enlace, ok.tituloOriginal, noticias)) continue;
+    if (!ok || vistas.has(ok.id) || yaContada(ok, [...publicadas, ...noticias])) continue;
     if (porId.get(ok.id)?.formato === "conversacion" && noticias.some((x) => porId.get(x.id)?.formato === "conversacion")) continue;
     const tema = temas.findIndex((t) => t.test(delTema(ok)));
     if (tema >= 0 && noticias.filter((x) => temas[tema].test(delTema(x))).length >= MAXIMO_POR_TEMA) continue;
