@@ -88,7 +88,7 @@ function correccion(h) {
 async function ver(listo) {
   $('estado').textContent = 'Cargando…';
   try {
-    const { hechos, fuentes } = await pedir('ver');
+    const { hechos, fuentes, pasado } = await pedir('ver');
     const deFuentes = fuentes.map((f) => {
       const art = el('article', 'noticia');
       const p = el('p', 'original', 'otra nota para un hecho que ya está · esperando tu sí · ');
@@ -98,7 +98,20 @@ async function ver(listo) {
       art.append(p, el('p', 'texto', f.hecho), botones);
       return art;
     });
-    $('hechos').replaceChildren(...deFuentes, ...hechos.map((h) => {
+    const delPasado = pasado.map((l) => {
+      const art = el('article', 'noticia');
+      const p = el('p', 'original', `del pasado${{ espera: ' · esperando tu sí', escondido: ' · fuera' }[l.estado] || ''} · `);
+      p.append(enlaceA({ medio: 'Wikipedia', enlace: l.enlace }));
+      const d = el('details');
+      d.append(el('summary', null, `Ver los ${l.hechos.length} hechos`), ...l.hechos.map((h) => el('p', 'texto', `${h.cuando}: ${h.texto}`)), el('p', 'texto', l.opina ? `Kairos opina: ${l.opina}` : ''));
+      const botones = el('div', 'fila');
+      if (l.estado !== 'visible') botones.append(boton(l.id, l.estado === 'espera' ? 'Publicarla' : 'Volver a ponerla', 'mostrar'));
+      if (l.estado !== 'escondido') botones.append(boton(l.id, l.estado === 'espera' ? 'Dejarla fuera' : 'Sacarla', 'esconder'));
+      art.append(p, el('p', 'texto', l.titulo), d, botones);
+      return art;
+    });
+    const enEspera = pasado.filter((l) => l.estado === 'espera').length;
+    $('hechos').replaceChildren(...deFuentes, ...delPasado.slice(0, enEspera), ...hechos.map((h) => {
       const espera = h.estado === 'espera';
       const fuera = h.estado === 'escondido';
       const art = el('article', 'noticia');
@@ -110,7 +123,7 @@ async function ver(listo) {
       if (h.caso) botones.append(boton(h.id, 'Sacarlo del caso', 'soltar'));
       art.append(p, el('p', 'texto', h.texto + (h.kairos ? ` Kairos: ${h.kairos}` : '')), botones, ...(h.fuentes || []).map(fuenteDe), correccion(h));
       return art;
-    }));
+    }), ...delPasado.slice(enEspera));
     $('estado').textContent = listo || '';
   } catch (e) { error(e); }
 }

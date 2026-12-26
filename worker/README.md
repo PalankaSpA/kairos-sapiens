@@ -87,6 +87,11 @@ Para probar sin esperar la mañana: entrar a `diario-admin.html` y apretar "Arma
 - Para sacar un hecho, corregirlo o soltarlo de un caso: `linea-admin.html`, con la clave del diario.
   Lo escondido no vuelve a entrar. Las correcciones se ven en la línea, con fecha y motivo; también se
   pueden anotar en `linea-decisiones.js`.
+- **Antes de mí (`pasado.js`):** la persona pide un tema, el Worker busca el artículo en Wikipedia en
+  español y Kairos elige entre las frases que traen un año. El código comprueba el año y las cifras.
+  Quien la pide la ve al tiro; en la lista pública entra con el sí de Pau, igual que los avisos.
+  Se muestra con `PASADO_ABIERTO` en `"1"`; antes, en `linea.html?prueba=1`.
+  A lo más `TOPE_PASADO_DIARIO` nuevas al día. Un tema ya pedido no gasta IA.
 - Kairos recibe en cada conversación los últimos 6 hechos y hasta 4 que calcen con lo que se habla.
 - **Respaldo:** cada lunes, `.github/workflows/respaldo.yml` copia el Diario y la línea a la rama
   `archivo`. Se puede correr a mano en la pestaña Actions.

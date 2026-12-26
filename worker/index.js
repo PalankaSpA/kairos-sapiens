@@ -24,6 +24,7 @@ import { inscribir, mandarCorreo } from "./correo.js";
 import { actualizarTemasPropios, atenderTemaPropio, estadoTemaPropio, limpiarTemas, temaAbierto } from "./tema-propio.js";
 import { atenderMuro, leerMuro, limpiarMuro } from "./muro.js";
 import { actualizarLinea, atenderLinea, leerEspera, leerLinea } from "./linea.js";
+import { leerPasado, pedirPasado } from "./pasado.js";
 import { especialesConfig, guardarTema, vigente, bajarTodas, leerEspecial, actualizarEspecial, actualizarEspeciales, listaEspeciales, leFalta } from "./especiales.js";
 
 const MODELO_POR_DEFECTO = "@cf/deepseek-ai/deepseek-v4.1-flash-1017";
@@ -416,6 +417,10 @@ export default {
       const r = await leerLinea(env, new URL(request.url)).catch(() => null);
       return r ? responder(r.cuerpo, r.estado, origen) : responder({ error: "linea-caida" }, 503, origen);
     }
+    if (request.method === "GET" && ruta === "/linea/pasado") {
+      const r = await leerPasado(env, new URL(request.url)).catch(() => null);
+      return r ? responder(r.cuerpo, r.estado, origen) : responder({ error: "linea-caida" }, 503, origen);
+    }
     if (request.method === "GET" && ruta === "/linea/espera") {
       const r = await leerEspera(env).catch(() => null);
       return r ? responder(r.cuerpo, r.estado, origen) : responder({ error: "linea-caida" }, 503, origen);
@@ -464,6 +469,10 @@ export default {
         despues: ctx && ((p) => ctx.waitUntil(p)),
       }).catch(() => null);
       return r ? responder(r.cuerpo, r.estado, origen) : responder({ error: "tema-caido" }, 503, origen);
+    }
+    if (ruta === "/linea/pasado") {
+      const r = await pedirPasado(env, datos, { ip: request.headers.get("CF-Connecting-IP") || "", dia: hoyEnChile() }).catch(() => null);
+      return r ? responder(r.cuerpo, r.estado, origen) : responder({ error: "linea-caida" }, 503, origen);
     }
     if (ruta.startsWith("/linea/")) {
       const r = await atenderLinea(ruta, env, datos, {

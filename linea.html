@@ -47,6 +47,14 @@
   h2.mes { margin: 1.6rem 0 0.8rem; }
   ol.cronologia li { padding-bottom: 1.2rem; }
   .dice { margin: 0.35rem 0 0; border-left: 4px solid #d4b273; padding-left: 0.7rem; }
+  .temas { list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0; margin: 0.5rem 0 0; }
+  .temas button { min-height: 2.75rem; padding: 0.3rem 0.8rem; background: none; color: #d4b273; border: 3px solid #463f52; font: inherit; cursor: pointer; }
+  #publicadas { margin-top: 1rem; }
+  #pasado { margin-top: 1.4rem; }
+  #pasado:focus { outline: none; }
+  #pasado h3 { color: #d4b273; margin: 0 0 0.8rem; font-size: 1.15rem; }
+  ol.antigua { border-left-style: dashed; }
+  .opina { border: 3px solid #d4b273; padding: 0.7rem 1rem; margin: 0.4rem 0 1rem; }
   .corregido { margin: 0.3rem 0 0; color: #b8afa2; font-size: 0.9rem; font-style: italic; }
   .caso { display: block; color: #d4b273; }
   .pasos { margin-top: 0.5rem; }
@@ -98,6 +106,19 @@
     <p id="respuesta" role="status"></p>
     <p class="meta" id="ojo">No pongas datos tuyos ni de nadie más. Lo que escribes lo lee una inteligencia artificial para compararlo con la nota, y no se guarda. Queda solo el hecho, en espera.</p>
   </form>
+  <div id="antes-de-mi" hidden>
+  <h2 id="antes">Antes de mí</h2>
+  <p>No estuve ahí, pero sé leer. Pídeme un tema y te armo su historia, con la fuente a la vista.</p>
+  <form class="form" id="pedir" novalidate>
+    <label>¿De qué te cuento la historia?<input type="text" id="tema" maxlength="80" required placeholder="El río Mapocho" aria-describedby="ojo-tema"></label>
+    <button type="submit" class="boton" id="armar">Armar la línea</button>
+    <p id="respuesta-tema" role="status"></p>
+    <p class="meta" id="ojo-tema">Leo Wikipedia en español. No hablo de personas particulares. Tu pedido va a Wikipedia y lo lee una inteligencia artificial, y no guardo quién lo hizo. Si la línea queda buena, una persona la revisa y la suma a esta página.</p>
+  </form>
+  <div id="publicadas" hidden><p class="meta">Ya me pidieron:</p><ul class="temas" id="temas"></ul></div>
+  <section id="pasado" tabindex="-1" hidden></section>
+  </div>
+
   <p class="meta" style="margin-top: 1.5rem">Puedo equivocarme. Si algo está mal, o habla de ti y no corresponde, escribe a <a href="mailto:hola@palanka.cl">hola@palanka.cl</a>.</p>
   <footer><a href="./">El Diario de Kairos</a> · <a href="privacidad.html#linea">Privacidad y términos</a> · Hecho por Palanka Estudio</footer>
 </main>

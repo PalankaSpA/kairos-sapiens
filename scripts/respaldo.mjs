@@ -36,4 +36,9 @@ for (;;) {
 const { hechos } = await traer("linea?todo=1");
 if (!hechos?.length) throw new Error("La línea llegó vacía: no se toca la copia anterior");
 guardar(`${carpeta}/linea-de-tiempo.json`, hechos);
-process.stdout.write(`${nuevas} ediciones copiadas, ${hechos.length} hechos\n`);
+// Las líneas del pasado que Pau aprobó
+const { lineas } = await traer("linea/pasado");
+const pasado = [];
+for (const { id } of lineas) pasado.push((await traer(`linea/pasado?id=${encodeURIComponent(id)}`)).linea);
+if (pasado.length) guardar(`${carpeta}/pasado.json`, pasado);
+process.stdout.write(`${nuevas} ediciones copiadas, ${hechos.length} hechos, ${pasado.length} líneas del pasado\n`);

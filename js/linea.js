@@ -153,5 +153,92 @@
     boton.disabled = false;
   });
 
+  // ---------- Antes de mí: el pasado a petición (worker/pasado.js) ----------
+
+  const RESPUESTAS_PASADO = {
+    'falta-tema': 'Me falta el tema.',
+    'muy-largo': 'Muy largo. Dímelo en pocas palabras.',
+    'datos-personales': 'Ahí veo un teléfono, un correo o un enlace. Pídeme solo el tema.',
+    'no-calza': 'No encontré un artículo que hable de eso. Prueba con otras palabras.',
+    'sin-fuentes': 'No encontré suficientes fechas con respaldo. Prefiero no inventar.',
+    privado: 'Eso es la vida de una persona particular. Aquí no va.',
+    sacado: 'Esa línea ya la revisamos y quedó fuera.',
+    'sin-cupo': 'Por hoy ya armé todas las que podía. Las que están abajo siguen abiertas. Vuelve mañana.',
+    'muy-seguido': 'Muchos pedidos seguidos. Espera un minuto.',
+    'sin-wikipedia': 'Wikipedia no me respondió. Prueba de nuevo en un rato.',
+    'kairos-dormido': 'Me quedé en blanco. Prueba de nuevo en un rato.',
+  };
+
+  function mostrarPasado(l, enEspera) {
+    const s = $('pasado');
+    const ol = el('ol', 'cronologia antigua');
+    for (const h of l.hechos) {
+      const li = el('li');
+      li.append(el('span', 'fecha', mayuscula(h.cuando)), h.texto);
+      ol.append(li);
+    }
+    const fuente = el('p', 'fuente', 'Fuente: ');
+    const a = el('a', null, `${l.titulo}, en Wikipedia`); a.href = l.enlace; a.target = '_blank'; a.rel = 'noopener nofollow';
+    fuente.append(a, ' (CC BY-SA 4.0). El texto es mío, los datos son de ahí. Wikipedia también se equivoca.');
+    s.replaceChildren(el('h3', null, l.titulo), ol);
+    if (l.opina) { const o = el('div', 'opina'); o.append(el('strong', null, 'Kairos opina'), el('p', null, l.opina)); o.lastChild.style.margin = '0'; s.append(o); }
+    s.append(fuente);
+    if (enEspera) s.append(el('p', 'meta', 'Esta línea todavía no la revisa una persona.'));
+    s.hidden = false;
+    s.focus({ preventScroll: true });
+    s.scrollIntoView({ block: 'start' });
+  }
+
+  async function abrirPublicada(id) {
+    const r = await fetch(PROXY + 'linea/pasado?id=' + encodeURIComponent(id));
+    if (!r.ok) throw new Error();
+    mostrarPasado((await r.json()).linea, false);
+    history.replaceState(null, '', '?tema=' + encodeURIComponent(id) + '#antes');
+  }
+
+  async function cargarTemas() {
+    const r = await fetch(PROXY + 'linea/pasado');
+    if (!r.ok) return;
+    const { abierto, lineas } = await r.json();
+    $('antes-de-mi').hidden = !abierto && !new URLSearchParams(location.search).has('prueba');
+    $('temas').replaceChildren(...lineas.map((l) => {
+      const li = el('li');
+      const b = el('button', null, l.titulo); b.type = 'button';
+      b.addEventListener('click', () => abrirPublicada(l.id).catch(() => { $('respuesta-tema').textContent = 'No pude abrirla. Prueba de nuevo.'; }));
+      li.append(b);
+      return li;
+    }));
+    $('publicadas').hidden = !lineas.length;
+  }
+
+  $('pedir').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const boton = $('armar');
+    const decir = (t) => { $('respuesta-tema').textContent = t; };
+    if (boton.disabled) return;
+    boton.disabled = true;
+    decir('Leyendo lo que hay…');
+    try {
+      const r = await fetch(PROXY + 'linea/pasado', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tema: $('tema').value }) });
+      const d = await r.json();
+      if (r.ok) {
+        decir('Lista. Está aquí abajo.');
+        mostrarPasado(d.linea, d.enEspera);
+      } else if (d.error === 'riesgo') {
+        decir('Esto suena a algo que te está pasando a ti, y me importa más que la historia. Hay gente para hablarlo hoy: ');
+        const a = el('a', null, 'líneas de ayuda'); a.href = 'ayuda.html'; $('respuesta-tema').append(a, '.');
+      } else {
+        decir(RESPUESTAS_PASADO[d.error] || 'No pude armarla. Prueba de nuevo.');
+        if (['falta-tema', 'muy-largo', 'datos-personales', 'no-calza'].includes(d.error)) $('tema').focus();
+      }
+    } catch (e) { decir('No pude conectarme. Prueba de nuevo.'); }
+    boton.disabled = false;
+  });
+
+  cargarTemas().then(() => {
+    const pedida = new URLSearchParams(location.search).get('tema');
+    if (pedida && !$('antes-de-mi').hidden) return abrirPublicada(pedida);
+  }).catch(() => null);
+
   cargar(true).catch(() => { $('linea').textContent = ''; $('linea').append(el('p', 'vacio', 'No pude abrir el archivo. Prueba de nuevo en un rato.')); });
 })();
