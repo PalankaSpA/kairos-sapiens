@@ -40,7 +40,7 @@ Kairos usa la línea al conversar: le llegan los últimos 6 hechos y hasta 4 que
 - **Lo del Diario entra solo; lo del público lo aprueba Pau.** Claude lee `GET /linea/espera`, se lo muestra en el chat con una recomendación y anota su decisión en `worker/linea-decisiones.js`. También puede aprobar o sacar un hecho en `linea-admin.html`, con la clave del Diario.
 - **Datos personales:** no se guarda quién avisa ni quién pide. Los hechos hablan de personas públicas y quedan para siempre, así que la página dice a qué correo escribir para corregir algo.
 
-**Riesgo principal:** Wikipedia frena los pedidos automáticos de direcciones compartidas (desde la sesión de trabajo respondió 429 el 26-12-2026). Al Worker publicado sí le responde (26-12-2026). La sección sigue escondida (`PASADO_ABIERTO`) hasta el sí de Pau.
+**Riesgo principal:** Wikipedia frena los pedidos automáticos de direcciones compartidas (desde la sesión de trabajo respondió 429 el 26-12-2026). Al Worker publicado sí le responde (26-12-2026). La sección se abrió el 27-12-2026 (`PASADO_ABIERTO`), con el sí de Pau.
 
 ### La lógica (Pau, 25-12-2026: "pensemos en la lógica", "Sigue")
 
