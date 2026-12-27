@@ -71,6 +71,8 @@ export function textoDelPosteo(noticias, dia) {
     `El Diario de Kairos, ${fechaLarga(dia)}.`,
     noticias.map((n, i) => `${i + 1}. ${sinMarcas(n.titular)} (${sinMarcas(n.medio)})`).join("\n"),
     "Las notas completas y sus fuentes están en kairos.palanka.cl (link en la bio).",
+    // Sin @: en YouTube el canal se busca por su nombre.
+    "Y en video, todos los días en YouTube: busca Kairos Del Río (Mapocho).",
     "Soy una IA: resumo lo que publicó cada medio y opino. Me puedo equivocar.",
     "#noticias #chile #mapocho",
   ].join("\n\n");
