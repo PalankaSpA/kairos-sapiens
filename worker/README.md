@@ -152,18 +152,25 @@ publicada. Spec en `specs/instagram.md`. No usa IA: las imágenes las saca Brows
 
 ## El noticiero en video (`noticiero.js`)
 
-Los domingos, un video vertical con 3 a 5 noticias de la semana. Spec en `specs/noticiero.md`.
+Tres shorts al día, de cerca de un minuto, y un especial los domingos. Spec en `specs/noticiero.md`.
 
-- **11:00** (10:00 en invierno): el Worker escribe el guion con lo que ya salió en el Diario y lo
-  deja en `GET /noticiero`. Es una llamada al modelo por semana.
-- **Un rato después:** `.github/workflows/noticiero.yml` arma el video (`scripts/noticiero/`). La
-  voz es Kokoro, gratis, y corre ahí mismo. Queda para bajar 30 días en Actions, "Noticiero en video".
-- **YouTube:** se sube privado y programado para las 20:00. Hasta esa hora se puede ver, corregir el
-  título o cancelar en YouTube Studio.
+- **Los shorts:** al salir cada edición del Diario, el Worker elige hasta 3 noticias que no hayan
+  salido en otro short y deja el guion en `GET /noticiero?corto=AAAA-MM-DD:edicion`. GitHub Actions
+  arma el video y YouTube lo publica solo: 8:00, 12:30 y 21:30. Si una edición trae poco nuevo, ese
+  short no sale.
+- **El especial del domingo:** a las 11:00 (10:00 en invierno) el Worker junta los shorts de la
+  semana, sin volver a usar el modelo, en `GET /noticiero`. Sale a las 20:00, con capítulos por día.
+  Dura a lo más 14 minutos y medio: YouTube pide verificar el teléfono del canal para pasar de 15
+  (`MAXIMO_ESPECIAL_S` en `scripts/noticiero/noticiero.py`). Con menos de 4 días de shorts, sale una
+  selección de una noticia por día.
+- **La voz** es Kokoro, gratis, y corre en Actions. Los videos quedan para bajar 30 días ahí mismo,
+  en "Noticiero en video". Sin los secretos de YouTube no se sube nada.
+- **Las horas** de publicación están en `scripts/noticiero/youtube.py`. Si GitHub se atrasa, el video
+  sale 20 minutos después de subirse. Cuántas noticias lleva cada short: `POR_CORTO`.
 - **Corregir cómo suena una palabra:** `scripts/noticiero/pronunciacion.txt`.
 - **Probarlo:** `diario-admin.html`, "Escribir el guion ahora", y después Actions, "Noticiero en
   video", Run workflow. Sin marcar "Subirlo a YouTube" no se publica nada; si se marca, queda
-  privado, y solo con "que salga público" se programa para las 20:00 de ese día.
+  privado, y solo con "que salga público" se programa para su hora de ese día.
 - **Apagarlo:** Actions, "Noticiero en video", Disable workflow.
 
 **Conectar YouTube** (una vez, con la cuenta dueña del canal):

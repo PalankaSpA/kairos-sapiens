@@ -3,7 +3,7 @@
 Pau: para corregir cómo suena una palabra, agrégala a pronunciacion.txt (una por línea:
 como se escribe = como suena).
 """
-import os, re
+import os, re, subprocess
 import numpy as np
 from kokoro_onnx import Kokoro
 
@@ -32,17 +32,55 @@ def como_suena(texto):
 def chilenizar(f):
     """Dos rasgos chilenos suaves, sobre los fonemas: la s que se aspira antes de otra
     consonante (los medios -> loh medios; "Kairos" no, para que se entienda el nombre) y la g/j de "gente" y "mujer"."""
-    f = re.sub(rf"(?<!kˈaiɾo)s(?= ?[ˈˌ]?[bβdðfɡɣklʎmnɲpɾrtʧxʝʃ])", "h", f)
+    f = re.sub(rf"(?<!kˈaiɾo)s(?= ?[ˈˌ]?[bβdðfɡɣklʎmnɲpɾrtʧxʝʃ])(?!t(?:\W|$))", "h", f)  # "Kast" no: sonaba "Kat"
     f = re.sub(r"x(?=[ˈˌ]?[eiɛj])", "ç", f)
     return f
 
+# Las voces que eligieron Pau y Rocío (27-12-2026) y que se turnan: qué estilos se mezclan,
+# cuántos semitonos baja y qué tan rápido habla.
+VOCES = {
+    "susurro": ({"ef_dora": 0.6, "af_nicole": 0.4}, -1.5, 1.0),
+    "grave": ({"em_alex": 1}, -2.5, 1.0),
+    "profunda": ({"em_alex": 0.55, "am_onyx": 0.45}, -1.5, 1.0),
+    "lenta": ({"em_alex": 0.6, "am_michael": 0.2, "em_santa": 0.2}, -3, 0.92),
+    "dora": ({"ef_dora": 1}, -2, 0.96),
+    "mujer": ({"ef_dora": 0.6, "af_bella": 0.4}, -2, 0.95),
+    "robot": ({"ef_dora": 0.5, "em_alex": 0.5}, -1, 0.95),  # la voz de la marca: robótica, pero que se entienda
+}
+
+def voz_del_dia(n):
+    """Video por medio va la robótica, la voz de la marca (Pau, 27-12-2026); entre medio, las otras seis."""
+    otras = [v for v in VOCES if v != "robot"]
+    return "robot" if n % 2 == 0 else otras[n // 2 % len(otras)]
+
+def robotizar(a):
+    """Eco cortísimo y un zumbido suave: suena a máquina sin tapar las consonantes."""
+    eco = a.copy()
+    for ms, cuanto in ((7, 0.55), (14, 0.35)):
+        d = int(SR * ms / 1000); eco[d:] += cuanto * a[:-d]
+    zumbido = np.sin(2 * np.pi * 55 * np.arange(len(a)) / SR).astype(np.float32)
+    return eco * (0.8 + 0.2 * zumbido)
+
+def bajar(a, semitonos):
+    """Más grave, como una cinta más lenta: baja también el cuerpo de la voz."""
+    r = 2 ** (semitonos / 12)
+    filtro = (f"asetrate={int(SR * r)},aresample={SR},atempo={r ** -0.8:.4f},"
+              "bass=g=3:f=130,acompressor=threshold=-20dB:ratio=2.5:attack=8:release=120")
+    crudo = ["-f", "f32le", "-ar", str(SR), "-ac", "1"]
+    sale = subprocess.run(["ffmpeg", "-loglevel", "error", *crudo, "-i", "-", "-af", filtro, *crudo, "-"],
+                          input=a.astype("<f4").tobytes(), capture_output=True, check=True).stdout
+    return np.frombuffer(sale, "<f4")
+
+_kokoro = None
+
 class Voz:
-    def __init__(self, nombre="neutra", chileno=True, lang="es-419", velocidad=1.0):
-        self.k = Kokoro(f"{MODELOS}/kokoro-v1.0.onnx", f"{MODELOS}/voices-v1.0.bin")
-        e = self.k.get_voice_style
-        self.estilo = {"neutra": lambda: 0.5 * e("ef_dora") + 0.5 * e("em_alex"),
-                       "alex": lambda: e("em_alex"), "dora": lambda: e("ef_dora")}[nombre]()
-        self.chileno, self.lang, self.velocidad = chileno, lang, velocidad
+    def __init__(self, nombre="susurro", chileno=True, lang="es-419"):
+        global _kokoro
+        _kokoro = _kokoro or Kokoro(f"{MODELOS}/kokoro-v1.0.onnx", f"{MODELOS}/voices-v1.0.bin")
+        self.k, self.nombre = _kokoro, nombre
+        mezcla, self.semitonos, self.velocidad = VOCES[nombre]
+        self.estilo = sum(peso * self.k.get_voice_style(v) for v, peso in mezcla.items())
+        self.chileno, self.lang = chileno, lang
 
     def frase(self, texto):
         f = self.k.tokenizer.phonemize(como_suena(texto), self.lang)
@@ -51,7 +89,8 @@ class Voz:
         a, sr = self.k.create(f, voice=self.estilo, speed=self.velocidad, is_phonemes=True)
         assert sr == SR
         fuerte = np.flatnonzero(np.abs(a) > 0.01)  # sin el silencio que trae: la pausa la ponemos acá
-        return a[max(0, fuerte[0] - 480): fuerte[-1] + 1800].astype(np.float32)
+        a = bajar(a[max(0, fuerte[0] - 480): fuerte[-1] + 1800], self.semitonos)
+        return robotizar(a) if self.nombre == "robot" else a
 
 def frases(texto):
     return [x.strip() for x in re.split(r"(?<=[.?!…])\s+", texto) if x.strip()]

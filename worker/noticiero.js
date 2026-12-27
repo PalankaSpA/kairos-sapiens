@@ -7,40 +7,64 @@
 //
 // Datos personales: ninguno.
 
-import { citas, leerEdicion, leerIndice, leerJson, mismaNoticia } from "./diario.js";
+import { citas, EDICIONES, leerEdicion, leerIndice, leerJson, mismaNoticia } from "./diario.js";
 import { reservarCupo } from "./cupos.js";
 
 export const CRON_NOTICIERO = "0 14 * * SUN"; // domingo, 11:00 en Chile en verano y 10:00 en invierno
-export const NOTICIAS = 5;
+export const NOTICIAS = 7; // una por día (Pau, 27-12-2026)
 const MINIMO = 3;
-const POR_SECCION = 2;
+const POR_SECCION = 3;
 const DIAS = 7;
 const PLAZO_MS = 55000;
 const VECES_AL_DIA = 4;
 const GUARDAR_S = 60 * 60 * 24 * 60;
 const SECCION = { chile: "Chile", mundo: "Mundo", economia: "Economía", ciencia: "Ciencia", cultura: "Cultura", curiosidades: "Curiosidades" };
 const CLAVE = "noticiero:ultimo";
-const LARGO = { titular: 100, quePaso: 220, opina: 240 };
+// Lo del modelo va corto para que quepan siete en 3 minutos; lo que se toma del Diario puede ser más largo.
+const LARGO = { titular: 100, quePaso: 150, opina: 150 };
+const LARGO_DIARIO = { titular: 100, quePaso: 220, opina: 240 };
 
-export const SALUDO = "Buenas. Soy Kairos Del Río, filósofo cesante. Esto es lo que pasó en la semana, y lo que me quedé pensando.";
-export const CIERRE = "Eso fue todo por esta semana. Soy una IA: resumo lo que publican los medios, y opino. Las notas completas están en kairos.palanka.cl. Ahí converso gratis. Sin pega, pero con noticias.";
+// Los shorts (Pau, 27-12-2026): uno por cada edición del Diario. El domingo se juntan todos.
+export const POR_CORTO = 3;
+const MINIMO_CORTO = 2;
+const CORTOS_AL_DIA = 6;
+const CLAVE_CORTO = (dia, edicion) => `noticiero:corto:${dia}:${edicion}`;
+const LEMA = "un bot por las noticias verdaderas";
+export const SALUDOS = {
+  madrugada: `Buenos días. Soy Kairos Del Río, ${LEMA}.`,
+  mediamanana: `Buenas. Soy Kairos Del Río, ${LEMA}.`,
+  noche: `Buenas noches. Soy Kairos Del Río, ${LEMA}.`,
+};
+export const CIERRE_CORTO = "Suscríbete: no me sube el sueldo, porque no tengo, pero me sube el ánimo. Y ven a conversar conmigo gratis en kairos.palanka.cl. Soy una IA y me puedo equivocar: las fuentes van en la descripción.";
+export const SALUDO_ESPECIAL = `Buenas. Soy Kairos Del Río, ${LEMA}. Este es el gran resumen de la semana, día por día.`;
 
-export const SISTEMA_NOTICIERO = `Eres Kairos Del Río, filósofo cesante caído al Mapocho, y conduces un noticiero semanal en video. Te paso las noticias que ya comentaste en tu Diario esta semana. Elige ${NOTICIAS} y acórtalas para leerlas en voz alta.
+export const SALUDO = "Buenas. Soy Kairos Del Río, un bot por las noticias verdaderas. Esta es mi selección de la semana: una noticia de cada día, y lo que me quedé pensando.";
+export const CIERRE = "Eso fue todo por esta semana. Si te gustó, suscríbete: no me sube el sueldo, porque no tengo, pero me sube el ánimo. Déjame tus sugerencias en los comentarios. Y si algo te dejó pensando, ven a conversar conmigo gratis en kairos.palanka.cl. Soy una IA: resumo lo que publican los medios, opino y me puedo equivocar. Sin pega, pero con noticias.";
+
+export const SISTEMA_NOTICIERO = `Eres Kairos Del Río, filósofo cesante caído al Mapocho, y conduces un noticiero semanal en video. Te paso las noticias que ya comentaste en tu Diario esta semana. Elige ${NOTICIAS}, una por cada día, y acórtalas para leerlas en voz alta.
 
 Cómo eliges:
-- Las que más importaron en la semana para la gente común. Parte con la principal y cierra con una liviana o curiosa.
-- Variadas: a lo más ${POR_SECCION} de la misma sección y a lo más 2 del mismo tema. Si un hecho avanzó durante la semana, usa la noticia más reciente.
+- Las que más importaron en la semana para la gente común. Exactamente una por cada fecha que aparezca en la lista. Al menos una liviana o curiosa.
+- Variadas: a lo más ${POR_SECCION} de la misma sección y a lo más 2 del mismo tema. Si un hecho avanzó durante la semana, cuéntalo una vez.
+- "principal": el id de la más importante de las que elegiste.
 
 Cómo escribes cada una:
 - "titular": una frase completa, máximo 95 caracteres. Solo se ve en pantalla, no se lee en voz alta.
-- "que_paso": tiene que entenderse sin haber leído el titular. Una o dos frases cortas, máximo 200 caracteres en total. Solo datos que estén en esa noticia: no agregues cifras, nombres, causas ni fechas.
-- "opina": tu comentario original, acortado a dos o tres frases cortas, máximo 220 caracteres. Conserva su idea y su remate. En tragedias y víctimas, sin humor.
+- "que_paso": tiene que entenderse sin haber leído el titular. Una frase, o dos muy cortas, máximo 130 caracteres en total. Solo datos que estén en esa noticia: no agregues cifras, nombres, causas ni fechas.
+- "opina": tu comentario original, acortado a una o dos frases cortas, máximo 120 caracteres. Conserva su idea y su remate. En tragedias y víctimas, sin humor.
 - Es para el oído: frases cortas, terminadas en punto. Sin comillas, sin paréntesis, sin símbolos como $ o %, sin siglas raras. Escribe Estados Unidos, no EE.UU.
 - Se ve el domingo: no digas hoy, ayer, anoche ni mañana.
 - Español de Chile, claro, sin garabatos. No hables de ti con género.
 
 Responde SOLO con JSON, sin texto antes ni después:
-{"noticias":[{"id":<número>,"titular":"…","que_paso":"…","opina":"…"}]}`;
+{"principal":<número>,"noticias":[{"id":<número>,"titular":"…","que_paso":"…","opina":"…"}]}`;
+
+const SISTEMA_CORTO = SISTEMA_NOTICIERO
+  .replace("un noticiero semanal en video", "un noticiero corto en video")
+  .replace("esta semana. Elige", "hoy. Elige")
+  .replace(`Elige ${NOTICIAS}, una por cada día, y`, `Elige ${POR_CORTO} y`)
+  .replace("en la semana para la gente común. Exactamente una por cada fecha que aparezca en la lista. Al menos una liviana o curiosa.", "para la gente común. Parte con la principal; si hay una liviana o curiosa, va al final.")
+  .replace("- Se ve el domingo: no digas", "- No digas");
 
 const limpiar = (t) => (typeof t === "string" ? t.replace(/EE\.?\s?UU\.?/g, "Estados Unidos").replace(/\s+/g, " ").trim() : "");
 const conPunto = (t) => (/[.?!…]$/.test(t) ? t : `${t}.`);
@@ -74,11 +98,11 @@ export function revisarBloque(escrito, original) {
   const fuente = `${o.titular} ${o.quePaso} ${o.opina}`;
   const elegir = (texto, campo) => {
     const t = limpiar(texto);
-    return t && seLee(conPunto(t), LARGO[campo], fuente) ? conPunto(t) : primeras(o[campo], LARGO[campo], fuente);
+    return t && seLee(conPunto(t), LARGO[campo], fuente) ? conPunto(t) : primeras(o[campo], LARGO_DIARIO[campo], fuente);
   };
   const bloque = { titular: elegir(escrito?.titular, "titular"), quePaso: elegir(escrito?.que_paso, "quePaso"), opina: elegir(escrito?.opina, "opina") };
   if (!bloque.titular || !bloque.quePaso || !bloque.opina) return null;
-  return { seccion: SECCION[original.seccion] || "Chile", ...bloque, medio: original.medio, enlace: original.enlace };
+  return { seccion: SECCION[original.seccion] || "Chile", dia: original.dia, ...bloque, medio: original.medio, enlace: original.enlace };
 }
 
 /** Las noticias del Diario de los últimos 7 días, de la más nueva a la más vieja, sin repetir. */
@@ -90,25 +114,25 @@ export async function noticiasDeLaSemana(env, dia) {
   for (const ed of ediciones) {
     for (const n of ed?.noticias || []) {
       // Lo de Reddit es conversación, no una noticia confirmada.
-      if (!n.medio || /reddit|r\/chile/i.test(`${n.medio} ${n.enlace}`) || lista.some((x) => x.enlace === n.enlace)) continue;
+      if (deReddit(n) || lista.some((x) => x.enlace === n.enlace)) continue;
       lista.push({ ...n, dia: ed.fecha });
     }
   }
   return lista;
 }
 
-async function pedir(env, lista) {
+async function pedir(env, lista, sistema = SISTEMA_NOTICIERO) {
   let t;
   const plazo = new Promise((r) => (t = setTimeout(() => r(null), PLAZO_MS)));
   try {
     const pedido = env.AI.run(env.MODELO || "@cf/deepseek-ai/deepseek-v4.1-flash-1017", {
       messages: [
-        { role: "system", content: SISTEMA_NOTICIERO },
+        { role: "system", content: sistema },
         { role: "user", content: lista.map((n, i) => `[${i + 1}] ${n.dia} (${n.seccion}) ${n.titular} | ${n.quePaso} | Tu comentario: ${n.opina}`).join("\n") },
       ],
       temperature: 0.5,
       reasoning_effort: "none",
-      max_completion_tokens: 1800,
+      max_completion_tokens: 2300,
     }).then((c) => {
       const texto = c?.choices?.[0]?.message?.content ?? c?.response;
       return typeof texto === "string" ? leerJson(texto.split("<|")[0]) : null;
@@ -121,8 +145,69 @@ async function pedir(env, lista) {
   }
 }
 
+const quitarDias = (dia, n) => new Date(Date.parse(`${dia}T12:00:00Z`) - n * 864e5).toISOString().slice(0, 10);
+
+/** Los shorts guardados de los últimos `dias` días, del más viejo al más nuevo. */
+async function cortosDesde(env, dia, dias) {
+  const claves = [];
+  for (let i = dias - 1; i >= 0; i--) for (const ed of Object.keys(EDICIONES)) claves.push(CLAVE_CORTO(quitarDias(dia, i), ed));
+  const textos = await Promise.all(claves.map((c) => env.CONTADORES.get(c).catch(() => null)));
+  return textos.filter(Boolean).map((t) => JSON.parse(t));
+}
+
+const deReddit = (n) => !n.medio || /reddit|r\/chile/i.test(`${n.medio} ${n.enlace}`);
+
+/** El guion del short de una edición del Diario. Null si no hay noticias que no hayan salido en otro short. */
+export async function armarCorto(env, dia, edicion, deps = {}) {
+  const ed = await leerEdicion(env, `${dia}:${edicion}`);
+  if (!ed || !SALUDOS[edicion]) return null;
+  const contadas = (await cortosDesde(env, dia, 3)).filter((c) => c.id !== `${dia}:${edicion}`).flatMap((c) => c.noticias);
+  const lista = (ed.noticias || []).filter((n) => !deReddit(n) && !contadas.some((c) => c.enlace === n.enlace || mismaNoticia(c.titular, n.titular))).map((n) => ({ ...n, dia }));
+  if (lista.length < MINIMO_CORTO) return null;
+  if (!(await reservarCupo(env, "noticiero-corto", dia, CORTOS_AL_DIA))) return null;
+  const datos = await (deps.pedir || pedir)(env, lista, SISTEMA_CORTO);
+  const bloques = [];
+  const usadas = [];
+  const sumar = (escrito, original) => {
+    if (!original || bloques.length === POR_CORTO || usadas.some((u) => u === original || mismaNoticia(u.titular, original.titular))) return;
+    const b = revisarBloque(escrito, original);
+    if (b) { bloques.push(b); usadas.push(original); }
+  };
+  for (const e of Array.isArray(datos?.noticias) ? datos.noticias : []) sumar(e, lista[Number(e?.id) - 1]);
+  const delModelo = bloques.length;
+  for (const n of lista) sumar(null, n);
+  if (bloques.length < MINIMO_CORTO) return null;
+  const guion = { tipo: "corto", id: `${dia}:${edicion}`, fecha: dia, edicion, saludo: SALUDOS[edicion], principal: bloques[0].titular, noticias: bloques, cierre: CIERRE_CORTO, delModelo, creado: new Date().toISOString() };
+  await env.CONTADORES.put(CLAVE_CORTO(dia, edicion), JSON.stringify(guion), { expirationTtl: GUARDAR_S });
+  return guion;
+}
+
+export async function leerCorto(env, id) {
+  const [dia, edicion] = String(id || "").split(":");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dia) || !Object.hasOwn(SALUDOS, edicion || "")) return null;
+  const t = await env.CONTADORES.get(CLAVE_CORTO(dia, edicion));
+  return t ? JSON.parse(t) : null;
+}
+
+/** El especial del domingo: todos los shorts de la semana, sin volver a llamar al modelo. */
+async function juntarCortos(env, dia) {
+  const cortos = await cortosDesde(env, dia, DIAS);
+  const noticias = [];
+  for (const n of cortos.flatMap((c) => c.noticias)) {
+    if (!noticias.some((x) => x.enlace === n.enlace || mismaNoticia(x.titular, n.titular))) noticias.push(n);
+  }
+  // Con pocos días de shorts no alcanza para un especial: sale la selección de una por día.
+  if (new Set(noticias.map((n) => n.dia)).size < 4) return null;
+  return { tipo: "especial", fecha: dia, saludo: SALUDO_ESPECIAL, noticias, cierre: CIERRE, creado: new Date().toISOString() };
+}
+
 /** Escribe el guion de la semana y lo guarda. Devuelve null si no hay con qué o si ya se pidió mucho. */
 export async function armarNoticiero(env, dia, deps = {}) {
+  const especial = await juntarCortos(env, dia).catch(() => null);
+  if (especial) {
+    await env.CONTADORES.put(CLAVE, JSON.stringify(especial), { expirationTtl: GUARDAR_S });
+    return especial;
+  }
   if (!(await reservarCupo(env, "noticiero", dia, VECES_AL_DIA))) return null;
   const lista = await noticiasDeLaSemana(env, dia);
   const datos = await (deps.pedir || pedir)(env, lista);
@@ -130,17 +215,21 @@ export async function armarNoticiero(env, dia, deps = {}) {
   const usadas = [];
   const sumar = (escrito, original) => {
     if (!original || bloques.length === NOTICIAS || usadas.includes(original)) return;
+    if (usadas.some((u) => u.dia === original.dia)) return; // una por día
     if (usadas.filter((u) => u.seccion === original.seccion).length >= POR_SECCION) return;
     if (usadas.some((u) => mismaNoticia(u.titular, original.titular))) return;
     const b = revisarBloque(escrito, original);
     if (b) { bloques.push(b); usadas.push(original); }
   };
   const elegidas = Array.isArray(datos?.noticias) ? datos.noticias : [];
-  for (const e of elegidas) sumar(e, lista[Number(e?.id) - 1]);
-  const delModelo = bloques.length;
-  if (bloques.length < MINIMO) for (const n of lista) sumar(null, n);
+  const original = (e) => lista[Number(e?.id) - 1];
+  for (const e of elegidas) sumar(e, original(e));
+  for (const n of lista) sumar(null, n); // el día que el modelo se saltó
+  const delModelo = usadas.filter((u) => elegidas.some((e) => original(e) === u)).length;
+  const principal = (bloques.find((b) => b.enlace === lista[Number(datos?.principal) - 1]?.enlace) || bloques[0])?.titular;
+  bloques.sort((a, b) => a.dia.localeCompare(b.dia));
   if (bloques.length < MINIMO) return null;
-  const guion = { fecha: dia, saludo: SALUDO, noticias: bloques, cierre: CIERRE, delModelo, creado: new Date().toISOString() };
+  const guion = { fecha: dia, saludo: SALUDO, principal, noticias: bloques, cierre: CIERRE, delModelo, creado: new Date().toISOString() };
   await env.CONTADORES.put(CLAVE, JSON.stringify(guion), { expirationTtl: GUARDAR_S });
   return guion;
 }
