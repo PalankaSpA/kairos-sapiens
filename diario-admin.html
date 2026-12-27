@@ -165,7 +165,7 @@ function pintar() {
     lista.appendChild(caja);
   });
   $('barra').hidden = false;
-  avisar(`Borrador del ${borrador.fecha} (${$('edicion').selectedOptions[0].textContent.toLowerCase()}): ${borrador.noticias.length} noticias, elegidas entre ${borrador.candidatas} notas de los medios.`);
+  avisar(`Borrador del ${borrador.fecha} (${$('edicion').selectedOptions[0].textContent.toLowerCase()}): ${borrador.noticias.length} noticias, elegidas entre ${borrador.candidatas} notas de los medios.${(borrador.sacadas || []).map((x) => ` Se sacó por repetida: «${x.titular}» (${x.medio}).`).join('')}`);
 }
 
 function pintarSugerencias(lista) {

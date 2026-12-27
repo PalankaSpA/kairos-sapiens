@@ -304,7 +304,7 @@ async function atenderDiarioAdmin(env, datos, origen) {
     const hechos = Number(await env.CONTADORES.get(clave)) || 0;
     if (hechos >= 3) return responder({ error: "sin-cupo" }, 429, origen);
     await env.CONTADORES.put(clave, String(hechos + 1), { expirationTtl: 60 * 60 * 48 });
-    const borrador = await armarBorrador(env, fecha, new Date(), {}, edicion, await yaPublicadas(env, fecha, edicion), minimoDe(edicion), await temasLargos(env, fecha));
+    const borrador = await armarBorrador(env, fecha, new Date(), { reservar: () => reservarLlamada(env) }, edicion, await yaPublicadas(env, fecha, edicion), minimoDe(edicion), await temasLargos(env, fecha));
     await guardarBorrador(env, borrador);
     const publicado = await publicarSolo(env, borrador);
     return responder({ fecha, edicion, borrador, publicado }, 200, origen);
@@ -354,7 +354,7 @@ const temasLargos = async (env, fecha) =>
 async function armarDiarioDeHoy(env, edicion) {
   const fecha = hoyEnChile();
   if (await leerBorrador(env, fecha, edicion)) return;
-  const borrador = await armarBorrador(env, fecha, new Date(), {}, edicion, await yaPublicadas(env, fecha, edicion), minimoDe(edicion), await temasLargos(env, fecha));
+  const borrador = await armarBorrador(env, fecha, new Date(), { reservar: () => reservarLlamada(env) }, edicion, await yaPublicadas(env, fecha, edicion), minimoDe(edicion), await temasLargos(env, fecha));
   await guardarBorrador(env, borrador);
   await publicarSolo(env, borrador);
 }

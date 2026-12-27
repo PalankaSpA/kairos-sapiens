@@ -82,6 +82,11 @@ larga, de 12 caracteres o más):
 Para probar sin esperar la mañana: entrar a `diario-admin.html` y apretar "Armar de nuevo"
 (máximo 3 veces al día; cada vez es una llamada al modelo).
 
+**Para no repetir noticias** hay dos filtros: `mismaNoticia` compara palabras con lo publicado hoy y
+ayer, y `sacarRepetidas` le pregunta al modelo por las ya elegidas ("¿esto ya lo contamos?"). La
+pregunta gasta una llamada de `TOPE_DIARIO` por edición; sin cupo, la edición sale igual. Lo que saca
+se ve en `diario-admin.html`.
+
 ## La línea de tiempo (`linea.js`)
 
 `linea.html`, spec en `specs/linea-de-tiempo.md`. Se guarda para siempre en D1 (`kairos-muro`, tablas
