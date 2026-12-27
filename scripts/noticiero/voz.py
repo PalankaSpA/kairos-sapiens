@@ -25,6 +25,8 @@ def leer_pronunciacion():
 
 def como_suena(texto):
     t = re.sub(r"(?<=\d)\.(?=\d{3})", "", texto)  # 6.600 -> 6600
+    # Las direcciones se dicen con "punto" (Pau, 27-12-2026): michitarot.cl -> michitarot punto ce ele
+    t = re.sub(r"(?<!\w)[a-z0-9-]+(?:\.[a-z0-9-]+)*\.cl(?!\w)", lambda m: re.sub(r"cl$", "ce ele", m[0].replace(".", " punto "), flags=re.I), t, flags=re.I)
     for a, b in leer_pronunciacion():
         t = re.sub(rf"(?<!\w){re.escape(a)}(?!\w)", b, t, flags=re.I)
     return t
@@ -47,6 +49,8 @@ VOCES = {
     "mujer": ({"ef_dora": 0.6, "af_bella": 0.4}, -2, 0.95),
     "robot": ({"ef_dora": 0.5, "em_alex": 0.5}, -1, 0.95),  # la voz de la marca: robótica, pero que se entienda
 }
+# La de Michidamus, solo para él: más aguda (Pau, 27-12-2026).
+MICHI = {"michi": ({"em_alex": 0.7, "em_santa": 0.3}, 4.5, 1.0)}
 
 def voz_del_dia(n):
     """Video por medio va la robótica, la voz de la marca (Pau, 27-12-2026); entre medio, las otras seis."""
@@ -78,11 +82,23 @@ class Voz:
         global _kokoro
         _kokoro = _kokoro or Kokoro(f"{MODELOS}/kokoro-v1.0.onnx", f"{MODELOS}/voices-v1.0.bin")
         self.k, self.nombre = _kokoro, nombre
-        mezcla, self.semitonos, self.velocidad = VOCES[nombre]
+        mezcla, self.semitonos, self.velocidad = {**VOCES, **MICHI}[nombre]
         self.estilo = sum(peso * self.k.get_voice_style(v) for v, peso in mezcla.items())
         self.chileno, self.lang = chileno, lang
 
+    def maullar(self, veces):
+        """Maullidos: un "miau" estirado que sube y baja. Cada uno, un poco distinto."""
+        a, _ = self.k.create("mˈiːaːaːaːuː", voice=self.estilo, speed=0.5, is_phonemes=True)
+        fuerte = np.flatnonzero(np.abs(a) > 0.02); a = a[fuerte[0]:fuerte[-1]]; sale = []
+        for i in range(veces):
+            avance = np.cumsum(1.75 + 0.12 * (i % 3) + 0.55 * np.sin(np.pi * np.linspace(0, 1, len(a)) ** 0.8))
+            m = np.interp(avance[avance < len(a) - 1], np.arange(len(a)), a).astype(np.float32)
+            sale += [m, np.zeros(int(SR * 0.16), np.float32)]
+        return np.concatenate(sale[:-1])
+
     def frase(self, texto):
+        if self.nombre == "michi" and re.fullmatch(r"miau(, miau)*\.", texto, re.I):
+            return self.maullar(texto.lower().count("miau"))
         f = self.k.tokenizer.phonemize(como_suena(texto), self.lang)
         if self.chileno:
             f = chilenizar(f)

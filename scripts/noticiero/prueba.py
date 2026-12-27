@@ -3,6 +3,7 @@ import datetime, sys
 import noticiero as n, tarot, voz, youtube
 
 assert voz.como_suena("Van 6.600 en Puerto Montt") == "Van 6600 en Puerto mon"
+assert voz.como_suena("Ven a kairos.palanka.cl. O a michitarot.cl.") == "Ven a káiros punto palanka punto ce ele. O a michi tarot punto ce ele."
 assert voz.chilenizar("los mˈeðjos ðe la xˈente") == "loh mˈeðjoh ðe la çˈente"
 assert voz.chilenizar("kˈaiɾos ðel rˈio") == "kˈaiɾos ðel rˈio"
 assert voz.chilenizar("kˈast kajˈo, ˈesta") == "kˈast kajˈo, ˈehta"
@@ -62,6 +63,21 @@ corto = {**g, "tipo": "corto", "edicion": "noche", "principal": "Pasó algo.", "
 assert not any(p["tipo"] == "dia" for p in n.guion_a_partes(corto))
 fc = youtube.ficha(corto, datetime.datetime(2027, 1, 3, 23, 50, tzinfo=utc))
 assert fc["snippet"]["title"] == "Pasó algo | Noticias con Kairos" and fc["status"]["publishAt"] == "2027-01-04T00:30:00Z"
+
+assert "kairos.palanka.cl" in fc["snippet"]["description"] and "los domingos a las 20:00: https://www.youtube.com/@kairosmapocho" in fc["snippet"]["description"]
+
+# Al despedirse, la mesa muestra la dirección, Instagram y el remate
+letreros = lambda cierre: [p.get("letreros") for p in n.guion_a_partes({**g, "cierre": cierre})[-3:]]
+assert letreros("Ven a kairos.palanka.cl. Soy una IA. Chao.") == [n.LETREROS[:1], n.LETREROS[1:2], n.LETREROS[2:]]
+assert letreros("Hola. Ven a kairos.palanka.cl. Chao.") == [None, n.LETREROS[:1], n.LETREROS[1:]]
+assert letreros("Uno. Dos. Chao.") == [None, None, n.LETREROS]
+
+# Los subtítulos llevan el texto exacto, una vez, sin la campanita
+sub = n.subtitulos([dict(texto="Ven a kairos.palanka.cl.", nueva=True), dict(texto=largo(200))], [(0, 9, 0), (0, voz.SR, 0), (voz.SR, 3 * voz.SR, 0), (3 * voz.SR, 9 * voz.SR, 1)])
+assert sub.startswith("1\n00:00:01,000 --> 00:00:03,000\nVen a kairos.palanka.cl.\n") and sub.count("kairos") == 1 and "00:00:09,000" in sub
+
+# Una cuña: el titular y la opinión, sin saludo
+assert [p["tipo"] for p in n.guion_a_partes({**corto, "saludo": "", "noticias": [{**b, "quePaso": ""}]})] == ["titular", "opina", "suelto"]
 
 # El especial: nombra cada día una vez, con una voz por día, capítulos y una descripción que cabe
 semana = {**g, "tipo": "especial", "noticias": [{**lunes, "dia": f"2026-12-{d}", "enlace": "https://x.cl/" + "n" * 150} for d in (28, 28, 29, 29, 30) for _ in range(9)]}

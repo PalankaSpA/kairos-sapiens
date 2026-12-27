@@ -6,5 +6,6 @@ IA = inteligencia artificial
 SMA = Superintendencia del Medio Ambiente
 paper = péiper
 Anglo American = ánglo américan
-kairos.palanka.cl = káiros punto palanka punto ce ele
 La Tercera = la tercera
+michitarot = michi tarot
+SOFOFA = sofofa

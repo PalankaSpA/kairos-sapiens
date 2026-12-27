@@ -89,6 +89,7 @@ jobs:
           name: noticiero
           path: |
             noticiero.mp4
+            noticiero.srt
             guion.json
           retention-days: 30
       - name: Subir a YouTube
