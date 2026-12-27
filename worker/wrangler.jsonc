@@ -13,9 +13,12 @@
   // ID_DEL_KV_DE_MICHI por la variable de build MICHI_KV_ID antes de `npx wrangler deploy`.
   // La clave de esa página es el secreto DIARIO_CLAVE: npx wrangler secret put DIARIO_CLAVE
   // 11:00 y 12:00 UTC son la cacerola (avisos.js): solo manda el que cae a las 8:00 en Chile.
-  "triggers": { "crons": ["30 9 * * *", "0 13 * * *", "0 23 * * *", "0 11 * * *", "0 12 * * *"] },
+  // 16:00 y 17:00 UTC son el carrusel de Instagram (instagram.js): publica el que cae a las 13:00.
+  "triggers": { "crons": ["30 9 * * *", "0 13 * * *", "0 23 * * *", "0 11 * * *", "0 12 * * *", "0 16 * * *", "0 17 * * *"] },
   // Workers AI: el modelo corre en la misma cuenta de Cloudflare, sin API key.
   "ai": { "binding": "AI" },
+  // Browser Run saca las imágenes del carrusel. Workers Paid trae 10 horas al mes.
+  "browser": { "binding": "BROWSER" },
   // Sin registros guardados: es lo que promete privacidad.html.
   "observability": { "enabled": false },
   // El Diario, los especiales y los contadores de la portada. Wrangler lo crea solo en el primer
@@ -56,6 +59,11 @@
     // cacerola.html, para probarla. TOPE_AVISOS: cuántos dispositivos pueden activarla.
     "AVISOS_ABIERTOS": "0",
     "TOPE_AVISOS": "3000",
+    // El Diario en Instagram (instagram.js): "1" publica un carrusel al día a las 13:00, "prueba"
+    // arma las imágenes sin publicar, "0" apagado. Necesita el secreto INSTAGRAM_TOKEN; sin él no
+    // hace nada. INSTAGRAM_CUENTA evita publicar en otra cuenta por error.
+    "INSTAGRAM": "1",
+    "INSTAGRAM_CUENTA": "kairosmapocho",
     // El diario por correo (correo.js), con Brevo. Apagado hasta llenar estos tres y cargar el
     // secreto BREVO_API_KEY. Pasos en README.md.
     "BREVO_LISTA": "",

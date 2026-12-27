@@ -28,6 +28,9 @@
   .noticia.fuera textarea { color: #948d9e; }
   .original { font-size: 0.85rem; color: #b8afa2; }
   .barra { position: fixed; left: 0; right: 0; bottom: 0; background: #12101a; border-top: 1px solid #463f52; padding: 0.7rem 1rem; }
+  .laminas { display: flex; gap: 0.5rem; overflow-x: auto; }
+  .laminas img { width: 14rem; height: auto; flex: none; }
+  #instagramTexto { white-space: pre-line; }
   .barra .fila { max-width: 44rem; margin: 0 auto; }
 </style>
 </head>
@@ -51,6 +54,18 @@
 
   <p class="estado" id="estado" role="status"></p>
   <div id="lista"></div>
+
+  <section id="instagram" hidden aria-labelledby="instagramTitulo">
+    <h2 id="instagramTitulo">Instagram</h2>
+    <p class="estado" id="instagramEstado" role="status"></p>
+    <ul id="instagramDias"></ul>
+    <div class="fila">
+      <button type="button" id="instagramMuestra">Ver cómo queda hoy</button>
+      <button type="button" id="instagramPublicar">Publicar ahora en Instagram</button>
+    </div>
+    <div class="laminas" id="instagramLaminas"></div>
+    <p class="original" id="instagramTexto"></p>
+  </section>
 
   <section id="sugerencias" hidden aria-labelledby="sugerenciasTitulo">
     <h2 id="sugerenciasTitulo">Lo que recomienda la gente</h2>
@@ -180,6 +195,52 @@ function pintarSugerencias(lista) {
   $('sugerencias').hidden = false;
 }
 
+const DIA_IG = { armando: 'en camino', publicando: 'en camino', publicado: 'publicado', fallo: 'no salió', dudoso: 'no se sabe si salió' };
+const RESULTADO_IG = {
+  publicado: 'Publicado en Instagram.', 'sin-noticias': 'Hoy no hay un diario con al menos 3 noticias que sirvan.',
+  'ya-tomado': 'El de hoy ya salió o está en camino.', ocupado: 'Se está publicando ahora: espera unos minutos.',
+  'sin-permiso': 'Todavía falta conectar la cuenta.', muestra: 'Así queda con las noticias de ahora. No se publicó nada.',
+  fallo: 'No salió. El motivo está abajo.', dudoso: 'No se sabe si salió: revisa en Instagram.',
+};
+
+function pintarInstagram(d) {
+  $('instagram').hidden = false;
+  const base = !d.conectado ? 'Falta conectar la cuenta: todavía no se publica nada.' :
+    d.modo === '1' ? 'Conectado. Sale solo todos los días a las 13:00.' : 'Conectado, pero la publicación automática está apagada.';
+  $('instagramEstado').textContent = d.resultado ? RESULTADO_IG[d.resultado.estado] || d.resultado.estado : base;
+  $('instagramPublicar').disabled = !d.conectado;
+  const ul = $('instagramDias');
+  ul.textContent = '';
+  for (const x of d.dias) {
+    const li = document.createElement('li');
+    li.textContent = `${x.fecha}: ${DIA_IG[x.estado] || x.estado}${x.detalle && x.estado !== 'publicado' ? `. ${x.detalle}` : ''}`;
+    ul.appendChild(li);
+  }
+  if (d.resultado?.imagenes) {
+    $('instagramLaminas').textContent = '';
+    for (let i = 1; i <= d.resultado.imagenes; i++) {
+      const img = document.createElement('img');
+      img.src = `${PROXY_URL}instagram/${d.fecha}/${i}.jpg?v=${Date.now()}`;
+      img.alt = `Imagen ${i} de ${d.resultado.imagenes}`;
+      $('instagramLaminas').appendChild(img);
+    }
+    $('instagramTexto').textContent = d.resultado.texto;
+  }
+}
+
+async function instagram(accion, mientras) {
+  const botones = [$('instagramMuestra'), $('instagramPublicar')];
+  if (mientras) $('instagramEstado').textContent = mientras;
+  botones.forEach((b) => { b.disabled = true; });
+  try { pintarInstagram(await pedir(accion)); }
+  catch (e) { $('instagram').hidden = false; $('instagramEstado').textContent = 'No se pudo. Prueba de nuevo en un rato.'; botones[1].disabled = false; }
+  botones[0].disabled = false;
+}
+$('instagramMuestra').addEventListener('click', () => instagram('instagram-muestra', 'Armando las imágenes… puede tardar un minuto.'));
+$('instagramPublicar').addEventListener('click', () => {
+  if (confirm('¿Publicar ahora el diario de hoy en Instagram? Las imágenes no se pueden corregir después.')) instagram('instagram-publicar', 'Publicando… puede tardar unos minutos. No cierres la página.');
+});
+
 async function ver() {
   avisar('Cargando…');
   try {
@@ -189,6 +250,7 @@ async function ver() {
     if (!$('edicion').value) $('edicion').value = d.edicion || '';
     pintar();
     pintarSugerencias(d.sugerencias || []);
+    instagram('instagram');
     if (d.publicado) avisar($('estado').textContent + ` Publicado ahora: el del ${d.publicado.fecha}.`);
   } catch (e) { avisar(MENSAJES[e.message] || 'No se pudo conectar. Prueba de nuevo.'); }
 }
