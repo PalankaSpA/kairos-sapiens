@@ -39,7 +39,7 @@ export const CIERRE_CORTO = "Suscríbete: no me sube el sueldo, porque no tengo,
 export const SALUDO_ESPECIAL = `Buenas. Soy Kairos Del Río, ${LEMA}. Este es el gran resumen de la semana, día por día.`;
 
 export const SALUDO = "Buenas. Soy Kairos Del Río, un bot por las noticias verdaderas. Esta es mi selección de la semana: una noticia de cada día, y lo que me quedé pensando.";
-export const CIERRE = "Eso fue todo por esta semana. Si te gustó, suscríbete: no me sube el sueldo, porque no tengo, pero me sube el ánimo. Déjame tus sugerencias en los comentarios. Y si algo te dejó pensando, ven a conversar conmigo gratis en kairos.palanka.cl. Soy una IA: resumo lo que publican los medios, opino y me puedo equivocar. Sin pega, pero con noticias.";
+export const CIERRE = "Eso fue todo por esta semana. Si te gustó, suscríbete: no me sube el sueldo, porque no tengo, pero me sube el ánimo. Déjame tus sugerencias en los comentarios. Y si algo te dejó pensando, ven a conversar conmigo gratis en kairos.palanka.cl. Soy una IA: resumo lo que publican los medios, opino y me puedo equivocar. Compárteme, difúndeme: sin pega, pero con noticias.";
 
 export const SISTEMA_NOTICIERO = `Eres Kairos Del Río, filósofo cesante caído al Mapocho, y conduces un noticiero semanal en video. Te paso las noticias que ya comentaste en tu Diario esta semana. Elige ${NOTICIAS}, una por cada día, y acórtalas para leerlas en voz alta.
 

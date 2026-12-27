@@ -1,7 +1,8 @@
-"""Arma el noticiero de Kairos (short del día o especial del domingo): guion.json -> video vertical 1080x1920 con voz y subtítulos.
+"""Arma el noticiero de Kairos (short del día o especial del domingo): guion.json -> video con voz y subtítulos.
+Los shorts van en vertical (1080x1920) y el especial en horizontal (1920x1080), con el mismo guion y las mismas noticias.
 Uso: python3 noticiero.py guion.json salida.mp4 [voz]
 El guion lo escribe worker/noticiero.js. Las voces están en voz.py; sin elegir, se turnan."""
-import datetime, io, json, os, subprocess, sys, wave
+import datetime, io, json, os, re, subprocess, sys, textwrap, wave
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from voz import Voz, frases, voz_del_dia, SR, VOCES, PAUSA_PUNTO, PAUSA_APARTE
@@ -10,7 +11,14 @@ import tarot
 from fontTools.ttLib import TTFont
 
 REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
-W, H, FPS = 1080, 1920, 15
+FPS = 15
+# Dónde va cada cosa. escena: x, y, ancho, alto. recorte: qué parte del fondo se usa (320x180).
+# mesa: alto de la mesa. centro: dónde se sienta quien habla. grano: píxeles por celda de Kairos (el michi usa un tercio).
+# texto: x, y, ancho y hasta dónde puede bajar.
+VERTICAL = dict(w=1080, h=1920, escena=(0, 230, 1080, 720), recorte=(50, 0, 320, 180), mesa=130, centro=540, grano=30, cosas=1, letra=60,
+                letras=(), texto=(80, 1000, 860, 1590))  # más abajo, los botones de Shorts y Reels tapan el texto
+ANCHO = dict(w=1920, h=1080, escena=(0, 0, 1920, 1080), recorte=(0, 0, 320, 180), mesa=168, centro=450, grano=36, cosas=1.3, letra=66,
+             letras=(1.24, 1.12), texto=(950, 130, 840, 800), pantalla=(890, 78, 1862, 842))
 FONDO, CREMA, ORO, GRIS, VERDE = (18, 15, 24), (238, 231, 220), (222, 184, 110), (165, 160, 180), (120, 222, 160)
 MESES = "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split()
 EDICIONES = {"madrugada": 0, "mediamanana": 1, "noche": 2}
@@ -32,7 +40,7 @@ KAIROS = ["................", ".....kkkkkk.....", "....kSSSSSSk....", "...kSssss
           "..kSssssssssSk..", ".kSssssssssssSk.", ".ksssssssssssssk", ".ksssssssssssssk"]
 COLOR = {"k": (10, 10, 12), "S": (92, 84, 108), "s": (58, 52, 74), "G": (140, 240, 160), "m": (14, 11, 20)}
 
-def kairos(boca, cerrado):
+def kairos(boca, cerrado, grano=30):
     im = Image.new("RGBA", (16, 14)); px = im.load()
     for y, fila in enumerate(KAIROS):
         for x, c in enumerate(fila):
@@ -41,30 +49,29 @@ def kairos(boca, cerrado):
             px[x, y] = COLOR[c] + (255,)
     if boca:  # 1: entreabierta, 2: abierta
         for x in ((7, 8) if boca == 1 else (6, 7, 8, 9)): px[x, 7] = COLOR["m"] + (255,)
-    return im.resize((16 * 30, 14 * 30), Image.NEAREST)
+    return im.resize((16 * grano, 14 * grano), Image.NEAREST)
 
 # ---------- Estudio ----------
-ESC_Y, ESC_H = 230, 720
-def estudio():
+def estudio(fmt=VERTICAL):
     base = Image.open(f"{REPO}/img/fondo-pixel.png").convert("RGBA")
-    dos = base.copy(); otro = Image.open(f"{REPO}/img/fondo-pixel-2.png").convert("RGBA"); dos.alpha_composite(otro)
-    sale = []
-    for im in (base, dos):
-        im = im.crop((50, 0, 320, 180)).resize((1080, 720), Image.NEAREST).convert("RGB")
-        sale.append(im)
-    return sale
+    dos = base.copy(); dos.alpha_composite(Image.open(f"{REPO}/img/fondo-pixel-2.png").convert("RGBA"))
+    return [im.crop(fmt["recorte"]).resize(fmt["escena"][2:], Image.NEAREST).convert("RGB") for im in (base, dos)]
 
-def mesa(im, letrero="El noticiero de Kairos"):
-    d = ImageDraw.Draw(im); y = ESC_Y + ESC_H - 130
-    d.rectangle((0, y, W, y + 12), fill=(150, 98, 62)); d.rectangle((0, y + 12, W, y + 130), fill=(92, 56, 42))
-    for x in range(0, W, 180): d.rectangle((x, y + 12, x + 4, y + 130), fill=(74, 44, 34))
-    # la taza y el micrófono
-    d.rectangle((840, y - 64, 912, y), fill=(226, 218, 204)); d.rectangle((912, y - 48, 936, y - 40), fill=(226, 218, 204))
-    d.rectangle((928, y - 48, 936, y - 16), fill=(226, 218, 204)); d.rectangle((912, y - 24, 936, y - 16), fill=(226, 218, 204))
-    d.rectangle((848, y - 64, 904, y - 56), fill=(66, 40, 30))
-    d.rectangle((264, y - 8, 336, y), fill=(30, 26, 40)); d.rectangle((296, y - 88, 304, y - 8), fill=(30, 26, 40))
-    d.rectangle((276, y - 152, 324, y - 88), fill=(120, 114, 134)); d.rectangle((276, y - 120, 324, y - 112), fill=(60, 54, 74))
-    f = F(PIX, 60); d.text((W / 2, y + 72), letrero, font=f, fill=ORO, anchor="mm")
+LETREROS = ["kairos.palanka.cl", "Instagram @kairosmapocho", "Compárteme, difúndeme"]
+
+def mesa(im, fmt, letrero="El noticiero de Kairos"):
+    d = ImageDraw.Draw(im); W = fmt["w"]; _, ey, _, eh = fmt["escena"]; fin = ey + eh; y = fin - fmt["mesa"]; k, cx = fmt["cosas"], fmt["centro"]
+    d.rectangle((0, y, W, y + 12), fill=(150, 98, 62)); d.rectangle((0, y + 12, W, fin), fill=(92, 56, 42))
+    for x in range(0, W, 180): d.rectangle((x, y + 12, x + 4, fin), fill=(74, 44, 34))
+    # la taza y el micrófono, a cada lado
+    cosa = lambda x0, r, color: d.rectangle((x0 + r[0] * k, y + r[1] * k, x0 + r[2] * k, y + r[3] * k), fill=color)
+    taza, mic = cx + 300, cx - 276 - 24 * (k - 1)
+    for r in ((0, -64, 72, 0), (72, -48, 96, -40), (88, -48, 96, -16), (72, -24, 96, -16)): cosa(taza, r, (226, 218, 204))
+    cosa(taza, (8, -64, 64, -56), (66, 40, 30))
+    cosa(mic, (0, -8, 72, 0), (30, 26, 40)); cosa(mic, (32, -88, 40, -8), (30, 26, 40))
+    cosa(mic, (12, -152, 60, -88), (120, 114, 134)); cosa(mic, (12, -120, 60, -112), (60, 54, 74))
+    # Las direcciones van en la letra legible: en la pixel cuesta copiarlas.
+    d.text((cx, (y + 14 + fin) / 2), letrero, font=F(NEG if re.search(r"[@.]", letrero) else PIX, fmt["letra"]), fill=ORO, anchor="mm")
 
 def partir(d, t, f, ancho):
     ls, cur = [], ""
@@ -73,24 +80,23 @@ def partir(d, t, f, ancho):
         else: ls.append(cur); cur = p
     return ls + [cur]
 
-PISO = 1590  # más abajo, los botones de Shorts y Reels tapan el texto
-
-def paneles_de(partes, fecha):
+def paneles_de(partes, fecha, fmt=VERTICAL):
     """La parte que cambia con cada frase. Si algo no cabe, achica la letra en toda esa noticia."""
     grupo = [p.get("enlace") or i for i, p in enumerate(partes)]; escalas = {}
     for p, g in zip(partes, grupo):
-        cabe = next((e for e in (1, 0.92, 0.84, 0.76, 0.68, 0.6) if dibujar_panel(p, fecha, e)[1] <= PISO), None)
+        cabe = next((e for e in fmt["letras"] + (1, 0.92, 0.84, 0.76, 0.68, 0.6) if dibujar_panel(p, fecha, e, fmt)[1] <= fmt["texto"][3]), None)
         if not cabe: raise ValueError(f"No cabe: {p['texto']}")
-        escalas[g] = min(cabe, escalas.get(g, 1))
-    return [dibujar_panel(p, fecha, escalas[g])[0] for p, g in zip(partes, grupo)]
+        escalas[g] = min(cabe, escalas.get(g, 9))
+    return [dibujar_panel(p, fecha, escalas[g], fmt)[0] for p, g in zip(partes, grupo)]
 
-def dibujar_panel(p, fecha, escala):
-    im = Image.new("RGB", (W, H), FONDO); d = ImageDraw.Draw(im); e = lambda n: int(n * escala)
-    d.text((W / 2, 178), fecha, font=F(NOR, 38), fill=GRIS, anchor="mm")
-    y = ESC_Y + ESC_H + 50; x = 80; ancho = 860
-    d.text((80, 1612), "Un bot por las noticias verdaderas", font=F(NEG, 34), fill=VERDE)
-    d.text((80, 1656), "Hecho con IA · Palanka", font=F(NOR, 30), fill=GRIS)
-    if p["tipo"] == "michi": return panel_del_michi(im, p, y, escala)
+def dibujar_panel(p, fecha, escala, fmt=VERTICAL):
+    im = Image.new("RGB", (fmt["w"], fmt["h"]), FONDO); d = ImageDraw.Draw(im); e = lambda n: int(n * escala)
+    x0, y, ancho, _ = fmt["texto"]; x = x0
+    if "pantalla" not in fmt:  # en horizontal, esto va escrito en la mesa
+        d.text((fmt["w"] / 2, 178), fecha, font=F(NOR, 38), fill=GRIS, anchor="mm")
+        d.text((x, 1612), "Un bot por las noticias verdaderas", font=F(NEG, 34), fill=VERDE)
+        d.text((x, 1656), "Hecho con IA · Palanka", font=F(NOR, 30), fill=GRIS)
+    if p["tipo"] == "michi": return panel_del_michi(im, p, x, y, ancho, escala)
     if p.get("seccion"):
         d.text((x, y), " · ".join(filter(None, (p.get("dia"), p["seccion"]))).upper(), font=F(NEG, 36), fill=VERDE); y += 54
         f = F(NEG, e(58))
@@ -107,11 +113,11 @@ def dibujar_panel(p, fecha, escala):
         for l in ls: d.text((x, y), l, font=f, fill=CREMA); y += alto
         y += 24 if op else 14
     if p.get("medio") and p["tipo"] != "opina":
-        d.text((80, y), f"Fuente: {p['medio']}", font=F(NOR, 34), fill=GRIS); y += 44
+        d.text((x0, y), f"Fuente: {p['medio']}", font=F(NOR, 34), fill=GRIS); y += 44
     return im, y
 
-def panel_del_michi(im, p, y, escala):
-    d = ImageDraw.Draw(im); x = 80; ancho = 860; tope = y
+def panel_del_michi(im, p, x, y, ancho, escala):
+    d = ImageDraw.Draw(im); tope = y
     if p.get("foto"):
         im.paste(p["foto"], (x, y)); tope = y + p["foto"].height; x += p["foto"].width + 36; ancho -= p["foto"].width + 36
     if p.get("carta"):
@@ -121,6 +127,21 @@ def panel_del_michi(im, p, y, escala):
     f = F(NOR if p.get("carta") else NEG, int((50 if p.get("carta") else 78) * escala))
     for l in partir(d, p["texto"], f, ancho): d.text((x, y), l, font=f, fill=CREMA); y += int(f.size * 1.25)
     return im, max(y, tope)
+
+def cuadro(panel, escena, sprite, fmt, fecha, asoma=1, sube=0, michi=False, letrero=None):
+    """Un cuadro completo: el estudio, quien habla, la mesa y el texto."""
+    ex, ey, _, eh = fmt["escena"]; g = fmt["grano"]; escena = escena.copy()
+    alto = sprite.height - (20 * g // 30 if michi else g)  # la mesa le tapa el borde de abajo
+    escena.paste(sprite, (fmt["centro"] - sprite.width // 2, eh - fmt["mesa"] - alto - sube * 6 + int((1 - asoma) * 11 * g)), sprite)
+    if asoma < 1: escena = escena.point(lambda c: int(c * (0.3 + 0.7 * asoma)))
+    im = panel.copy(); im.paste(escena, (ex, ey)); mesa(im, fmt, letrero or ("El tarot de los michis" if michi else "El noticiero de Kairos"))
+    if "pantalla" in fmt:
+        x, y, x2, y2 = fmt["pantalla"]; d = ImageDraw.Draw(im)
+        d.rectangle((x - 12, y - 12, x2 + 12, y2 + 12), fill=(10, 10, 12)); d.rectangle((x - 6, y - 6, x2 + 6, y2 + 6), fill=(92, 84, 108))
+        im.paste(panel.crop((x, y, x2, y2)), (x, y)); my = fmt["h"] - fmt["mesa"] / 2 + 7
+        d.text((x2, my - 24), "Un bot por las noticias verdaderas", font=F(NEG, 38), fill=CREMA, anchor="rm")
+        d.text((x2, my + 26), f"{fecha} · Hecho con IA · Palanka", font=F(NOR, 32), fill=(222, 205, 190), anchor="rm")
+    return im
 
 # ---------- Sonido ----------
 def campanita(notas, paso=0.16, largo=1.3, vol=0.16):
@@ -135,7 +156,7 @@ def guion_a_partes(g):
     # La historia (opcional): Kairos sale del río de a poco.
     h = g.get("historia") or []
     ps = [dict(tipo="suelto", texto=f, aparte=True, asoma=(i + 1) / (len(h) + 1)) for i, f in enumerate(h)]
-    ps += [dict(tipo="suelto", texto=f) for f in frases(g["saludo"])]; ps[-1]["aparte"] = True
+    if g.get("saludo"): ps += [dict(tipo="suelto", texto=f) for f in frases(g["saludo"])]; ps[-1]["aparte"] = True
     antes = None
     for n in g["noticias"]:
         n = dict(n)
@@ -148,10 +169,16 @@ def guion_a_partes(g):
         # El titular se lee una vez; mientras, en pantalla va solo. Lo que sigue suma datos (worker/noticiero.js).
         ps.append(dict(n, tipo="titular", texto=n["titular"], aparte=True))
         for tipo, campo in (("que_paso", "quePaso"), ("opina", "opina")):
+            if not n.get(campo): continue  # una cuña es solo el titular y la opinión
             fs = [dict(n, tipo=tipo, texto=f) for f in frases(n[campo])]; fs[-1]["aparte"] = True; ps += fs
         ps[desde]["nueva"] = True; antes = n.get("dia")
     if g.get("michi"): ps += tarot.partes(g["michi"], frases)
     c = [dict(tipo="suelto", texto=f) for f in frases(g["cierre"])]; c[-1]["aparte"] = True
+    # Al decir la dirección, la mesa la muestra; después, Instagram y el remate (Pau, 27-12-2026).
+    desde = next((i for i, p in enumerate(c) if LETREROS[0] in p["texto"]), len(c) - 1); resto = c[desde + 1:]
+    c[desde]["letreros"] = LETREROS if not resto else LETREROS[:1]
+    for p in resto: p["letreros"] = LETREROS[1:2]
+    if resto: resto[-1]["letreros"] = LETREROS[1:] if len(resto) == 1 else LETREROS[2:]
     return ps + c
 
 MAXIMO_S = 175  # YouTube toma como Short hasta 3 minutos
@@ -184,6 +211,17 @@ def grabar(voces, partes, dichas):
         tramos.append((t, t + len(a) + len(s), i)); pista += [a, s]; t += len(a) + len(s)
     return pista, tramos
 
+def subtitulos(partes, tramos):
+    """El texto exacto en formato SRT. Los automáticos de YouTube escriben lo que oyen ("cairos.palanka.cl")."""
+    hora = lambda s: f"{int(s // 3600):02d}:{int(s // 60 % 60):02d}:{int(s % 60):02d},{int(s * 1000 % 1000):03d}"
+    sale = []
+    for a, b, i in {t[2]: t for t in tramos[1:]}.values():  # el último tramo de cada parte es la voz; el otro, la campanita
+        trozos = textwrap.wrap(partes[i]["texto"], 76); largo = sum(map(len, trozos)); t = a / SR
+        for x in trozos:
+            hasta = t + (b - a) / SR * len(x) / largo
+            sale.append((t, hasta, "\n".join(textwrap.wrap(x, 40)))); t = hasta
+    return "\n".join(f"{n}\n{hora(a)} --> {hora(b)}\n{x}\n" for n, (a, b, x) in enumerate(sale, 1))
+
 def main():
     with open(sys.argv[1], encoding="utf-8") as f: g = json.load(f)
     salida = sys.argv[2]; dia = datetime.date.fromisoformat(g["fecha"])
@@ -194,7 +232,7 @@ def main():
         nombre = nombre if michi else fija or nombre or voz
         if nombre not in hechas: hechas[nombre] = Voz(nombre)
         return hechas[nombre]
-    especial = g.get("tipo") == "especial"; carta = None
+    especial = g.get("tipo") == "especial"; carta = None; fmt = ANCHO if especial else VERTICAL
     if especial:
         g.setdefault("michi", tarot.sortear()); carta = tarot.foto(g["michi"])
     maximo = MAXIMO_ESPECIAL_S if especial else MAXIMO_S; fecha = f"{DIAS[dia.weekday()]} {dia.day} de {MESES[dia.month - 1]}"
@@ -206,17 +244,18 @@ def main():
         if not acortar(g): break
     if especial: g["capitulos"] = capitulos(partes, tramos)
     with open(sys.argv[1], "w", encoding="utf-8") as f: json.dump(g, f, ensure_ascii=False, indent=1)
+    with open(salida.replace(".mp4", ".srt"), "w", encoding="utf-8") as f: f.write(subtitulos(partes, tramos))
     audio = np.concatenate(pista); wav = salida.replace(".mp4", ".wav")
     with wave.open(wav, "wb") as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(audio, -1, 1) * 32767).astype("<i2").tobytes())
     for p in partes:
         if p.get("carta"): p["foto"] = carta
-    gatos = {q: tarot.gato(q) for q in ("flojo", "carta", "carta-parpadeo", "despedida")} if g.get("michi") else {}
-    paneles = paneles_de(partes, fecha); fondos = estudio()
-    sprites = {(b, c): kairos(b, c) for b in range(3) for c in (False, True)}; cache = {}
+    gatos = {q: tarot.gato(q, fmt["grano"] // 3) for q in ("flojo", "carta", "carta-parpadeo", "despedida")} if g.get("michi") else {}
+    paneles = paneles_de(partes, fecha, fmt); fondos = estudio(fmt)
+    sprites = {(b, c): kairos(b, c, fmt["grano"]) for b in range(3) for c in (False, True)}; cache = {}
     habla = np.zeros(len(audio), bool)
     for (a, b, i) in tramos[1:]: habla[a:b] = True
-    ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
+    ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{fmt['w']}x{fmt['h']}", "-r", str(FPS),
         "-i", "-", "-i", wav, "-af", "loudnorm=I=-16:TP=-1.5", "-r", "30", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
         "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-shortest", "-movflags", "+faststart", salida], stdin=subprocess.PIPE)
     k = 0
@@ -224,18 +263,15 @@ def main():
         m = int(n * SR / FPS)
         while k + 1 < len(tramos) and tramos[k][1] <= m: k += 1
         trozo = audio[m:m + SR // FPS]; e = float(np.sqrt((trozo ** 2).mean())) if habla[m] else 0
-        clave = (tramos[k][2], 0 if e < 0.03 else 1 if e < 0.1 else 2, n % 53 in (0, 1), (n // 10) % 2, (n // 20) % 2)
+        a, b, i = tramos[k]; ls = partes[i].get("letreros") or [None]
+        clave = (i, ls[min(len(ls) - 1, max(0, m - a) * len(ls) // (b - a))], 0 if e < 0.03 else 1 if e < 0.1 else 2, n % 53 in (0, 1), (n // 10) % 2, (n // 20) % 2)
         if clave not in cache:
             if len(cache) > 60: cache.clear()
-            i, boca, cerrado, rio, sube = clave
-            asoma = partes[i].get("asoma", 1)
-            im = paneles[i].copy(); escena = fondos[rio].copy()
+            i, letrero, boca, cerrado, rio, sube = clave
             michi = partes[i].get("pose")
             if michi: sp = gatos["carta-parpadeo" if michi == "carta" and cerrado else michi]
             else: sp = sprites[(boca, cerrado)]
-            escena.paste(sp, (W // 2 - 240, ESC_H - 130 - (460 if michi else 390) - sube * 6 + int((1 - asoma) * 330)), sp)
-            if asoma < 1: escena = escena.point(lambda c: int(c * (0.3 + 0.7 * asoma)))
-            im.paste(escena, (0, ESC_Y)); mesa(im, *(["El tarot de los michis"] if michi else []))
+            im = cuadro(paneles[i], fondos[rio], sp, fmt, fecha, partes[i].get("asoma", 1), sube, bool(michi), letrero)
             cache[clave] = im.tobytes()
         ff.stdin.write(cache[clave])
     ff.stdin.close(); assert ff.wait() == 0

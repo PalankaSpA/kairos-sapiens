@@ -10,6 +10,7 @@ from zoneinfo import ZoneInfo
 HORAS = {"madrugada": (8, 0), "mediamanana": (12, 30), "noche": (21, 30)}
 HORA_DOMINGO = (20, 0)
 MARGEN = datetime.timedelta(minutes=20)
+COMPLETO = "El noticiero completo de la semana, los domingos a las 20:00: https://www.youtube.com/@kairosmapocho/videos"
 MAXIMO_TEXTO = 4900  # YouTube acepta 5000 bytes
 MESES = "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split()
 
@@ -22,7 +23,8 @@ def ficha(g, ahora=None, programar=True):
     titulo = sin(g.get("titulo") or titulo)
     if len(titulo) > 100: titulo = titulo[:99].rsplit(" ", 1)[0].rstrip(",;:") + "…"
     texto = (f"Un bot por las noticias verdaderas. {'Las noticias del día' if corto else 'Las noticias de la semana'}, "
-             "comentadas por un filósofo cesante que se cayó al Mapocho.\n\nEl Diario completo y para conversar: https://kairos.palanka.cl/\n"
+             "comentadas por un filósofo cesante que se cayó al Mapocho.\n\nEl Diario completo, todos los días, y para conversar: https://kairos.palanka.cl/\n"
+             f"{COMPLETO if corto else 'Este es el noticiero completo: sale los domingos a las 20:00.'}\n"
              "El Diario de cada día en Instagram: https://www.instagram.com/kairosmapocho/\n\n"
              "Kairos es un personaje hecho con IA: resume lo que publicó cada medio y opina. Se puede equivocar. "
              "Un proyecto de Palanka Estudio.\n\n")
@@ -50,6 +52,18 @@ def pedir(url, datos, cabeceras, metodo="POST"):
         # El motivo que da Google (sin el permiso, que nunca se imprime).
         sys.exit(f"YouTube respondió {e.code}: {e.read().decode('utf-8', 'replace')[:400]}")
 
+def subir_subtitulos(video, srt, permiso):
+    """Los subtítulos con el texto exacto. Piden el permiso youtube.force-ssl: con uno que solo sube videos, se avisa y sigue."""
+    ficha = json.dumps({"snippet": {"videoId": video, "language": "es-419", "name": ""}}).encode()
+    cuerpo = b"--corte\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" + ficha + \
+             b"\r\n--corte\r\nContent-Type: application/octet-stream\r\n\r\n" + srt + b"\r\n--corte--\r\n"
+    url = "https://www.googleapis.com/upload/youtube/v3/captions?uploadType=multipart&part=snippet"
+    try:
+        urllib.request.urlopen(urllib.request.Request(url, data=cuerpo, headers={**permiso, "Content-Type": "multipart/related; boundary=corte"}), timeout=120)
+        return "Subtítulos: subidos"
+    except OSError as e:  # incluye los errores HTTP
+        return f"Subtítulos: sin subir ({getattr(e, 'code', 'sin conexión')}). Quedan en el .srt de esta tarea"
+
 def main():
     with open(sys.argv[1], encoding="utf-8") as f: g = json.load(f)
     with open(sys.argv[2], "rb") as f: video = f.read()
@@ -60,7 +74,11 @@ def main():
     r = pedir("https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status", json.dumps(meta).encode(),
               {**permiso, "Content-Type": "application/json; charset=UTF-8", "X-Upload-Content-Type": "video/mp4", "X-Upload-Content-Length": str(len(video))})
     r = pedir(r.headers["Location"], video, {**permiso, "Content-Type": "video/mp4"}, "PUT")
-    print(f"Subido: https://youtu.be/{json.load(r)['id']}, sale {meta['status'].get('publishAt', 'cuando Pau lo publique')}")
+    video = json.load(r)["id"]
+    print(f"Subido: https://youtu.be/{video}, sale {meta['status'].get('publishAt', 'cuando Pau lo publique')}")
+    srt = sys.argv[2].replace(".mp4", ".srt")
+    if os.path.exists(srt):
+        with open(srt, "rb") as f: print(subir_subtitulos(video, f.read(), permiso))
 
 if __name__ == "__main__":
     main()

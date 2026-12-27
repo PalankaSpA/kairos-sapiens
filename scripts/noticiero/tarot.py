@@ -11,8 +11,8 @@ FOTO = "https://michitarot.cl/mazos/base/{}.webp"
 PRESENTA = "Y ahora, el tarot de los michis. Lo lee un gato. No pregunten por qué."
 ENTRADAS = [
     "Miau, miau, miau. Soy Michidamus. Me despertaron para esto.",
-    "Soy Michidamus. Tengo nombre de profeta y me niego a predecir.",
-    "Soy Michidamus. Vine porque Kairos me tiene envidia: yo sí tengo pega.",
+    "Miau. Soy Michidamus. Tengo nombre de profeta y me niego a predecir.",
+    "Miau, miau. Soy Michidamus. Vine porque Kairos me tiene envidia: yo sí tengo pega.",
     "Miau. Soy Michidamus. Esto es rápido, que se me enfría el sol.",
 ]
 SALIDAS = [
@@ -20,7 +20,7 @@ SALIDAS = [
     "Las cartas no dicen el destino. Yo tampoco, y eso que me lo piden harto.",
     "Piénsalo durante la semana. Yo lo voy a pensar durmiendo.",
 ]
-INVITA = "¿Quieres la tuya? Pregúntame gratis en michitarot.cl."
+INVITA = "¿Quieres la tuya? Pregúntame gratis en michitarot.cl. Miau."
 
 def sortear(elegir=secrets.choice):
     with open(os.path.join(AQUI, "cartas.json"), encoding="utf-8") as f: c = elegir(json.load(f))
@@ -39,18 +39,18 @@ def foto(m):
     im = im.resize((330, 330 * im.height // im.width), Image.LANCZOS)
     return im.rotate(180) if m["invertida"] else im
 
-def gato(pose):
+def gato(pose, grano=10):
     im = Image.open(os.path.join(AQUI, "michi", f"michi-{pose}.png")).convert("RGBA")
-    return im.resize((480, 480), Image.NEAREST)
+    return im.resize((im.width * grano, im.height * grano), Image.NEAREST)
 
 def partes(m, frases):
     nombre = m["carta"] + (", invertida" if m["invertida"] else "")
-    decir = lambda t, pose, **k: [dict(tipo="michi", texto=x, pose=pose, voz="lenta", **k) for x in frases(t)]
+    decir = lambda t, pose, **k: [dict(tipo="michi", texto=x, pose=pose, voz="michi", **k) for x in frases(t)]
     ps = [dict(tipo="suelto", texto=f) for f in frases(PRESENTA)]; ps[0]["nueva"] = True
     ps += decir(m["entrada"], "flojo")
     ps += decir(f"La carta de esta semana es {nombre}.", "carta", carta=nombre, nueva=True)
     ps += decir(m["dice"], "carta", carta=nombre) + decir(m["vida"], "carta", carta=nombre)
-    ps += decir(m["salida"], "despedida", carta=nombre) + decir(INVITA, "despedida", carta=nombre)
+    ps += decir(m["salida"], "despedida", carta=nombre) + decir(INVITA, "despedida", carta=nombre, letreros=["michitarot.cl"])
     for i in range(len(ps) - 1):
         if ps[i].get("pose") != ps[i + 1].get("pose"): ps[i]["aparte"] = True
     ps[-1]["aparte"] = True
