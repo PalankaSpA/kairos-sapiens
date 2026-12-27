@@ -118,7 +118,10 @@ def campanita(notas, paso=0.16, largo=1.3, vol=0.16):
     return a
 
 def guion_a_partes(g):
-    ps = [dict(tipo="suelto", texto=f) for f in frases(g["saludo"])]; ps[-1]["aparte"] = True
+    # La historia (opcional): Kairos sale del río de a poco.
+    h = g.get("historia") or []
+    ps = [dict(tipo="suelto", texto=f, aparte=True, asoma=(i + 1) / (len(h) + 1)) for i, f in enumerate(h)]
+    ps += [dict(tipo="suelto", texto=f) for f in frases(g["saludo"])]; ps[-1]["aparte"] = True
     antes = None
     for n in g["noticias"]:
         n = dict(n)
@@ -202,8 +205,11 @@ def main():
         if clave not in cache:
             if len(cache) > 60: cache.clear()
             i, boca, cerrado, rio, sube = clave
-            im = paneles[i].copy(); im.paste(fondos[rio], (0, ESC_Y))
-            sp = sprites[(boca, cerrado)]; im.paste(sp, (W // 2 - 240, ESC_Y + ESC_H - 130 - 420 + 30 - sube * 6), sp); mesa(im)
+            asoma = partes[i].get("asoma", 1)
+            im = paneles[i].copy(); escena = fondos[rio].copy()
+            sp = sprites[(boca, cerrado)]; escena.paste(sp, (W // 2 - 240, ESC_H - 130 - 420 + 30 - sube * 6 + int((1 - asoma) * 330)), sp)
+            if asoma < 1: escena = escena.point(lambda c: int(c * (0.3 + 0.7 * asoma)))
+            im.paste(escena, (0, ESC_Y)); mesa(im)
             cache[clave] = im.tobytes()
         ff.stdin.write(cache[clave])
     ff.stdin.close(); assert ff.wait() == 0

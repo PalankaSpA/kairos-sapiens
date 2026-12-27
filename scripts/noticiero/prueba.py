@@ -34,6 +34,10 @@ assert youtube.ficha({**g, "fecha": "2027-07-04"}, datetime.datetime(2027, 7, 4,
 assert youtube.ficha(g, datetime.datetime(2027, 1, 4, 0, tzinfo=utc))["status"]["publishAt"] == "2027-01-04T00:20:00Z"  # atrasado, mismo día en Chile
 assert "publishAt" not in youtube.ficha(g, datetime.datetime(2027, 1, 4, 12, tzinfo=utc))["status"]  # guion viejo
 
+# Con historia, Kairos asoma de a poco y después sigue el saludo
+hs = n.guion_a_partes({**g, "historia": ["Uno.", "Dos."]})
+assert [p.get("asoma", 1) for p in hs[:3]] == [1 / 3, 2 / 3, 1] and hs[0]["texto"] == "Uno."
+
 # Un short: sin nombrar el día, título con la noticia y su propia hora
 corto = {**g, "tipo": "corto", "edicion": "noche", "principal": "Pasó algo.", "noticias": [lunes, b]}
 assert not any(p["tipo"] == "dia" for p in n.guion_a_partes(corto))
