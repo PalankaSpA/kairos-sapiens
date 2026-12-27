@@ -18,6 +18,7 @@ Tres shorts al día y un especial los domingos (Pau, 27-12-2026). Kairos en su m
 - **CA-03.** Si el modelo falla, el guion sale igual, con las primeras frases del Diario. Con menos de 3 noticias, no sale.
 - **CA-04.** Un short no repite lo que ya salió en otro, y nada de Reddit. Si la edición trae menos de 2 noticias nuevas, no hay short.
 - **CA-05.** Medio segundo de pausa en el punto seguido y uno en el punto aparte.
+- Kairos lee cada titular una sola vez, y lo que sigue suma datos en vez de repetirlo (Pau, 27-12-2026).
 - **CA-06.** El texto siempre cabe en la pantalla, sobre la zona que tapan los botones de Shorts.
 - **CA-07.** Se sube privado y programado para su hora de Chile. Si GitHub se atrasó, sale 20 minutos después. Un guion de otro día queda privado: nunca se publica de sorpresa.
 - **CA-08.** En automático solo usa el guion de ese día. Sin los secretos de YouTube no sube nada.

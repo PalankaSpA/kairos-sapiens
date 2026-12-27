@@ -49,8 +49,8 @@ Cómo eliges:
 - "principal": el id de la más importante de las que elegiste.
 
 Cómo escribes cada una:
-- "titular": una frase completa, máximo 95 caracteres. Solo se ve en pantalla, no se lee en voz alta.
-- "que_paso": tiene que entenderse sin haber leído el titular. Una frase, o dos muy cortas, máximo 130 caracteres en total. Solo datos que estén en esa noticia: no agregues cifras, nombres, causas ni fechas.
+- "titular": una frase completa, máximo 95 caracteres. Se lee en voz alta primero.
+- "que_paso": se lee justo después del titular. Suma lo que el titular no dijo (quién, dónde, cuánto, qué viene) y nunca lo repite con otras palabras. Una frase, o dos muy cortas, máximo 130 caracteres en total. Solo datos que estén en esa noticia: no agregues cifras, nombres, causas ni fechas.
 - "opina": tu comentario original, acortado a una o dos frases cortas, máximo 120 caracteres. Conserva su idea y su remate. En tragedias y víctimas, sin humor.
 - Es para el oído: frases cortas, terminadas en punto. Sin comillas, sin paréntesis, sin símbolos como $ o %, sin siglas raras. Escribe Estados Unidos, no EE.UU.
 - Se ve el domingo: no digas hoy, ayer, anoche ni mañana.
@@ -92,6 +92,14 @@ function primeras(texto, largo, fuente) {
   return sale && conPunto(sale);
 }
 
+/** ¿Lo que se lee después del titular dice casi lo mismo? (A Pau le molestó oírlo dos veces.) */
+export function repite(titular, quePaso) {
+  const palabras = (t) => (t.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().match(/[a-z0-9]{4,}/g) || []).map((p) => p.slice(0, 5));
+  const dichas = palabras(titular);
+  const nuevas = palabras(quePaso);
+  return nuevas.length > 0 && nuevas.filter((p) => dichas.includes(p)).length / nuevas.length >= 0.5;
+}
+
 /** Un bloque del noticiero, o null. Lo que el modelo escribió mal se cambia por lo del Diario. */
 export function revisarBloque(escrito, original) {
   const o = { titular: limpiar(original.titular), quePaso: limpiar(original.quePaso), opina: limpiar(original.opina) };
@@ -101,6 +109,10 @@ export function revisarBloque(escrito, original) {
     return t && seLee(conPunto(t), LARGO[campo], fuente) ? conPunto(t) : primeras(o[campo], LARGO_DIARIO[campo], fuente);
   };
   const bloque = { titular: elegir(escrito?.titular, "titular"), quePaso: elegir(escrito?.que_paso, "quePaso"), opina: elegir(escrito?.opina, "opina") };
+  if (repite(bloque.titular, bloque.quePaso)) {
+    const delDiario = primeras(o.quePaso, LARGO_DIARIO.quePaso, fuente);
+    if (delDiario && !repite(bloque.titular, delDiario)) bloque.quePaso = delDiario;
+  }
   if (!bloque.titular || !bloque.quePaso || !bloque.opina) return null;
   return { seccion: SECCION[original.seccion] || "Chile", dia: original.dia, ...bloque, medio: original.medio, enlace: original.enlace };
 }
@@ -165,7 +177,9 @@ export async function armarCorto(env, dia, edicion, deps = {}) {
   const lista = (ed.noticias || []).filter((n) => !deReddit(n) && !contadas.some((c) => c.enlace === n.enlace || mismaNoticia(c.titular, n.titular))).map((n) => ({ ...n, dia }));
   if (lista.length < MINIMO_CORTO) return null;
   if (!(await reservarCupo(env, "noticiero-corto", dia, CORTOS_AL_DIA))) return null;
-  const datos = await (deps.pedir || pedir)(env, lista, SISTEMA_CORTO);
+  // El primer short (27-12-2026) salió sin el modelo: si no responde, se le pide una vez más.
+  const escribir = () => (deps.pedir || pedir)(env, lista, SISTEMA_CORTO);
+  const datos = (await escribir()) || (await escribir());
   const bloques = [];
   const usadas = [];
   const sumar = (escrito, original) => {
