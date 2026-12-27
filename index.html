@@ -46,6 +46,12 @@
     document.head.appendChild(l);
   }
   if (document.documentElement.classList.contains('tema-clasico')) cargarFuentesClasicas();
+  // Las letras de la portada se piden de inmediato: si llegan tarde, el texto salta.
+  else ['atkinson-hyperlegible-latin-400-normal', 'pixelify-sans-latin-700-normal'].forEach(function (n) {
+    var l = document.createElement('link');
+    l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = ''; l.href = 'fonts/' + n + '.woff2';
+    document.head.appendChild(l);
+  });
 </script>
 <style>
   :root {
@@ -1282,6 +1288,55 @@
   .encuesta-card .regalo { font-family: 'DM Mono', monospace; font-size: 1.1rem; color: var(--accent); letter-spacing: 0.08em; margin: 0.4rem 0; user-select: all; }
   .encuesta-card .enter-btn { margin-top: 0.8rem; }
   .encuesta-card a { color: var(--accent); }
+  /* ===== En el celular (26-12-2026) ===== */
+  /* El espacio de la fecha y de "Ediciones anteriores" se guarda antes de que lleguen:
+     así la portada no salta cuando alguien ya está leyendo. */
+  .ediciones { min-height: 3.35rem; }
+  /* Tres por fila también en el chat del computador: "trasnochado" se cortaba en dos. */
+  html .col-chat .item-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  html .col-chat .item-label, html .col-chat .avatar-btn span { font-size: 0.7rem; letter-spacing: 0; }
+  html .col-chat .item-btn { padding-left: 0.1rem; padding-right: 0.1rem; }
+  /* En pantallas medianas el tarrito del costado tapaba el comienzo de cada línea. */
+  @media (min-width: 64rem) and (max-width: 84rem) { .portada { padding-left: 4.5rem; } }
+  @media (max-width: 40rem) {
+    .diario-fecha { min-height: 2.6em; }
+    /* Lo que se toca, del porte de un dedo. */
+    html .cabecera-nav { gap: 0 0.9rem; }
+    html .cabecera-link { min-height: 2.5rem; }
+    html .cabecera-nav .header-tema-btn { min-height: 2.5rem; font-size: 0.72rem; letter-spacing: 0.04em; }
+    html .conversar-btn { min-height: 2.75rem; }
+    html a.conversar-btn { display: inline-flex; align-items: center; }
+    .especiales-todos a, .visitas-mas a { display: inline-block; padding: 0.6rem 0; }
+    html .site-footer { font-size: 0.8rem; line-height: 1.4; }
+    .site-footer a, .site-footer button { display: inline-block; padding: 0.7rem 0; }
+    /* Con menos de 16 px, el iPhone agranda la página al tocar el campo. */
+    .encuesta-contador input[type=text], .recomendar-fila input { font-size: 1rem; min-height: 2.75rem; }
+    /* El chat: letra de 12 px o más y los botones en una sola fila. */
+    html .col-chat .header-left { display: none; }
+    html .col-chat .header-right { flex: 1; flex-wrap: nowrap; }
+    html .col-chat .state-sprite, html .col-chat .state-indicator { margin-right: auto; }
+    html .col-chat .header-tema-btn, html .col-chat .new-session-btn, html .col-chat .close-btn {
+      font-size: 0.75rem; letter-spacing: 0.02em; padding: 0.3rem 0.5rem; min-height: 2.75rem; }
+    html .col-chat .panel-cerrar { width: 2.75rem; height: 2.75rem; }
+    html .col-chat .modo-charla-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    html .col-chat .modo-btn { flex: 1 1 auto; font-size: 0.75rem; letter-spacing: -0.01em; padding: 0.4rem 0.2rem; min-height: 2.75rem; }
+    html .col-chat .send-btn { font-size: 0.9rem; letter-spacing: 0.04em; padding: 0.4rem 0.9rem; min-height: 2.75rem; }
+    html .col-chat :is(.setup-label, .setup-hint, .consent, .msg-role, .state-card-name, .state-card-limit, .divider-text, .quote-label, .quote-attribution, .copy-quote-btn) { font-size: 0.75rem; letter-spacing: 0.06em; }
+  }
+  /* El alto que de verdad se ve con el teclado abierto lo mide ajustarAlTeclado(). Con poco
+     alto (body.teclado) quedan solo la conversación, el campo y los botones. */
+  @media (max-width: 63.99rem) {
+    /* Los botones fijos (propina y chat) se esconden al bajar leyendo y vuelven al subir
+       (Pau, 27-12-2026). Con teclado o lector de pantalla siguen ahí. */
+    .chat-fab, .tarrito-esquina { transition: transform 0.25s ease, opacity 0.25s ease; }
+    body.bajando .chat-fab:not(:focus-visible), body.bajando .tarrito-esquina:not(:has(:focus-visible)) { transform: translateY(calc(100% + 2rem + env(safe-area-inset-bottom))); opacity: 0; pointer-events: none; }
+    .col-chat { top: var(--panel-arriba, 0px); bottom: auto; height: var(--panel-alto, 100dvh); }
+    body.teclado .col-chat .panel-cabecera { padding: 0.15rem 0.8rem; }
+    body.teclado #chat .chat-header, body.teclado #chat .modo-charla { display: none; }
+    body.teclado .col-chat .input-area { padding: 0.4rem 0.8rem 0.5rem; }
+    body.teclado .col-chat .input-area textarea { min-height: 2.75rem; padding: 0.4rem 0.7rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .chat-fab, .tarrito-esquina { transition: none !important; } }
 </style>
 </head>
 <body>
@@ -1373,9 +1428,9 @@
         </article>
       </div>
       <figure class="hoja-foto">
-        <img class="foto-clasica" src="img/fondo-clasico.webp" width="1920" height="1080" alt="Ilustración de Santiago al atardecer: la cordillera, el cerro San Cristóbal y el río Mapocho teñido de verde.">
-        <img class="foto-pixel" src="img/fondo-pixel.png" width="320" height="180" alt="La misma ilustración de Santiago y el Mapocho verde, en pixel art.">
-        <img class="foto-pixel foto-rio-2" src="img/fondo-pixel-2.png" width="320" height="180" alt="" aria-hidden="true">
+        <img class="foto-clasica" loading="lazy" src="img/fondo-clasico.webp" width="1920" height="1080" alt="Ilustración de Santiago al atardecer: la cordillera, el cerro San Cristóbal y el río Mapocho teñido de verde.">
+        <img class="foto-pixel" loading="lazy" src="img/fondo-pixel.png" width="320" height="180" alt="La misma ilustración de Santiago y el Mapocho verde, en pixel art.">
+        <img class="foto-pixel foto-rio-2" loading="lazy" src="img/fondo-pixel-2.png" width="320" height="180" alt="" aria-hidden="true">
         <figcaption>El Mapocho verde. Ilustración del sucucho.</figcaption>
       </figure>
       <div class="noticia hoja-lead-opina" id="diarioLeadOpina"></div>
@@ -1421,7 +1476,7 @@
 
 <aside class="col-chat" id="panelChat" aria-labelledby="panelChatTitulo">
   <div class="panel-cabecera">
-    <h2 id="panelChatTitulo">Conversa con Kairos</h2>
+    <h2 id="panelChatTitulo" tabindex="-1">Conversa con Kairos</h2>
     <button type="button" class="panel-cerrar" id="panelCerrar" onclick="abrirPanelChat(false)" aria-label="Volver al diario">✕</button>
   </div>
   <div id="setup">
@@ -1577,7 +1632,7 @@
   <div class="bienvenida-acciones">
     <button type="button" class="enter-btn" onclick="cerrarBienvenida()">ver mi sitio →</button>
     <button type="button" class="bienvenida-sec" onclick="cerrarBienvenida('quien-soy')">ver mi historia</button>
-    <button type="button" class="bienvenida-sec" id="bienvenidaTarrito" onclick="abrirTarrito()">🫙 mi tarrito: $0 (ni pa un café)</button>
+    <button type="button" class="bienvenida-sec" id="bienvenidaTarrito" onclick="abrirTarrito()">🫙 mi tarrito</button>
   </div>
 
   <div id="bienvenidaInstalar" hidden>
@@ -2257,13 +2312,58 @@ function pintarSombraPixel() {
 }
 
 // ---------- Mini chat: al costado en computador, panel que se abre en celular ----------
+const PANEL_ENCIMA = window.matchMedia('(max-width: 63.99rem)');
+// Con el panel encima, lo de atrás no se alcanza con teclado ni lector de pantalla.
+function tapaElDiario(abierto) {
+  document.querySelectorAll('.cabecera, #principal').forEach((e) => { e.inert = abierto && PANEL_ENCIMA.matches; });
+}
+PANEL_ENCIMA.addEventListener('change', () => tapaElDiario(document.getElementById('panelChat').classList.contains('abierto')));
+// El teclado del celular tapa la parte de abajo del panel (en iPhone y en Android): el
+// panel se acorta a lo que se ve, para que el campo y "enviar" queden siempre a la vista.
+function ajustarAlTeclado() {
+  const v = window.visualViewport;
+  if (!v || v.scale > 1.01) return; // con la pantalla ampliada con los dedos, no se toca
+  const raiz = document.documentElement.style;
+  raiz.setProperty('--panel-alto', v.height + 'px');
+  raiz.setProperty('--panel-arriba', v.offsetTop + 'px');
+  const poco = PANEL_ENCIMA.matches && v.height < 520;
+  if (document.body.classList.contains('teclado') === poco) return;
+  document.body.classList.toggle('teclado', poco);
+  autoResize(document.getElementById('msgInput'));
+  const m = document.getElementById('messages');
+  m.scrollTop = m.scrollHeight;
+}
+if (window.visualViewport) {
+  visualViewport.addEventListener('resize', ajustarAlTeclado);
+  visualViewport.addEventListener('scroll', ajustarAlTeclado);
+}
+// Al bajar leyendo, los botones fijos se esconden; vuelven al subir un poco, arriba del
+// todo y al llegar al final. Los tirones chicos del dedo no cuentan.
+const BAJAR_PX = 24, SUBIR_PX = 16;
+let scrollAncla = window.scrollY;
+function esconderAlBajar() {
+  const max = document.documentElement.scrollHeight - window.innerHeight;
+  const y = Math.min(Math.max(window.scrollY, 0), max); // el rebote del iPhone se pasa de los bordes
+  const cl = document.body.classList;
+  if (cl.contains('panel-abierto')) return;
+  if (y < 80 || y > max - 40) { cl.remove('bajando'); scrollAncla = y; return; }
+  const bajando = cl.contains('bajando');
+  if (bajando ? y > scrollAncla : y < scrollAncla) scrollAncla = y;
+  else if (!bajando && y - scrollAncla > BAJAR_PX) { cl.add('bajando'); scrollAncla = y; }
+  else if (bajando && scrollAncla - y > SUBIR_PX) { cl.remove('bajando'); scrollAncla = y; }
+}
+window.addEventListener('scroll', esconderAlBajar, { passive: true });
 function abrirPanelChat(abrir) {
   const panel = document.getElementById('panelChat');
   panel.classList.toggle('abierto', abrir);
   document.getElementById('abrirChat').setAttribute('aria-expanded', String(abrir));
   document.body.classList.toggle('panel-abierto', abrir);
+  tapaElDiario(abrir);
   if (abrir) {
-    const foco = document.getElementById('setup').hidden ? document.getElementById('msgInput') : document.getElementById('nameInput');
+    // En el celular, antes de empezar, el foco va al título: así no salta el teclado encima
+    // de los avatares apenas se abre el panel.
+    const antes = PANEL_ENCIMA.matches ? 'panelChatTitulo' : 'nameInput';
+    const foco = document.getElementById(document.getElementById('setup').hidden ? 'msgInput' : antes);
     setTimeout(() => foco && foco.focus({ preventScroll: true }), 50);
   } else {
     document.getElementById('abrirChat').focus({ preventScroll: true });
@@ -3466,8 +3566,9 @@ function handleKey(e) {
 }
 
 function autoResize(el) {
+  const bajo = document.body.classList.contains('teclado');
   el.style.height = 'auto';
-  el.style.height = Math.min(Math.max(el.scrollHeight, 80), 200) + 'px';
+  el.style.height = Math.min(Math.max(el.scrollHeight, bajo ? 44 : 80), bajo ? 90 : 200) + 'px';
 }
 function conversacionEnCurso() {
   return !sessionClosed && conversationHistory.some(m => m.role === 'user') && messageCount > 0;
@@ -3911,6 +4012,8 @@ pintarMusica();
   setInterval(() => {
     if (document.hidden || caja.hidden) return;
     if (turno++ % 2 && window.Cacerola && window.Cacerola.turno(tarritoTocaron)) { if (!tarritoSilencio()) agacharMusica(); return; }
+    // Escondido porque alguien va leyendo: que no suene algo que no se ve.
+    if (PANEL_ENCIMA.matches && document.body.classList.contains('bajando')) return;
     sacudirTarrito();
     sonarMonedas(false);
   }, 25000);
@@ -3953,9 +4056,12 @@ document.addEventListener('visibilitychange', () => {
 // Pau: "cada vez que se entra". Al cargar la página sale siempre (también al recargar).
 mostrarBienvenida();
 
+ajustarAlTeclado();
 iniciarSetup();
 actualizarCupo();
 pintarSombraPixel();
+// La fecha de hoy va altiro; la de la edición la reemplaza al llegar.
+document.getElementById('diarioFecha').textContent = fechaLarga(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Santiago' }).format(new Date()));
 cargarDiario();
 cargarEspeciales();
 cargarContadores();
