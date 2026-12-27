@@ -47,6 +47,7 @@ node worker/test-avisos.mjs
 node worker/test-correo.mjs
 node worker/test-tema-propio.mjs
 node worker/test-linea.mjs
+node worker/test-noticiero.mjs
 node scripts/test-paginas.mjs
 ```
 
@@ -148,6 +149,34 @@ publicada. Spec en `specs/instagram.md`. No usa IA: las imágenes las saca Brows
 - **No sale dos veces:** `instagram_dias` tiene una fila por día. "dudoso" quiere decir que Meta no
   confirmó: hay que mirar en Instagram antes de insistir.
 - **Apagarlo:** `INSTAGRAM` en `"0"` en `wrangler.jsonc`, o borrar el secreto.
+
+## El noticiero en video (`noticiero.js`)
+
+Los domingos, un video vertical con 3 a 5 noticias de la semana. Spec en `specs/noticiero.md`.
+
+- **11:00** (10:00 en invierno): el Worker escribe el guion con lo que ya salió en el Diario y lo
+  deja en `GET /noticiero`. Es una llamada al modelo por semana.
+- **Un rato después:** `.github/workflows/noticiero.yml` arma el video (`scripts/noticiero/`). La
+  voz es Kokoro, gratis, y corre ahí mismo. Queda para bajar 30 días en Actions, "Noticiero en video".
+- **YouTube:** se sube privado y programado para las 20:00. Hasta esa hora se puede ver, corregir el
+  título o cancelar en YouTube Studio.
+- **Corregir cómo suena una palabra:** `scripts/noticiero/pronunciacion.txt`.
+- **Probarlo:** `diario-admin.html`, "Escribir el guion ahora", y después Actions, "Noticiero en
+  video", Run workflow. Sin marcar "Subirlo a YouTube" no se publica nada.
+- **Apagarlo:** Actions, "Noticiero en video", Disable workflow.
+
+**Conectar YouTube** (una vez, con la cuenta dueña del canal):
+1. En [console.cloud.google.com](https://console.cloud.google.com), crear un proyecto y activar "YouTube Data API v3".
+2. En Google Auth Platform, configurar la app como External y pasarla a **In production** ("Publish
+   app"). En "Testing" el permiso vence a los 7 días y el noticiero siguiente fallaría. No hace falta
+   verificarla: al dar el permiso, Google avisa que no está verificada y se sigue igual, porque es propia.
+3. Crear un cliente OAuth de tipo "Web application", con `https://developers.google.com/oauthplayground`
+   como "Authorized redirect URI".
+4. En [OAuth Playground](https://developers.google.com/oauthplayground), engranaje, "Use your own OAuth
+   credentials". Autorizar `https://www.googleapis.com/auth/youtube.upload`, elegir el canal de Kairos
+   y tocar "Exchange authorization code for tokens".
+5. En GitHub: Settings, Secrets and variables, Actions, crear `YOUTUBE_CLIENT_ID`,
+   `YOUTUBE_CLIENT_SECRET` y `YOUTUBE_REFRESH_TOKEN`. No van en el repo ni en un chat.
 
 ## El diario por correo (`correo.js`)
 

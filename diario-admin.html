@@ -68,6 +68,13 @@
     <p class="original" id="instagramTexto"></p>
   </section>
 
+  <section id="noticiero" hidden aria-labelledby="noticieroTitulo">
+    <h2 id="noticieroTitulo">Noticiero en video</h2>
+    <p class="estado" id="noticieroEstado" role="status">El guion se escribe solo los domingos en la mañana, y el video sale a las 20:00.</p>
+    <button type="button" id="noticieroEscribir">Escribir el guion ahora</button>
+    <div id="noticieroGuion"></div>
+  </section>
+
   <section id="sugerencias" hidden aria-labelledby="sugerenciasTitulo">
     <h2 id="sugerenciasTitulo">Lo que recomienda la gente</h2>
     <p class="estado">Medios de noticias que te recomiendan y contadores que les gustaría ver (las últimas 100, de los últimos 3 meses). No entran solos al diario: si te gusta un medio, pídeme sumarlo.</p>
@@ -246,6 +253,23 @@ $('instagramPublicar').addEventListener('click', () => {
   if (confirm('¿Publicar ahora el diario de hoy en Instagram? Las imágenes no se pueden corregir después.')) instagram('instagram-publicar', 'Publicando… puede tardar unos minutos. No cierres la página.');
 });
 
+$('noticieroEscribir').addEventListener('click', async () => {
+  const boton = $('noticieroEscribir'), caja = $('noticieroGuion');
+  boton.disabled = true;
+  $('noticieroEstado').textContent = 'Kairos está escribiendo… puede tardar un minuto.';
+  try {
+    const { guion } = await pedir('noticiero');
+    caja.textContent = '';
+    for (const n of guion.noticias) {
+      const p = document.createElement('p');
+      p.textContent = `${n.titular} ${n.quePaso} Kairos opina: ${n.opina} (${n.medio})`;
+      caja.appendChild(p);
+    }
+    $('noticieroEstado').textContent = 'Este es el guion. No se publicó nada.';
+  } catch (e) { $('noticieroEstado').textContent = 'No se pudo. Se puede escribir a lo más 4 veces al día.'; }
+  boton.disabled = false;
+});
+
 async function ver() {
   avisar('Cargando…');
   try {
@@ -256,6 +280,7 @@ async function ver() {
     pintar();
     pintarSugerencias(d.sugerencias || []);
     instagram('instagram');
+    $('noticiero').hidden = false;
     if (d.publicado) avisar($('estado').textContent + ` Publicado ahora: el del ${d.publicado.fecha}.`);
   } catch (e) { avisar(MENSAJES[e.message] || 'No se pudo conectar. Prueba de nuevo.'); }
 }

@@ -25,6 +25,7 @@ import { crearPago, contarPago, confirmarPago, estadoDonaciones } from "./donar.
 import { atenderAvisos, CRONS_AVISO, estadoAvisos, HORA_AVISO, horaEnChile, mandarAvisos } from "./avisos.js";
 import { inscribir, mandarCorreo } from "./correo.js";
 import { armarMuestra, CRONS_INSTAGRAM, estadoInstagram, HORA_INSTAGRAM, instagramDelDia, probarConexion, publicarEnInstagram, servirImagen } from "./instagram.js";
+import { armarNoticiero, CRON_NOTICIERO, leerNoticiero } from "./noticiero.js";
 import { actualizarTemasPropios, atenderTemaPropio, estadoTemaPropio, limpiarTemas, temaAbierto } from "./tema-propio.js";
 import { atenderMuro, leerMuro, limpiarMuro } from "./muro.js";
 import { actualizarLinea, atenderLinea, leerEspera, leerLinea } from "./linea.js";
@@ -325,6 +326,11 @@ async function atenderDiarioAdmin(env, datos, origen) {
     if (!publicado) return responder({ error: "pedido-invalido" }, 400, origen);
     return responder({ ok: true, publicado }, 200, origen);
   }
+  // Volver a escribir el guion del noticiero (noticiero.js), sin esperar al domingo.
+  if (datos.accion === "noticiero") {
+    const guion = await armarNoticiero(env, fecha).catch(() => null);
+    return guion ? responder({ guion }, 200, origen) : responder({ error: "sin-noticiero" }, 503, origen);
+  }
   // El carrusel de Instagram (instagram.js): cómo va, una muestra sin publicar y publicar ahora.
   if (["instagram", "instagram-conexion", "instagram-muestra", "instagram-publicar"].includes(datos.accion)) {
     try {
@@ -400,6 +406,11 @@ export default {
       if (horaEnChile(ahora) === HORA_INSTAGRAM) ctx.waitUntil(instagramDelDia(env, hoyEnChile(ahora)).catch(() => null));
       return;
     }
+    // El noticiero en video: los domingos se escribe el guion con lo de la semana.
+    if (evento?.cron === CRON_NOTICIERO) {
+      ctx.waitUntil(armarNoticiero(env, hoyEnChile(new Date(evento.scheduledTime ?? Date.now()))).catch(() => null));
+      return;
+    }
     const edicion = edicionPorCron(evento?.cron);
     ctx.waitUntil(edicionCompleta(env, edicion));
     if (edicion === EDICION_INICIAL) {
@@ -453,6 +464,10 @@ export default {
       const publicado = await leerPublicado(env).catch(() => null);
       if (!publicado) return responder({ error: "sin-diario" }, 404, origen);
       return responder(publicado, 200, origen);
+    }
+    if (request.method === "GET" && ruta === "/noticiero") {
+      const guion = await leerNoticiero(env).catch(() => null);
+      return guion ? responder(guion, 200, origen) : responder({ error: "sin-noticiero" }, 404, origen);
     }
     if (request.method === "GET" && ruta === "/especiales") {
       const todos = new URL(request.url).searchParams.get("todos") === "1";
