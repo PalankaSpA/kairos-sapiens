@@ -15,7 +15,8 @@
       p.style.margin = '0 0 0.5rem';
       p.append('Sígueme en ');
       REDES.forEach((r, i) => {
-        if (i) p.append(i === REDES.length - 1 ? ' y ' : ', ');
+        // "y" pasa a "e" antes de un sonido i: "YouTube e Instagram".
+        if (i) p.append(i < REDES.length - 1 ? ', ' : /^h?i(?![aeouáéóú])/i.test(r.nombre) ? ' e ' : ' y ');
         const a = document.createElement('a');
         a.href = r.url; a.textContent = r.nombre; a.rel = 'me noopener'; a.target = '_blank';
         p.appendChild(a);
