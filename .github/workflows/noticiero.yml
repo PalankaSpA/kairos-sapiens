@@ -16,6 +16,10 @@ on:
         description: Subirlo a YouTube, en privado y sin programar
         type: boolean
         default: false
+      publicar:
+        description: Si se sube, que salga público a las 20:00 de hoy
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency: noticiero
@@ -71,7 +75,7 @@ jobs:
       - name: Subir a YouTube
         if: github.event_name == 'schedule' || inputs.subir
         env:
-          PRIVADO: ${{ github.event_name == 'workflow_dispatch' && '--privado' || '' }}
+          PRIVADO: ${{ (github.event_name == 'workflow_dispatch' && !inputs.publicar) && '--privado' || '' }}
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
