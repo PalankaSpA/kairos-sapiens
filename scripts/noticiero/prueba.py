@@ -21,4 +21,5 @@ assert f["status"] == {"privacyStatus": "private", "selfDeclaredMadeForKids": Fa
 assert len(f["snippet"]["title"]) <= 100 and "https://x.cl/1" in f["snippet"]["description"]
 assert youtube.ficha({**g, "fecha": "2027-07-04"}, datetime.datetime(2027, 7, 4, 15, tzinfo=utc))["status"]["publishAt"] == "2027-07-05T00:00:00Z"  # invierno
 assert "publishAt" not in youtube.ficha(g, datetime.datetime(2027, 1, 4, tzinfo=utc))["status"]
+assert youtube.ficha(g, datetime.datetime(2027, 1, 3, 15, tzinfo=utc), programar=False)["status"] == {"privacyStatus": "private", "selfDeclaredMadeForKids": False}
 sys.stdout.write("noticiero en video: ok\n")

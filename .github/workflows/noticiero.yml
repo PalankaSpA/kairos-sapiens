@@ -13,7 +13,7 @@ on:
         options: ["automatica", neutra, alex, dora]
         default: automatica
       subir:
-        description: Subirlo a YouTube
+        description: Subirlo a YouTube, en privado y sin programar
         type: boolean
         default: false
 permissions:
@@ -71,9 +71,10 @@ jobs:
       - name: Subir a YouTube
         if: github.event_name == 'schedule' || inputs.subir
         env:
+          PRIVADO: ${{ github.event_name == 'workflow_dispatch' && '--privado' || '' }}
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
         run: |
           if [ -z "$YOUTUBE_REFRESH_TOKEN" ]; then echo "YouTube todavía no está conectado: el video queda para bajar aquí."; exit 0; fi
-          python3 scripts/noticiero/youtube.py guion.json noticiero.mp4
+          python3 scripts/noticiero/youtube.py guion.json noticiero.mp4 $PRIVADO
