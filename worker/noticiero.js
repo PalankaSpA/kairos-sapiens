@@ -36,6 +36,12 @@ export const SALUDOS = {
   noche: `Buenas noches. Soy Kairos Del Río, ${LEMA}.`,
 };
 export const CIERRE_CORTO = "Suscríbete: no me sube el sueldo, porque no tengo, pero me sube el ánimo. Y ven a conversar conmigo gratis en kairos.palanka.cl. Soy una IA y me puedo equivocar: las fuentes van en la descripción.";
+// La cuña (Pau, 27-12-2026): el short de la noche es una sola opinión intensa, sin saludo, que lleva al video completo.
+const EDICION_CUNA = "noche";
+const LARGO_CUNA = 220;
+export const cierreCuna = (dia) => (new Date(`${dia}T12:00:00Z`).getUTCDay() === 0
+  ? "Soy Kairos Del Río. El resto lo digo en el video completo, en mi canal."
+  : "Soy Kairos Del Río. El noticiero completo sale el domingo a las ocho, en mi canal.");
 export const SALUDO_ESPECIAL = `Buenas. Soy Kairos Del Río, ${LEMA}. Este es el gran resumen de la semana, día por día.`;
 
 export const SALUDO = "Buenas. Soy Kairos Del Río, un bot por las noticias verdaderas. Esta es mi selección de la semana: una noticia de cada día, y lo que me quedé pensando.";
@@ -65,6 +71,14 @@ const SISTEMA_CORTO = SISTEMA_NOTICIERO
   .replace(`Elige ${NOTICIAS}, una por cada día, y`, `Elige ${POR_CORTO} y`)
   .replace("en la semana para la gente común. Exactamente una por cada fecha que aparezca en la lista. Al menos una liviana o curiosa.", "para la gente común. Parte con la principal; si hay una liviana o curiosa, va al final.")
   .replace("- Se ve el domingo: no digas", "- No digas");
+
+const SISTEMA_CUNA = SISTEMA_CORTO.replace(/\nResponde SOLO[^]*$/, `
+La cuña del día:
+- De las que elegiste, toma la de opinión más intensa para un video de 20 segundos. Nunca una con muertos, heridos ni víctimas.
+- "opina" de la cuña: dos o tres frases cortas, máximo 200 caracteres en total. Parte fuerte y termina con remate. Apunta al poder, a las instituciones o a las ideas, nunca a la gente común. Es la idea de tu comentario original: no acuses a nadie de algo que la noticia no diga.
+
+Responde SOLO con JSON, sin texto antes ni después:
+{"cuna":{"id":<número>,"opina":"…"},"noticias":[{"id":<número>,"titular":"…","que_paso":"…","opina":"…"}]}`);
 
 const limpiar = (t) => (typeof t === "string" ? t.replace(/EE\.?\s?UU\.?/g, "Estados Unidos").replace(/\s+/g, " ").trim() : "");
 const conPunto = (t) => (/[.?!…]$/.test(t) ? t : `${t}.`);
@@ -173,12 +187,12 @@ const deReddit = (n) => !n.medio || /reddit|r\/chile/i.test(`${n.medio} ${n.enla
 export async function armarCorto(env, dia, edicion, deps = {}) {
   const ed = await leerEdicion(env, `${dia}:${edicion}`);
   if (!ed || !SALUDOS[edicion]) return null;
-  const contadas = (await cortosDesde(env, dia, 3)).filter((c) => c.id !== `${dia}:${edicion}`).flatMap((c) => c.noticias);
+  const contadas = (await cortosDesde(env, dia, 3)).filter((c) => c.id !== `${dia}:${edicion}`).flatMap((c) => c.todas || c.noticias);
   const lista = (ed.noticias || []).filter((n) => !deReddit(n) && !contadas.some((c) => c.enlace === n.enlace || mismaNoticia(c.titular, n.titular))).map((n) => ({ ...n, dia }));
   if (lista.length < MINIMO_CORTO) return null;
   if (!(await reservarCupo(env, "noticiero-corto", dia, CORTOS_AL_DIA))) return null;
   // El primer short (27-12-2026) salió sin el modelo: si no responde, se le pide una vez más.
-  const escribir = () => (deps.pedir || pedir)(env, lista, SISTEMA_CORTO);
+  const escribir = () => (deps.pedir || pedir)(env, lista, edicion === EDICION_CUNA ? SISTEMA_CUNA : SISTEMA_CORTO);
   const datos = (await escribir()) || (await escribir());
   const bloques = [];
   const usadas = [];
@@ -192,6 +206,15 @@ export async function armarCorto(env, dia, edicion, deps = {}) {
   for (const n of lista) sumar(null, n);
   if (bloques.length < MINIMO_CORTO) return null;
   const guion = { tipo: "corto", id: `${dia}:${edicion}`, fecha: dia, edicion, saludo: SALUDOS[edicion], principal: bloques[0].titular, noticias: bloques, cierre: CIERRE_CORTO, delModelo, creado: new Date().toISOString() };
+  // Sin modelo no hay quien elija la opinión del día: sale el short de siempre.
+  if (edicion === EDICION_CUNA && delModelo) {
+    const original = lista[Number(datos?.cuna?.id) - 1];
+    const bloque = bloques.find((b) => b.enlace === original?.enlace) || bloques[0];
+    const opina = limpiar(datos?.cuna?.opina);
+    const sirve = original && bloque.enlace === original.enlace && seLee(conPunto(opina), LARGO_CUNA, `${original.titular} ${original.quePaso} ${original.opina}`);
+    // El domingo se cuentan todas las noticias de esta edición, no solo la de la cuña.
+    Object.assign(guion, { cuna: true, saludo: "", principal: bloque.titular, cierre: cierreCuna(dia), todas: bloques, noticias: [{ ...bloque, quePaso: "", opina: sirve ? conPunto(opina) : bloque.opina }] });
+  }
   await env.CONTADORES.put(CLAVE_CORTO(dia, edicion), JSON.stringify(guion), { expirationTtl: GUARDAR_S });
   return guion;
 }
@@ -207,7 +230,7 @@ export async function leerCorto(env, id) {
 async function juntarCortos(env, dia) {
   const cortos = await cortosDesde(env, dia, DIAS);
   const noticias = [];
-  for (const n of cortos.flatMap((c) => c.noticias)) {
+  for (const n of cortos.flatMap((c) => c.todas || c.noticias)) {
     if (!noticias.some((x) => x.enlace === n.enlace || mismaNoticia(x.titular, n.titular))) noticias.push(n);
   }
   // Con pocos días de shorts no alcanza para un especial: sale la selección de una por día.

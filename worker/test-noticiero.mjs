@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import worker from "./index.js";
-import { armarCorto, armarNoticiero, CIERRE, CRON_NOTICIERO, leerCorto, leerNoticiero, NOTICIAS, noticiasDeLaSemana, repite, revisarBloque, seLee } from "./noticiero.js";
+import { armarCorto, armarNoticiero, CIERRE, cierreCuna, CRON_NOTICIERO, leerCorto, leerNoticiero, NOTICIAS, noticiasDeLaSemana, repite, revisarBloque, seLee } from "./noticiero.js";
 import { d1 } from "./d1-de-prueba.mjs";
 
 const DIA = "2027-01-03";
@@ -93,6 +93,18 @@ assert.equal(await armarCorto(k, "2027-01-02", "noche"), null); // queda una sol
 assert.equal(await armarCorto(k, "2027-01-02", "otra"), null);
 assert.deepEqual(await leerCorto(k, "2027-01-02:madrugada"), m);
 for (const malo of ["2027-01-02", "2027-01-02:x", "ultimo", "2027-01-02:constructor", ""]) assert.equal(await leerCorto(k, malo), null);
+
+// El de la noche es una cuña: una sola opinión, y guarda todas para el domingo
+const q = crearSemana({}, ["2027-01-02"]);
+q.kv.set("diario:archivo:2027-01-02:noche", JSON.stringify({ fecha: "2027-01-02", noticias: [nota(0), nota(1), nota(2)] }));
+const noticiasQ = [1, 2, 3].map((id) => ({ id, titular: `Titular ${"abc"[id - 1]}`, que_paso: "Pasó algo.", opina: "Lo pienso." }));
+const cu = await armarCorto(q, "2027-01-02", "noche", { pedir: async (_, l, sis) => ((visto = sis), { cuna: { id: 2, opina: "Nadie avisó. Nadie renunció." }, noticias: noticiasQ }) });
+assert.ok(visto.includes('"cuna"') && visto.match(/Responde SOLO/g).length === 1);
+assert.deepEqual([cu.cuna, cu.saludo, cu.noticias.length, cu.noticias[0].opina, cu.noticias[0].quePaso, cu.principal, cu.todas.length], [true, "", 1, "Nadie avisó. Nadie renunció.", "", "Titular b.", 3]);
+assert.notEqual(cierreCuna("2027-01-02"), cierreCuna("2027-01-03"));
+const mala = await armarCorto(q, "2027-01-02", "noche", { pedir: async () => ({ cuna: { id: 2, opina: "Fueron 900 millones." }, noticias: noticiasQ }) });
+assert.equal(mala.noticias[0].opina, "Lo pienso.");
+assert.equal((await armarCorto(q, "2027-01-02", "noche")).cuna, undefined); // sin modelo, el short de siempre
 
 // El especial del domingo junta los shorts, sin modelo. Con menos de cuatro días, sale la selección.
 const z = crearSemana();
