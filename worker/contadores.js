@@ -69,6 +69,21 @@ export async function atenderTema(env, datos, hoy) {
 
 const CLAVE_SUGERENCIAS = "contador:sugerencias";
 const MAXIMO_SUGERENCIAS = 100;
+const DIAS_SUGERENCIAS = 90;
+// Cada una dura 90 días desde que se escribió, como dice privacidad.html.
+const vigentes = (lista, hoy) => {
+  const limite = new Date(Date.parse(`${hoy}T12:00:00Z`) - DIAS_SUGERENCIAS * 86400000).toISOString().slice(0, 10);
+  return lista.filter((s) => s.dia >= limite);
+};
+
+/** Saca las que cumplieron 90 días. Con el cron de la mañana. */
+export async function limpiarSugerencias(env, hoy) {
+  const lista = await leerSugerencias(env);
+  const quedan = vigentes(lista, hoy);
+  if (quedan.length === lista.length) return;
+  if (quedan.length) await env.CONTADORES.put(CLAVE_SUGERENCIAS, JSON.stringify(quedan), { expirationTtl: 60 * 60 * 24 * DIAS_SUGERENCIAS });
+  else await env.CONTADORES.delete(CLAVE_SUGERENCIAS);
+}
 
 export async function leerSugerencias(env) {
   try {

@@ -16,7 +16,10 @@
   "triggers": { "crons": ["30 9 * * *", "0 13 * * *", "0 23 * * *", "0 11 * * *", "0 12 * * *"] },
   // Workers AI: el modelo corre en la misma cuenta de Cloudflare, sin API key.
   "ai": { "binding": "AI" },
-  // Contador del tope diario. Wrangler lo crea solo en el primer deploy.
+  // Sin registros guardados: es lo que promete privacidad.html.
+  "observability": { "enabled": false },
+  // El Diario, los especiales y los contadores de la portada. Wrangler lo crea solo en el primer
+  // deploy. Los topes que protegen plata van en D1 (cupos.js).
   "kv_namespaces": [
     { "binding": "CONTADORES" },
     // El KV de Michi Tarot (michi-tarot-contadores): aquí se crean los códigos de regalo
@@ -28,13 +31,20 @@
   "d1_databases": [{ "binding": "MURO", "database_name": "kairos-muro" }],
   // Envíos por conexión en el muro: 6 por minuto. No es 3 porque en el celular mucha gente
   // comparte la misma IP. Requiere wrangler 4.36 o posterior.
-  "ratelimits": [{ "name": "MURO_LIMITE", "namespace_id": "2212", "simple": { "limit": 6, "period": 60 } }],
+  // PEDIDOS_LIMITE: todo lo que se manda, por conexión y ruta. CHAT_LIMITE: mensajes a Kairos.
+  "ratelimits": [
+    { "name": "MURO_LIMITE", "namespace_id": "2212", "simple": { "limit": 6, "period": 60 } },
+    { "name": "PEDIDOS_LIMITE", "namespace_id": "2214", "simple": { "limit": 40, "period": 60 } },
+    { "name": "CHAT_LIMITE", "namespace_id": "2215", "simple": { "limit": 15, "period": 60 } }
+  ],
   // Encuesta anónima del final de la conversación (solo lo que escribe la persona).
   "analytics_engine_datasets": [{ "binding": "ENCUESTA", "dataset": "kairos_encuesta" }],
   "vars": {
     // Llamadas al modelo por día (hora de Chile), para todo el sitio. Una conversación
-    // usa entre 7 y 16. Con DeepSeek V4.1 Flash cada llamada cuesta ~USD 0,0012:
-    // 300 al día son a lo más ~USD 11 al mes. Para subirlo, se sube este número.
+    // usa entre 7 y 16. Con DeepSeek V4.1 Flash (USD 0,30 el millón de tokens de entrada y 1,20
+    // el de salida, 26-12-2026) una llamada normal cuesta ~USD 0,0025, porque el prompt creció:
+    // 300 al día, todos los días, son ~USD 22 al mes. Si alguien las llena a propósito, a lo más
+    // ~USD 45. Para subirlo o bajarlo, se cambia este número.
     "TOPE_DIARIO": "300",
     "ORIGENES_PERMITIDOS": "https://kairos.palanka.cl,https://palankaspa.github.io,http://localhost:8000",
     // Códigos de regalo para Melisa por día, para que nadie los acapare.

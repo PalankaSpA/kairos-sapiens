@@ -1,6 +1,7 @@
 // Pruebas del Worker sin Cloudflare: node worker/test.mjs
 import assert from "node:assert/strict";
 import worker, { validarPedido, reservarLlamada, hoyEnChile, validarEncuesta, crearRegalo } from "./index.js";
+import { d1 } from "./d1-de-prueba.mjs";
 import { FUENTES, listaParaElModelo, feedDePodcast, leerFeed, recolectar, revisarNoticia, citas, leerJson, armarBorrador, yaPublicadas, mismaNoticia, arreglarEnlace, prepararPublicacion, publicacionAutomatica, claveCorrecta, EDICIONES, edicionPorCron, edicionPorHora, unirEdicion, archivar, conservarArchivo, paginaDelIndice } from "./diario.js";
 
 const kv = () => {
@@ -11,6 +12,7 @@ const env = (extra = {}) => ({
   ORIGENES_PERMITIDOS: "https://palankaspa.github.io",
   TOPE_DIARIO: "2",
   CONTADORES: kv(),
+  MURO: d1(),
   AI: { run: async () => ({ choices: [{ message: { content: " hola humano " } }] }) },
   ...extra,
 });
@@ -79,7 +81,7 @@ assert.deepEqual(await r.json(), { error: "sin-cupo" });
 assert.equal(llamadas, 1);
 
 // Tope en 0 o sin definir: no deja pasar
-assert.equal(await reservarLlamada({ TOPE_DIARIO: "0", CONTADORES: kv() }), false);
+assert.equal(await reservarLlamada({ TOPE_DIARIO: "0", MURO: d1() }), false);
 
 // Si el modelo falla: 503 y nada más
 r = await pedir(env({ AI: { run: async () => { throw new Error("x"); } } }));
@@ -380,7 +382,7 @@ console.log("ok: todas las pruebas del Worker pasan");
 {
   const { crearPago, contarPago, estadoDonaciones, montoValido } = await import("./donar.js");
   const kv = new Map();
-  const envD = { CONTADORES: { get: async (k) => kv.get(k) ?? null, put: async (k, v) => void kv.set(k, v) }, DIARIO_CLAVE: "clave-larga-123" };
+  const envD = { CONTADORES: { get: async (k) => kv.get(k) ?? null, put: async (k, v) => void kv.set(k, v) }, DIARIO_CLAVE: "clave-larga-123", MURO: d1() };
   // Apagado sin token
   assert.equal((await crearPago(envD, { tipo: "tarrito", monto: 1000 }, "https://kairos.palanka.cl", "x")).estado, 503);
   assert.deepEqual((await estadoDonaciones(envD, "2026-12-23")).tarrito, []);
@@ -418,8 +420,9 @@ console.log("ok: todas las pruebas del Worker pasan");
   assert.ok(![...kv.values()].some((v) => String(v).includes("no@se.lee")));
   assert.equal((await contarPago(envD, "../x", undefined, "2026-12-23", orden())).estado, 400);
   // Lo donado libera llamadas para todos ese día, una sola vez por pago (Pau, 23-12-2026)
-  const { llamadasLiberadas, claveExtra } = await import("./donar.js");
-  assert.equal(kv.get(claveExtra("2026-12-23")), String(llamadasLiberadas(3000)));
+  const { llamadasLiberadas } = await import("./donar.js");
+  const { leerCupo } = await import("./cupos.js");
+  assert.equal(await leerCupo(envD, "extra", "2026-12-23"), llamadasLiberadas(3000));
   const { reservarLlamada: reservar, estadoCupo } = await import("./index.js");
   const envC = { ...envD, TOPE_DIARIO: "1" };
   const dia23 = new Date("2026-12-23T15:00:00Z");

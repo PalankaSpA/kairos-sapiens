@@ -3,22 +3,25 @@
 //
 // Qué protege:
 // - Solo responde a pedidos desde el sitio de Kairos (ORIGENES_PERMITIDOS).
-// - Tope diario de llamadas al modelo (TOPE_DIARIO), contado en KV por día de Chile.
-//   Es la protección de costo: aunque alguien falsifique el origen desde fuera del
-//   navegador, nunca se gasta más que el tope.
+// - Tope diario de llamadas al modelo (TOPE_DIARIO), contado en D1 por día de Chile
+//   (cupos.js). Es la protección de costo: aunque alguien falsifique el origen desde fuera
+//   del navegador, nunca se gasta más que el tope.
+// - Límite de pedidos por minuto y por conexión, para que uno solo no se coma el día.
 // - Largos máximos para el prompt y los mensajes, y tope de tokens de salida.
 //
 // Qué no hace: no guarda ni loguea nada de la conversación (el Worker no escribe nada en los registros), y no
-// guarda IPs ni identificadores. El contador solo tiene un número por día.
+// guarda IPs ni identificadores: la IP se usa solo en el momento, para el limitador de
+// Cloudflare. El contador solo tiene un número por día.
 //
 // Contrato (igual al anterior, para no tocar index.html):
 //   POST / con { system: string, messages: [{ role: "user"|"assistant", content: string }] }
 //   Un mensaje "user" por pedido puede traer además `imagen` (data URI JPEG): una captura.
 //   → 200 { text }  |  4xx/5xx { error }
 
-import { atenderContadores, atenderVoto, atenderFuente, atenderTema, leerSugerencias } from "./contadores.js";
+import { atenderContadores, atenderVoto, atenderFuente, atenderTema, leerSugerencias, limpiarSugerencias } from "./contadores.js";
+import { leerCupo, limpiarCupos, reservarCupo } from "./cupos.js";
 import { armarBorrador, guardarBorrador, leerBorrador, leerPublicado, prepararPublicacion, publicacionAutomatica, claveCorrecta, EDICIONES, EDICION_INICIAL, unirEdicion, edicionPorCron, edicionPorHora, archivar, conservarArchivo, paginaDelIndice, leerEdicion, yaPublicadas, estadoFuentes, bajarFeed } from "./diario.js";
-import { crearPago, contarPago, confirmarPago, estadoDonaciones, leerExtra } from "./donar.js";
+import { crearPago, contarPago, confirmarPago, estadoDonaciones } from "./donar.js";
 import { atenderAvisos, CRONS_AVISO, estadoAvisos, HORA_AVISO, horaEnChile, mandarAvisos } from "./avisos.js";
 import { inscribir, mandarCorreo } from "./correo.js";
 import { actualizarTemasPropios, atenderTemaPropio, estadoTemaPropio, limpiarTemas, temaAbierto } from "./tema-propio.js";
@@ -31,6 +34,12 @@ const MODELO_POR_DEFECTO = "@cf/deepseek-ai/deepseek-v4.1-flash-1017";
 const LARGO_MAXIMO_SYSTEM = 20000;
 const LARGO_MAXIMO_MENSAJE = 4000;
 const MAXIMO_MENSAJES = 16;
+// Todos los mensajes juntos. Si pasan, se sueltan los más viejos: así una llamada no puede
+// costar varias veces lo que cuesta una conversación normal.
+const LARGO_MAXIMO_CONVERSACION = 24000;
+// Lo que puede pesar un pedido, en bytes: el chat puede traer una captura.
+const PESO_MAXIMO_CHAT = 2_600_000;
+const PESO_MAXIMO = 256_000;
 // Captura en base64. El sitio la achica a ~1300×1300 px (0,2 a 0,8 MB); esto deja holgura.
 const LARGO_MAXIMO_IMAGEN = 2_000_000;
 const FORMATO_IMAGEN = /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/;
@@ -103,29 +112,58 @@ export function validarPedido(datos) {
     });
   }
   if (limpios[0].role !== "user") return null;
-  return { system, messages: limpios };
+  return { system, messages: recortarConversacion(limpios) };
+}
+
+/** Suelta los mensajes más viejos hasta que quepan. Siempre parte con uno de la persona. */
+export function recortarConversacion(messages, maximo = LARGO_MAXIMO_CONVERSACION) {
+  const largo = (m) => (typeof m.content === "string" ? m.content : m.content[0].text).length;
+  let total = messages.reduce((n, m) => n + largo(m), 0);
+  let desde = 0;
+  while (desde < messages.length - 1 && (total > maximo || messages[desde].role !== "user")) total -= largo(messages[desde++]);
+  return messages.slice(desde);
+}
+
+/** El JSON del pedido. Lanza si pesa más de `maximo` bytes, sin leer el resto. */
+async function leerCuerpo(request, maximo) {
+  if (Number(request.headers.get("Content-Length")) > maximo) throw new Error("muy-pesado");
+  const lector = request.body?.getReader();
+  if (!lector) throw new Error("vacio");
+  const letras = new TextDecoder();
+  let texto = "";
+  let peso = 0;
+  for (;;) {
+    const { done, value } = await lector.read();
+    if (done) break;
+    peso += value.byteLength;
+    if (peso > maximo) {
+      await lector.cancel().catch(() => null);
+      throw new Error("muy-pesado");
+    }
+    texto += letras.decode(value, { stream: true });
+  }
+  return JSON.parse(texto + letras.decode());
 }
 
 /**
- * Reserva una llamada del tope diario. Devuelve false si ya no queda cupo.
- * KV no es exacto con escrituras simultáneas: el tope es aproximado, y para esto basta.
- * Si KV falla, deja pasar (mejor un Kairos que responde que uno caído por el contador).
+ * ¿Esta conexión va muy seguido? La IP se usa solo aquí, en el momento: no se guarda. Sin IP el
+ * pedido viene de otro Worker nuestro (Michi Tarot lee el tarrito así) y no se limita.
+ */
+async function muySeguido(limite, request, clave) {
+  const ip = request.headers.get("CF-Connecting-IP");
+  if (!limite || !ip) return false;
+  const r = await limite.limit({ key: `${clave}:${ip}` }).catch(() => null);
+  return r?.success === false;
+}
+
+/**
+ * Reserva una llamada del tope diario. Devuelve false si ya no queda cupo. Es exacto aunque
+ * lleguen muchos pedidos juntos. Si la base falla, no se llama al modelo: un rato de Kairos
+ * dormido es mejor que gastar sin saber cuánto.
  */
 export async function reservarLlamada(env, ahora = new Date()) {
-  const tope = Number(env.TOPE_DIARIO) || 0;
-  if (!env.CONTADORES) return tope > 0;
-  const dia = hoyEnChile(ahora);
-  const clave = `llamadas:${dia}`;
-  try {
-    const usadas = Number(await env.CONTADORES.get(clave)) || 0;
-    // Lo que liberaron las donaciones de hoy se suma al tope (Pau, 23-12-2026).
-    const extra = await leerExtra(env, dia);
-    if (usadas >= tope + extra) return false;
-    await env.CONTADORES.put(clave, String(usadas + 1), { expirationTtl: 60 * 60 * 48 });
-    return true;
-  } catch {
-    return true;
-  }
+  // Lo que liberaron las donaciones de hoy se suma al tope (Pau, 23-12-2026).
+  return reservarCupo(env, "llamadas", hoyEnChile(ahora), Number(env.TOPE_DIARIO) || 0, true);
 }
 
 /**
@@ -136,8 +174,7 @@ export async function reservarLlamada(env, ahora = new Date()) {
 export async function estadoCupo(env, dia) {
   const tope = Number(env.TOPE_DIARIO) || 0;
   try {
-    const usadas = Number(await env.CONTADORES.get(`llamadas:${dia}`)) || 0;
-    const extra = await leerExtra(env, dia);
+    const [usadas, extra] = await Promise.all([leerCupo(env, "llamadas", dia), leerCupo(env, "extra", dia)]);
     return { usadas: Math.min(usadas, tope + extra), total: tope + extra, extra };
   } catch {
     return null;
@@ -219,12 +256,9 @@ export function generarCodigo(fuente = crypto) {
 /** Crea un código de regalo si queda cupo hoy. Devuelve el código o null. */
 export async function crearRegalo(env, ahora = new Date()) {
   const tope = Number(env.TOPE_REGALOS_DIARIO) || 0;
-  if (tope <= 0 || !env.MICHI_CODIGOS || !env.CONTADORES) return null;
-  const clave = `regalos:${hoyEnChile(ahora)}`;
+  if (tope <= 0 || !env.MICHI_CODIGOS) return null;
   try {
-    const dados = Number(await env.CONTADORES.get(clave)) || 0;
-    if (dados >= tope) return null;
-    await env.CONTADORES.put(clave, String(dados + 1), { expirationTtl: 60 * 60 * 48 });
+    if (!(await reservarCupo(env, "regalos", hoyEnChile(ahora), tope))) return null;
     const codigo = generarCodigo();
     await env.MICHI_CODIGOS.put(`codigo:${codigo}`, JSON.stringify({ creditos: 1 }), {
       expirationTtl: VIGENCIA_REGALO_S,
@@ -334,6 +368,8 @@ async function edicionCompleta(env, edicion) {
   if (temaAbierto(env)) await actualizarTemasPropios(env, hoyEnChile(), new Date(), { edicion, yaBajadas }).catch(() => null);
 }
 
+const ESCRIBEN = ["/encuesta", "/donar", "/donar/confirmar", "/contadores/voto", "/contadores/fuente", "/contadores/tema"];
+
 export default {
   async scheduled(evento, env, ctx) {
     // La cacerola tiene sus propios crons: uno cae a las 8:00 en verano y el otro en invierno.
@@ -349,6 +385,8 @@ export default {
     if (edicion === EDICION_INICIAL) {
       ctx.waitUntil(limpiarMuro(env));
       ctx.waitUntil(limpiarTemas(env).catch(() => null));
+      ctx.waitUntil(limpiarCupos(env, hoyEnChile()).catch(() => null));
+      ctx.waitUntil(limpiarSugerencias(env, hoyEnChile()).catch(() => null));
     }
   },
 
@@ -357,7 +395,7 @@ export default {
     // Mercado Pago por el pago, así que un aviso falso no suma nada.
     if (request.method === "POST" && new URL(request.url).pathname === "/donar/aviso") {
       const url = new URL(request.url);
-      const cuerpo = await request.json().catch(() => ({}));
+      const cuerpo = await leerCuerpo(request, PESO_MAXIMO).catch(() => ({}));
       const id = cuerpo?.data?.id || url.searchParams.get("data.id") || url.searchParams.get("id");
       const tipo = cuerpo?.type || cuerpo?.topic || url.searchParams.get("type") || url.searchParams.get("topic");
       if ((tipo === "order" || String(tipo || "").startsWith("order")) && id) {
@@ -431,11 +469,17 @@ export default {
     }
     if (request.method !== "POST") return responder({ error: "solo-post" }, 405, origen);
 
+    // Un límite para todo lo que se manda, también con la clave de Pau: si la clave buena no
+    // tuviera límite, se podría probar claves sin parar. 40 por minuto alcanza para revisar.
+    if (await muySeguido(env.PEDIDOS_LIMITE, request, ruta)) return responder({ error: "muy-seguido" }, 429, origen);
+    // Lo que escribe en la base, en las encuestas o en Mercado Pago, más lento.
+    if (ESCRIBEN.includes(ruta) && (await muySeguido(env.MURO_LIMITE, request, ruta))) return responder({ error: "muy-seguido" }, 429, origen);
+
     let datos;
     try {
-      datos = await request.json();
-    } catch {
-      return responder({ error: "pedido-invalido" }, 400, origen);
+      datos = await leerCuerpo(request, ruta === "/" ? PESO_MAXIMO_CHAT : PESO_MAXIMO);
+    } catch (e) {
+      return e?.message === "muy-pesado" ? responder({ error: "muy-pesado" }, 413, origen) : responder({ error: "pedido-invalido" }, 400, origen);
     }
     if (ruta === "/encuesta") return atenderEncuesta(env, datos, origen);
     if (ruta === "/diario/admin") return atenderDiarioAdmin(env, datos, origen);
@@ -522,7 +566,11 @@ export default {
     const pedido = validarPedido(datos);
     if (!pedido) return responder({ error: "pedido-invalido" }, 400, origen);
 
-    if (!(await reservarLlamada(env))) return responder({ error: "sin-cupo" }, 429, origen);
+    // 503 y no 429: el sitio lee el 429 como "se acabó lo de hoy", y esto se pasa en un minuto.
+    if (await muySeguido(env.CHAT_LIMITE, request, "chat")) return responder({ error: "muy-seguido" }, 503, origen);
+    const hayCupo = await reservarLlamada(env).catch(() => null);
+    if (hayCupo === null) return responder({ error: "kairos-dormido" }, 503, origen);
+    if (!hayCupo) return responder({ error: "sin-cupo" }, 429, origen);
 
     const texto = await pedirAlModelo(env, pedido.system, pedido.messages);
     if (!texto) return responder({ error: "kairos-dormido" }, 503, origen);
