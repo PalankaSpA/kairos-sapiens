@@ -64,6 +64,8 @@
     // hace nada. INSTAGRAM_CUENTA evita publicar en otra cuenta por error.
     "INSTAGRAM": "1",
     "INSTAGRAM_CUENTA": "kairosmapocho",
+    // El número de la cuenta. Solo hace falta si el permiso no lo dice ("Probar la conexión" avisa).
+    "INSTAGRAM_ID": "",
     // El diario por correo (correo.js), con Brevo. Apagado hasta llenar estos tres y cargar el
     // secreto BREVO_API_KEY. Pasos en README.md.
     "BREVO_LISTA": "",

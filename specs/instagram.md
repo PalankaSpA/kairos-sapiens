@@ -30,7 +30,7 @@ Pau pidió "un sistema de postear automático sus noticias de la web" en @kairos
 6. D1 anota la fecha **antes** de publicar, para que no salga dos veces. Si Meta falla sin dejar claro si publicó, se le pregunta por el estado del carrusel. Si tampoco responde, no se repite: queda como "no se sabe si salió".
 7. Antes de publicar se comprueba que el permiso sea de @kairosmapocho, para no publicar en otra cuenta por error.
 
-**El permiso de Instagram** (token) dura 60 días. El Worker lo renueva solo cada semana y guarda el nuevo en D1. El primero lo carga Pau como secreto `INSTAGRAM_TOKEN`. No va en el repo, que es público.
+**El permiso de Instagram** (token) puede ser de dos clases, y el Worker acepta ambas. El de "Unified login", el de las apps nuevas, normalmente no vence. El de "Instagram login" dura 60 días: el Worker lo renueva solo cada semana y guarda el nuevo en D1. El primero lo carga Pau como secreto `INSTAGRAM_TOKEN`. No va en el repo, que es público.
 
 **Textos:** sin IA nueva. Todo sale de la edición ya revisada. El texto del posteo lleva los titulares con su medio y "Link en la bio", porque Instagram no deja poner enlaces ahí.
 
