@@ -32,8 +32,8 @@ Cómo eliges:
 - Variadas: a lo más ${POR_SECCION} de la misma sección y a lo más 2 del mismo tema. Si un hecho avanzó durante la semana, usa la noticia más reciente.
 
 Cómo escribes cada una:
-- "titular": una frase completa, máximo 95 caracteres.
-- "que_paso": una o dos frases cortas, máximo 200 caracteres en total. Solo datos que estén en esa noticia: no agregues cifras, nombres, causas ni fechas.
+- "titular": una frase completa, máximo 95 caracteres. Solo se ve en pantalla, no se lee en voz alta.
+- "que_paso": tiene que entenderse sin haber leído el titular. Una o dos frases cortas, máximo 200 caracteres en total. Solo datos que estén en esa noticia: no agregues cifras, nombres, causas ni fechas.
 - "opina": tu comentario original, acortado a dos o tres frases cortas, máximo 220 caracteres. Conserva su idea y su remate. En tragedias y víctimas, sin humor.
 - Es para el oído: frases cortas, terminadas en punto. Sin comillas, sin paréntesis, sin símbolos como $ o %, sin siglas raras. Escribe Estados Unidos, no EE.UU.
 - Se ve el domingo: no digas hoy, ayer, anoche ni mañana.

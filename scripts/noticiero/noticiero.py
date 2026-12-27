@@ -92,16 +92,15 @@ def dibujar_panel(p, fecha, escala):
         f = F(NEG, e(58))
         for l in partir(d, p["titular"].rstrip("."), f, ancho): d.text((x, y), l, font=f, fill=ORO); y += e(70)
         y += 26
-    if p["tipo"] != "titular":
-        suelto, op = p["tipo"] == "suelto", p["tipo"] == "opina"
-        f = F(NEG if suelto else NOR, e(78 if suelto else 54))
-        ls = partir(d, p["texto"], f, ancho - (40 if op else 0)); alto = int(f.size * 1.28)
-        if op:
-            h = 78 + alto * len(ls) + 24
-            d.rectangle((x, y, x + ancho + 20, y + h), fill=(38, 32, 38)); d.rectangle((x, y, x + 10, y + h), fill=ORO)
-            d.text((x + 40, y + 20), "Kairos opina", font=F(NEG, 36), fill=ORO); y += 78; x += 40
-        for l in ls: d.text((x, y), l, font=f, fill=CREMA); y += alto
-        y += 24 if op else 14
+    suelto, op = p["tipo"] == "suelto", p["tipo"] == "opina"
+    f = F(NEG if suelto else NOR, e(78 if suelto else 54))
+    ls = partir(d, p["texto"], f, ancho - (40 if op else 0)); alto = int(f.size * 1.28)
+    if op:
+        h = 78 + alto * len(ls) + 24
+        d.rectangle((x, y, x + ancho + 20, y + h), fill=(38, 32, 38)); d.rectangle((x, y, x + 10, y + h), fill=ORO)
+        d.text((x + 40, y + 20), "Kairos opina", font=F(NEG, 36), fill=ORO); y += 78; x += 40
+    for l in ls: d.text((x, y), l, font=f, fill=CREMA); y += alto
+    y += 24 if op else 14
     if p.get("medio") and p["tipo"] != "opina":
         d.text((80, y), f"Fuente: {p['medio']}", font=F(NOR, 34), fill=GRIS); y += 44
     d.text((80, 1620), "Hecho con IA · Palanka", font=F(NOR, 32), fill=GRIS)
@@ -119,9 +118,11 @@ def campanita(notas, paso=0.16, largo=1.3, vol=0.16):
 def guion_a_partes(g):
     ps = [dict(tipo="suelto", texto=f) for f in frases(g["saludo"])]; ps[-1]["aparte"] = True
     for n in g["noticias"]:
-        ps.append(dict(n, tipo="titular", texto=n["titular"], nueva=True, aparte=True))
+        # El titular va solo en pantalla: leerlo repetía lo mismo que la primera frase.
+        desde = len(ps)
         for tipo, campo in (("que_paso", "quePaso"), ("opina", "opina")):
             fs = [dict(n, tipo=tipo, texto=f) for f in frases(n[campo])]; fs[-1]["aparte"] = True; ps += fs
+        ps[desde]["nueva"] = True
     c = [dict(tipo="suelto", texto=f) for f in frases(g["cierre"])]; c[-1]["aparte"] = True
     return ps + c
 

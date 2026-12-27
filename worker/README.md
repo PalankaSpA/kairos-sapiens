@@ -162,7 +162,8 @@ Los domingos, un video vertical con 3 a 5 noticias de la semana. Spec en `specs/
   título o cancelar en YouTube Studio.
 - **Corregir cómo suena una palabra:** `scripts/noticiero/pronunciacion.txt`.
 - **Probarlo:** `diario-admin.html`, "Escribir el guion ahora", y después Actions, "Noticiero en
-  video", Run workflow. Sin marcar "Subirlo a YouTube" no se publica nada.
+  video", Run workflow. Sin marcar "Subirlo a YouTube" no se publica nada; si se marca, queda
+  privado, y solo con "que salga público" se programa para las 20:00 de ese día.
 - **Apagarlo:** Actions, "Noticiero en video", Disable workflow.
 
 **Conectar YouTube** (una vez, con la cuenta dueña del canal):
