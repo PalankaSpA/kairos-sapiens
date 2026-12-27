@@ -11,7 +11,11 @@ import { leerPublicado } from "./diario.js";
 
 export const CRONS_INSTAGRAM = ["0 16 * * *", "0 17 * * *"]; // las 13:00 de Chile en verano y en invierno
 export const HORA_INSTAGRAM = 13;
-const API = "https://graph.instagram.com";
+// Meta da dos clases de permiso, con las mismas llamadas para publicar pero en direcciones
+// distintas. Las apps nuevas usan "Unified Login" (graph.facebook.com); las que ya existían,
+// "Instagram Login", cuyos permisos parten con "IG" y duran 60 días.
+const deInstagramLogin = (token) => token.startsWith("IG");
+const apiDe = (token) => (deInstagramLogin(token) ? "https://graph.instagram.com" : "https://graph.facebook.com");
 const VERSION = "v26.0";
 const SITIO = "https://kairos.palanka.cl";
 const PROXY = "https://kairos-proxy.rojasgpaulina.workers.dev";
@@ -19,7 +23,7 @@ const MAXIMO_NOTICIAS = 5;
 const MINIMO_NOTICIAS = 3;
 const POR_SECCION = 2;
 const DIAS_IMAGENES = 2;
-const RENOVAR_CADA_DIAS = 7; // el permiso dura 60 días y no se puede renovar si ya venció
+const RENOVAR_CADA_DIAS = 7; // el de Instagram Login dura 60 días y no se puede renovar si ya venció
 const PLAZO_API_MS = 30000;
 const SECCION = { chile: "Chile", mundo: "Mundo", economia: "Economía", ciencia: "Ciencia", cultura: "Cultura", curiosidades: "Curiosidades" };
 
@@ -191,7 +195,7 @@ export async function servirImagen(env, ruta) {
 class ErrorDeMeta extends Error {}
 
 async function llamar(ruta, token, cuerpo) {
-  const r = await fetch(`${API}/${VERSION}/${ruta}`, {
+  const r = await fetch(`${apiDe(token)}/${VERSION}/${ruta}`, {
     method: cuerpo ? "POST" : "GET",
     headers: { Authorization: `Bearer ${token}`, ...(cuerpo && { "Content-Type": "application/json" }) },
     ...(cuerpo && { body: JSON.stringify(cuerpo) }),
@@ -222,11 +226,11 @@ export async function leerPermiso(env, ahora = new Date()) {
   return nuevo;
 }
 
-/** Una vez a la semana. Si falla, se prueba al día siguiente: quedan semanas de margen. */
+/** Una vez a la semana, solo los de Instagram Login (los otros no se renuevan así). Si falla, se prueba al día siguiente: quedan semanas de margen. */
 export async function renovarPermiso(env, ahora = new Date()) {
   const permiso = await leerPermiso(env, ahora);
-  if (!permiso || ahora - new Date(permiso.renovado) < RENOVAR_CADA_DIAS * 86400000) return false;
-  const r = await fetch(`${API}/refresh_access_token?grant_type=ig_refresh_token&access_token=${encodeURIComponent(permiso.token)}`, { signal: AbortSignal.timeout(PLAZO_API_MS) });
+  if (!permiso || !deInstagramLogin(permiso.token) || ahora - new Date(permiso.renovado) < RENOVAR_CADA_DIAS * 86400000) return false;
+  const r = await fetch(`${apiDe(permiso.token)}/refresh_access_token?grant_type=ig_refresh_token&access_token=${encodeURIComponent(permiso.token)}`, { signal: AbortSignal.timeout(PLAZO_API_MS) });
   const datos = await r.json().catch(() => null);
   if (!r.ok || !datos?.access_token) return false;
   const vence = new Date(ahora.getTime() + (Number(datos.expires_in) || 0) * 1000).toISOString();
@@ -234,6 +238,45 @@ export async function renovarPermiso(env, ahora = new Date()) {
   await db.prepare("UPDATE instagram_permiso SET token = ?, renovado = ?, vence = ? WHERE id = 1 AND huella = ?")
     .bind(datos.access_token, ahora.toISOString(), vence, permiso.huella).run();
   return true;
+}
+
+/**
+ * El id de INSTAGRAM_CUENTA según el permiso, o lanza explicando qué falta. Así nunca se publica
+ * en otra cuenta (la personal de Pau, por ejemplo). Devuelve también cuándo vence, si se sabe.
+ */
+async function buscarCuenta(env, token) {
+  const esperada = env.INSTAGRAM_CUENTA;
+  if (deInstagramLogin(token)) {
+    const yo = await llamar("me?fields=user_id,username", token);
+    if (yo.username !== esperada) throw new Error(`El permiso es de @${yo.username} y no de @${esperada}`);
+    return { id: yo.user_id };
+  }
+  // Con Unified Login no hay un "yo": se miran las cuentas a las que el permiso da acceso.
+  const datos = (await llamar(`debug_token?input_token=${encodeURIComponent(token)}`, token)).data || {};
+  if (datos.is_valid === false) throw new Error("El permiso ya no sirve: hay que generar otro");
+  const alcances = datos.granular_scopes || [];
+  if (datos.scopes && !datos.scopes.includes("instagram_content_publish")) throw new Error("Al permiso le falta instagram_content_publish");
+  const ids = new Set([env.INSTAGRAM_ID, ...alcances.filter((a) => /^instagram_/.test(a.scope)).flatMap((a) => a.target_ids || [])].filter(Boolean));
+  const vistas = [];
+  for (const id of ids) {
+    const cuenta = await llamar(`${id}?fields=username`, token).catch(() => null);
+    if (cuenta?.username === esperada) return { id, vence: datos.expires_at ? new Date(datos.expires_at * 1000).toISOString() : "" };
+    if (cuenta?.username) vistas.push(`@${cuenta.username}`);
+  }
+  throw new Error(vistas.length ? `El permiso es de ${vistas.join(", ")} y no de @${esperada}` : `El permiso no dice a qué cuenta da acceso: hay que llenar INSTAGRAM_ID con el número de @${esperada}`);
+}
+
+/** Pregunta a Meta si el permiso sirve y es de la cuenta correcta. No publica nada. */
+export async function probarConexion(env) {
+  const permiso = await leerPermiso(env);
+  if (!permiso) return { estado: "sin-permiso" };
+  try {
+    const { vence } = await buscarCuenta(env, permiso.token);
+    if (vence) await (await base(env)).prepare("UPDATE instagram_permiso SET vence = ? WHERE id = 1").bind(vence).run();
+    return { estado: "conexion-ok" };
+  } catch (e) {
+    return { estado: "conexion-mala", detalle: String(e?.message || "error").replaceAll(permiso.token, "[permiso]").slice(0, 300) };
+  }
 }
 
 const estadoDelContenedor = async (id, token) => (await llamar(`${id}?fields=status_code`, token)).status_code;
@@ -312,10 +355,7 @@ export async function publicarEnInstagram(env, dia, { esperar = (ms) => new Prom
   let carrusel;
   for (let intento = 0; ; intento++) {
     try {
-      const yo = await llamar("me?fields=user_id,username", permiso.token);
-      // Por si el permiso se sacó con otra cuenta (la personal de Pau, por ejemplo).
-      if (yo.username !== env.INSTAGRAM_CUENTA) return await terminar("fallo", `El permiso es de @${yo.username} y no de @${env.INSTAGRAM_CUENTA}`);
-      cuenta = yo.user_id;
+      cuenta = (await buscarCuenta(env, permiso.token)).id;
       const laminas = armarLaminas(noticias, dia);
       await guardarImagenes(env, dia, laminas);
       carrusel = await prepararCarrusel(cuenta, permiso.token, dia, laminas, textoDelPosteo(noticias, dia), esperar);
@@ -357,7 +397,7 @@ export async function estadoInstagram(env) {
   return {
     modo: env.INSTAGRAM || "0",
     conectado: Boolean(permiso),
-    renovado: permiso?.renovado || null,
+    vence: permiso?.vence || null,
     dias: (await db.prepare("SELECT fecha, estado, detalle, momento FROM instagram_dias ORDER BY fecha DESC LIMIT 7").all()).results,
   };
 }

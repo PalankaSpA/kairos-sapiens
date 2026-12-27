@@ -24,7 +24,7 @@ import { armarBorrador, guardarBorrador, leerBorrador, leerPublicado, prepararPu
 import { crearPago, contarPago, confirmarPago, estadoDonaciones } from "./donar.js";
 import { atenderAvisos, CRONS_AVISO, estadoAvisos, HORA_AVISO, horaEnChile, mandarAvisos } from "./avisos.js";
 import { inscribir, mandarCorreo } from "./correo.js";
-import { armarMuestra, CRONS_INSTAGRAM, estadoInstagram, HORA_INSTAGRAM, instagramDelDia, publicarEnInstagram, servirImagen } from "./instagram.js";
+import { armarMuestra, CRONS_INSTAGRAM, estadoInstagram, HORA_INSTAGRAM, instagramDelDia, probarConexion, publicarEnInstagram, servirImagen } from "./instagram.js";
 import { actualizarTemasPropios, atenderTemaPropio, estadoTemaPropio, limpiarTemas, temaAbierto } from "./tema-propio.js";
 import { atenderMuro, leerMuro, limpiarMuro } from "./muro.js";
 import { actualizarLinea, atenderLinea, leerEspera, leerLinea } from "./linea.js";
@@ -326,9 +326,10 @@ async function atenderDiarioAdmin(env, datos, origen) {
     return responder({ ok: true, publicado }, 200, origen);
   }
   // El carrusel de Instagram (instagram.js): cómo va, una muestra sin publicar y publicar ahora.
-  if (["instagram", "instagram-muestra", "instagram-publicar"].includes(datos.accion)) {
+  if (["instagram", "instagram-conexion", "instagram-muestra", "instagram-publicar"].includes(datos.accion)) {
     try {
       const resultado = datos.accion === "instagram-muestra" ? await armarMuestra(env, fecha)
+        : datos.accion === "instagram-conexion" ? await probarConexion(env)
         : datos.accion === "instagram-publicar" ? await publicarEnInstagram(env, fecha) : null;
       return responder({ fecha, resultado, ...(await estadoInstagram(env)) }, 200, origen);
     } catch (e) {

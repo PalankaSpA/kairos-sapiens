@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import worker, { hoyEnChile } from "./index.js";
-import { armarLaminas, armarMuestra, CRONS_INSTAGRAM, elegirNoticias, estadoInstagram, instagramDelDia, leerPermiso, publicarEnInstagram, renovarPermiso, textoDelPosteo } from "./instagram.js";
+import { armarLaminas, armarMuestra, CRONS_INSTAGRAM, elegirNoticias, estadoInstagram, instagramDelDia, leerPermiso, probarConexion, publicarEnInstagram, renovarPermiso, textoDelPosteo } from "./instagram.js";
 import { EDICIONES } from "./diario.js";
 import { d1 } from "./d1-de-prueba.mjs";
 
@@ -30,16 +30,18 @@ const nuevaMeta = (op = {}) => {
   meta = { publicados: [], pedidos: [], estado: "FINISHED", usuario: "kairosmapocho", ...op };
   globalThis.fetch = async (url, o = {}) => {
     const u = new URL(url);
-    assert.equal(u.hostname, "graph.instagram.com");
+    assert.equal(u.hostname, meta.unificado ? "graph.facebook.com" : "graph.instagram.com");
     const ruta = u.pathname.replace("/v26.0", "");
     const cuerpo = o.body ? JSON.parse(o.body) : null;
     meta.pedidos.push({ ruta, cuerpo });
     const json = (d, status = 200) => new Response(JSON.stringify(d), { status });
     const rota = meta.falla?.(ruta, cuerpo);
     if (rota) return rota;
-    if (ruta === "/refresh_access_token") return json({ access_token: "renovado", expires_in: 5184000 });
+    if (ruta === "/refresh_access_token") return json({ access_token: "IG-renovado", expires_in: 5184000 });
     assert.equal(o.headers.Authorization, `Bearer ${meta.token || TOKEN}`);
-    if (ruta === "/me") return json({ user_id: "99", username: meta.usuario });
+    if (meta.unificado && ruta === "/debug_token") return json({ data: meta.unificado });
+    if (meta.unificado && ruta === "/99") return json({ username: meta.usuario });
+    if (ruta === "/me" && !meta.unificado) return json({ user_id: "99", username: meta.usuario });
     if (ruta === "/99/media") return json({ id: cuerpo.media_type === "CAROUSEL" ? "carrusel" : `hijo${meta.pedidos.length}` });
     if (ruta === "/carrusel") return json({ status_code: meta.estado });
     if (ruta === "/99/media_publish") { meta.publicados.push(cuerpo.creation_id); meta.estado = "PUBLISHED"; return json({ id: "post1" }); }
@@ -185,14 +187,37 @@ const error = (status, mensaje) => new Response(JSON.stringify({ error: { messag
   await leerPermiso(env, t0);
   assert.equal(await renovarPermiso(env, new Date("2027-01-02T16:00:00Z")), false);
   assert.equal(await renovarPermiso(env, new Date("2027-01-03T16:00:00Z")), true);
-  assert.equal((await leerPermiso(env)).token, "renovado");
-  meta.token = "renovado";
+  assert.equal((await leerPermiso(env)).token, "IG-renovado");
+  meta.token = "IG-renovado";
   assert.equal((await publicarEnInstagram(env, DIA, rapido)).estado, "publicado");
   nuevaMeta({ falla: (ruta) => (ruta === "/refresh_access_token" ? error(400, "no") : null) });
   assert.equal(await renovarPermiso(env, new Date("2027-01-20T16:00:00Z")), false);
-  assert.equal((await leerPermiso(env)).token, "renovado");
+  assert.equal((await leerPermiso(env)).token, "IG-renovado");
   env.INSTAGRAM_TOKEN = "otro-nuevo";
   assert.equal((await leerPermiso(env)).token, "otro-nuevo");
+}
+
+// Permiso de Unified login (apps nuevas): otra dirección, sin renovación, y la cuenta se busca
+{
+  const token = "EAAsistema";
+  const datos = { is_valid: true, expires_at: 0, scopes: ["instagram_basic", "instagram_content_publish"], granular_scopes: [{ scope: "pages_show_list", target_ids: ["5"] }, { scope: "instagram_content_publish", target_ids: ["99"] }] };
+  const con = (d = {}, op = {}) => { nuevaMeta({ unificado: { ...datos, ...d }, token, ...op }); return crearEnv({ INSTAGRAM_TOKEN: token }); };
+  let env = con();
+  assert.deepEqual(await probarConexion(env), { estado: "conexion-ok" });
+  assert.equal(meta.pedidos.some((p) => p.cuerpo), false);
+  assert.equal(await renovarPermiso(env, new Date("2028-01-01")), false);
+  assert.equal((await publicarEnInstagram(env, DIA, rapido)).estado, "publicado");
+  env = con({ expires_at: 1808000000 });
+  await probarConexion(env);
+  assert.match((await estadoInstagram(env)).vence, /^2027/);
+  assert.match((await probarConexion(con({ granular_scopes: [] }))).detalle, /INSTAGRAM_ID/);
+  env = con({ granular_scopes: [] });
+  env.INSTAGRAM_ID = "99";
+  assert.equal((await probarConexion(env)).estado, "conexion-ok");
+  assert.match((await probarConexion(con({}, { usuario: "otra" }))).detalle, /@otra/);
+  assert.match((await probarConexion(con({ scopes: ["instagram_basic"] }))).detalle, /instagram_content_publish/);
+  assert.match((await probarConexion(con({ is_valid: false }))).detalle, /generar otro/);
+  assert.equal((await probarConexion(crearEnv({ INSTAGRAM_TOKEN: "" }))).estado, "sin-permiso");
 }
 
 // Los crons: están en wrangler, no arman diario, y solo actúa el de las 13:00 en Chile

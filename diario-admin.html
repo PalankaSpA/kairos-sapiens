@@ -60,6 +60,7 @@
     <p class="estado" id="instagramEstado" role="status"></p>
     <ul id="instagramDias"></ul>
     <div class="fila">
+      <button type="button" id="instagramConexion">Probar la conexión</button>
       <button type="button" id="instagramMuestra">Ver cómo queda hoy</button>
       <button type="button" id="instagramPublicar">Publicar ahora en Instagram</button>
     </div>
@@ -200,15 +201,18 @@ const RESULTADO_IG = {
   publicado: 'Publicado en Instagram.', 'sin-noticias': 'Hoy no hay un diario con al menos 3 noticias que sirvan.',
   'ya-tomado': 'El de hoy ya salió o está en camino.', ocupado: 'Se está publicando ahora: espera unos minutos.',
   'sin-permiso': 'Todavía falta conectar la cuenta.', muestra: 'Así queda con las noticias de ahora. No se publicó nada.',
-  fallo: 'No salió. El motivo está abajo.', dudoso: 'No se sabe si salió: revisa en Instagram.',
+  fallo: 'No salió. El motivo está abajo.', 'conexion-ok': 'La conexión funciona. No se publicó nada.', 'conexion-mala': 'La conexión no funciona.', dudoso: 'No se sabe si salió: revisa en Instagram.',
 };
 
 function pintarInstagram(d) {
   $('instagram').hidden = false;
   const base = !d.conectado ? 'Falta conectar la cuenta: todavía no se publica nada.' :
     d.modo === '1' ? 'Conectado. Sale solo todos los días a las 13:00.' : 'Conectado, pero la publicación automática está apagada.';
-  $('instagramEstado').textContent = d.resultado ? RESULTADO_IG[d.resultado.estado] || d.resultado.estado : base;
-  $('instagramPublicar').disabled = !d.conectado;
+  const vence = d.vence ? ` El permiso vence el ${new Date(d.vence).toLocaleDateString('es-CL')}.` : '';
+  $('instagramEstado').textContent = d.resultado
+    ? (RESULTADO_IG[d.resultado.estado] || d.resultado.estado) + (d.resultado.estado === 'conexion-mala' ? ` ${d.resultado.detalle}.` : '')
+    : base + vence;
+  $('instagramPublicar').disabled = $('instagramConexion').disabled = !d.conectado;
   const ul = $('instagramDias');
   ul.textContent = '';
   for (const x of d.dias) {
@@ -229,14 +233,15 @@ function pintarInstagram(d) {
 }
 
 async function instagram(accion, mientras) {
-  const botones = [$('instagramMuestra'), $('instagramPublicar')];
+  const botones = [$('instagramMuestra'), $('instagramPublicar'), $('instagramConexion')];
   if (mientras) $('instagramEstado').textContent = mientras;
   botones.forEach((b) => { b.disabled = true; });
   try { pintarInstagram(await pedir(accion)); }
-  catch (e) { $('instagram').hidden = false; $('instagramEstado').textContent = 'No se pudo. Prueba de nuevo en un rato.'; botones[1].disabled = false; }
+  catch (e) { $('instagram').hidden = false; $('instagramEstado').textContent = 'No se pudo. Prueba de nuevo en un rato.'; botones.forEach((b) => { b.disabled = false; }); }
   botones[0].disabled = false;
 }
 $('instagramMuestra').addEventListener('click', () => instagram('instagram-muestra', 'Armando las imágenes… puede tardar un minuto.'));
+$('instagramConexion').addEventListener('click', () => instagram('instagram-conexion', 'Preguntándole a Meta…'));
 $('instagramPublicar').addEventListener('click', () => {
   if (confirm('¿Publicar ahora el diario de hoy en Instagram? Las imágenes no se pueden corregir después.')) instagram('instagram-publicar', 'Publicando… puede tardar unos minutos. No cierres la página.');
 });

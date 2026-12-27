@@ -133,15 +133,18 @@ publicada. Spec en `specs/instagram.md`. No usa IA: las imágenes las saca Brows
 
 - **Conectar la cuenta** (una vez):
   1. En la app de Instagram, pasar la cuenta a profesional, tipo Creador.
-  2. En [developers.facebook.com](https://developers.facebook.com/apps), crear una app de tipo Business
-     con el producto Instagram. No hay que pedir revisión ni publicarla: es para la cuenta propia.
-  3. En la app: Instagram, "API setup with Instagram business login", agregar la cuenta y "Generate
-     token". Tiene que incluir `instagram_business_basic` e `instagram_business_content_publish`.
+  2. En [developers.facebook.com](https://developers.facebook.com/apps), crear una app con el caso
+     de uso "Manage messaging & content on Instagram", conectada al portafolio de Palanka. No hay que
+     pedir revisión: es para la cuenta propia.
+  3. En la app: Use cases, Customize, "API setup with Unified login" (o "with Instagram login", si es
+     la que aparece). Crear la configuración desde la plantilla, agregar la cuenta (acepta la invitación
+     de Tester en instagram.com, desde un navegador) y "Generate token". El Worker acepta las dos clases.
   4. En Cloudflare: Workers, `kairos-proxy`, Settings, Variables and Secrets, agregar el secreto
      `INSTAGRAM_TOKEN` con ese texto. No va en el repo ni en un chat.
+  5. En `diario-admin.html`, "Probar la conexión". Si dice que falta, llenar `INSTAGRAM_ID`.
 - **Mirar o publicar a mano:** `diario-admin.html`, sección Instagram. "Ver cómo queda hoy" no publica.
-- **El permiso** dura 60 días. El Worker lo renueva cada semana y guarda el nuevo en D1. Si vence
-  igual, se genera otro en la app de Meta y se cambia el secreto.
+- **El permiso:** el de Unified login normalmente no vence. El de Instagram login dura 60 días y el
+  Worker lo renueva cada semana y guarda el nuevo en D1. Si deja de servir, se genera otro en la app de Meta y se cambia el secreto.
 - **No sale dos veces:** `instagram_dias` tiene una fila por día. "dudoso" quiere decir que Meta no
   confirmó: hay que mirar en Instagram antes de insistir.
 - **Apagarlo:** `INSTAGRAM` en `"0"` en `wrangler.jsonc`, o borrar el secreto.
