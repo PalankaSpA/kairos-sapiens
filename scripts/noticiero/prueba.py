@@ -6,6 +6,7 @@ assert voz.como_suena("Van 6.600 en Puerto Montt") == "Van 6600 en Puerto mon"
 assert voz.chilenizar("los mˈeðjos ðe la xˈente") == "loh mˈeðjoh ðe la çˈente"
 assert voz.chilenizar("kˈaiɾos ðel rˈio") == "kˈaiɾos ðel rˈio"
 assert voz.chilenizar("kˈast kajˈo, ˈesta") == "kˈast kajˈo, ˈehta"
+assert [voz.voz_del_dia(i) for i in range(4)] == ["susurro", "grave", "susurro", "profunda"]
 assert voz.frases("Hola. ¿Y tú? Bien.") == ["Hola.", "¿Y tú?", "Bien."]
 
 # Lo más largo que deja pasar worker/noticiero.js tiene que caber en pantalla

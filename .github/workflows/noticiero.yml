@@ -8,9 +8,9 @@ on:
   workflow_dispatch:
     inputs:
       voz:
-        description: Voz (en automático se turnan por semana)
+        description: Voz (en automático se turnan)
         type: choice
-        options: ["automatica", neutra, alex, dora]
+        options: ["automatica", susurro, grave, profunda, lenta, dora, mujer]
         default: automatica
       subir:
         description: Subirlo a YouTube, en privado y sin programar

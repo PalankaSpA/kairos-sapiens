@@ -3,7 +3,7 @@
 Pau: para corregir cómo suena una palabra, agrégala a pronunciacion.txt (una por línea:
 como se escribe = como suena).
 """
-import os, re
+import os, re, subprocess
 import numpy as np
 from kokoro_onnx import Kokoro
 
@@ -36,13 +36,37 @@ def chilenizar(f):
     f = re.sub(r"x(?=[ˈˌ]?[eiɛj])", "ç", f)
     return f
 
+# Las voces que eligió Pau (27-12-2026): qué estilos se mezclan, cuántos semitonos baja y qué tan rápido habla.
+VOCES = {
+    "susurro": ({"ef_dora": 0.6, "af_nicole": 0.4}, -1.5, 1.0),  # la favorita de Pau
+    "grave": ({"em_alex": 1}, -2.5, 1.0),
+    "profunda": ({"em_alex": 0.55, "am_onyx": 0.45}, -1.5, 1.0),
+    "lenta": ({"em_alex": 0.6, "am_michael": 0.2, "em_santa": 0.2}, -3, 0.92),
+    "dora": ({"ef_dora": 1}, -2, 0.96),
+    "mujer": ({"ef_dora": 0.6, "af_bella": 0.4}, -2, 0.95),
+}
+
+def voz_del_dia(n):
+    """Se turnan: día por medio la susurrada, y entre medio las otras cinco."""
+    otras = [v for v in VOCES if v != "susurro"]
+    return "susurro" if n % 2 == 0 else otras[n // 2 % len(otras)]
+
+def bajar(a, semitonos):
+    """Más grave, como una cinta más lenta: baja también el cuerpo de la voz."""
+    r = 2 ** (semitonos / 12)
+    filtro = (f"asetrate={int(SR * r)},aresample={SR},atempo={r ** -0.8:.4f},"
+              "bass=g=3:f=130,acompressor=threshold=-20dB:ratio=2.5:attack=8:release=120")
+    crudo = ["-f", "f32le", "-ar", str(SR), "-ac", "1"]
+    sale = subprocess.run(["ffmpeg", "-loglevel", "error", *crudo, "-i", "-", "-af", filtro, *crudo, "-"],
+                          input=a.astype("<f4").tobytes(), capture_output=True, check=True).stdout
+    return np.frombuffer(sale, "<f4")
+
 class Voz:
-    def __init__(self, nombre="neutra", chileno=True, lang="es-419", velocidad=1.0):
+    def __init__(self, nombre="susurro", chileno=True, lang="es-419"):
         self.k = Kokoro(f"{MODELOS}/kokoro-v1.0.onnx", f"{MODELOS}/voices-v1.0.bin")
-        e = self.k.get_voice_style
-        self.estilo = {"neutra": lambda: 0.5 * e("ef_dora") + 0.5 * e("em_alex"),
-                       "alex": lambda: e("em_alex"), "dora": lambda: e("ef_dora")}[nombre]()
-        self.chileno, self.lang, self.velocidad = chileno, lang, velocidad
+        mezcla, self.semitonos, self.velocidad = VOCES[nombre]
+        self.estilo = sum(peso * self.k.get_voice_style(v) for v, peso in mezcla.items())
+        self.chileno, self.lang = chileno, lang
 
     def frase(self, texto):
         f = self.k.tokenizer.phonemize(como_suena(texto), self.lang)
@@ -51,7 +75,7 @@ class Voz:
         a, sr = self.k.create(f, voice=self.estilo, speed=self.velocidad, is_phonemes=True)
         assert sr == SR
         fuerte = np.flatnonzero(np.abs(a) > 0.01)  # sin el silencio que trae: la pausa la ponemos acá
-        return a[max(0, fuerte[0] - 480): fuerte[-1] + 1800].astype(np.float32)
+        return bajar(a[max(0, fuerte[0] - 480): fuerte[-1] + 1800], self.semitonos)
 
 def frases(texto):
     return [x.strip() for x in re.split(r"(?<=[.?!…])\s+", texto) if x.strip()]

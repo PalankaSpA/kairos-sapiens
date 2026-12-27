@@ -22,7 +22,7 @@ Un video vertical de menos de 3 minutos (sirve para YouTube Shorts y reels): Kai
 
 ## Decisiones
 
-- **Voz:** Kokoro (Apache 2.0), en español latino. La "s" se aspira antes de consonante y la "g" de "gente" es suave. Las tres voces se turnan por semana.
+- **Voz:** Kokoro (Apache 2.0), en español latino, bajada de tono. La "s" se aspira antes de consonante y la "g" de "gente" es suave. Seis voces que Pau aprobó el 27-12-2026 y que se turnan, tres más de hombre y tres más de mujer: día por medio va la susurrada, su favorita (`VOCES` en `voz.py`).
 - **Costo:** una llamada al modelo por semana. El video se arma en GitHub Actions, gratis en repos públicos.
 - **Datos personales:** ninguno.
 - **Ganar plata en YouTube:** su política deja fuera los videos que parecen de plantilla. Por eso es semanal y con opinión.

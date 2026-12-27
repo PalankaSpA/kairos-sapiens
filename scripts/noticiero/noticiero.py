@@ -1,17 +1,16 @@
 """Arma el noticiero de Kairos: guion.json -> video vertical 1080x1920 con voz y subtítulos.
-Uso: python3 noticiero.py guion.json salida.mp4 [neutra|alex|dora]
-El guion lo escribe worker/noticiero.js. Sin voz elegida, se turnan por semana."""
+Uso: python3 noticiero.py guion.json salida.mp4 [voz]
+El guion lo escribe worker/noticiero.js. Las voces están en voz.py; sin elegir, se turnan."""
 import datetime, io, json, os, subprocess, sys, wave
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
-from voz import Voz, frases, SR, PAUSA_PUNTO, PAUSA_APARTE
+from voz import Voz, frases, voz_del_dia, SR, PAUSA_PUNTO, PAUSA_APARTE
 
 from fontTools.ttLib import TTFont
 
 REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 W, H, FPS = 1080, 1920, 15
 FONDO, CREMA, ORO, GRIS, VERDE = (18, 15, 24), (238, 231, 220), (222, 184, 110), (165, 160, 180), (120, 222, 160)
-VOCES = ("neutra", "alex", "dora")
 MESES = "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split()
 DIAS = "lunes martes miércoles jueves viernes sábado domingo".split()
 _letras = {}
@@ -153,12 +152,13 @@ def grabar(v, partes):
 def main():
     with open(sys.argv[1], encoding="utf-8") as f: g = json.load(f)
     salida = sys.argv[2]; dia = datetime.date.fromisoformat(g["fecha"])
-    voz = sys.argv[3] if len(sys.argv) > 3 and sys.argv[3] else VOCES[dia.toordinal() // 7 % 3]
+    voz = sys.argv[3] if len(sys.argv) > 3 and sys.argv[3] else voz_del_dia(dia.toordinal())
     v = Voz(voz); fecha = f"{DIAS[dia.weekday()]} {dia.day} de {MESES[dia.month - 1]}"
+    apurada = False
     while True:
         partes = guion_a_partes(g); pista, tramos = grabar(v, partes)
         if sum(map(len, pista)) / SR <= MAXIMO_S: break
-        if v.velocidad == 1: v.velocidad = 1.08; continue  # primero, hablar un poco más rápido
+        if not apurada: apurada = True; v.velocidad *= 1.08; continue  # primero, hablar un poco más rápido
         if not acortar(g): break
         with open(sys.argv[1], "w", encoding="utf-8") as f: json.dump(g, f, ensure_ascii=False, indent=1)
     audio = np.concatenate(pista); wav = salida.replace(".mp4", ".wav")
