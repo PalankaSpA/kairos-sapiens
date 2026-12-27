@@ -1,10 +1,10 @@
-"""Arma el noticiero de Kairos: guion.json -> video vertical 1080x1920 con voz y subtítulos.
+"""Arma el noticiero de Kairos (short del día o especial del domingo): guion.json -> video vertical 1080x1920 con voz y subtítulos.
 Uso: python3 noticiero.py guion.json salida.mp4 [voz]
 El guion lo escribe worker/noticiero.js. Las voces están en voz.py; sin elegir, se turnan."""
 import datetime, io, json, os, subprocess, sys, wave
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
-from voz import Voz, frases, voz_del_dia, SR, PAUSA_PUNTO, PAUSA_APARTE
+from voz import Voz, frases, voz_del_dia, SR, VOCES, PAUSA_PUNTO, PAUSA_APARTE
 
 from fontTools.ttLib import TTFont
 
@@ -12,6 +12,7 @@ REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 W, H, FPS = 1080, 1920, 15
 FONDO, CREMA, ORO, GRIS, VERDE = (18, 15, 24), (238, 231, 220), (222, 184, 110), (165, 160, 180), (120, 222, 160)
 MESES = "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split()
+EDICIONES = {"madrugada": 0, "mediamanana": 1, "noche": 2}
 DIAS = "lunes martes miércoles jueves viernes sábado domingo".split()
 _letras = {}
 
@@ -103,7 +104,8 @@ def dibujar_panel(p, fecha, escala):
         y += 24 if op else 14
     if p.get("medio") and p["tipo"] != "opina":
         d.text((80, y), f"Fuente: {p['medio']}", font=F(NOR, 34), fill=GRIS); y += 44
-    d.text((80, 1620), "Hecho con IA · Palanka", font=F(NOR, 32), fill=GRIS)
+    d.text((80, 1612), "Un bot por las noticias verdaderas", font=F(NEG, 34), fill=VERDE)
+    d.text((80, 1656), "Hecho con IA · Palanka", font=F(NOR, 30), fill=GRIS)
     return im, y
 
 # ---------- Sonido ----------
@@ -117,19 +119,24 @@ def campanita(notas, paso=0.16, largo=1.3, vol=0.16):
 
 def guion_a_partes(g):
     ps = [dict(tipo="suelto", texto=f) for f in frases(g["saludo"])]; ps[-1]["aparte"] = True
+    antes = None
     for n in g["noticias"]:
-        if n.get("dia"):
-            n = dict(n, dia=DIAS[datetime.date.fromisoformat(n["dia"]).weekday()])
+        n = dict(n)
+        if g.get("tipo") == "corto": n.pop("dia", None)  # la fecha ya se ve arriba
+        elif n.get("dia"):
+            d = datetime.date.fromisoformat(n["dia"]); n["dia"] = DIAS[d.weekday()]
+            if g.get("tipo") == "especial": n["voz"] = list(VOCES)[d.weekday()]  # una voz por día
         # El titular va solo en pantalla: leerlo repetía lo mismo que la primera frase.
         desde = len(ps)
-        if n.get("dia"): ps.append(dict(n, tipo="dia", texto=n["dia"].capitalize() + "."))
+        if n.get("dia") not in (None, antes): ps.append(dict(n, tipo="dia", texto=n["dia"].capitalize() + "."))
         for tipo, campo in (("que_paso", "quePaso"), ("opina", "opina")):
             fs = [dict(n, tipo=tipo, texto=f) for f in frases(n[campo])]; fs[-1]["aparte"] = True; ps += fs
-        ps[desde]["nueva"] = True
+        ps[desde]["nueva"] = True; antes = n.get("dia")
     c = [dict(tipo="suelto", texto=f) for f in frases(g["cierre"])]; c[-1]["aparte"] = True
     return ps + c
 
 MAXIMO_S = 175  # YouTube toma como Short hasta 3 minutos
+MAXIMO_ESPECIAL_S = 870  # sin verificar el teléfono del canal, YouTube acepta hasta 15 minutos
 
 def acortar(g):
     """Saca una noticia cuando el video queda largo: la más larga que no sea la principal."""
@@ -138,13 +145,21 @@ def acortar(g):
     ns.remove(max((n for n in ns if n["titular"] != g.get("principal")), key=lambda n: len(n["quePaso"]) + len(n["opina"])))
     return True
 
-def grabar(v, partes):
+def capitulos(partes, tramos):
+    """Los capítulos de YouTube: el segundo en que parte cada día."""
+    inicio = {}
+    for a, _, i in tramos: inicio.setdefault(i, a)
+    return [[0, "Saludo"]] + [[int(inicio[i] / SR), p["texto"].rstrip(".")] for i, p in enumerate(partes) if p["tipo"] == "dia"]
+
+def grabar(voces, partes, dichas):
     """El audio por trozos y, para cada uno, qué parte se muestra."""
     intro = campanita([523, 659, 784]); pista = [intro]; t = len(intro); tramos = [(0, t, 0)]
     for i, p in enumerate(partes):
         if p.get("nueva"):
             c = campanita([784, 659], 0.1, 0.5, 0.09); tramos.append((t, t + len(c), i)); pista.append(c); t += len(c)
-        a = v.frase(p["texto"]); a = a / np.abs(a).max() * 0.75
+        v = voces(p.get("voz")); clave = (v.nombre, v.velocidad, p["texto"])
+        if clave not in dichas: dichas[clave] = v.frase(p["texto"])
+        a = dichas[clave]; a = a / np.abs(a).max() * 0.75
         s = np.zeros(int(SR * (PAUSA_APARTE if p.get("aparte") else PAUSA_PUNTO)), np.float32)
         tramos.append((t, t + len(a) + len(s), i)); pista += [a, s]; t += len(a) + len(s)
     return pista, tramos
@@ -152,15 +167,22 @@ def grabar(v, partes):
 def main():
     with open(sys.argv[1], encoding="utf-8") as f: g = json.load(f)
     salida = sys.argv[2]; dia = datetime.date.fromisoformat(g["fecha"])
-    voz = sys.argv[3] if len(sys.argv) > 3 and sys.argv[3] else voz_del_dia(dia.toordinal())
-    v = Voz(voz); fecha = f"{DIAS[dia.weekday()]} {dia.day} de {MESES[dia.month - 1]}"
-    apurada = False
+    fija = sys.argv[3] if len(sys.argv) > 3 else ""
+    # Tres shorts al día: así en cada uno toca otra voz.
+    voz = fija or "robot" if g.get("tipo") == "especial" else fija or voz_del_dia(dia.toordinal() * 3 + EDICIONES.get(g.get("edicion"), 0)); hechas = {}
+    def voces(nombre):
+        nombre = fija or nombre or voz
+        if nombre not in hechas: hechas[nombre] = Voz(nombre)
+        return hechas[nombre]
+    especial = g.get("tipo") == "especial"; maximo = MAXIMO_ESPECIAL_S if especial else MAXIMO_S; fecha = f"{DIAS[dia.weekday()]} {dia.day} de {MESES[dia.month - 1]}"
+    apurada = especial; dichas = {}
     while True:
-        partes = guion_a_partes(g); pista, tramos = grabar(v, partes)
-        if sum(map(len, pista)) / SR <= MAXIMO_S: break
-        if not apurada: apurada = True; v.velocidad *= 1.08; continue  # primero, hablar un poco más rápido
+        partes = guion_a_partes(g); pista, tramos = grabar(voces, partes, dichas)
+        if sum(map(len, pista)) / SR <= maximo: break
+        if not apurada: apurada = True; voces(None).velocidad *= 1.08; continue  # primero, hablar un poco más rápido
         if not acortar(g): break
-        with open(sys.argv[1], "w", encoding="utf-8") as f: json.dump(g, f, ensure_ascii=False, indent=1)
+    if especial: g["capitulos"] = capitulos(partes, tramos)
+    with open(sys.argv[1], "w", encoding="utf-8") as f: json.dump(g, f, ensure_ascii=False, indent=1)
     audio = np.concatenate(pista); wav = salida.replace(".mp4", ".wav")
     with wave.open(wav, "wb") as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(audio, -1, 1) * 32767).astype("<i2").tobytes())

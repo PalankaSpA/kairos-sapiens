@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import worker from "./index.js";
-import { armarNoticiero, CIERRE, CRON_NOTICIERO, leerNoticiero, NOTICIAS, noticiasDeLaSemana, revisarBloque, seLee } from "./noticiero.js";
+import { armarCorto, armarNoticiero, CIERRE, CRON_NOTICIERO, leerCorto, leerNoticiero, NOTICIAS, noticiasDeLaSemana, revisarBloque, seLee } from "./noticiero.js";
 import { d1 } from "./d1-de-prueba.mjs";
 
 const DIA = "2027-01-03";
@@ -70,6 +70,33 @@ const t = crearSemana();
 for (let i = 0; i < 4; i++) assert.ok(await armarNoticiero(t, DIA));
 assert.equal(await armarNoticiero(t, DIA), null);
 
+// Los shorts: uno por edición, sin repetir lo que ya salió en otro
+const k = crearSemana({}, ["2027-01-02"]);
+const ed = (f, x, ids) => k.kv.set(`diario:archivo:${f}:${x}`, JSON.stringify({ fecha: f, noticias: ids.map((i) => nota(i)) }));
+ed("2027-01-02", "madrugada", [0, 1, 2, 3]);
+ed("2027-01-02", "mediamanana", [4, 5, 0, 1]);
+ed("2027-01-02", "noche", [6, 0, 4]);
+let visto = "";
+const m = await armarCorto(k, "2027-01-02", "madrugada", { pedir: async (_, l, sis) => ((visto = sis), { noticias: [{ id: 3, titular: "Cierra una biblioteca", que_paso: "Pasó algo.", opina: "Lo pienso." }, { id: 77 }] }) });
+assert.deepEqual(m.noticias.map((n) => n.enlace.slice(-1)), ["2", "0", "1"]);
+assert.equal(m.principal, "Cierra una biblioteca.");
+assert.equal(m.delModelo, 1);
+assert.match(m.saludo, /^Buenos días.*un bot por las noticias verdaderas\.$/);
+assert.ok(/noticiero corto/.test(visto) && /Elige 3 y/.test(visto) && !/semana|domingo|cada fecha/.test(visto.replace("durante la semana", "")), visto);
+assert.deepEqual((await armarCorto(k, "2027-01-02", "mediamanana")).noticias.map((n) => n.enlace.slice(-1)), ["4", "5"]);
+assert.equal(await armarCorto(k, "2027-01-02", "noche"), null); // queda una sola nueva
+assert.equal(await armarCorto(k, "2027-01-02", "otra"), null);
+assert.deepEqual(await leerCorto(k, "2027-01-02:madrugada"), m);
+for (const malo of ["2027-01-02", "2027-01-02:x", "ultimo", "2027-01-02:constructor", ""]) assert.equal(await leerCorto(k, malo), null);
+
+// El especial del domingo junta los shorts, sin modelo. Con menos de cuatro días, sale la selección.
+const z = crearSemana();
+for (const [i, f] of siete.entries()) z.kv.set(`noticiero:corto:${f}:noche`, JSON.stringify({ id: `${f}:noche`, noticias: [{ titular: TEMAS[i], quePaso: "Pasó.", opina: "Uf.", dia: f, enlace: `https://x.cl/${i}` }] }));
+z.kv.set(`noticiero:corto:${DIA}:madrugada`, JSON.stringify({ id: "x", noticias: [{ titular: "Repetida", dia: DIA, enlace: "https://x.cl/0" }] }));
+const esp = await armarNoticiero(z, DIA, { pedir: async () => assert.fail("no debe llamar al modelo") });
+assert.equal(esp.tipo, "especial");
+assert.deepEqual(esp.noticias.map((n) => n.dia), siete);
+
 // El cron, la lectura pública y la clave
 const c = crearSemana();
 const esperas = [];
@@ -78,6 +105,9 @@ assert.equal(esperas.length, 1);
 await Promise.all(esperas);
 const pedir = (ruta, op = {}) => worker.fetch(new Request(`https://k.example${ruta}`, { headers: { Origin: "https://kairos.palanka.cl" }, ...op }), c);
 assert.equal((await (await pedir("/noticiero")).json()).fecha, DIA);
+c.kv.set(`noticiero:corto:${DIA}:noche`, JSON.stringify({ id: "si" }));
+assert.equal((await (await pedir(`/noticiero?corto=${DIA}:noche`)).json()).id, "si");
+assert.equal((await pedir(`/noticiero?corto=${DIA}:madrugada`)).status, 404);
 assert.equal((await worker.fetch(new Request("https://k.example/noticiero"), c)).status, 403);
 const admin = (clave) => pedir("/diario/admin", { method: "POST", headers: { Origin: "https://kairos.palanka.cl", "Content-Type": "application/json" }, body: JSON.stringify({ clave, accion: "noticiero" }) });
 assert.equal((await admin("mala")).status, 401);

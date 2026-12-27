@@ -25,7 +25,7 @@ import { crearPago, contarPago, confirmarPago, estadoDonaciones } from "./donar.
 import { atenderAvisos, CRONS_AVISO, estadoAvisos, HORA_AVISO, horaEnChile, mandarAvisos } from "./avisos.js";
 import { inscribir, mandarCorreo } from "./correo.js";
 import { armarMuestra, CRONS_INSTAGRAM, estadoInstagram, HORA_INSTAGRAM, instagramDelDia, probarConexion, publicarEnInstagram, servirImagen } from "./instagram.js";
-import { armarNoticiero, CRON_NOTICIERO, leerNoticiero } from "./noticiero.js";
+import { armarCorto, armarNoticiero, CRON_NOTICIERO, leerCorto, leerNoticiero } from "./noticiero.js";
 import { actualizarTemasPropios, atenderTemaPropio, estadoTemaPropio, limpiarTemas, temaAbierto } from "./tema-propio.js";
 import { atenderMuro, leerMuro, limpiarMuro } from "./muro.js";
 import { actualizarLinea, atenderLinea, leerEspera, leerLinea } from "./linea.js";
@@ -331,6 +331,11 @@ async function atenderDiarioAdmin(env, datos, origen) {
     const guion = await armarNoticiero(env, fecha).catch(() => null);
     return guion ? responder({ guion }, 200, origen) : responder({ error: "sin-noticiero" }, 503, origen);
   }
+  // El short de una edición que ya salió.
+  if (datos.accion === "corto") {
+    const guion = await armarCorto(env, fecha, edicion).catch(() => null);
+    return guion ? responder({ guion }, 200, origen) : responder({ error: "sin-noticiero" }, 503, origen);
+  }
   // El carrusel de Instagram (instagram.js): cómo va, una muestra sin publicar y publicar ahora.
   if (["instagram", "instagram-conexion", "instagram-muestra", "instagram-publicar"].includes(datos.accion)) {
     try {
@@ -380,6 +385,8 @@ async function armarDiarioDeHoy(env, edicion) {
 // Cada edición también pone al día los especiales vigentes (Pau, 24-12-2026).
 async function edicionCompleta(env, edicion) {
   await armarDiarioDeHoy(env, edicion).catch(() => null);
+  // El short de esta edición: .github/workflows/cortos.yml arma el video.
+  await armarCorto(env, hoyEnChile(), edicion).catch(() => null);
   await conservarArchivo(env).catch(() => null);
   await actualizarLinea(env, hoyEnChile(), edicion).catch(() => null);
   // Los feeds se bajan una vez y sirven para los especiales y para los temas propios.
@@ -466,7 +473,8 @@ export default {
       return responder(publicado, 200, origen);
     }
     if (request.method === "GET" && ruta === "/noticiero") {
-      const guion = await leerNoticiero(env).catch(() => null);
+      const corto = new URL(request.url).searchParams.get("corto");
+      const guion = await (corto ? leerCorto(env, corto) : leerNoticiero(env)).catch(() => null);
       return guion ? responder(guion, 200, origen) : responder({ error: "sin-noticiero" }, 404, origen);
     }
     if (request.method === "GET" && ruta === "/especiales") {

@@ -6,7 +6,7 @@ assert voz.como_suena("Van 6.600 en Puerto Montt") == "Van 6600 en Puerto mon"
 assert voz.chilenizar("los mˈeðjos ðe la xˈente") == "loh mˈeðjoh ðe la çˈente"
 assert voz.chilenizar("kˈaiɾos ðel rˈio") == "kˈaiɾos ðel rˈio"
 assert voz.chilenizar("kˈast kajˈo, ˈesta") == "kˈast kajˈo, ˈehta"
-assert [voz.voz_del_dia(i) for i in range(4)] == ["susurro", "grave", "susurro", "profunda"]
+assert {voz.voz_del_dia(i) for i in range(12)} == set(voz.VOCES) and voz.voz_del_dia(4) == "robot"
 assert voz.frases("Hola. ¿Y tú? Bien.") == ["Hola.", "¿Y tú?", "Bien."]
 
 # Lo más largo que deja pasar worker/noticiero.js tiene que caber en pantalla
@@ -31,6 +31,23 @@ f = youtube.ficha(g, datetime.datetime(2027, 1, 3, 15, tzinfo=utc))
 assert f["status"] == {"privacyStatus": "private", "selfDeclaredMadeForKids": False, "publishAt": "2027-01-03T23:00:00Z"}
 assert len(f["snippet"]["title"]) <= 100 and "https://x.cl/1" in f["snippet"]["description"]
 assert youtube.ficha({**g, "fecha": "2027-07-04"}, datetime.datetime(2027, 7, 4, 15, tzinfo=utc))["status"]["publishAt"] == "2027-07-05T00:00:00Z"  # invierno
-assert "publishAt" not in youtube.ficha(g, datetime.datetime(2027, 1, 4, tzinfo=utc))["status"]
+assert youtube.ficha(g, datetime.datetime(2027, 1, 4, 0, tzinfo=utc))["status"]["publishAt"] == "2027-01-04T00:20:00Z"  # atrasado, mismo día en Chile
+assert "publishAt" not in youtube.ficha(g, datetime.datetime(2027, 1, 4, 12, tzinfo=utc))["status"]  # guion viejo
+
+# Un short: sin nombrar el día, título con la noticia y su propia hora
+corto = {**g, "tipo": "corto", "edicion": "noche", "principal": "Pasó algo.", "noticias": [lunes, b]}
+assert not any(p["tipo"] == "dia" for p in n.guion_a_partes(corto))
+fc = youtube.ficha(corto, datetime.datetime(2027, 1, 3, 23, 50, tzinfo=utc))
+assert fc["snippet"]["title"] == "Pasó algo | Noticias con Kairos" and fc["status"]["publishAt"] == "2027-01-04T00:30:00Z"
+
+# El especial: nombra cada día una vez, con una voz por día, capítulos y una descripción que cabe
+semana = {**g, "tipo": "especial", "noticias": [{**lunes, "dia": f"2026-12-{d}", "enlace": "https://x.cl/" + "n" * 150} for d in (28, 28, 29, 29, 30) for _ in range(9)]}
+ps = n.guion_a_partes(semana)
+assert [p["texto"] for p in ps if p["tipo"] == "dia"] == ["Lunes.", "Martes.", "Miércoles."]
+assert len({p["voz"] for p in ps if p.get("voz")}) == 3
+cap = n.capitulos(ps, [(i * 10 * voz.SR, 0, i) for i in range(len(ps))])
+assert [c[1] for c in cap] == ["Saludo", "Lunes", "Martes", "Miércoles"] and cap[0][0] == 0 < cap[1][0]
+fe = youtube.ficha({**semana, "capitulos": cap})["snippet"]
+assert len(fe["description"].encode()) <= 5000 and "0:20 Lunes" in fe["description"] and len(fe["title"]) <= 100
 assert youtube.ficha(g, datetime.datetime(2027, 1, 3, 15, tzinfo=utc), programar=False)["status"] == {"privacyStatus": "private", "selfDeclaredMadeForKids": False}
 sys.stdout.write("noticiero en video: ok\n")

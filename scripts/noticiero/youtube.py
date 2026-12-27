@@ -1,4 +1,4 @@
-"""Sube el noticiero a YouTube, programado para las 20:00 de Chile del mismo día.
+"""Sube a YouTube un short o el noticiero del domingo, programado para su hora de Chile del mismo día.
 Uso: python3 youtube.py guion.json video.mp4 [--privado]
 Queda privado hasta esa hora, así Pau lo puede ver o cancelar antes en YouTube Studio.
 Con --privado no se programa: es para las pruebas a mano.
@@ -6,25 +6,39 @@ Permiso en los secretos del repo: YOUTUBE_CLIENT_ID, YOUTUBE_CLIENT_SECRET y YOU
 import datetime, json, os, sys, urllib.error, urllib.parse, urllib.request
 from zoneinfo import ZoneInfo
 
-HORA = 20
+# A qué hora sale cada uno. Si GitHub se atrasó, sale MARGEN después de subirse.
+HORAS = {"madrugada": (8, 0), "mediamanana": (12, 30), "noche": (21, 30)}
+HORA_DOMINGO = (20, 0)
+MARGEN = datetime.timedelta(minutes=20)
+MAXIMO_TEXTO = 4900  # YouTube acepta 5000 bytes
 MESES = "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split()
 
 def ficha(g, ahora=None, programar=True):
     dia = datetime.date.fromisoformat(g["fecha"]); sin = lambda t: t.replace("<", "").replace(">", "")
+    corto, especial = g.get("tipo") == "corto", g.get("tipo") == "especial"
     titulo = f"El noticiero de Kairos, {dia.day} de {MESES[dia.month - 1]}: {sin(g.get('principal') or g['noticias'][0]['titular']).rstrip('.')}"
+    if corto: titulo = f"{sin(g['principal']).rstrip('.')} | Noticias con Kairos"
+    if especial: titulo = f"Las noticias de la semana en Chile y el mundo, con Kairos | {dia.day} de {MESES[dia.month - 1]}"
     if len(titulo) > 100: titulo = titulo[:99].rsplit(" ", 1)[0].rstrip(",;:") + "…"
-    fuentes = "\n".join(f"• {sin(n['titular'])} {sin(n['medio'])}: {n['enlace']}" for n in g["noticias"])
-    texto = ("Las noticias de la semana, comentadas por un filósofo cesante que se cayó al Mapocho.\n\n"
-             f"Fuentes:\n{fuentes}\n\nEl Diario completo y para conversar: https://kairos.palanka.cl/\n\n"
+    texto = (f"Un bot por las noticias verdaderas. {'Las noticias del día' if corto else 'Las noticias de la semana'}, "
+             "comentadas por un filósofo cesante que se cayó al Mapocho.\n\nEl Diario completo y para conversar: https://kairos.palanka.cl/\n\n"
              "Kairos es un personaje hecho con IA: resume lo que publicó cada medio y opina. Se puede equivocar. "
-             "Un proyecto de Palanka Estudio.")
-    sale = datetime.datetime.combine(dia, datetime.time(HORA), ZoneInfo("America/Santiago"))
+             "Un proyecto de Palanka Estudio.\n\n")
+    if len(g.get("capitulos") or []) >= 3:
+        texto += "\n".join(f"{s // 60}:{s % 60:02d} {t}" for s, t in g["capitulos"]) + "\n\n"
+    texto += "Fuentes:"
+    for n in g["noticias"]:  # las que quepan enteras: en el video se ven todas
+        linea = f"\n• {sin(n['titular'])} {sin(n['medio'])}: {n['enlace']}"
+        if len((texto + linea).encode()) <= MAXIMO_TEXTO: texto += linea
+    chile = ZoneInfo("America/Santiago")
+    sale = datetime.datetime.combine(dia, datetime.time(*(HORAS[g["edicion"]] if corto else HORA_DOMINGO)), chile)
     ahora = ahora or datetime.datetime.now(datetime.timezone.utc)
     estado = {"privacyStatus": "private", "selfDeclaredMadeForKids": False}
-    # Si la hora ya pasó, queda privado y Pau decide: nunca se publica de sorpresa.
-    if programar and sale > ahora + datetime.timedelta(minutes=15):
+    sale = max(sale, ahora + MARGEN)
+    # Solo sale el mismo día. Un guion viejo queda privado: nunca se publica de sorpresa.
+    if programar and ahora.astimezone(chile).date() == dia:
         estado["publishAt"] = sale.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    return {"snippet": {"title": titulo, "description": texto[:4900], "categoryId": "25", "defaultLanguage": "es-419",
+    return {"snippet": {"title": titulo, "description": texto, "categoryId": "25", "defaultLanguage": "es-419",
                         "defaultAudioLanguage": "es-419", "tags": ["noticias", "chile", "mapocho", "kairos"]}, "status": estado}
 
 def pedir(url, datos, cabeceras, metodo="POST"):

@@ -1,32 +1,41 @@
-# El noticiero de Kairos en video, los domingos (Pau, 27-12-2026). Spec: specs/noticiero.md.
-# El guion lo escribe el Worker a las 14:00 UTC (worker/noticiero.js); aquí se arma el video.
+# El noticiero de Kairos en video (Pau, 27-12-2026): tres shorts al día, uno por edición del
+# Diario, y el especial de los domingos. Spec: specs/noticiero.md.
+# El guion lo escribe el Worker (worker/noticiero.js); aquí se arma el video y se sube.
 # Sin los secretos YOUTUBE_*, no se sube a ninguna parte: queda para bajar en esta misma página.
 name: Noticiero en video
 on:
   schedule:
-    - cron: "40 14 * * 0"
+    - cron: "15 10 * * *" # short de la madrugada, sale a las 8:00
+    - cron: "40 13 * * *" # short de media mañana, sale a las 12:30
+    - cron: "40 23 * * *" # short de la noche, sale a las 21:30
+    - cron: "40 14 * * 0" # especial del domingo, sale a las 20:00
   workflow_dispatch:
     inputs:
+      cual:
+        description: Qué video
+        type: choice
+        options: [domingo, madrugada, mediamanana, noche]
+        default: domingo
       voz:
         description: Voz (en automático se turnan)
         type: choice
-        options: ["automatica", susurro, grave, profunda, lenta, dora, mujer]
+        options: ["automatica", susurro, grave, profunda, lenta, dora, mujer, robot]
         default: automatica
       subir:
         description: Subirlo a YouTube, en privado y sin programar
         type: boolean
         default: false
       publicar:
-        description: Si se sube, que salga público a las 20:00 de hoy
+        description: Si se sube, que salga público hoy a su hora
         type: boolean
         default: false
 permissions:
   contents: read
-concurrency: noticiero
+concurrency: noticiero-${{ github.event.schedule || inputs.cual }}
 jobs:
   noticiero:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     env:
       KOKORO: ${{ github.workspace }}/modelos
     steps:
@@ -50,15 +59,24 @@ jobs:
           done
           sha256sum -c ../scripts/noticiero/modelos.sha256
       - name: Traer el guion
+        id: guion
         env:
           EVENTO: ${{ github.event_name }}
+          CUAL: ${{ inputs.cual || (github.event.schedule == '15 10 * * *' && 'madrugada') || (github.event.schedule == '40 13 * * *' && 'mediamanana') || (github.event.schedule == '40 23 * * *' && 'noche') || 'domingo' }}
         run: |
-          curl -fsS --retry 5 --retry-all-errors --retry-delay 60 -H "Origin: https://kairos.palanka.cl" https://kairos-proxy.rojasgpaulina.workers.dev/noticiero -o guion.json
+          RUTA=https://kairos-proxy.rojasgpaulina.workers.dev/noticiero
+          [ "$CUAL" = "domingo" ] || RUTA="$RUTA?corto=$(TZ=America/Santiago date +%F):$CUAL"
+          if ! curl -fsS --retry 5 --retry-all-errors --retry-delay 60 -H "Origin: https://kairos.palanka.cl" "$RUTA" -o guion.json; then
+            [ "$CUAL" = "domingo" ] && exit 1
+            echo "Esta edición no trajo noticias nuevas suficientes: hoy no hay short."; exit 0
+          fi
+          echo "hay=si" >> "$GITHUB_OUTPUT"
           # En automático, solo el guion de hoy: nunca repetir el de la semana pasada.
           if [ "$EVENTO" = "schedule" ]; then
             [ "$(jq -r .fecha guion.json)" = "$(TZ=America/Santiago date +%F)" ] || { echo "El guion no es de hoy"; exit 1; }
           fi
       - name: Armar el video
+        if: steps.guion.outputs.hay == 'si'
         env:
           VOZ: ${{ inputs.voz }}
         run: |
@@ -66,6 +84,7 @@ jobs:
           [ "$VOZ" = "automatica" ] && VOZ=""
           python3 scripts/noticiero/noticiero.py guion.json noticiero.mp4 "$VOZ"
       - uses: actions/upload-artifact@v4
+        if: steps.guion.outputs.hay == 'si'
         with:
           name: noticiero
           path: |
@@ -73,7 +92,7 @@ jobs:
             guion.json
           retention-days: 30
       - name: Subir a YouTube
-        if: github.event_name == 'schedule' || inputs.subir
+        if: steps.guion.outputs.hay == 'si' && (github.event_name == 'schedule' || inputs.subir)
         env:
           PRIVADO: ${{ (github.event_name == 'workflow_dispatch' && !inputs.publicar) && '--privado' || '' }}
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
