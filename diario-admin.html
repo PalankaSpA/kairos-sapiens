@@ -55,6 +55,17 @@
   <p class="estado" id="estado" role="status"></p>
   <div id="lista"></div>
 
+  <section id="whatsapp" aria-labelledby="whatsappTitulo">
+    <h2 id="whatsappTitulo">Para el canal de WhatsApp</h2>
+    <p class="estado">El mensaje de la edición que está publicada ahora. Cópialo y pégalo en el canal. No necesita la clave.</p>
+    <label for="whatsappTexto">Mensaje</label>
+    <textarea id="whatsappTexto" rows="9" readonly></textarea>
+    <div class="fila">
+      <button type="button" id="whatsappCopiar">Copiar para WhatsApp</button>
+    </div>
+    <p class="estado" id="whatsappEstado" role="status"></p>
+  </section>
+
   <section id="instagram" hidden aria-labelledby="instagramTitulo">
     <h2 id="instagramTitulo">Instagram</h2>
     <p class="estado" id="instagramEstado" role="status"></p>
@@ -90,6 +101,7 @@
   </div>
 </div>
 
+<script src="js/paginas.js"></script>
 <script>
 const PROXY_URL = 'https://kairos-proxy.rojasgpaulina.workers.dev/';
 const $ = (id) => document.getElementById(id);
@@ -319,6 +331,27 @@ $('despublicar').addEventListener('click', async () => {
 });
 
 if (clave()) { $('clave').value = clave(); ver(); }
+
+// Mensaje para el canal de WhatsApp (Pau, 27-12-2026): WhatsApp no deja publicar solo en
+// canales, así que se deja armado para copiar y pegar.
+async function armarWhatsapp() {
+  try {
+    const r = await fetch(PROXY_URL + 'diario');
+    const d = await r.json();
+    const pagina = window.KairosPaginas && KairosPaginas.paginaDeEdicion(d.fecha, d.edicion);
+    const url = 'https://kairos.palanka.cl/' + (pagina || '');
+    const titulares = (d.noticias || []).slice(0, 3).map((n) => '• ' + n.titular).join('\n');
+    $('whatsappTexto').value = `🗞️ Diario de Kairos · ${d.nombreEdicion || ''}\n\n${titulares}\n\nLo que opino de cada una, con su fuente: ${url}`;
+  } catch (e) {
+    $('whatsappEstado').textContent = 'No pude traer el diario. Prueba de nuevo en un rato.';
+  }
+}
+$('whatsappCopiar').addEventListener('click', async () => {
+  const t = $('whatsappTexto');
+  try { await navigator.clipboard.writeText(t.value); } catch (e) { t.select(); document.execCommand('copy'); }
+  $('whatsappEstado').textContent = 'Copiado. Ahora pégalo en el canal.';
+});
+armarWhatsapp();
 </script>
 </body>
 </html>
