@@ -145,6 +145,10 @@ export const PRUEBAS_ESCONDIDAS = [
   "843b93df-bc2c-4b9f-9fb5-4790a42af277",
 ];
 const MARCA_PRUEBAS = "pruebas-2026-12-25";
+// Las líneas del pasado que pidió Claude al probar, antes de mejorar la elección del artículo. Se
+// borran una vez, si nadie las aprobó, para que se puedan pedir de nuevo.
+export const PASADO_DE_PRUEBA = ["rio-mapocho", "jornada-laboral", "metro-de-santiago", "terremoto-de-valdivia-de-1960"];
+const MARCA_PASADO = "pasado-de-prueba-2026-12-26";
 
 const preparadas = new WeakSet();
 export async function base(env) {
@@ -155,6 +159,9 @@ export async function base(env) {
       env.MURO.prepare(`UPDATE linea_hechos SET estado = 'escondido' WHERE id IN (${PRUEBAS_ESCONDIDAS.map(() => "?").join(", ")})
         AND NOT EXISTS (SELECT 1 FROM linea_ajustes WHERE clave = ?)`).bind(...PRUEBAS_ESCONDIDAS, MARCA_PRUEBAS),
       env.MURO.prepare("INSERT OR IGNORE INTO linea_ajustes (clave, valor) VALUES (?, 'listo')").bind(MARCA_PRUEBAS),
+      env.MURO.prepare(`DELETE FROM linea_pasado WHERE estado = 'espera' AND id IN (${PASADO_DE_PRUEBA.map(() => "?").join(", ")})
+        AND NOT EXISTS (SELECT 1 FROM linea_ajustes WHERE clave = ?)`).bind(...PASADO_DE_PRUEBA, MARCA_PASADO),
+      env.MURO.prepare("INSERT OR IGNORE INTO linea_ajustes (clave, valor) VALUES (?, 'listo')").bind(MARCA_PASADO),
       env.MURO.prepare("INSERT OR IGNORE INTO linea_casos (id, nombre) VALUES (?, ?)").bind(CASO_BRONCES.id, CASO_BRONCES.nombre),
       ...CASO_BRONCES.pasos.map((h) => env.MURO.prepare("INSERT OR IGNORE INTO linea_extra (hecho, caso) VALUES (?, ?)").bind(h, CASO_BRONCES.id)),
       ...CORRECCIONES.flatMap((c) => corregir(env.MURO, c, true)),
@@ -269,7 +276,7 @@ export function respaldado(texto, fuente, largo) {
 
 // Primeras 5 letras de las palabras con contenido, sin tildes: "canalizaron" y "canalización" calzan.
 export const sinTildes = (s) => normalizar(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-const raices = (s) => new Set((sinTildes(s).match(/[a-z0-9]{4,}/g) || []).map((p) => p.slice(0, 5)));
+export const raices = (s) => new Set((sinTildes(s).match(/[a-z0-9]{4,}/g) || []).map((p) => p.slice(0, 5)));
 
 /**
  * ¿El aviso habla de lo mismo que la nota? Al menos la mitad de sus palabras (o la `parte` que se

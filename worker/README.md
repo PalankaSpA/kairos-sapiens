@@ -6,7 +6,13 @@ que no tenía tope y aceptaba pedidos de cualquier lado.
 - Solo responde a pedidos desde `https://kairos.palanka.cl` y `https://palankaspa.github.io` (y `localhost:8000` para probar).
   Si Kairos cambia de dominio, se agrega en `ORIGENES_PERMITIDOS` de `wrangler.jsonc`.
 - **Tope diario** (`TOPE_DIARIO`, 300 llamadas al día en hora de Chile). Al llegar, Kairos
-  dice que vuelve mañana. Es la protección de costo: ~USD 11 al mes en el peor caso.
+  dice que vuelve mañana. Es la protección de costo: ~USD 22 al mes si se llena todos los días
+  con conversaciones normales, y a lo más ~USD 45 si alguien lo llena a propósito (estimado con
+  los precios del 26-12-2026). Se cuenta en D1 (`cupos.js`), que es exacto; KV no servía, porque
+  con muchos pedidos juntos dejaba pasar de más. Si la base falla, Kairos duerme y no gasta.
+- **Límite por conexión:** 15 mensajes a Kairos por minuto, 40 pedidos por minuto en cada ruta y
+  6 en lo que escribe (encuesta, votos, sugerencias, pagos). La IP se usa en el momento y no se
+  guarda. También frena a quien quiera adivinar la clave de las páginas de Pau.
 - Modelo: DeepSeek V4.1 Flash en Workers AI (`MODELO`), sin API key: usa la cuenta de
   Cloudflare con Workers Paid, la misma de Melisa. Cloudflare retira modelos con fecha:
   si Kairos deja de responder siempre, revisar primero eso.
@@ -34,12 +40,14 @@ sitio no cambia. El contador (KV) se crea solo en el primer deploy.
 
 ```
 node worker/test.mjs
+node worker/test-cupos.mjs
 node worker/test-muro.mjs
 node worker/test-ayuda.mjs
 node worker/test-avisos.mjs
 node worker/test-correo.mjs
 node worker/test-tema-propio.mjs
 node worker/test-linea.mjs
+node scripts/test-paginas.mjs
 ```
 
 ## El diario de Kairos
@@ -60,6 +68,11 @@ de media mañana); si no, queda la anterior. Pau puede corregirla después en
 `diario-admin.html`. El sitio muestra la última publicada (`GET /diario`), y cada edición
 queda para siempre en el archivo (Pau, 25-12-2026): unos 11 MB al año en el KV, que trae 1 GB
 incluido. `GET /diario/archivo` (lista, de a 180; con `?antes=AAAA-MM-DD:edicion`, las que siguen) y `GET /diario?ed=AAAA-MM-DD:edicion`.
+
+Cada edición tiene además una página fija en `diario/` (para Google y para compartir), que
+escribe `scripts/paginas.mjs` con `.github/workflows/paginas.yml` un rato después de cada
+edición. Las de los últimos 10 días se rehacen solas; si se corrige o se quita algo más viejo,
+en GitHub: Actions, "Páginas del Diario", Run workflow, con "todo" marcado.
 
 Antes del primer deploy con el diario, crear la clave de la página de revisión (una frase
 larga, de 12 caracteres o más):
@@ -171,7 +184,8 @@ Para prenderlo de nuevo:
 
 Se cobra con la API de Orders (`POST /v1/orders`, `GET /v1/orders/{id}`). Mercado Pago avisa cada orden a `/donar/aviso`; igual el Worker le pregunta por el pago
 antes de sumarlo, así que un aviso falso no cuenta. Se guarda el total del mes
-(`donaciones:AAAA-MM`) y una huella de cada pago, nada de quien pagó.
+(D1, `donaciones_mes`) y una huella de cada pago, nada de quien pagó. Se suman en una sola
+operación: el mismo pago no cuenta dos veces aunque la persona vuelva justo al llegar el aviso.
 
 ## El tema propio (`tema-propio.js`)
 

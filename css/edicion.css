@@ -1,0 +1,25 @@
+/* Las páginas del Diario (diario/*.html), que escribe scripts/paginas.mjs. */
+@font-face { font-family: 'Atkinson Hyperlegible'; src: url('../fonts/atkinson-hyperlegible-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Atkinson Hyperlegible'; src: url('../fonts/atkinson-hyperlegible-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Pixelify Sans'; src: url('../fonts/pixelify-sans-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-display: swap; unicode-range: U+0-23, U+26-2F, U+3A-10FFFF; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #12101a; color: #ece4d8; font-family: 'Atkinson Hyperlegible', system-ui, sans-serif; line-height: 1.65; }
+main { max-width: 44rem; margin: 0 auto; padding: 1.5rem 1.2rem 4rem; }
+h1 { font-family: 'Pixelify Sans', 'Atkinson Hyperlegible', ui-monospace, monospace; font-variant-ligatures: none; color: #d4b273; font-size: clamp(1.9rem, 7vw, 2.7rem); line-height: 1.1; margin: 0.4rem 0 0.8rem; }
+h2 { color: #d4b273; font-size: 1.3rem; line-height: 1.3; margin: 0.2rem 0 0.6rem; }
+a { color: #d4b273; }
+a:focus-visible { outline: 2px solid #d4b273; outline-offset: 2px; }
+.volver { display: inline-block; margin-bottom: 0.6rem; }
+.antetitulo { font-size: 0.78rem; letter-spacing: 0.16em; text-transform: uppercase; color: #7fd6a4; margin: 0; }
+.nota, .fuente, footer { color: #b8afa2; font-size: 0.92rem; }
+article { border-top: 3px solid #463f52; padding: 1.4rem 0 0.6rem; scroll-margin-top: 1rem; }
+article:target { border-top-color: #7fd6a4; }
+.opina { background: rgba(201, 169, 110, 0.08); border-left: 6px solid #d4b273; padding: 0.8rem 1rem; margin: 1rem 0; }
+.opina strong { display: block; color: #d4b273; }
+.boton { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0.4rem 1rem; background: #d4b273; color: #12101a; border: 3px solid #0a0a0c; font-weight: 700; text-decoration: none; }
+.otras { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.6rem 1.5rem; margin: 2rem 0 0; }
+.otras a, .lista a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.lista { list-style: none; padding: 0; }
+.lista li { border-top: 1px solid #463f52; padding: 0.6rem 0; }
+.lista .cuando { display: block; color: #7fd6a4; font-size: 0.9rem; }
+footer { margin-top: 3rem; }
