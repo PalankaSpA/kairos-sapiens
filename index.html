@@ -1313,12 +1313,17 @@
   /* El alto que de verdad se ve con el teclado abierto lo mide ajustarAlTeclado(). Con poco
      alto (body.teclado) quedan solo la conversación, el campo y los botones. */
   @media (max-width: 63.99rem) {
+    /* Los botones fijos (propina y chat) se esconden al bajar leyendo y vuelven al subir
+       (Pau, 27-12-2026). Con teclado o lector de pantalla siguen ahí. */
+    .chat-fab, .tarrito-esquina { transition: transform 0.25s ease, opacity 0.25s ease; }
+    body.bajando .chat-fab:not(:focus-visible), body.bajando .tarrito-esquina:not(:has(:focus-visible)) { transform: translateY(calc(100% + 2rem + env(safe-area-inset-bottom))); opacity: 0; pointer-events: none; }
     .col-chat { top: var(--panel-arriba, 0px); bottom: auto; height: var(--panel-alto, 100dvh); }
     body.teclado .col-chat .panel-cabecera { padding: 0.15rem 0.8rem; }
     body.teclado #chat .chat-header, body.teclado #chat .modo-charla { display: none; }
     body.teclado .col-chat .input-area { padding: 0.4rem 0.8rem 0.5rem; }
     body.teclado .col-chat .input-area textarea { min-height: 2.75rem; padding: 0.4rem 0.7rem; }
   }
+  @media (prefers-reduced-motion: reduce) { .chat-fab, .tarrito-esquina { transition: none !important; } }
 </style>
 </head>
 <body>
@@ -2314,6 +2319,22 @@ if (window.visualViewport) {
   visualViewport.addEventListener('resize', ajustarAlTeclado);
   visualViewport.addEventListener('scroll', ajustarAlTeclado);
 }
+// Al bajar leyendo, los botones fijos se esconden; vuelven al subir un poco, arriba del
+// todo y al llegar al final. Los tirones chicos del dedo no cuentan.
+const BAJAR_PX = 24, SUBIR_PX = 16;
+let scrollAncla = window.scrollY;
+function esconderAlBajar() {
+  const max = document.documentElement.scrollHeight - window.innerHeight;
+  const y = Math.min(Math.max(window.scrollY, 0), max); // el rebote del iPhone se pasa de los bordes
+  const cl = document.body.classList;
+  if (cl.contains('panel-abierto')) return;
+  if (y < 80 || y > max - 40) { cl.remove('bajando'); scrollAncla = y; return; }
+  const bajando = cl.contains('bajando');
+  if (bajando ? y > scrollAncla : y < scrollAncla) scrollAncla = y;
+  else if (!bajando && y - scrollAncla > BAJAR_PX) { cl.add('bajando'); scrollAncla = y; }
+  else if (bajando && scrollAncla - y > SUBIR_PX) { cl.remove('bajando'); scrollAncla = y; }
+}
+window.addEventListener('scroll', esconderAlBajar, { passive: true });
 function abrirPanelChat(abrir) {
   const panel = document.getElementById('panelChat');
   panel.classList.toggle('abierto', abrir);
@@ -3878,6 +3899,8 @@ pintarMusica();
   setInterval(() => {
     if (document.hidden || caja.hidden) return;
     if (turno++ % 2 && window.Cacerola && window.Cacerola.turno(tarritoTocaron)) { if (!tarritoSilencio()) agacharMusica(); return; }
+    // Escondido porque alguien va leyendo: que no suene algo que no se ve.
+    if (PANEL_ENCIMA.matches && document.body.classList.contains('bajando')) return;
     sacudirTarrito();
     sonarMonedas(false);
   }, 25000);
