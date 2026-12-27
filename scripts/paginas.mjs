@@ -52,6 +52,7 @@ function cabeza({ titulo, descripcion, ruta, tipo }) {
 `;
 }
 const PIE = `  <footer><a href="../">Kairos Del Río</a> · <a href="./">Todas las ediciones</a> · <a href="../ayuda.html">Líneas de ayuda</a> · <a href="../privacidad.html">Privacidad y términos</a> · Hecho por <a href="https://palanka.cl">Palanka Estudio</a></footer>
+<script src="../js/redes.js" defer></script>
 </main>
 </body>
 </html>
