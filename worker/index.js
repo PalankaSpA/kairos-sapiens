@@ -24,6 +24,7 @@ import { armarBorrador, guardarBorrador, leerBorrador, leerPublicado, prepararPu
 import { crearPago, contarPago, confirmarPago, estadoDonaciones } from "./donar.js";
 import { atenderAvisos, CRONS_AVISO, estadoAvisos, HORA_AVISO, horaEnChile, mandarAvisos } from "./avisos.js";
 import { inscribir, mandarCorreo } from "./correo.js";
+import { armarMuestra, CRONS_INSTAGRAM, estadoInstagram, HORA_INSTAGRAM, instagramDelDia, publicarEnInstagram, servirImagen } from "./instagram.js";
 import { actualizarTemasPropios, atenderTemaPropio, estadoTemaPropio, limpiarTemas, temaAbierto } from "./tema-propio.js";
 import { atenderMuro, leerMuro, limpiarMuro } from "./muro.js";
 import { actualizarLinea, atenderLinea, leerEspera, leerLinea } from "./linea.js";
@@ -324,6 +325,16 @@ async function atenderDiarioAdmin(env, datos, origen) {
     if (!publicado) return responder({ error: "pedido-invalido" }, 400, origen);
     return responder({ ok: true, publicado }, 200, origen);
   }
+  // El carrusel de Instagram (instagram.js): cómo va, una muestra sin publicar y publicar ahora.
+  if (["instagram", "instagram-muestra", "instagram-publicar"].includes(datos.accion)) {
+    try {
+      const resultado = datos.accion === "instagram-muestra" ? await armarMuestra(env, fecha)
+        : datos.accion === "instagram-publicar" ? await publicarEnInstagram(env, fecha) : null;
+      return responder({ fecha, resultado, ...(await estadoInstagram(env)) }, 200, origen);
+    } catch (e) {
+      return responder({ error: "instagram-caido", detalle: String(e?.message || "").slice(0, 200) }, 503, origen);
+    }
+  }
   if (datos.accion === "despublicar") {
     await env.CONTADORES.delete("diario:publicado");
     return responder({ ok: true }, 200, origen);
@@ -382,6 +393,12 @@ export default {
       ctx.waitUntil(mandarCorreo(env, hoyEnChile(ahora)).catch(() => null));
       return;
     }
+    // El carrusel de Instagram, igual: uno de los dos cae a las 13:00.
+    if (CRONS_INSTAGRAM.includes(evento?.cron)) {
+      const ahora = new Date(evento.scheduledTime ?? Date.now());
+      if (horaEnChile(ahora) === HORA_INSTAGRAM) ctx.waitUntil(instagramDelDia(env, hoyEnChile(ahora)).catch(() => null));
+      return;
+    }
     const edicion = edicionPorCron(evento?.cron);
     ctx.waitUntil(edicionCompleta(env, edicion));
     if (edicion === EDICION_INICIAL) {
@@ -406,6 +423,10 @@ export default {
         if (!r || r.estado === 502) return new Response(null, { status: 500 });
       }
       return new Response(null, { status: 200 });
+    }
+    // Las imágenes del carrusel: Meta las baja sin Origin.
+    if (request.method === "GET" && new URL(request.url).pathname.startsWith("/instagram/")) {
+      return servirImagen(env, new URL(request.url).pathname).catch(() => new Response(null, { status: 503 }));
     }
     const origen = request.headers.get("Origin") || "";
     const permitido = origenesPermitidos(env).includes(origen);

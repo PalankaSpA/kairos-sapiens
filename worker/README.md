@@ -126,6 +126,26 @@ no se publicó diario, no sale aviso.
 Antes de abrirla, probar en un Android y en un iPhone (en iPhone, agregando `cacerola.html` a la
 pantalla de inicio).
 
+## El Diario en Instagram (`instagram.js`)
+
+Un carrusel al día en @kairosmapocho, a las 13:00 de Chile, con hasta 5 noticias de la edición
+publicada. Spec en `specs/instagram.md`. No usa IA: las imágenes las saca Browser Run desde HTML.
+
+- **Conectar la cuenta** (una vez):
+  1. En la app de Instagram, pasar la cuenta a profesional, tipo Creador.
+  2. En [developers.facebook.com](https://developers.facebook.com/apps), crear una app de tipo Business
+     con el producto Instagram. No hay que pedir revisión ni publicarla: es para la cuenta propia.
+  3. En la app: Instagram, "API setup with Instagram business login", agregar la cuenta y "Generate
+     token". Tiene que incluir `instagram_business_basic` e `instagram_business_content_publish`.
+  4. En Cloudflare: Workers, `kairos-proxy`, Settings, Variables and Secrets, agregar el secreto
+     `INSTAGRAM_TOKEN` con ese texto. No va en el repo ni en un chat.
+- **Mirar o publicar a mano:** `diario-admin.html`, sección Instagram. "Ver cómo queda hoy" no publica.
+- **El permiso** dura 60 días. El Worker lo renueva cada semana y guarda el nuevo en D1. Si vence
+  igual, se genera otro en la app de Meta y se cambia el secreto.
+- **No sale dos veces:** `instagram_dias` tiene una fila por día. "dudoso" quiere decir que Meta no
+  confirmó: hay que mirar en Instagram antes de insistir.
+- **Apagarlo:** `INSTAGRAM` en `"0"` en `wrangler.jsonc`, o borrar el secreto.
+
 ## El diario por correo (`correo.js`)
 
 El diario completo, a las 8:00, para quien se inscriba. Se manda con [Brevo](https://www.brevo.com),

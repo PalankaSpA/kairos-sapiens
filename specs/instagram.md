@@ -1,6 +1,6 @@
 # El Diario de Kairos en Instagram
 
-Estado: **borrador para Pau** (27-12-2026). No hay nada programado todavía.
+Estado: **aprobada por Pau (27-12-2026: "Dale activemos esto")**. Sale solo desde el primer día. Construidas las tareas 1 a 3; falta conectar la cuenta (README del Worker, "El Diario en Instagram").
 
 ## 1. Problema y alcance
 
@@ -25,11 +25,12 @@ Pau pidió "un sistema de postear automático sus noticias de la web" en @kairos
 1. Dos crons nuevos, 16:00 y 17:00 UTC: solo actúa el que cae a las 13:00 en Chile, igual que la cacerola.
 2. `worker/instagram.js` lee la edición publicada, elige las noticias y arma el HTML de cada imagen (1080 × 1350).
 3. Cloudflare Browser Run saca cada imagen en JPEG, el único formato que acepta Instagram (`env.BROWSER.quickAction("screenshot")`).
-4. Las imágenes quedan 2 días en KV y se sirven en `GET /instagram/<fecha>/<n>.jpg`, porque Meta las va a buscar a una dirección pública. Son las mismas noticias que ya son públicas.
+4. Las imágenes quedan 2 días en D1 (KV puede tardar un minuto en mostrar lo recién guardado) y se sirven en `GET /instagram/<fecha>/<n>.jpg`, porque Meta las va a buscar a una dirección pública. Son las mismas noticias que ya son públicas.
 5. Se crea el carrusel con la API oficial de Instagram, marcado como hecho con IA (`is_ai_generated`), se espera a que Meta lo procese y se publica.
-6. D1 anota la fecha **antes** de publicar, para que no salga dos veces. Si Meta falla sin dejar claro si publicó, primero se le pregunta por los últimos posteos.
+6. D1 anota la fecha **antes** de publicar, para que no salga dos veces. Si Meta falla sin dejar claro si publicó, se le pregunta por el estado del carrusel. Si tampoco responde, no se repite: queda como "no se sabe si salió".
+7. Antes de publicar se comprueba que el permiso sea de @kairosmapocho, para no publicar en otra cuenta por error.
 
-**El permiso de Instagram** (token) dura 60 días. El Worker lo renueva solo cada semana y guarda el nuevo en KV. El primero lo carga Pau como secreto `INSTAGRAM_TOKEN`. No va en el repo, que es público.
+**El permiso de Instagram** (token) dura 60 días. El Worker lo renueva solo cada semana y guarda el nuevo en D1. El primero lo carga Pau como secreto `INSTAGRAM_TOKEN`. No va en el repo, que es público.
 
 **Textos:** sin IA nueva. Todo sale de la edición ya revisada. El texto del posteo lleva los titulares con su medio y "Link en la bio", porque Instagram no deja poner enlaces ahí.
 
@@ -44,7 +45,6 @@ Pau pidió "un sistema de postear automático sus noticias de la web" en @kairos
 
 ## 4. Preguntas pendientes
 
-- ¿Sale solo desde el primer día o Pau lo aprueba la primera semana?
 - Lo que solo puede hacer Pau: pasar la cuenta a profesional (Creador), crear la app en Meta y sacar el token.
 
 ## 5. Tareas
