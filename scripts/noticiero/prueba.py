@@ -12,7 +12,8 @@ largo = lambda k: ("palabras medianas para probar " * 20)[:k]
 b = dict(seccion="Curiosidades", medio="Radio Universidad de Chile", titular=largo(110), quePaso=largo(240), opina=largo(260), enlace="https://x.cl/1")
 g = dict(fecha="2027-01-03", saludo="Hola. Soy yo.", noticias=[b], cierre="Chao.")
 partes = n.guion_a_partes(g)
-assert [p["tipo"] for p in partes] == ["suelto", "suelto", "titular", "que_paso", "opina", "suelto"]
+assert [p["tipo"] for p in partes] == ["suelto", "suelto", "que_paso", "opina", "suelto"]
+assert not any(p["texto"] == b["titular"] for p in partes) and partes[2]["nueva"]  # el titular se ve, no se lee
 assert len(n.paneles_de(partes, "domingo")) == len(partes)
 
 utc = datetime.timezone.utc
