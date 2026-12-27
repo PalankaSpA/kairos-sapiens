@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import worker from "./index.js";
-import { armarCorto, armarNoticiero, CIERRE, CRON_NOTICIERO, leerCorto, leerNoticiero, NOTICIAS, noticiasDeLaSemana, revisarBloque, seLee } from "./noticiero.js";
+import { armarCorto, armarNoticiero, CIERRE, CRON_NOTICIERO, leerCorto, leerNoticiero, NOTICIAS, noticiasDeLaSemana, repite, revisarBloque, seLee } from "./noticiero.js";
 import { d1 } from "./d1-de-prueba.mjs";
 
 const DIA = "2027-01-03";
@@ -35,6 +35,11 @@ const b = revisarBloque({ titular: "Suben los pasajes", que_paso: "Subieron 900 
 assert.deepEqual([b.titular, b.quePaso, b.opina, b.medio, b.enlace], ["Suben los pasajes.", "Pasó en 10 comunas. Nadie avisó antes.", "Suena corto. Suena bien.", "Medio 0", "https://x.cl/0"]);
 assert.equal(revisarBloque({}, nota(0, { quePaso: "Hoy pasó." })), null);
 assert.match(revisarBloque({}, nota(0, { titular: "Un buque de EE.UU. frente a Cuba" })).titular, /^Un buque de Estados Unidos frente a Cuba\.$/);
+
+// Después del titular, algo nuevo: si el modelo lo repite, va lo del Diario
+assert.ok(repite("Suben los pasajes del metro.", "Los pasajes del metro suben."));
+assert.ok(!repite("Suben los pasajes del metro.", "Serán 30 pesos más desde marzo, dijo el panel de expertos."));
+assert.equal(revisarBloque({ titular: "Suben los pasajes del metro", que_paso: "Los pasajes del metro suben.", opina: "Uf." }, nota(0)).quePaso, "Pasó en 10 comunas. Nadie avisó antes.");
 
 const siete = ["2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31", "2027-01-01", "2027-01-02", "2027-01-03"];
 const crearSemana = (extra = {}, dias = siete) => {

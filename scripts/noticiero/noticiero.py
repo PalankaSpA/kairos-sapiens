@@ -96,7 +96,7 @@ def dibujar_panel(p, fecha, escala):
         f = F(NEG, e(58))
         for l in partir(d, p["titular"].rstrip("."), f, ancho): d.text((x, y), l, font=f, fill=ORO); y += e(70)
         y += 26
-    if p["tipo"] != "dia":
+    if p["tipo"] not in ("dia", "titular"):
         suelto, op = p["tipo"] == "suelto", p["tipo"] == "opina"
         f = F(NEG if suelto else NOR, e(78 if suelto else 54))
         ls = partir(d, p["texto"], f, ancho - (40 if op else 0)); alto = int(f.size * 1.28)
@@ -143,9 +143,10 @@ def guion_a_partes(g):
         elif n.get("dia"):
             d = datetime.date.fromisoformat(n["dia"]); n["dia"] = DIAS[d.weekday()]
             if g.get("tipo") == "especial": n["voz"] = list(VOCES)[d.weekday()]  # una voz por día
-        # El titular va solo en pantalla: leerlo repetía lo mismo que la primera frase.
         desde = len(ps)
         if n.get("dia") not in (None, antes): ps.append(dict(n, tipo="dia", texto=n["dia"].capitalize() + "."))
+        # El titular se lee una vez; mientras, en pantalla va solo. Lo que sigue suma datos (worker/noticiero.js).
+        ps.append(dict(n, tipo="titular", texto=n["titular"], aparte=True))
         for tipo, campo in (("que_paso", "quePaso"), ("opina", "opina")):
             fs = [dict(n, tipo=tipo, texto=f) for f in frases(n[campo])]; fs[-1]["aparte"] = True; ps += fs
         ps[desde]["nueva"] = True; antes = n.get("dia")
@@ -160,7 +161,7 @@ def acortar(g):
     """Saca una noticia cuando el video queda largo: la más larga que no sea la principal."""
     ns = g["noticias"]
     if len(ns) <= 3: return False
-    ns.remove(max((n for n in ns if n["titular"] != g.get("principal")), key=lambda n: len(n["quePaso"]) + len(n["opina"])))
+    ns.remove(max((n for n in ns if n["titular"] != g.get("principal")), key=lambda n: len(n["titular"]) + len(n["quePaso"]) + len(n["opina"])))
     return True
 
 def capitulos(partes, tramos):
