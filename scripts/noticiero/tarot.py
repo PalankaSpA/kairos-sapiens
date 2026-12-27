@@ -39,9 +39,9 @@ def foto(m):
     im = im.resize((330, 330 * im.height // im.width), Image.LANCZOS)
     return im.rotate(180) if m["invertida"] else im
 
-def gato(pose):
+def gato(pose, grano=10):
     im = Image.open(os.path.join(AQUI, "michi", f"michi-{pose}.png")).convert("RGBA")
-    return im.resize((480, 480), Image.NEAREST)
+    return im.resize((im.width * grano, im.height * grano), Image.NEAREST)
 
 def partes(m, frases):
     nombre = m["carta"] + (", invertida" if m["invertida"] else "")
