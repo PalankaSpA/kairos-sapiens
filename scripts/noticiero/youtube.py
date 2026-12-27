@@ -22,7 +22,8 @@ def ficha(g, ahora=None, programar=True):
     titulo = sin(g.get("titulo") or titulo)
     if len(titulo) > 100: titulo = titulo[:99].rsplit(" ", 1)[0].rstrip(",;:") + "…"
     texto = (f"Un bot por las noticias verdaderas. {'Las noticias del día' if corto else 'Las noticias de la semana'}, "
-             "comentadas por un filósofo cesante que se cayó al Mapocho.\n\nEl Diario completo y para conversar: https://kairos.palanka.cl/\n\n"
+             "comentadas por un filósofo cesante que se cayó al Mapocho.\n\nEl Diario completo y para conversar: https://kairos.palanka.cl/\n"
+             "El Diario de cada día en Instagram: https://www.instagram.com/kairosmapocho/\n\n"
              "Kairos es un personaje hecho con IA: resume lo que publicó cada medio y opina. Se puede equivocar. "
              "Un proyecto de Palanka Estudio.\n\n")
     if len(g.get("capitulos") or []) >= 3:
