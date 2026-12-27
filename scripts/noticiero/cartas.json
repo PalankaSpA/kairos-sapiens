@@ -1,0 +1,1566 @@
+[
+{
+"slug": "el-loco",
+"nombre": "El Loco",
+"derecha": {
+"dice": "El inicio de algo sin tenerlo todo resuelto. Habla de curiosidad, de moverse sin garantías y de la libertad de no cargar con tanto. Invita a mirar qué parte de ti quiere empezar aunque todavía no sepa dónde termina.",
+"vida": [
+"Aceptar un trabajo nuevo en otra ciudad sin tener todo resuelto.",
+"Empezar un hobby desde cero, sin saber hacerlo bien todavía.",
+"Salir de viaje con poca plata y muchas ganas.",
+"Decir que sí a algo antes de que el miedo alcance a opinar."
+]
+},
+"invertida": {
+"dice": "El impulso que no mira dónde pisa o, al revés, un miedo que impide dar cualquier paso. Puede señalar descuido, evasión de responsabilidades o una prudencia que ya se volvió parálisis. Pregunta qué riesgo se está evitando y cuál se está tomando sin mirar.",
+"vida": [
+"Lanzarse a algo grande sin mirar ni lo mínimo, y después culpar a la suerte.",
+"Postergar un cambio esperando el momento perfecto, que nunca llega.",
+"Repetir el mismo salto que ya salió mal, sin preguntarse por qué."
+]
+}
+},
+{
+"slug": "el-mago",
+"nombre": "El Mago",
+"derecha": {
+"dice": "Tener a mano lo necesario para actuar. Habla de usar lo que ya sabes y lo que ya tienes, y de poner la voluntad en algo concreto. Pone el acento en la capacidad propia más que en las circunstancias.",
+"vida": [
+"Tener todo lo necesario para empezar un proyecto y darse cuenta de que solo falta partir.",
+"Convencer en una entrevista mostrando lo que se sabe hacer.",
+"Arreglar algo en la casa con lo que había a mano."
+]
+},
+"invertida": {
+"dice": "Recursos dispersos o usados para aparentar. Puede apuntar a prometer más de lo que se hace, a manipular, o a dudar tanto de la propia capacidad que no se usa. Invita a mirar la distancia entre lo que se dice y lo que se hace.",
+"vida": [
+"Prometer más de lo que se puede cumplir para quedar bien.",
+"Tener talento de sobra y dejarlo guardado en un cajón.",
+"Sentir que alguien usa las palabras para manipular, o notar que se está haciendo lo mismo."
+]
+}
+},
+{
+"slug": "la-sacerdotisa",
+"nombre": "La Sacerdotisa",
+"derecha": {
+"dice": "Lo que se sabe sin poder explicarlo del todo. Habla de escuchar antes de actuar y de la información que aparece cuando hay calma. Invita a respetar lo que todavía no está claro, sin apurarlo.",
+"vida": [
+"Tener una corazonada sobre algo y no poder explicarla todavía.",
+"Esperar a tener más información antes de contestar un mensaje importante.",
+"Guardarse algo mientras se entiende qué se siente.",
+"Anotar los sueños o llevar un diario para entenderse mejor."
+]
+},
+"invertida": {
+"dice": "Desconectarse de lo que se percibe, o callar por miedo y no por prudencia. Puede señalar secretos que pesan o una intuición que se insiste en ignorar. Pregunta qué se sabe ya y no se quiere escuchar.",
+"vida": [
+"Ignorar una intuición clara por miedo a lo que diría la gente.",
+"Guardar tantos secretos que ya pesan.",
+"Decidir a la rápida, sin escucharse."
+]
+}
+},
+{
+"slug": "la-emperatriz",
+"nombre": "La Emperatriz",
+"derecha": {
+"dice": "Lo que crece cuando se cuida. Habla de nutrir proyectos, vínculos o el propio cuerpo, del disfrute y de la creatividad que surge en un entorno fértil. Pone el acento en el cuidado como algo activo, no como sacrificio.",
+"vida": [
+"Cuidar plantas, una mascota o un proyecto y ver cómo crece.",
+"Darse un gusto sin culpa: una buena comida, un día de descanso.",
+"Crear algo con las manos: cocinar, tejer, pintar.",
+"Rodearse de gente que cuida y que se deja cuidar."
+]
+},
+"invertida": {
+"dice": "Cuidar a todo el mundo y olvidarse de sí, o cuidar tanto que se asfixia. Puede apuntar a un bloqueo creativo, a descuidar el cuerpo o a una dependencia. Invita a mirar quién cuida a quien cuida.",
+"vida": [
+"Cuidar tanto a otros que no queda nada propio.",
+"Sentirse sin ideas, como tierra seca.",
+"Llenar de atención a alguien en vez de dejarle espacio."
+]
+}
+},
+{
+"slug": "el-emperador",
+"nombre": "El Emperador",
+"derecha": {
+"dice": "Poner orden y sostenerlo. Habla de límites claros, de responsabilidad y de construir algo estable con reglas que se cumplen. Pone el acento en la estructura como algo que protege, no solo que restringe.",
+"vida": [
+"Ordenar las finanzas y armar un presupuesto que sí se cumple.",
+"Poner límites claros en la pega o en la casa.",
+"Tomar el mando de un equipo cuando nadie se decide."
+]
+},
+"invertida": {
+"dice": "Control rígido o, al contrario, falta total de estructura. Puede señalar autoritarismo, terquedad o dificultad para poner límites propios. Pregunta qué límite falta y cuál sobra.",
+"vida": [
+"Una jefatura que controla todo y no escucha.",
+"Exigirse tanto que nada alcanza.",
+"Vivir sin ninguna estructura hasta que el desorden empieza a costar caro."
+]
+}
+},
+{
+"slug": "el-hierofante",
+"nombre": "El Hierofante",
+"derecha": {
+"dice": "Lo aprendido de otros: instituciones, maestras y maestros, costumbres. Habla de pertenecer a un grupo, de seguir un camino probado y del valor de una guía. Invita a reconocer qué enseñanzas siguen sirviendo.",
+"vida": [
+"Aprender un oficio de alguien que sabe más.",
+"Seguir una tradición familiar que da sentido, como una receta o una fiesta.",
+"Entrar a una institución: una universidad, una comunidad, una pega formal."
+]
+},
+"invertida": {
+"dice": "Cuestionar normas que ya no calzan, o seguirlas sin preguntarse por qué. Puede apuntar a la presión por encajar o a la búsqueda de un camino propio. Pregunta qué reglas son propias y cuáles se heredaron sin revisar.",
+"vida": [
+"Seguir reglas que ya no hacen sentido solo porque siempre se ha hecho así.",
+"Cuestionar la religión o las costumbres de la familia.",
+"Buscar un camino propio fuera de lo que se esperaba."
+]
+}
+},
+{
+"slug": "los-enamorados",
+"nombre": "Los Enamorados",
+"derecha": {
+"dice": "Una elección que dice quién eres. Habla de vínculos, de afinidad y de decidir según lo que se valora de verdad, no solo según lo que conviene. Pone el acento en la coherencia entre lo que se siente y lo que se elige.",
+"vida": [
+"Elegir entre dos caminos que importan, sabiendo que elegir uno deja el otro.",
+"Una relación donde las dos partes se eligen cada día.",
+"Hacer que lo que se dice y lo que se hace vayan para el mismo lado."
+]
+},
+"invertida": {
+"dice": "Desalineación entre lo que se quiere y lo que se hace. Puede señalar indecisión, conflicto en una relación o una elección hecha para no incomodar a nadie. Invita a mirar qué valor quedó fuera de la decisión.",
+"vida": [
+"Postergar una decisión importante para no perder nada, y perder tiempo.",
+"Una relación donde una parte da mucho más que la otra.",
+"Decir que sí a algo que por dentro es un no."
+]
+}
+},
+{
+"slug": "el-carro",
+"nombre": "El Carro",
+"derecha": {
+"dice": "Moverse hacia algo con decisión. Habla de mantener el rumbo cuando hay fuerzas que tiran para lados distintos, y de la disciplina que permite avanzar. Pone el acento en la dirección más que en la velocidad.",
+"vida": [
+"Terminar una tesis o un proyecto a pura determinación.",
+"Llevar dos responsabilidades que tiran para lados distintos, como la pega y los estudios, sin que una se coma a la otra.",
+"Mudarse y hacerse cargo del cambio."
+]
+},
+"invertida": {
+"dice": "Avanzar sin rumbo, o querer controlarlo todo. Puede apuntar a frustración, dispersión o a empujar donde convendría soltar. Pregunta hacia dónde se va, y quién eligió esa meta.",
+"vida": [
+"Querer avanzar en todo a la vez y no llegar a ninguna parte.",
+"Forzar algo que no avanza, solo por orgullo.",
+"Dejar que otros decidan hacia dónde va la propia vida."
+]
+}
+},
+{
+"slug": "la-fuerza",
+"nombre": "La Fuerza",
+"derecha": {
+"dice": "Una fuerza que no necesita imponerse. Habla de enfrentar lo difícil con calma y de tratar los propios impulsos con paciencia en vez de pelearlos. Pone el acento en la suavidad como forma de firmeza.",
+"vida": [
+"Mantener la calma en una discusión fuerte.",
+"Domar un mal hábito con paciencia, no a gritos.",
+"Atreverse a algo que da susto, como hablar en público."
+]
+},
+"invertida": {
+"dice": "Dudas sobre la propia capacidad, o impulsos que toman el mando. Puede señalar inseguridad, agotamiento o un trato demasiado duro hacia sí. Invita a mirar si la exigencia está ayudando o desgastando.",
+"vida": [
+"Reventar por algo chico después de aguantar demasiado.",
+"Dudar de las propias capacidades justo antes de algo importante.",
+"Tratarse con dureza en vez de con cariño."
+]
+}
+},
+{
+"slug": "el-ermitano",
+"nombre": "El Ermitaño",
+"derecha": {
+"dice": "Apartarse un rato para ver con más claridad. Habla de reflexión, de buscar respuestas propias y de la luz que cada cual puede sostener. Pone el acento en la soledad como espacio, no como castigo.",
+"vida": [
+"Tomarse un fin de semana sin redes para pensar qué se quiere de verdad.",
+"Ser a quien otros buscan para pedir consejo, porque mira las cosas desde lejos.",
+"Estudiar o crear algo a solas, al propio ritmo, sin aplausos.",
+"Volver a un lugar en calma después de una temporada ruidosa."
+]
+},
+"invertida": {
+"dice": "Un aislamiento que ya no ayuda, o evitar quedarse a solas con lo propio. Puede apuntar a soledad no elegida o a desconexión de los demás. Pregunta si el silencio de ahora es refugio o encierro.",
+"vida": [
+"Llevar semanas sin hablar con nadie y ya no saber si es descanso o encierro.",
+"Cancelar planes una y otra vez para no tener que contar cómo se está.",
+"Llenar todo de ruido (series, scroll, pega) para no quedarse a solas con una pregunta."
+]
+}
+},
+{
+"slug": "la-rueda-de-la-fortuna",
+"nombre": "La Rueda de la Fortuna",
+"derecha": {
+"dice": "Las cosas cambian, y no todo está en las propias manos. Habla de ciclos, de momentos de giro y de cómo responder a lo que llega sin haberlo pedido. Pone el acento en la respuesta propia frente a lo que cambia.",
+"vida": [
+"Un cambio de pega o de casa que llega sin buscarlo.",
+"Notar que un mal momento ya está pasando.",
+"Reencontrarse con alguien en otra etapa de la vida."
+]
+},
+"invertida": {
+"dice": "Resistirse a un cambio que ya está ocurriendo, o sentir que todo se repite. Puede señalar la sensación de no poder salir de un patrón. Invita a mirar qué parte del ciclo sí se puede cambiar.",
+"vida": [
+"Sentir que todo se repite: el mismo tipo de pega, el mismo tipo de pareja.",
+"Resistirse a un cambio que ya ocurrió.",
+"Culpar a la mala suerte de algo que sí se podía cambiar."
+]
+}
+},
+{
+"slug": "la-justicia",
+"nombre": "La Justicia",
+"derecha": {
+"dice": "Mirar los hechos con honestidad y hacerse cargo. Habla de decisiones justas, de causas y efectos, y de pesar las cosas sin engañarse. Pone el acento en la honestidad hacia adentro antes que hacia los demás.",
+"vida": [
+"Firmar un contrato o hacer un trámite donde todo tiene que cuadrar.",
+"Hacerse cargo de las consecuencias de una decisión, buenas y malas.",
+"Pedir disculpas cuando corresponde."
+]
+},
+"invertida": {
+"dice": "Evitar las consecuencias, o medir con varas distintas. Puede apuntar a deshonestidad, culpa o una sensación de injusticia. Pregunta qué se vería distinto si se mirara con la misma vara para todos.",
+"vida": [
+"Sentir que una situación es injusta y no saber cómo reclamar.",
+"Contarse una versión cómoda para no hacerse cargo de algo.",
+"Medir a otros con una vara distinta de la propia."
+]
+}
+},
+{
+"slug": "el-colgado",
+"nombre": "El Colgado",
+"derecha": {
+"dice": "Detenerse y mirar desde otro ángulo. Habla de aceptar una pausa, de soltar el control por un momento y de lo que se entiende cuando no se fuerza nada. Pone el acento en la pausa como parte del proceso, no como pérdida de tiempo.",
+"vida": [
+"Esperar el resultado de una postulación sin poder apurarlo.",
+"Una pausa obligada, como una licencia o un año sabático, que deja ver las cosas de otra forma.",
+"Ceder en algo para destrabar una situación."
+]
+},
+"invertida": {
+"dice": "Una espera que se volvió estancamiento, o sacrificios que nadie pidió. Puede señalar resistencia a cambiar de punto de vista. Invita a mirar qué se está esperando y si todavía tiene sentido esperarlo.",
+"vida": [
+"Seguir esperando que algo cambie solo, sin mover nada.",
+"Sacrificarse por otros sin que nadie lo pida.",
+"Postergar una decisión con la excusa de seguir pensándolo."
+]
+}
+},
+{
+"slug": "la-muerte",
+"nombre": "La Muerte",
+"derecha": {
+"dice": "Algo termina para que otra cosa tenga espacio. Habla de cierres y transformaciones, no de muerte literal. Invita a mirar qué ya cumplió su ciclo y cuesta dejar ir.",
+"vida": [
+"Cerrar una etapa: terminar la universidad, dejar una casa, irse de una pega.",
+"Terminar una relación que ya se había terminado por dentro.",
+"Botar cosas guardadas por años y sentir alivio."
+]
+},
+"invertida": {
+"dice": "Aferrarse a lo que ya terminó, o temer tanto al cambio que se posterga. Puede apuntar a duelos pendientes o a transiciones que quedaron a medias. Pregunta qué se sostiene por costumbre y no por deseo.",
+"vida": [
+"Aferrarse a algo que ya terminó por miedo a lo que viene.",
+"Vivir un cambio a medias, sin soltar del todo.",
+"Repetir la misma despedida una y otra vez, sin cerrar."
+]
+}
+},
+{
+"slug": "la-templanza",
+"nombre": "La Templanza",
+"derecha": {
+"dice": "Mezclar en la medida justa. Habla de encontrar un punto medio, de integrar partes que parecían opuestas y de avanzar sin apuro. Pone el acento en la paciencia como forma de cuidado.",
+"vida": [
+"Encontrar un punto medio entre la pega y el descanso.",
+"Mediar entre dos personas que pelean.",
+"Recuperarse de algo de a poco, sin apuro."
+]
+},
+"invertida": {
+"dice": "Excesos o desequilibrio. Puede señalar impaciencia, extremos o partes de la vida que no conversan entre sí. Invita a mirar qué está sobrando y qué está faltando.",
+"vida": [
+"Pasarse de rosca: trabajar, comer o gastar de más.",
+"Vivir en los extremos, de todo a nada.",
+"Querer resultados al tiro en algo que necesita tiempo."
+]
+}
+},
+{
+"slug": "el-diablo",
+"nombre": "El Diablo",
+"derecha": {
+"dice": "Lo que ata y a la vez atrae. Habla de hábitos, deseos o dinámicas de las que cuesta salir. Invita a notar que muchas cadenas están más sueltas de lo que parecen.",
+"vida": [
+"Un hábito que se sabe dañino y cuesta dejar: el celular, el copete, el scroll.",
+"Quedarse en una pega o una relación por comodidad o por miedo.",
+"Una atracción fuerte que se vuelve obsesión."
+]
+},
+"invertida": {
+"dice": "Darse cuenta de una atadura y empezar a soltarla. También puede señalar miedo a mirar de frente un hábito o una dependencia. Pregunta qué se gana quedándose donde se está.",
+"vida": [
+"Darse cuenta de que la cadena estaba suelta y empezar a sacársela.",
+"Dejar un vicio y notar el alivio.",
+"Mirar de frente algo que se escondía."
+]
+}
+},
+{
+"slug": "la-torre",
+"nombre": "La Torre",
+"derecha": {
+"dice": "Algo que parecía firme se viene abajo. Habla de sacudidas y de verdades que aparecen de golpe. Pone el acento en lo que queda en pie cuando cae lo que no estaba bien construido.",
+"vida": [
+"Un despido o una ruptura que llega de golpe.",
+"Descubrir una verdad que derrumba lo que se creía.",
+"Un remezón que obliga a construir algo más honesto."
+]
+},
+"invertida": {
+"dice": "Evitar un quiebre que ya se intuye, o vivirlo por dentro sin mostrarlo. Puede apuntar a resistencia al cambio o a un derrumbe más lento. Invita a mirar qué estructura se sostiene solo por miedo a lo que vendría después.",
+"vida": [
+"Ver venir un quiebre y seguir como si nada.",
+"Esquivar una conversación que tarde o temprano habrá que tener.",
+"Reconstruir de a poco después de que algo se vino abajo."
+]
+}
+},
+{
+"slug": "la-estrella",
+"nombre": "La Estrella",
+"derecha": {
+"dice": "Una calma que llega después de algo difícil. Habla de esperanza sin ingenuidad, de reponerse de a poco y de reconectar con lo que da sentido. Pone el acento en la reparación como proceso, no como meta.",
+"vida": [
+"Volver a tener ganas después de una mala racha.",
+"Retomar un sueño que se había dejado de lado.",
+"Sentir calma después de una tormenta."
+]
+},
+"invertida": {
+"dice": "Desánimo, o sentir que la esperanza está lejos. Puede señalar cansancio o desconexión de lo que antes animaba. Invita a buscar algo pequeño que todavía dé luz.",
+"vida": [
+"Perder la esperanza en algo que importaba.",
+"Dudar de que valga la pena intentarlo de nuevo.",
+"Desconectarse tanto de lo que se quiere que ya no se sabe qué es."
+]
+}
+},
+{
+"slug": "la-luna",
+"nombre": "La Luna",
+"derecha": {
+"dice": "Cuando no se ve claro. Habla de dudas, de miedos que crecen en la oscuridad y de la imaginación, que puede confundir o puede crear. Invita a distinguir lo que se sabe de lo que se teme.",
+"vida": [
+"Releer un mensaje veinte veces buscándole otro sentido.",
+"Tenerle miedo a algo que todavía no pasa.",
+"Una etapa confusa, en que nada se ve claro."
+]
+},
+"invertida": {
+"dice": "La confusión empieza a despejarse, o se nota qué miedos no tenían tanto fundamento. También puede señalar ansiedad que se guarda sin hablarla. Pregunta qué miedo pierde fuerza al decirlo en voz alta.",
+"vida": [
+"Que se aclare una confusión y aparezca lo que estaba escondido.",
+"Darse cuenta de que el miedo era más grande que el problema.",
+"Dejarse llevar por la ansiedad en vez de buscar información."
+]
+}
+},
+{
+"slug": "el-sol",
+"nombre": "El Sol",
+"derecha": {
+"dice": "Ver las cosas con claridad y disfrutarlas. Habla de alegría simple, de confianza y de mostrarse tal como se es. Pone el acento en lo que ya está bien, aunque no sea todo.",
+"vida": [
+"Un día en que las cosas resultan.",
+"Celebrar un logro con la gente que se quiere.",
+"Sentirse en paz siendo como se es, sin máscaras."
+]
+},
+"invertida": {
+"dice": "Una alegría apagada o exigida. Puede apuntar a optimismo forzado, cansancio o dificultad para disfrutar lo que va bien. Invita a mirar qué se disfruta cuando nadie está mirando.",
+"vida": [
+"Que cueste disfrutar algo bueno que está pasando.",
+"Una alegría a medias, nublada por la preocupación.",
+"Mostrarse feliz por fuera y sentir otra cosa por dentro."
+]
+}
+},
+{
+"slug": "el-juicio",
+"nombre": "El Juicio",
+"derecha": {
+"dice": "Mirar hacia atrás con honestidad y decidir qué hacer ahora. Habla de un llamado interno, de reconciliarse con el propio camino y de renovarse. Pone el acento en la evaluación como punto de partida, no como sentencia.",
+"vida": [
+"Mirar hacia atrás, entender qué se aprendió y decidir cambiar.",
+"Responder a un llamado: una vocación, una causa.",
+"Perdonarse algo del pasado."
+]
+},
+"invertida": {
+"dice": "Tratarse con dureza, o evitar mirarse. Puede señalar culpa, autocrítica excesiva o ignorar algo que pide atención. Pregunta qué se diría a otra persona en la misma situación.",
+"vida": [
+"Juzgarse con dureza por errores antiguos.",
+"Escuchar el llamado a cambiar y hacer como que no.",
+"Repetir lo mismo sin sacar ninguna lección."
+]
+}
+},
+{
+"slug": "el-mundo",
+"nombre": "El Mundo",
+"derecha": {
+"dice": "Un ciclo que se completa. Habla de integrar lo vivido, de reconocer lo recorrido y de sentirse parte de algo. Invita a celebrar lo logrado antes de correr hacia lo siguiente.",
+"vida": [
+"Terminar algo grande: titularse, cerrar un proyecto, completar un viaje.",
+"Sentir que las piezas de la vida encajan.",
+"Celebrar un ciclo cumplido antes de empezar otro."
+]
+},
+"invertida": {
+"dice": "Algo que falta cerrar, o la sensación de no terminar nunca. Puede apuntar a pendientes o a no reconocer lo que ya se logró. Pregunta qué falta, de verdad, para dar esto por cerrado.",
+"vida": [
+"Quedarse a un paso de terminar algo y no darlo.",
+"Sentir que falta una pieza para estar en paz.",
+"Cerrar algo a la rápida, sin disfrutarlo."
+]
+}
+},
+{
+"slug": "as-de-oros",
+"nombre": "As de Oros",
+"derecha": {
+"dice": "Una mano sale de una nube con una moneda de oro sobre un jardín cuidado. Habla de una oportunidad concreta y de un comienzo que se puede tocar. Pone el acento en lo que se construye paso a paso, sobre tierra firme.",
+"vida": [
+"Recibir una oferta de trabajo o una primera paga.",
+"Empezar a ahorrar con un objetivo concreto.",
+"Plantar algo, literal o no, que puede dar frutos con tiempo."
+]
+},
+"invertida": {
+"dice": "Oportunidades que se dejan pasar o planes sin base. Puede señalar falta de organización o miedo a comprometerse con algo concreto. Invita a mirar qué semilla tienes en la mano y todavía no plantas.",
+"vida": [
+"Dejar pasar una oportunidad concreta por no decidirse.",
+"Gastar una plata que se había guardado para otra cosa.",
+"Un proyecto que suena bien y no tiene base."
+]
+}
+},
+{
+"slug": "dos-de-oros",
+"nombre": "Dos de Oros",
+"derecha": {
+"dice": "Alguien baila haciendo malabares con dos monedas unidas por una cinta infinita, mientras los barcos suben y bajan con las olas. Habla de equilibrar varias cosas a la vez. Pone el acento en la flexibilidad para acomodarse a lo que cambia.",
+"vida": [
+"Equilibrar la pega, los estudios y la casa al mismo tiempo.",
+"Hacer malabares con las cuentas a fin de mes.",
+"Adaptarse a cambios de horario o de planes sobre la marcha."
+]
+},
+"invertida": {
+"dice": "Sobrecarga, desorden o perder el equilibrio entre tanto. Puede apuntar a decir que sí a demasiadas cosas. Pregunta qué malabar podrías dejar caer sin que pase nada grave.",
+"vida": [
+"Tener tantas cosas en el aire que una se cae.",
+"Atrasarse con pagos por no llevar la cuenta.",
+"Decir que sí a todo y no poder sostenerlo."
+]
+}
+},
+{
+"slug": "tres-de-oros",
+"nombre": "Tres de Oros",
+"derecha": {
+"dice": "Un artesano trabaja en una iglesia mientras otras dos personas revisan los planos. Habla de trabajo en equipo, de oficio y de construir algo con otros. Pone el acento en el valor de cada aporte.",
+"vida": [
+"Trabajar en equipo donde cada quien aporta lo suyo.",
+"Recibir reconocimiento por un trabajo bien hecho.",
+"Aprender un oficio mostrando avances a quien sabe más."
+]
+},
+"invertida": {
+"dice": "Falta de coordinación, trabajo mal reconocido o hacerlo todo por cuenta propia. Puede señalar no escuchar a los demás. Invita a mirar con quién podrías construir esto.",
+"vida": [
+"Un equipo donde nadie se pone de acuerdo.",
+"Hacer las cosas a medias por falta de ganas.",
+"Sentir que el propio aporte no se valora."
+]
+}
+},
+{
+"slug": "cuatro-de-oros",
+"nombre": "Cuatro de Oros",
+"derecha": {
+"dice": "Alguien abraza una moneda, pisa dos y lleva otra sobre la cabeza. Habla de seguridad, de cuidar lo propio y de aferrarse a lo que da estabilidad. Pone el acento en la diferencia entre cuidar y apretar.",
+"vida": [
+"Ahorrar con disciplina para sentir seguridad.",
+"Cuidar lo que costó conseguir.",
+"Mantener el control de un proyecto propio."
+]
+},
+"invertida": {
+"dice": "Soltar el control, abrirse a compartir, o al contrario, desprenderse sin cuidado. Puede apuntar al miedo a perder lo que se tiene. Pregunta qué estás sosteniendo tan fuerte que ya no puedes usar las manos.",
+"vida": [
+"Aferrarse tanto a la plata que no se disfruta.",
+"No soltar ni compartir por miedo a quedar sin nada.",
+"Gastar de golpe después de mucho guardar."
+]
+}
+},
+{
+"slug": "cinco-de-oros",
+"nombre": "Cinco de Oros",
+"derecha": {
+"dice": "Dos personas caminan en la nieve junto a un ventanal iluminado, sin mirarlo. Habla de pasar por un momento difícil, de sentirse fuera y de carencia. Pone el acento en la ayuda que a veces está más cerca de lo que se ve.",
+"vida": [
+"Pasar un mes apretado y no saber cómo llegar a fin de mes.",
+"Sentirse fuera de lugar, como si no hubiera dónde pedir ayuda.",
+"Un problema de salud o de plata que se enfrenta con poco apoyo."
+]
+},
+"invertida": {
+"dice": "Empezar a recuperarse, aceptar apoyo o encontrar una salida. También puede señalar una dificultad que se alarga. Invita a mirar qué ventana iluminada estás pasando de largo.",
+"vida": [
+"Empezar a salir de una mala racha económica.",
+"Aceptar ayuda que antes daba vergüenza pedir.",
+"Darse cuenta de que la puerta estaba abierta."
+]
+}
+},
+{
+"slug": "seis-de-oros",
+"nombre": "Seis de Oros",
+"derecha": {
+"dice": "Alguien sostiene una balanza mientras reparte monedas a quienes piden. Habla de generosidad, de dar y recibir, y de la justicia en el intercambio. Pone el acento en que dar y recibir son dos lados del mismo vínculo.",
+"vida": [
+"Ayudar a alguien con plata o tiempo, sin esperar nada.",
+"Recibir ayuda en un momento difícil.",
+"Repartir de forma justa entre quienes aportaron."
+]
+},
+"invertida": {
+"dice": "Ayuda con condiciones, desigualdad o dificultad para recibir. Puede señalar un intercambio que deja a alguien en deuda. Pregunta en qué lado de la balanza te sientes con más comodidad, y por qué.",
+"vida": [
+"Ayudar para que otros queden debiendo favores.",
+"Dar más de lo que se puede.",
+"Depender de la ayuda de otros por mucho tiempo."
+]
+}
+},
+{
+"slug": "siete-de-oros",
+"nombre": "Siete de Oros",
+"derecha": {
+"dice": "Alguien se apoya en su azadón y mira la planta donde crecen siete monedas. Habla de detenerse a evaluar lo sembrado y de la paciencia de los procesos largos. Pone el acento en mirar el avance antes de seguir trabajando.",
+"vida": [
+"Mirar un proyecto de largo plazo y preguntarse si vale la pena seguir.",
+"Esperar que el esfuerzo de meses empiece a notarse.",
+"Hacer un balance a mitad de camino."
+]
+},
+"invertida": {
+"dice": "Impaciencia, sensación de esfuerzo sin fruto o dudas sobre si vale la pena seguir. Puede apuntar a querer resultados rápidos en algo que es lento. Invita a mirar qué sí ha crecido, aunque sea menos de lo que esperabas.",
+"vida": [
+"Impacientarse porque los resultados no llegan.",
+"Seguir invirtiendo tiempo en algo que ya no rinde.",
+"Abandonar justo cuando faltaba poco para cosechar."
+]
+}
+},
+{
+"slug": "ocho-de-oros",
+"nombre": "Ocho de Oros",
+"derecha": {
+"dice": "Un artesano talla monedas una por una en su banco de trabajo. Habla de dedicación, de practicar y de mejorar en algo con constancia. Pone el acento en el gusto por hacer bien las cosas.",
+"vida": [
+"Practicar algo todos los días hasta hacerlo bien.",
+"Estudiar o capacitarse para mejorar en la pega.",
+"Disfrutar de un trabajo hecho con dedicación y detalle."
+]
+},
+"invertida": {
+"dice": "Perfeccionismo, trabajo repetitivo sin sentido o falta de foco. Puede señalar dedicarse tanto a los detalles que se pierde el para qué. Pregunta qué estás aprendiendo con lo que haces todos los días.",
+"vida": [
+"Hacer lo mismo una y otra vez sin aprender nada nuevo.",
+"Exigirse tanto en los detalles que nada se termina.",
+"Una pega que se volvió pura rutina, sin sentido."
+]
+}
+},
+{
+"slug": "nueve-de-oros",
+"nombre": "Nueve de Oros",
+"derecha": {
+"dice": "Una figura pasea sola por un jardín abundante, con un halcón en la mano. Habla de autosuficiencia, de disfrutar lo construido y de estar a gusto en la propia compañía. Pone el acento en el placer de lo ganado con el propio esfuerzo.",
+"vida": [
+"Disfrutar de algo conseguido con el propio esfuerzo.",
+"Tener independencia económica y saber cuidarla.",
+"Darse tiempo para estar a gusto en la propia compañía."
+]
+},
+"invertida": {
+"dice": "Trabajar de más sin disfrutar, dependencia o un logro que se siente vacío. Puede apuntar a no darse permiso para descansar en lo conseguido. Invita a mirar si te estás dejando disfrutar lo que ya tienes.",
+"vida": [
+"Depender de alguien para sentir estabilidad.",
+"Tener comodidad material y sentir que falta algo.",
+"Trabajar tanto que no queda tiempo para disfrutar."
+]
+}
+},
+{
+"slug": "diez-de-oros",
+"nombre": "Diez de Oros",
+"derecha": {
+"dice": "Varias generaciones comparten un patio, con perros y un anciano de manto bordado. Habla de estabilidad duradera, de raíces y de lo que se hereda y se deja. Pone el acento en lo que se construye para que dure más que una vida.",
+"vida": [
+"Una familia que se apoya entre generaciones.",
+"Construir algo que dure, como una casa o un negocio familiar.",
+"Heredar una tradición, una receta o un oficio."
+]
+},
+"invertida": {
+"dice": "Tensiones familiares por lo material, inestabilidad o sentir que el legado pesa. Puede señalar tradiciones que ya no calzan. Pregunta qué quieres conservar de lo que recibiste y qué no.",
+"vida": [
+"Peleas familiares por plata o por una herencia.",
+"Sentir el peso de las expectativas familiares.",
+"Querer salirse del camino que la familia trazó."
+]
+}
+},
+{
+"slug": "paje-de-oros",
+"nombre": "Paje de Oros",
+"derecha": {
+"dice": "Una figura joven contempla con atención la moneda que sostiene en un campo verde. Habla de aprender, de estudiar y de dar un primer paso concreto hacia algo. Pone el acento en el interés que se vuelve práctica.",
+"vida": [
+"Empezar un curso o un oficio con mucha atención.",
+"Una oportunidad concreta de aprender algo útil.",
+"Ordenar las finanzas por primera vez."
+]
+},
+"invertida": {
+"dice": "Postergar, falta de avance o perder el interés antes de empezar. Puede apuntar a planear mucho y hacer poco. Invita a mirar cuál sería el paso más chico que podrías dar hoy.",
+"vida": [
+"Postergar los estudios o un proyecto práctico.",
+"Soñar con resultados sin dar los pasos concretos.",
+"Distraerse en vez de enfocarse en lo que se empezó."
+]
+}
+},
+{
+"slug": "caballero-de-oros",
+"nombre": "Caballero de Oros",
+"derecha": {
+"dice": "Un jinete quieto en su caballo mira la moneda frente a un campo arado. Habla de constancia, de trabajo metódico y de avanzar sin apuro pero sin parar. Pone el acento en la confiabilidad de quien cumple.",
+"vida": [
+"Avanzar de a poco, con paso firme, en un proyecto.",
+"Cumplir con lo que se prometió, sin espectáculo.",
+"Una rutina constante que da resultados con el tiempo."
+]
+},
+"invertida": {
+"dice": "Estancamiento, aburrimiento o una rutina que ya no lleva a ninguna parte. Puede señalar rigidez o miedo a cambiar el método. Pregunta si tu constancia te está llevando a algún lado o solo te mantiene en el mismo lugar.",
+"vida": [
+"Estancarse por miedo a cambiar algo que funciona.",
+"Aburrirse de la rutina y no hacer nada al respecto.",
+"Cuidarse tanto de arriesgar que se pierden oportunidades."
+]
+}
+},
+{
+"slug": "reina-de-oros",
+"nombre": "Reina de Oros",
+"derecha": {
+"dice": "Una figura sentada en un jardín florecido sostiene una moneda en el regazo, con un conejo cerca. Habla de cuidado práctico, de sentido común y de crear un entorno donde se está bien. Pone el acento en cuidar lo cotidiano, incluido el propio cuerpo.",
+"vida": [
+"Cuidar la casa, la plata y a la gente con los pies en la tierra.",
+"Equilibrar la pega con el cuidado de otros.",
+"Darse gustos simples: cocinar, cuidar las plantas, descansar bien."
+]
+},
+"invertida": {
+"dice": "Descuidarse por cuidar a otros, o desequilibrio entre el trabajo y la casa. Puede apuntar a sentir que nunca es suficiente. Invita a mirar qué necesitas tú para estar bien en lo concreto.",
+"vida": [
+"Cuidar tanto lo material que se descuida lo demás.",
+"Postergarse para atender a todo el mundo.",
+"Sentir que nunca hay suficiente, aunque lo haya."
+]
+}
+},
+{
+"slug": "rey-de-oros",
+"nombre": "Rey de Oros",
+"derecha": {
+"dice": "Una figura en un trono decorado con toros, rodeada de viñas, sostiene su moneda con calma. Habla de estabilidad, de seguridad lograda con disciplina y de administrar bien. Pone el acento en la tranquilidad que da tener una base firme.",
+"vida": [
+"Tener estabilidad económica construida con años de trabajo.",
+"Administrar bien un negocio o una casa.",
+"Ser a quien otros le piden consejos prácticos."
+]
+},
+"invertida": {
+"dice": "Rigidez, necesidad de control o medir todo por lo material. Puede señalar aferrarse a la seguridad al punto de no arriesgar nada. Pregunta qué harías distinto si no tuvieras que asegurarlo todo.",
+"vida": [
+"Medir todo en plata.",
+"Querer controlar a otros con lo que se tiene.",
+"Tener éxito material y descuidar a la gente cercana."
+]
+}
+},
+{
+"slug": "as-de-copas",
+"nombre": "As de Copas",
+"derecha": {
+"dice": "Una mano sostiene una copa que se desborda sobre un estanque con flores. Habla de apertura emocional, de un afecto que empieza y de la capacidad de sentir. Pone el acento en dejar entrar lo que se siente, sin ponerle condiciones.",
+"vida": [
+"Enamorarse, o sentir de nuevo ganas de querer a alguien.",
+"Llorar de emoción por algo bonito, como un reencuentro.",
+"Abrirse a una amistad nueva sin tantas defensas."
+]
+},
+"invertida": {
+"dice": "Emociones guardadas, vacío o dificultad para recibir afecto. Puede señalar haberse cerrado para no sufrir o descuidar el cariño propio. Invita a mirar qué te está costando sentir o dejar que te den.",
+"vida": [
+"Tener tanto guardado que ya no sale nada.",
+"Dar cariño a todo el mundo y no recibir de vuelta.",
+"Sentir un vacío por dentro aunque por fuera todo esté bien."
+]
+}
+},
+{
+"slug": "dos-de-copas",
+"nombre": "Dos de Copas",
+"derecha": {
+"dice": "Dos personas se ofrecen sus copas, mirándose de frente. Habla de un vínculo parejo, de reconocerse en otro y de dar y recibir en igual medida. Pone el acento en la reciprocidad: los dos miran, los dos ofrecen.",
+"vida": [
+"El comienzo de una relación donde las dos partes se buscan.",
+"Reconciliarse con alguien después de una pelea.",
+"Una sociedad o amistad en que ambas partes ponen lo mismo."
+]
+},
+"invertida": {
+"dice": "Un vínculo desequilibrado, desencuentros o una conexión que se enfrió. Puede apuntar a dar más de lo que se recibe, o al revés. Pregunta si en ese vínculo te ves y te ven.",
+"vida": [
+"Una relación donde la balanza se cargó para un lado.",
+"Un malentendido que se agranda por no conversarlo.",
+"Alejarse de alguien de a poco, sin saber bien por qué."
+]
+}
+},
+{
+"slug": "tres-de-copas",
+"nombre": "Tres de Copas",
+"derecha": {
+"dice": "Tres personas bailan levantando sus copas. Habla de amistad, de celebrar con otros y del apoyo de la gente cercana. Invita a mirar quiénes están en tu ronda cuando hay algo que celebrar.",
+"vida": [
+"Juntarse con las amistades después de mucho tiempo.",
+"Celebrar un cumpleaños, una titulación o un logro en grupo.",
+"Sentir el apoyo de un grupo en un momento importante."
+]
+},
+"invertida": {
+"dice": "Excesos, roces en el grupo o sentirse fuera de la celebración. Puede señalar chismes o vínculos que se quedan en lo superficial. Pregunta con quién puedes estar tal cual eres.",
+"vida": [
+"Un carrete que se repite tanto que ya no se disfruta.",
+"Sentirse fuera de un grupo de amistades.",
+"Un chisme o un triángulo que enreda a un grupo."
+]
+}
+},
+{
+"slug": "cuatro-de-copas",
+"nombre": "Cuatro de Copas",
+"derecha": {
+"dice": "Alguien sentado bajo un árbol mira tres copas con desgano, sin ver la cuarta que le ofrece una mano. Habla de insatisfacción y de mirar tan hacia adentro que no se ve lo que llega. Pone el acento en la introspección, que a veces es necesaria y a veces es encierro.",
+"vida": [
+"Rechazar una invitación porque nada entusiasma.",
+"Aburrirse de la rutina sin saber qué se quiere.",
+"No ver una oportunidad que está justo enfrente."
+]
+},
+"invertida": {
+"dice": "Salir del ensimismamiento y notar lo que se ofrece, o hundirse más en el desgano. Puede apuntar a empezar a mirar hacia afuera otra vez. Invita a mirar qué ofrecimiento está pasando desapercibido.",
+"vida": [
+"Salir de la apatía y aceptar algo nuevo.",
+"Darse cuenta de lo que se estaba dejando pasar.",
+"Volver a tener ganas de hacer planes."
+]
+}
+},
+{
+"slug": "cinco-de-copas",
+"nombre": "Cinco de Copas",
+"derecha": {
+"dice": "Una figura con capa negra mira tres copas derramadas, sin ver las dos que siguen en pie detrás. Habla de pérdida, de pena y de quedarse mirando lo que se fue. Pone el acento en que la pena necesita su tiempo, y en que algo sigue en pie.",
+"vida": [
+"Lamentar una pérdida y no ver nada más por un tiempo.",
+"Darle vueltas a lo que salió mal en vez de a lo que queda.",
+"Un duelo, una ruptura o una decepción que todavía duele."
+]
+},
+"invertida": {
+"dice": "La pena empieza a soltarse, o se empieza a notar lo que queda. También puede señalar una tristeza que se guarda sin hablarla. Pregunta qué sigue en pie, aunque todavía cueste mirarlo.",
+"vida": [
+"Empezar a mirar lo que quedó en pie después de una pérdida.",
+"Perdonar a alguien, o perdonarse.",
+"Cruzar el puente: retomar la vida de a poco."
+]
+}
+},
+{
+"slug": "seis-de-copas",
+"nombre": "Seis de Copas",
+"derecha": {
+"dice": "Una figura niña le ofrece a otra una copa con flores en un patio antiguo. Habla de recuerdos, de la infancia, de la ternura y de dar sin esperar nada. Invita a mirar qué del pasado todavía te acompaña con cariño.",
+"vida": [
+"Volver a ver fotos antiguas o el barrio de la infancia.",
+"Reencontrarse con alguien del colegio.",
+"Un gesto simple de cariño, como un regalo hecho a mano."
+]
+},
+"invertida": {
+"dice": "Quedarse en el pasado o idealizarlo. Puede apuntar a extrañar algo que ya no está o a no querer soltar una etapa. Pregunta si ese recuerdo te acompaña o te retiene.",
+"vida": [
+"Idealizar el pasado y despreciar el presente.",
+"No poder soltar una relación antigua.",
+"Dejar atrás costumbres de la infancia que ya no sirven."
+]
+}
+},
+{
+"slug": "siete-de-copas",
+"nombre": "Siete de Copas",
+"derecha": {
+"dice": "Alguien mira siete copas flotando en una nube, cada una con algo distinto adentro. Habla de muchas opciones, de fantasías y de deseos que todavía no se aterrizan. Pone el acento en distinguir lo que se desea de lo que se puede hacer.",
+"vida": [
+"Tener tantas opciones que no se elige ninguna.",
+"Soñar con mil proyectos y no empezar ninguno.",
+"Una oferta que suena demasiado buena para ser cierta."
+]
+},
+"invertida": {
+"dice": "Claridad que empieza a aparecer, o elegir por fin. También puede señalar seguir perdiéndose entre posibilidades. Invita a mirar cuál de esas copas elegirías si solo pudieras tomar una.",
+"vida": [
+"Bajar a tierra y elegir una sola cosa.",
+"Darse cuenta de que una ilusión no era real.",
+"Ordenar prioridades después de un tiempo de confusión."
+]
+}
+},
+{
+"slug": "ocho-de-copas",
+"nombre": "Ocho de Copas",
+"derecha": {
+"dice": "Alguien se aleja de noche dejando ocho copas ordenadas, rumbo a las montañas. Habla de dejar algo que ya no llena, aunque haya costado armarlo. Pone el acento en la búsqueda de algo más significativo.",
+"vida": [
+"Dejar una pega o una relación que ya no llena, aunque no esté mal.",
+"Irse de una ciudad para buscar algo distinto.",
+"Alejarse de un grupo de amistades que ya no es el propio."
+]
+},
+"invertida": {
+"dice": "Miedo a irse, quedarse por inercia, o irse sin saber hacia dónde. Puede apuntar a la duda entre lo conocido y lo que falta. Pregunta qué te sigue faltando aunque todo esté en su lugar.",
+"vida": [
+"Querer irse y no animarse a dar el paso.",
+"Volver a algo que se había dejado.",
+"Irse de todo cada vez que algo se pone difícil."
+]
+}
+},
+{
+"slug": "nueve-de-copas",
+"nombre": "Nueve de Copas",
+"derecha": {
+"dice": "Alguien sentado con los brazos cruzados sonríe frente a nueve copas en fila. Habla de satisfacción, de disfrutar lo conseguido y de deseos que se cumplen. Invita a disfrutar sin culpa lo que ya está.",
+"vida": [
+"Cumplir un deseo que se tenía hace tiempo.",
+"Sentirse a gusto con lo que se tiene.",
+"Darse un gusto merecido después de harto esfuerzo."
+]
+},
+"invertida": {
+"dice": "Satisfacción que no llega aunque todo esté, o disfrute que se queda en lo superficial. Puede señalar querer siempre un poco más. Pregunta qué te haría sentir satisfacción de verdad, no solo por un rato.",
+"vida": [
+"Tener todo lo que se quería y aun así no sentirse bien.",
+"Presumir lo que se tiene para tapar una inseguridad.",
+"Pasarse con los gustos: comer, comprar o carretear de más."
+]
+}
+},
+{
+"slug": "diez-de-copas",
+"nombre": "Diez de Copas",
+"derecha": {
+"dice": "Una pareja abrazada saluda a un arcoíris de copas mientras dos niños juegan cerca. Habla de armonía, de vínculos que sostienen y de sentirse en paz con la gente cercana. Pone el acento en la plenitud que se construye con otros.",
+"vida": [
+"Una comida familiar donde todo el mundo está a gusto.",
+"Sentir que la casa es un refugio.",
+"Armar una familia, de sangre o elegida."
+]
+},
+"invertida": {
+"dice": "Tensión familiar, o un ideal de familia que no calza con la realidad. Puede apuntar a desconexión con la gente más cercana. Invita a mirar qué significa hogar para ti, más allá de la imagen de postal.",
+"vida": [
+"Una familia que se ve perfecta hacia afuera y no lo es.",
+"Peleas en la casa que nadie quiere conversar.",
+"Sentir que no se encaja en la idea de familia que se esperaba."
+]
+}
+},
+{
+"slug": "paje-de-copas",
+"nombre": "Paje de Copas",
+"derecha": {
+"dice": "Una figura joven mira con sorpresa un pez que asoma de su copa. Habla de sensibilidad, de emociones nuevas, de intuición y de creatividad juguetona. Pone el acento en dejarse sorprender por lo que se siente.",
+"vida": [
+"Recibir un mensaje cariñoso que no se esperaba.",
+"Empezar algo creativo por puro gusto, como escribir o dibujar.",
+"Una sensibilidad nueva, como emocionarse con algo chico."
+]
+},
+"invertida": {
+"dice": "Inmadurez emocional, bloqueo creativo o fantasías que evitan la realidad. Puede señalar sentir mucho y no saber qué hacer con eso. Pregunta qué emoción te está sorprendiendo últimamente.",
+"vida": [
+"Tomarse algo demasiado a pecho.",
+"Una idea creativa que se abandona por vergüenza.",
+"Comportarse con inmadurez emocional, como hacer berrinche."
+]
+}
+},
+{
+"slug": "caballero-de-copas",
+"nombre": "Caballero de Copas",
+"derecha": {
+"dice": "Un jinete avanza despacio ofreciendo una copa. Habla de seguir lo que se siente, de propuestas afectivas y de un idealismo que busca belleza. Pone el acento en actuar desde el corazón, con calma.",
+"vida": [
+"Declararse a alguien o hacer una invitación romántica.",
+"Seguir una idea artística o un sueño con entusiasmo.",
+"Llegar con buenas noticias o una propuesta amable."
+]
+},
+"invertida": {
+"dice": "Idealizar, promesas que no se sostienen o cambios de humor. Puede apuntar a enamorarse más de la idea que de la persona o la situación. Invita a mirar si estás siguiendo lo que sientes o lo que te gustaría sentir.",
+"vida": [
+"Prometer mucho y desaparecer.",
+"Enamorarse de la idea de alguien más que de la persona.",
+"Dejarse llevar por el humor del momento para decidir."
+]
+}
+},
+{
+"slug": "reina-de-copas",
+"nombre": "Reina de Copas",
+"derecha": {
+"dice": "Una figura sentada a la orilla del mar contempla una copa cerrada y adornada. Habla de empatía, de contener a otros y de escuchar la propia intuición. Pone el acento en el cuidado que también hay que darse.",
+"vida": [
+"Escuchar a alguien sin juzgar y sin dar consejos de más.",
+"Confiar en lo que se siente para entender una situación.",
+"Cuidar a otros sin descuidarse."
+]
+},
+"invertida": {
+"dice": "Dar hasta quedar sin nada, desbordarse con lo que sienten otros o depender emocionalmente. Puede señalar poner límites difusos. Pregunta quién te contiene a ti.",
+"vida": [
+"Absorber los problemas de todo el mundo hasta agotarse.",
+"Dejar que las emociones tomen todas las decisiones.",
+"Desconectarse de lo que se siente para no sufrir."
+]
+}
+},
+{
+"slug": "rey-de-copas",
+"nombre": "Rey de Copas",
+"derecha": {
+"dice": "Una figura en un trono que flota sobre el mar agitado, tranquila, con su copa en la mano. Habla de equilibrio emocional y de mantener la calma sin negar lo que se siente. Pone el acento en la madurez de sentir sin dejarse arrastrar.",
+"vida": [
+"Mantener la calma cuando todo alrededor está revuelto.",
+"Acompañar a alguien en una crisis sin perder el equilibrio.",
+"Liderar un equipo con firmeza y con cariño."
+]
+},
+"invertida": {
+"dice": "Reprimir emociones, frialdad o usar lo que otros sienten a favor propio. Puede apuntar a una calma que es solo fachada. Invita a mirar si tu calma es equilibrio o es guardarte todo.",
+"vida": [
+"Aparentar calma mientras por dentro hay un temporal.",
+"Usar el cariño para manipular.",
+"Tragarse las emociones hasta que explotan."
+]
+}
+},
+{
+"slug": "as-de-espadas",
+"nombre": "As de Espadas",
+"derecha": {
+"dice": "Una mano sostiene una espada coronada que corta entre las nubes. Habla de claridad mental, de una idea nueva y de ver las cosas como son. Pone el acento en la verdad que ordena, aunque incomode.",
+"vida": [
+"Entender por fin algo que se veía borroso.",
+"Decir una verdad con claridad, aunque incomode.",
+"Tomar una decisión con la cabeza fría."
+]
+},
+"invertida": {
+"dice": "Confusión, ideas que no terminan de aclararse o decir la verdad con crueldad. Puede señalar pensar tanto que ya no se ve nada. Pregunta qué sabrías si dejaras de darle vueltas.",
+"vida": [
+"Usar las palabras para herir más que para aclarar.",
+"Darle vueltas a una idea sin llegar a ninguna parte.",
+"Confundirse con tanta información."
+]
+}
+},
+{
+"slug": "dos-de-espadas",
+"nombre": "Dos de Espadas",
+"derecha": {
+"dice": "Una figura con los ojos vendados cruza dos espadas sobre el pecho, de espaldas al mar. Habla de una decisión postergada y de no querer mirar lo que hay. Pone el acento en que no decidir también es una forma de decidir.",
+"vida": [
+"No querer elegir entre dos opciones y quedarse en pausa.",
+"Evitar una conversación para no tener que tomar partido.",
+"Bloquear lo que se siente para poder seguir funcionando."
+]
+},
+"invertida": {
+"dice": "La información aparece y obliga a elegir, o el bloqueo se vuelve más pesado. Puede apuntar a sentirse entre dos opciones que no convencen. Invita a mirar qué te daría miedo ver si te sacaras la venda.",
+"vida": [
+"Sacarse la venda y ver lo que se evitaba.",
+"Sentir la presión de decidir de una vez.",
+"Tomar partido después de mucho dudar."
+]
+}
+},
+{
+"slug": "tres-de-espadas",
+"nombre": "Tres de Espadas",
+"derecha": {
+"dice": "Tres espadas atraviesan un corazón bajo la lluvia. Habla de un dolor emocional, de una desilusión o de una verdad que duele al saberla. Pone el acento en que el dolor, cuando se nombra, empieza a ordenarse.",
+"vida": [
+"Enterarse de algo que duele, como una traición o una mentira.",
+"Una pena de amor que todavía está fresca.",
+"Escuchar una frase que se queda clavada por días."
+]
+},
+"invertida": {
+"dice": "El dolor empieza a sanar, o se guarda para no sentirlo. Puede señalar una pena que se arrastra sin hablarla. Pregunta qué necesitaría esa pena para sentirse escuchada.",
+"vida": [
+"Empezar a sanar una herida antigua.",
+"Tragarse la pena para no molestar a nadie.",
+"Volver a abrir una herida cada vez que se recuerda."
+]
+}
+},
+{
+"slug": "cuatro-de-espadas",
+"nombre": "Cuatro de Espadas",
+"derecha": {
+"dice": "Una figura reposa sobre una tumba de piedra en una iglesia, con las manos juntas. Habla de descanso, de retirarse un momento y de reponer fuerzas. Invita a tomarse la pausa antes de que el cuerpo la imponga.",
+"vida": [
+"Tomarse unos días libres después de una temporada intensa.",
+"Dormir una siesta larga para recuperar la cabeza.",
+"Alejarse un rato del ruido antes de seguir."
+]
+},
+"invertida": {
+"dice": "Resistirse al descanso, o agotamiento acumulado. También puede señalar volver de a poco a la actividad después de una pausa. Pregunta cuándo fue la última vez que descansaste sin culpa.",
+"vida": [
+"No poder descansar aunque haya tiempo.",
+"Volver a la pega antes de recuperarse del todo.",
+"Un descanso que se alargó tanto que ya cuesta volver."
+]
+}
+},
+{
+"slug": "cinco-de-espadas",
+"nombre": "Cinco de Espadas",
+"derecha": {
+"dice": "Alguien recoge espadas con una sonrisa mientras otras dos figuras se alejan cabizbajas. Habla de conflictos en que ganar sale caro y de victorias que dejan a todos peor. Pone el acento en preguntarse si esta pelea valía la pena.",
+"vida": [
+"Ganar una discusión y quedarse sin amistades.",
+"Hacer trampa para salir adelante en la pega.",
+"Un conflicto donde nadie termina ganando de verdad."
+]
+},
+"invertida": {
+"dice": "Reconciliación, soltar el rencor o dejar de querer tener la razón. También puede señalar que el conflicto sigue abierto por dentro. Invita a mirar qué se perdió mientras se ganaba.",
+"vida": [
+"Pedir disculpas después de una pelea fea.",
+"Darse cuenta de que tener la razón no valía tanto.",
+"Soltar un rencor que se arrastraba."
+]
+}
+},
+{
+"slug": "seis-de-espadas",
+"nombre": "Seis de Espadas",
+"derecha": {
+"dice": "Una barca cruza hacia una orilla más tranquila, con pasajeros en silencio. Habla de dejar atrás algo difícil y de moverse, de a poco, hacia aguas más calmas. Pone el acento en que avanzar no requiere haberlo resuelto todo.",
+"vida": [
+"Mudarse para dejar atrás una etapa difícil.",
+"Ir de a poco hacia algo mejor, aunque todavía duela.",
+"Aceptar ayuda para cruzar un mal momento."
+]
+},
+"invertida": {
+"dice": "Resistencia a moverse, o asuntos pendientes que viajan igual en la barca. Puede apuntar a una transición que se atrasa. Pregunta qué quieres llevar contigo y qué quieres dejar en la orilla.",
+"vida": [
+"Querer irse y no poder, o no saber cómo.",
+"Cambiar de lugar y llevarse el mismo problema.",
+"Volver a algo que costó tanto dejar."
+]
+}
+},
+{
+"slug": "siete-de-espadas",
+"nombre": "Siete de Espadas",
+"derecha": {
+"dice": "Alguien se aleja en puntas de pie con cinco espadas, mirando hacia atrás. Habla de estrategias, de actuar por cuenta propia y de evitar enfrentar algo de frente. Pone el acento en mirar si la estrategia es astucia o es evasión.",
+"vida": [
+"Hacer algo a escondidas para evitar un conflicto.",
+"Buscar el atajo en vez del camino largo.",
+"Sospechar que alguien no está contando todo."
+]
+},
+"invertida": {
+"dice": "Dejar de engañarse, confesar algo o asumir las consecuencias. Puede señalar que una verdad escondida empieza a pesar. Invita a mirar qué estás evitando decir, o decirte.",
+"vida": [
+"Confesar algo que se había ocultado.",
+"Darse cuenta de que el atajo salió más caro.",
+"Dejar de contarse un cuento."
+]
+}
+},
+{
+"slug": "ocho-de-espadas",
+"nombre": "Ocho de Espadas",
+"derecha": {
+"dice": "Una figura vendada y atada está rodeada de espadas, pero el cerco tiene salidas. Habla de sentirse sin opciones cuando el límite es más mental que real. Pone el acento en que algunas amarras se sostienen solo por lo que se cree.",
+"vida": [
+"Sentir que no hay salida cuando la hay.",
+"Quedarse en una situación por miedo a lo que se diría.",
+"Creer que no se puede, sin haberlo intentado."
+]
+},
+"invertida": {
+"dice": "Empezar a liberarse, ver otra perspectiva o notar las salidas. También puede señalar un miedo que sigue paralizando. Pregunta qué pasaría si dieras un paso, aunque fuera con la venda puesta.",
+"vida": [
+"Darse cuenta de que las ataduras estaban flojas.",
+"Pedir ayuda para salir de un lugar que hacía mal.",
+"Dejar de esperar permiso para moverse."
+]
+}
+},
+{
+"slug": "nueve-de-espadas",
+"nombre": "Nueve de Espadas",
+"derecha": {
+"dice": "Alguien se sienta en la cama cubriéndose la cara, con nueve espadas en la pared oscura. Habla de preocupaciones que no dejan dormir y de pensamientos que agrandan los miedos. Pone el acento en que la noche hace ver las cosas más grandes de lo que son.",
+"vida": [
+"Despertarse a las tres de la mañana dándole vueltas a algo.",
+"Imaginar el peor escenario una y otra vez.",
+"Sentir culpa por algo que quizás no fue tan grave."
+]
+},
+"invertida": {
+"dice": "La angustia empieza a ceder, o se encuentra con quién hablarla. También puede señalar una preocupación que se guarda sin compartir. Invita a mirar con quién podrías hablar de lo que te quita el sueño.",
+"vida": [
+"Contarle a alguien la preocupación y sentir alivio.",
+"Ver de día que el miedo de la noche era más grande que el problema.",
+"Tragarse la ansiedad sin decírsela a nadie."
+]
+}
+},
+{
+"slug": "diez-de-espadas",
+"nombre": "Diez de Espadas",
+"derecha": {
+"dice": "Una figura yace boca abajo con diez espadas en la espalda, mientras amanece a lo lejos. Habla de un final doloroso y de sentir que se tocó fondo. No habla de muerte literal. Pone el acento en el amanecer del fondo: hasta la noche más larga termina.",
+"vida": [
+"Tocar fondo en algo y saber que de aquí ya no se baja más.",
+"Un final duro, como un despido o una ruptura que se veía venir.",
+"Sentir que todo salió mal a la vez."
+]
+},
+"invertida": {
+"dice": "Empezar a levantarse, recuperarse de algo duro, o resistirse a dar algo por terminado. Puede apuntar a revivir una herida vieja. Pregunta qué ya terminó, aunque te cueste aceptarlo.",
+"vida": [
+"Empezar a levantarse después de un golpe fuerte.",
+"Notar la primera luz después de una mala racha.",
+"Seguir reviviendo un final en vez de dejarlo atrás."
+]
+}
+},
+{
+"slug": "paje-de-espadas",
+"nombre": "Paje de Espadas",
+"derecha": {
+"dice": "Una figura joven sostiene su espada en alto en un terreno ventoso, atenta a todo. Habla de curiosidad mental, de hacer preguntas y de estar alerta. Pone el acento en querer entender antes de actuar.",
+"vida": [
+"Hacer muchas preguntas para entender un tema nuevo.",
+"Poner atención a lo que pasa alrededor, con curiosidad.",
+"Defender una idea con ganas, aunque falte experiencia."
+]
+},
+"invertida": {
+"dice": "Palabras sin cuidado, chismes o una curiosidad que se vuelve desconfianza. Puede señalar hablar antes de pensar. Invita a mirar si estás buscando entender o buscando tener razón.",
+"vida": [
+"Hablar de más o contar algo que no era propio.",
+"Discutir por discutir.",
+"Espiar el celular de alguien o husmear donde no corresponde."
+]
+}
+},
+{
+"slug": "caballero-de-espadas",
+"nombre": "Caballero de Espadas",
+"derecha": {
+"dice": "Un jinete carga a toda velocidad con la espada en alto. Habla de actuar rápido y con decisión, de decir las cosas de frente y de perseguir una idea. Pone el acento en la determinación de ir por lo que se piensa.",
+"vida": [
+"Ir directo al punto en una reunión.",
+"Lanzarse a resolver un problema sin perder tiempo.",
+"Defender a alguien con fuerza."
+]
+},
+"invertida": {
+"dice": "Impulsividad, atropellar a otros o hablar con dureza. Puede apuntar a correr tan rápido que no se mira a quién se lleva por delante. Pregunta si la prisa te está ayudando o solo haciendo ruido.",
+"vida": [
+"Decir algo hiriente por no pensar antes.",
+"Apurarse tanto que se pasa por encima de los demás.",
+"Empezar una pelea por impaciencia."
+]
+}
+},
+{
+"slug": "reina-de-espadas",
+"nombre": "Reina de Espadas",
+"derecha": {
+"dice": "Una figura en su trono, entre nubes, extiende la mano con la espada en alto. Habla de claridad, de decir la verdad sin rodeos y de poner límites. Pone el acento en la honestidad que viene de haber vivido.",
+"vida": [
+"Decir las cosas claras, sin rodeos, pero sin crueldad.",
+"Poner un límite después de haber aprendido a la mala.",
+"Separar lo que se siente de lo que se sabe."
+]
+},
+"invertida": {
+"dice": "Frialdad, amargura o una dureza que aleja. Puede señalar juzgar demasiado rápido o cerrarse para no volver a sufrir. Invita a mirar si tus límites te protegen o te aíslan.",
+"vida": [
+"Usar la sinceridad como excusa para tratar con dureza a otros.",
+"Cerrarse por miedo a que vuelvan a herir.",
+"Juzgar sin escuchar la otra versión."
+]
+}
+},
+{
+"slug": "rey-de-espadas",
+"nombre": "Rey de Espadas",
+"derecha": {
+"dice": "Una figura en su trono sostiene una espada apenas inclinada y mira de frente. Habla de pensar con claridad, de decidir con criterio y de actuar con ética. Pone el acento en la razón que se usa para hacer justicia, no para ganar.",
+"vida": [
+"Tomar una decisión justa aunque no le guste a todo el mundo.",
+"Pedir una opinión experta antes de actuar.",
+"Explicar algo complejo de forma simple."
+]
+},
+"invertida": {
+"dice": "Rigidez, manipulación con argumentos o abuso de poder. Puede apuntar a usar la cabeza para no sentir. Pregunta qué parte de esta decisión estás pensando y cuál estás sintiendo.",
+"vida": [
+"Usar la lógica para manipular o ganar a toda costa.",
+"Decidir sin considerar a las personas afectadas.",
+"Una jefatura fría que no escucha."
+]
+}
+},
+{
+"slug": "as-de-bastos",
+"nombre": "As de Bastos",
+"derecha": {
+"dice": "Una mano sale de una nube sosteniendo una vara que todavía echa brotes. Habla de la chispa inicial: ganas de hacer algo, una idea que pide moverse. Invita a mirar qué te está entusiasmando ahora, aunque todavía no tenga forma.",
+"vida": [
+"Tener una idea que entusiasma y querer empezarla al tiro.",
+"El primer día en una pega nueva, con todas las ganas.",
+"Sentir una chispa de ganas por algo."
+]
+},
+"invertida": {
+"dice": "El impulso que no despega, o que se apaga antes de empezar. Puede señalar ideas que se postergan, falta de dirección o cansancio de empezar cosas. Pregunta qué está frenando esas ganas: el miedo, el tiempo o la falta de un primer paso chico.",
+"vida": [
+"Una idea buena que no logra despegar.",
+"Partir mil cosas con entusiasmo y no terminar ninguna.",
+"Sentir que se apagaron las ganas sin saber por qué."
+]
+}
+},
+{
+"slug": "dos-de-bastos",
+"nombre": "Dos de Bastos",
+"derecha": {
+"dice": "Alguien mira el mundo desde lo alto de su casa, con un globo en la mano. Habla de planificar, de mirar más allá de lo conocido y de decidir si quedarse o salir. Pone el acento en la decisión que viene antes del movimiento.",
+"vida": [
+"Planear un viaje o un cambio grande desde la comodidad de lo conocido.",
+"Comparar dos caminos posibles con un mapa en la mano.",
+"Darse cuenta de que el lugar actual quedó chico."
+]
+},
+"invertida": {
+"dice": "Planes que no salen del papel, o miedo a dejar lo seguro. Puede apuntar a quedarse mirando el horizonte sin atreverse a caminar hacia él. Invita a mirar qué parte del plan depende de ti y cuál estás esperando que se resuelva sola.",
+"vida": [
+"Planificar tanto que nunca se sale de la casa.",
+"Miedo a lo desconocido disfrazado de prudencia.",
+"Elegir lo conocido y quedarse con las ganas."
+]
+}
+},
+{
+"slug": "tres-de-bastos",
+"nombre": "Tres de Bastos",
+"derecha": {
+"dice": "Alguien mira desde un acantilado los barcos que zarpan. Habla de haber puesto algo en marcha y de mirar lejos mientras se desarrolla. Pone el acento en la paciencia de quien ya hizo su parte.",
+"vida": [
+"Esperar respuesta después de postular a algo.",
+"Ver que un proyecto empieza a crecer más allá de lo que se imaginó.",
+"Mirar lejos y pensar en grande."
+]
+},
+"invertida": {
+"dice": "Frustración porque lo esperado no llega, o sensación de haber mirado poco antes de lanzarse. Puede señalar demoras o expectativas muy altas. Pregunta qué se puede ajustar ahora, en vez de solo esperar.",
+"vida": [
+"Que algo se demore más de lo esperado.",
+"Planes que se quedan en el puerto por falta de decisión.",
+"Frustrarse porque otros no avanzan al mismo ritmo."
+]
+}
+},
+{
+"slug": "cuatro-de-bastos",
+"nombre": "Cuatro de Bastos",
+"derecha": {
+"dice": "Una guirnalda entre cuatro varas y gente celebrando al fondo. Habla de un momento de alegría compartida, de sentirse en casa y de celebrar lo que se construyó. Invita a detenerse a celebrar, aunque el camino siga.",
+"vida": [
+"Celebrar un hito: un matrimonio, una casa nueva, una titulación.",
+"Volver a la casa de la infancia y sentirse en paz.",
+"Una juntada que sale mejor de lo esperado."
+]
+},
+"invertida": {
+"dice": "Una celebración que no se siente del todo, o tensiones en el lugar que debería sentirse como casa. Puede apuntar a una transición o a no sentirse parte. Pregunta dónde y con quién te sientes realmente en casa.",
+"vida": [
+"Una celebración que se vuelve tensa.",
+"No sentirse a gusto en la propia casa.",
+"Celebrar por fuera mientras por dentro no hay ganas."
+]
+}
+},
+{
+"slug": "cinco-de-bastos",
+"nombre": "Cinco de Bastos",
+"derecha": {
+"dice": "Cinco personas agitan sus varas sin que quede claro si pelean o juegan. Habla de roces, competencia y muchas opiniones chocando al mismo tiempo. Pone el acento en que no todo conflicto es grave: a veces es solo desorden.",
+"vida": [
+"Una reunión de pega donde todos hablan y nadie escucha.",
+"Competir con colegas por el mismo puesto.",
+"Un grupo de chat familiar que se vuelve una discusión."
+]
+},
+"invertida": {
+"dice": "Evitar un conflicto que igual está ahí, o una tensión que se vive por dentro. También puede señalar que el roce empieza a ordenarse en un acuerdo. Invita a mirar si estás discutiendo por lo que importa o por no ceder.",
+"vida": [
+"Evitar un conflicto que igual va a seguir ahí.",
+"Ponerse de acuerdo después de una pelea larga.",
+"Pelear por cosas chicas para no hablar de lo grande."
+]
+}
+},
+{
+"slug": "seis-de-bastos",
+"nombre": "Seis de Bastos",
+"derecha": {
+"dice": "Alguien avanza a caballo con una corona de laurel mientras la gente lo mira. Habla de un logro visible y del reconocimiento de los demás. Pone el acento en la confianza que da haber llegado a algo.",
+"vida": [
+"Recibir reconocimiento por un trabajo bien hecho.",
+"Ganar algo después de harto esfuerzo, como un concurso o un ascenso.",
+"Sentir el apoyo de la gente cercana en un logro."
+]
+},
+"invertida": {
+"dice": "Necesitar la aprobación ajena para sentir que algo valió, o logros que nadie ve. Puede apuntar al miedo a caer o a un ego que pide más aplausos. Pregunta cómo se ve ese logro cuando nadie está mirando.",
+"vida": [
+"Hacer las cosas solo para que otros aplaudan.",
+"Que nadie note el esfuerzo.",
+"Miedo a que el éxito dure poco."
+]
+}
+},
+{
+"slug": "siete-de-bastos",
+"nombre": "Siete de Bastos",
+"derecha": {
+"dice": "Alguien en lo alto se defiende de varias varas que suben desde abajo. Habla de sostener una posición propia aunque haya presión. Pone el acento en defender lo que importa, no todo.",
+"vida": [
+"Defender una opinión aunque el resto piense distinto.",
+"Sostener un límite frente a la presión de otros.",
+"Cuidar un lugar ganado con esfuerzo."
+]
+},
+"invertida": {
+"dice": "Cansancio de estar siempre a la defensiva, o sentir que ya no se puede sostener. Puede señalar ceder por agotamiento o sentirse en minoría. Invita a mirar qué batallas valen la pena y cuáles se pueden soltar.",
+"vida": [
+"Agotarse de estar siempre a la defensiva.",
+"Ceder en algo importante para que dejen de insistir.",
+"Ver ataques donde no los hay."
+]
+}
+},
+{
+"slug": "ocho-de-bastos",
+"nombre": "Ocho de Bastos",
+"derecha": {
+"dice": "Ocho varas cruzan el aire en la misma dirección. Habla de cosas que se mueven rápido, de noticias y de un momento en que todo avanza. Pone el acento en aprovechar el movimiento sin perder la puntería.",
+"vida": [
+"Que muchas cosas se muevan a la vez: mensajes, respuestas, noticias.",
+"Un viaje o un cambio que se decide y se hace rápido.",
+"Un proyecto trabado que de repente avanza."
+]
+},
+"invertida": {
+"dice": "Demoras, cosas que se traban o una prisa que desordena. Puede apuntar a la frustración de querer que todo pase ya. Pregunta qué depende de tu ritmo y qué depende del ritmo de otros.",
+"vida": [
+"Apurarse tanto que se cometen errores.",
+"Mensajes que no llegan o que se malinterpretan.",
+"Sentir que todo se frena justo cuando se quería avanzar."
+]
+}
+},
+{
+"slug": "nueve-de-bastos",
+"nombre": "Nueve de Bastos",
+"derecha": {
+"dice": "Alguien con la cabeza vendada se apoya en su vara, vigilante, con otras ocho detrás. Habla de seguir en pie después de muchas pruebas, cansancio incluido. Pone el acento en lo que ya se resistió, no solo en lo que falta.",
+"vida": [
+"Seguir adelante en algo difícil cuando ya falta poco.",
+"Estar alerta después de haber pasado por algo duro.",
+"Aguantar el último tramo de un semestre o de un proyecto."
+]
+},
+"invertida": {
+"dice": "Agotamiento, o una desconfianza que quedó de heridas anteriores. Puede señalar estar a la defensiva incluso cuando ya no hace falta. Invita a mirar qué te está costando soltar la guardia.",
+"vida": [
+"Desconfiar de todo el mundo por heridas antiguas.",
+"Agotarse de tanto resistir y no pedir ayuda.",
+"Rendirse justo antes de terminar."
+]
+}
+},
+{
+"slug": "diez-de-bastos",
+"nombre": "Diez de Bastos",
+"derecha": {
+"dice": "Alguien camina encorvado cargando diez varas que no le dejan ver el camino. Habla de responsabilidades acumuladas y de cargar más de lo que se puede. Invita a mirar cuáles de esas cargas son tuyas de verdad.",
+"vida": [
+"Hacerse cargo de todo en la pega o en la casa.",
+"Decir que sí a todo y quedar sin aire.",
+"Cargar con responsabilidades que ya no se eligieron."
+]
+},
+"invertida": {
+"dice": "Empezar a soltar lo que no correspondía, o al contrario, llegar al límite. Puede apuntar a la dificultad de delegar o de pedir ayuda. Pregunta qué pasaría si dejaras una de esas varas en el suelo.",
+"vida": [
+"Soltar una carga, delegar o pedir ayuda.",
+"Reventar por exceso de responsabilidades.",
+"Darse cuenta de que no todo era tarea propia."
+]
+}
+},
+{
+"slug": "paje-de-bastos",
+"nombre": "Paje de Bastos",
+"derecha": {
+"dice": "Una figura joven mira con curiosidad la vara que sostiene, en medio del desierto. Habla de entusiasmo, de ganas de explorar y de ideas nuevas. Pone el acento en la curiosidad como punto de partida.",
+"vida": [
+"Descubrir un tema nuevo que entusiasma.",
+"Planear un viaje o una aventura con curiosidad.",
+"Recibir una noticia que abre una posibilidad."
+]
+},
+"invertida": {
+"dice": "Entusiasmo que no dura, o ideas que se abandonan al primer tropiezo. Puede señalar impaciencia o no saber hacia dónde llevar las ganas. Invita a mirar qué te entusiasma lo suficiente como para sostenerlo más de una semana.",
+"vida": [
+"Mucho entusiasmo al principio y poco después.",
+"No saber hacia dónde llevar las ganas.",
+"Sentirse sin inspiración."
+]
+}
+},
+{
+"slug": "caballero-de-bastos",
+"nombre": "Caballero de Bastos",
+"derecha": {
+"dice": "Un jinete avanza a galope con su vara en alto. Habla de moverse con pasión, de lanzarse a la aventura y de actuar sin tanta vuelta. Pone el acento en el empuje que abre caminos.",
+"vida": [
+"Lanzarse a un viaje o un proyecto con todas las ganas.",
+"Mudarse a otra ciudad por un impulso.",
+"Un entusiasmo que contagia a los demás."
+]
+},
+"invertida": {
+"dice": "Impaciencia, temeridad o empezar muchas cosas sin terminar ninguna. Puede apuntar a actuar antes de pensar o a un entusiasmo que se dispersa. Pregunta si estás avanzando hacia algo o solo escapando de la quietud.",
+"vida": [
+"Actuar sin pensar y dejar un desorden atrás.",
+"Empezar algo con todo y abandonarlo a la semana.",
+"Una impaciencia que pelea con todo el mundo."
+]
+}
+},
+{
+"slug": "reina-de-bastos",
+"nombre": "Reina de Bastos",
+"derecha": {
+"dice": "Una figura sentada en su trono sostiene un girasol, con un gato negro a sus pies. Habla de confianza propia, calidez y determinación. Pone el acento en la seguridad que no necesita apagar a nadie para brillar.",
+"vida": [
+"Entrar a una pieza y contagiar ánimo sin proponérselo.",
+"Liderar un grupo con calidez y confianza.",
+"Saber lo que se vale y no pedir permiso para mostrarlo."
+]
+},
+"invertida": {
+"dice": "Inseguridad, celos o una exigencia que agota. Puede señalar haber dado tanto a otros que no quedan ganas para lo propio. Invita a mirar qué te devuelve la confianza cuando se te apaga.",
+"vida": [
+"Tener celos de quien brilla al lado.",
+"Querer controlar todo para sentir seguridad.",
+"Perder la confianza propia por una crítica."
+]
+}
+},
+{
+"slug": "rey-de-bastos",
+"nombre": "Rey de Bastos",
+"derecha": {
+"dice": "Una figura en su trono, adornado con salamandras, sostiene una vara florecida. Habla de liderar con visión, de tomar la iniciativa y de inspirar a otros. Pone el acento en la capacidad de ver hacia dónde ir y animar a otros a moverse.",
+"vida": [
+"Tener una visión clara y convencer a otros de seguirla.",
+"Emprender un negocio propio.",
+"Tomar la iniciativa cuando el resto duda."
+]
+},
+"invertida": {
+"dice": "Liderazgo autoritario, impulsividad o expectativas imposibles de cumplir. Puede apuntar a querer que todo se haga a la manera propia. Pregunta si estás guiando o empujando.",
+"vida": [
+"Imponer las propias ideas sin escuchar.",
+"Esperar demasiado de los demás.",
+"Tener grandes planes y ninguna paciencia para ejecutarlos."
+]
+}
+}
+]

@@ -1,13 +1,13 @@
 # Spec: el noticiero de Kairos en video
 
-**Estado: publicado y conectado a YouTube desde el 27-12-2026.** Pedido (Pau, 27-12-2026): "la versión automática de noticias: noticiero diario o semanal", con la voz más chilena y más pausa en los puntos aparte, y "lo ponemos en YouTube". Ese día eligió **semanal, los domingos**.
+**Estado: publicado y conectado a YouTube desde el 27-12-2026.** La primera transmisión partió con la historia de Kairos (`historia` en el guion). Pedido (Pau, 27-12-2026): "la versión automática de noticias: noticiero diario o semanal", con la voz más chilena y más pausa en los puntos aparte, y "lo ponemos en YouTube". Ese día eligió **semanal, los domingos**.
 
 ## Qué es
 
 Tres shorts al día y un especial los domingos (Pau, 27-12-2026). Kairos en su mesa frente al Mapocho, "un bot por las noticias verdaderas", con subtítulos y la fuente a la vista.
 
 - **Short:** uno por edición del Diario, de cerca de un minuto, con 2 o 3 noticias comentadas.
-- **Especial del domingo:** todas las noticias de los shorts de la semana, día por día y con una voz por día. Hasta 14 minutos y medio. Pendiente: que Michidamus saque la carta de la semana al final.
+- **Especial del domingo:** todas las noticias de los shorts de la semana, día por día y con una voz por día. Hasta 14 minutos y medio. Al final, Michidamus saca la carta de la semana e invita a preguntarle en michitarot.cl. La carta la sortea el código y lo que dice sale de los significados revisados de Michi Tarot, sin modelo (`tarot.py`).
 
 **Queda fuera por ahora:** Instagram, TikTok, Facebook y X (el video se baja y se sube a mano).
 

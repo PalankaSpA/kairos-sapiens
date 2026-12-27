@@ -163,6 +163,8 @@ Tres shorts al día, de cerca de un minuto, y un especial los domingos. Spec en 
   Dura a lo más 14 minutos y medio: YouTube pide verificar el teléfono del canal para pasar de 15
   (`MAXIMO_ESPECIAL_S` en `scripts/noticiero/noticiero.py`). Con menos de 4 días de shorts, sale una
   selección de una noticia por día.
+- **El tarot de los michis**, al final del especial: `scripts/noticiero/tarot.py`. Si cambian los significados en Michi
+  Tarot, `python3 scripts/noticiero/traer-cartas.py ../michi-tarot`.
 - **La voz** es Kokoro, gratis, y corre en Actions. Los videos quedan para bajar 30 días ahí mismo,
   en "Noticiero en video". Sin los secretos de YouTube no se sube nada.
 - **Las horas** de publicación están en `scripts/noticiero/youtube.py`. Si GitHub se atrasa, el video

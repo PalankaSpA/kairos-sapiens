@@ -1,6 +1,6 @@
 """Pruebas sin modelo ni red: python3 scripts/noticiero/prueba.py"""
 import datetime, sys
-import noticiero as n, voz, youtube
+import noticiero as n, tarot, voz, youtube
 
 assert voz.como_suena("Van 6.600 en Puerto Montt") == "Van 6600 en Puerto mon"
 assert voz.chilenizar("los mˈeðjos ðe la xˈente") == "loh mˈeðjoh ðe la çˈente"
@@ -37,6 +37,20 @@ assert "publishAt" not in youtube.ficha(g, datetime.datetime(2027, 1, 4, 12, tzi
 # Con historia, Kairos asoma de a poco y después sigue el saludo
 hs = n.guion_a_partes({**g, "historia": ["Uno.", "Dos."]})
 assert [p.get("asoma", 1) for p in hs[:3]] == [1 / 3, 2 / 3, 1] and hs[0]["texto"] == "Uno."
+
+# El tarot de los michis: toda carta, derecha o invertida, cabe en pantalla; solo va en el especial
+import json, os
+from PIL import Image
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "cartas.json"), encoding="utf-8") as f: cartas = json.load(f)
+assert len({c["slug"] for c in cartas}) == 78
+largas = sorted(((max(len(x) for x in voz.frases(c[l]["dice"]) + c[l]["vida"]), i, l) for i, c in enumerate(cartas) for l in ("derecha", "invertida")), reverse=True)[:6]
+for _, i, l in largas:
+    m = {**tarot.sortear(), "carta": cartas[i]["nombre"], "invertida": l == "invertida", "dice": cartas[i][l]["dice"], "vida": "En la vida puede ser: " + max(cartas[i][l]["vida"], key=len)}
+    pm = tarot.partes(m, voz.frases)
+    for p in pm:
+        if p.get("carta"): p["foto"] = Image.new("RGB", (330, 564))
+    assert len(n.paneles_de(pm, "domingo")) == len(pm)
+assert [p["tipo"] for p in n.guion_a_partes({**g, "michi": m})].count("michi") == len([p for p in pm if p["tipo"] == "michi"])
 
 # Un short: sin nombrar el día, título con la noticia y su propia hora
 corto = {**g, "tipo": "corto", "edicion": "noche", "principal": "Pasó algo.", "noticias": [lunes, b]}
