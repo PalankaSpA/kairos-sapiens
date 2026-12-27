@@ -11,7 +11,7 @@ MESES = "enero febrero marzo abril mayo junio julio agosto septiembre octubre no
 
 def ficha(g, ahora=None, programar=True):
     dia = datetime.date.fromisoformat(g["fecha"]); sin = lambda t: t.replace("<", "").replace(">", "")
-    titulo = f"El noticiero de Kairos, {dia.day} de {MESES[dia.month - 1]}: {sin(g['noticias'][0]['titular']).rstrip('.')}"
+    titulo = f"El noticiero de Kairos, {dia.day} de {MESES[dia.month - 1]}: {sin(g.get('principal') or g['noticias'][0]['titular']).rstrip('.')}"
     if len(titulo) > 100: titulo = titulo[:99].rsplit(" ", 1)[0].rstrip(",;:") + "…"
     fuentes = "\n".join(f"• {sin(n['titular'])} {sin(n['medio'])}: {n['enlace']}" for n in g["noticias"])
     texto = ("Las noticias de la semana, comentadas por un filósofo cesante que se cayó al Mapocho.\n\n"

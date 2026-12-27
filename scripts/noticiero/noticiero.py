@@ -88,19 +88,20 @@ def dibujar_panel(p, fecha, escala):
     d.text((W / 2, 178), fecha, font=F(NOR, 38), fill=GRIS, anchor="mm")
     y = ESC_Y + ESC_H + 50; x = 80; ancho = 860
     if p.get("seccion"):
-        d.text((x, y), p["seccion"].upper(), font=F(NEG, 36), fill=VERDE); y += 54
+        d.text((x, y), " · ".join(filter(None, (p.get("dia"), p["seccion"]))).upper(), font=F(NEG, 36), fill=VERDE); y += 54
         f = F(NEG, e(58))
         for l in partir(d, p["titular"].rstrip("."), f, ancho): d.text((x, y), l, font=f, fill=ORO); y += e(70)
         y += 26
-    suelto, op = p["tipo"] == "suelto", p["tipo"] == "opina"
-    f = F(NEG if suelto else NOR, e(78 if suelto else 54))
-    ls = partir(d, p["texto"], f, ancho - (40 if op else 0)); alto = int(f.size * 1.28)
-    if op:
-        h = 78 + alto * len(ls) + 24
-        d.rectangle((x, y, x + ancho + 20, y + h), fill=(38, 32, 38)); d.rectangle((x, y, x + 10, y + h), fill=ORO)
-        d.text((x + 40, y + 20), "Kairos opina", font=F(NEG, 36), fill=ORO); y += 78; x += 40
-    for l in ls: d.text((x, y), l, font=f, fill=CREMA); y += alto
-    y += 24 if op else 14
+    if p["tipo"] != "dia":
+        suelto, op = p["tipo"] == "suelto", p["tipo"] == "opina"
+        f = F(NEG if suelto else NOR, e(78 if suelto else 54))
+        ls = partir(d, p["texto"], f, ancho - (40 if op else 0)); alto = int(f.size * 1.28)
+        if op:
+            h = 78 + alto * len(ls) + 24
+            d.rectangle((x, y, x + ancho + 20, y + h), fill=(38, 32, 38)); d.rectangle((x, y, x + 10, y + h), fill=ORO)
+            d.text((x + 40, y + 20), "Kairos opina", font=F(NEG, 36), fill=ORO); y += 78; x += 40
+        for l in ls: d.text((x, y), l, font=f, fill=CREMA); y += alto
+        y += 24 if op else 14
     if p.get("medio") and p["tipo"] != "opina":
         d.text((80, y), f"Fuente: {p['medio']}", font=F(NOR, 34), fill=GRIS); y += 44
     d.text((80, 1620), "Hecho con IA · Palanka", font=F(NOR, 32), fill=GRIS)
@@ -118,8 +119,11 @@ def campanita(notas, paso=0.16, largo=1.3, vol=0.16):
 def guion_a_partes(g):
     ps = [dict(tipo="suelto", texto=f) for f in frases(g["saludo"])]; ps[-1]["aparte"] = True
     for n in g["noticias"]:
+        if n.get("dia"):
+            n = dict(n, dia=DIAS[datetime.date.fromisoformat(n["dia"]).weekday()])
         # El titular va solo en pantalla: leerlo repetía lo mismo que la primera frase.
         desde = len(ps)
+        if n.get("dia"): ps.append(dict(n, tipo="dia", texto=n["dia"].capitalize() + "."))
         for tipo, campo in (("que_paso", "quePaso"), ("opina", "opina")):
             fs = [dict(n, tipo=tipo, texto=f) for f in frases(n[campo])]; fs[-1]["aparte"] = True; ps += fs
         ps[desde]["nueva"] = True
@@ -127,6 +131,13 @@ def guion_a_partes(g):
     return ps + c
 
 MAXIMO_S = 175  # YouTube toma como Short hasta 3 minutos
+
+def acortar(g):
+    """Saca una noticia cuando el video queda largo: la más larga que no sea la principal."""
+    ns = g["noticias"]
+    if len(ns) <= 3: return False
+    ns.remove(max((n for n in ns if n["titular"] != g.get("principal")), key=lambda n: len(n["quePaso"]) + len(n["opina"])))
+    return True
 
 def grabar(v, partes):
     """El audio por trozos y, para cada uno, qué parte se muestra."""
@@ -146,8 +157,9 @@ def main():
     v = Voz(voz); fecha = f"{DIAS[dia.weekday()]} {dia.day} de {MESES[dia.month - 1]}"
     while True:
         partes = guion_a_partes(g); pista, tramos = grabar(v, partes)
-        if sum(map(len, pista)) / SR <= MAXIMO_S or len(g["noticias"]) <= 3: break
-        g["noticias"].pop(-2)  # se queda la última, que es la liviana
+        if sum(map(len, pista)) / SR <= MAXIMO_S: break
+        if v.velocidad == 1: v.velocidad = 1.08; continue  # primero, hablar un poco más rápido
+        if not acortar(g): break
         with open(sys.argv[1], "w", encoding="utf-8") as f: json.dump(g, f, ensure_ascii=False, indent=1)
     audio = np.concatenate(pista); wav = salida.replace(".mp4", ".wav")
     with wave.open(wav, "wb") as w:

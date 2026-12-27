@@ -36,29 +36,42 @@ assert.deepEqual([b.titular, b.quePaso, b.opina, b.medio, b.enlace], ["Suben los
 assert.equal(revisarBloque({}, nota(0, { quePaso: "Hoy pasó." })), null);
 assert.match(revisarBloque({}, nota(0, { titular: "Un buque de EE.UU. frente a Cuba" })).titular, /^Un buque de Estados Unidos frente a Cuba\.$/);
 
-// Con el modelo: respeta su orden, a lo más dos por sección, sin repetir ni inventar ids
-const e = crearEnv();
-const elegidas = [2, 0, 6, 1, 1, 99, 3, 4, 5].map((i) => ({ id: i + 1, titular: `Titular corto ${"abcdefghij"[i % 10]}`, que_paso: "Pasó algo.", opina: "Lo pienso." }));
-const g = await armarNoticiero(e, DIA, { pedir: async () => ({ noticias: elegidas }) });
-assert.deepEqual(g.noticias.map((n) => n.enlace.slice(-1)), ["2", "0", "1", "3", "4"]);
+const siete = ["2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31", "2027-01-01", "2027-01-02", "2027-01-03"];
+const crearSemana = (extra = {}, dias = siete) => {
+  const e = crearEnv(extra);
+  e.kv.set("diario:archivo:indice", JSON.stringify(dias.map((f) => ({ clave: `${f}:noche`, fecha: f }))));
+  dias.forEach((f, i) => e.kv.set(`diario:archivo:${f}:noche`, JSON.stringify({ fecha: f, noticias: [nota(i), nota(i, { titular: `Otra ${i}`, enlace: `https://x.cl/otra${i}` })] })));
+  return e;
+};
+
+// Con el modelo: la primera que elige de cada día, sin inventar ids, en orden de fecha.
+// El día que se salta (el 1 de enero) entra con lo del Diario.
+const e = crearSemana();
+const ids = [13, 11, 12, 7, 5, 3, 99, 1]; // el 11 y el 12 son del mismo día
+const g = await armarNoticiero(e, DIA, { pedir: async () => ({ principal: 7, noticias: ids.map((id) => ({ id, titular: `Titular corto ${"abcdefghijklmn"[id % 14]}`, que_paso: "Pasó algo.", opina: "Lo pienso." })) }) });
+assert.deepEqual(g.noticias.map((n) => n.dia), siete);
 assert.equal(g.noticias.length, NOTICIAS);
-assert.equal(g.delModelo, 5);
+assert.deepEqual(g.noticias.map((n) => n.enlace.slice(-1)), ["0", "1", "2", "3", "4", "5", "6"]);
+assert.equal(g.noticias[4].titular, "Exportadores cerezas pierden contenedores.");
+assert.equal(g.delModelo, 6);
+assert.equal(g.principal, "Titular corto h.");
 assert.equal(g.cierre, CIERRE);
 assert.deepEqual(await leerNoticiero(e), g);
 
 // Sin modelo, sale igual con el Diario. Sin noticias, no sale.
-const caido = await armarNoticiero(crearEnv(), DIA);
+const caido = await armarNoticiero(crearSemana(), DIA);
 assert.equal(caido.noticias.length, NOTICIAS);
 assert.equal(caido.delModelo, 0);
 assert.equal(await armarNoticiero(crearEnv({}, []), DIA), null);
+assert.equal(await armarNoticiero(crearSemana({}, siete.slice(5)), DIA), null); // dos días no alcanzan
 
 // Tope de veces al día
-const t = crearEnv();
+const t = crearSemana();
 for (let i = 0; i < 4; i++) assert.ok(await armarNoticiero(t, DIA));
 assert.equal(await armarNoticiero(t, DIA), null);
 
 // El cron, la lectura pública y la clave
-const c = crearEnv();
+const c = crearSemana();
 const esperas = [];
 await worker.scheduled({ cron: CRON_NOTICIERO, scheduledTime: Date.parse("2027-01-03T14:00:00Z") }, c, { waitUntil: (p) => esperas.push(p) });
 assert.equal(esperas.length, 1);

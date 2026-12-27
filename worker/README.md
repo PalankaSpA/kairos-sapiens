@@ -152,7 +152,7 @@ publicada. Spec en `specs/instagram.md`. No usa IA: las imágenes las saca Brows
 
 ## El noticiero en video (`noticiero.js`)
 
-Los domingos, un video vertical con 3 a 5 noticias de la semana. Spec en `specs/noticiero.md`.
+Los domingos, un video vertical con 7 noticias comentadas, una por día. Spec en `specs/noticiero.md`.
 
 - **11:00** (10:00 en invierno): el Worker escribe el guion con lo que ya salió en el Diario y lo
   deja en `GET /noticiero`. Es una llamada al modelo por semana.

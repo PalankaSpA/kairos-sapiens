@@ -32,7 +32,7 @@ def como_suena(texto):
 def chilenizar(f):
     """Dos rasgos chilenos suaves, sobre los fonemas: la s que se aspira antes de otra
     consonante (los medios -> loh medios; "Kairos" no, para que se entienda el nombre) y la g/j de "gente" y "mujer"."""
-    f = re.sub(rf"(?<!kˈaiɾo)s(?= ?[ˈˌ]?[bβdðfɡɣklʎmnɲpɾrtʧxʝʃ])", "h", f)
+    f = re.sub(rf"(?<!kˈaiɾo)s(?= ?[ˈˌ]?[bβdðfɡɣklʎmnɲpɾrtʧxʝʃ])(?!t(?:\W|$))", "h", f)  # "Kast" no: sonaba "Kat"
     f = re.sub(r"x(?=[ˈˌ]?[eiɛj])", "ç", f)
     return f
 
