@@ -31,7 +31,8 @@ on:
         default: false
 permissions:
   contents: read
-concurrency: noticiero-${{ github.event.schedule || inputs.cual }}
+# Uno a la vez por video: si se lanza a mano y después llega el automático, este espera y ve que ya salió.
+concurrency: noticiero-${{ inputs.cual || (github.event.schedule == '15 10 * * *' && 'madrugada') || (github.event.schedule == '40 13 * * *' && 'mediamanana') || (github.event.schedule == '40 23 * * *' && 'noche') || 'domingo' }}
 jobs:
   noticiero:
     runs-on: ubuntu-latest
@@ -70,13 +71,21 @@ jobs:
             [ "$CUAL" = "domingo" ] && exit 1
             echo "Esta edición no trajo noticias nuevas suficientes: hoy no hay short."; exit 0
           fi
-          echo "hay=si" >> "$GITHUB_OUTPUT"
+          { echo "hay=si"; echo "marca=subido-$(jq -r .fecha guion.json)-$CUAL"; } >> "$GITHUB_OUTPUT"
           # En automático, solo el guion de hoy: nunca repetir el de la semana pasada.
           if [ "$EVENTO" = "schedule" ]; then
             [ "$(jq -r .fecha guion.json)" = "$(TZ=America/Santiago date +%F)" ] || { echo "El guion no es de hoy"; exit 1; }
           fi
+      - name: ¿Ya salió hoy?
+        id: ya
+        if: steps.guion.outputs.hay == 'si' && github.event_name == 'schedule'
+        uses: actions/cache/restore@v4
+        with:
+          path: guion-subido.json
+          key: ${{ steps.guion.outputs.marca }}
+          lookup-only: true
       - name: Armar el video
-        if: steps.guion.outputs.hay == 'si'
+        if: steps.guion.outputs.hay == 'si' && steps.ya.outputs.cache-hit != 'true'
         env:
           VOZ: ${{ inputs.voz }}
         run: |
@@ -84,7 +93,7 @@ jobs:
           [ "$VOZ" = "automatica" ] && VOZ=""
           python3 scripts/noticiero/noticiero.py guion.json noticiero.mp4 "$VOZ"
       - uses: actions/upload-artifact@v4
-        if: steps.guion.outputs.hay == 'si'
+        if: steps.guion.outputs.hay == 'si' && steps.ya.outputs.cache-hit != 'true'
         with:
           name: noticiero
           path: |
@@ -93,7 +102,7 @@ jobs:
             guion.json
           retention-days: 30
       - name: Subir a YouTube
-        if: steps.guion.outputs.hay == 'si' && (github.event_name == 'schedule' || inputs.subir)
+        if: steps.guion.outputs.hay == 'si' && steps.ya.outputs.cache-hit != 'true' && (github.event_name == 'schedule' || inputs.subir)
         env:
           PRIVADO: ${{ (github.event_name == 'workflow_dispatch' && !inputs.publicar) && '--privado' || '' }}
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
@@ -102,3 +111,10 @@ jobs:
         run: |
           if [ -z "$YOUTUBE_REFRESH_TOKEN" ]; then echo "YouTube todavía no está conectado: el video queda para bajar aquí."; exit 0; fi
           python3 scripts/noticiero/youtube.py guion.json noticiero.mp4 $PRIVADO
+          cp guion.json guion-subido.json
+      - name: Anotar que ya salió
+        if: steps.guion.outputs.marca && steps.ya.outputs.cache-hit != 'true' && (github.event_name == 'schedule' || (inputs.subir && inputs.publicar))
+        uses: actions/cache/save@v4
+        with:
+          path: guion-subido.json
+          key: ${{ steps.guion.outputs.marca }}
