@@ -57,6 +57,7 @@ def estudio(fmt=VERTICAL):
     dos = base.copy(); dos.alpha_composite(Image.open(f"{REPO}/img/fondo-pixel-2.png").convert("RGBA"))
     return [im.crop(fmt["recorte"]).resize(fmt["escena"][2:], Image.NEAREST).convert("RGB") for im in (base, dos)]
 
+CANAL = "YouTube @kairosmapocho"  # cuando el cierre nombra YouTube, la mesa muestra el canal
 LETREROS = ["kairos.palanka.cl", "Instagram @kairosmapocho", "Compárteme, difúndeme"]
 
 def mesa(im, fmt, letrero="El noticiero de Kairos"):
@@ -179,6 +180,8 @@ def guion_a_partes(g):
     c[desde]["letreros"] = LETREROS if not resto else LETREROS[:1]
     for p in resto: p["letreros"] = LETREROS[1:2]
     if resto: resto[-1]["letreros"] = LETREROS[1:] if len(resto) == 1 else LETREROS[2:]
+    for p in resto:
+        if "YouTube" in p["texto"]: p["letreros"] = [CANAL]
     return ps + c
 
 MAXIMO_S = 175  # YouTube toma como Short hasta 3 minutos

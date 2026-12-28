@@ -115,6 +115,7 @@ const cu = await armarCorto(q, "2027-01-02", "noche", { pedir: async (_, l, sis)
 assert.ok(visto.includes('"cuna"') && visto.match(/Responde SOLO/g).length === 1);
 assert.deepEqual([cu.cuna, cu.saludo, cu.noticias.length, cu.noticias[0].opina, cu.noticias[0].quePaso, cu.principal, cu.todas.length], [true, "", 1, "Nadie avisó. Nadie renunció.", "", "Titular b.", 3]);
 assert.notEqual(cierreCuna("2027-01-02"), cierreCuna("2027-01-03"));
+for (const dia of ["2027-01-02", "2027-01-03"]) assert.match(cierreCuna(dia), /kairos\.palanka\.cl\..*YouTube\.$/);
 const mala = await armarCorto(q, "2027-01-02", "noche", { pedir: async () => ({ cuna: { id: 2, opina: "Fueron 900 millones." }, noticias: noticiasQ }) });
 assert.equal(mala.noticias[0].opina, "Lo pienso.");
 assert.equal((await armarCorto(q, "2027-01-02", "noche")).cuna, undefined); // sin modelo, el short de siempre
