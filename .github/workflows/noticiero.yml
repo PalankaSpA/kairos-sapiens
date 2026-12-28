@@ -37,6 +37,8 @@ jobs:
   noticiero:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    outputs:
+      reel: ${{ steps.reel.outputs.hay }}
     env:
       KOKORO: ${{ github.workspace }}/modelos
     steps:
@@ -118,3 +120,42 @@ jobs:
         with:
           path: guion-subido.json
           key: ${{ steps.guion.outputs.marca }}
+      # El reel de Instagram que invita al especial (Pau, 27-12-2026). Va al final: si falla, YouTube ya salió.
+      - name: Armar el reel que invita al especial
+        id: reel
+        if: endsWith(steps.guion.outputs.marca, '-domingo') && steps.ya.outputs.cache-hit != 'true' && (github.event_name == 'schedule' || (inputs.subir && inputs.publicar))
+        run: |
+          jq -e '.youtube and .invita' guion.json > /dev/null || { echo "Sin video en YouTube o sin invitación: no hay reel."; exit 0; }
+          FECHA=$(jq -r .fecha guion.json)
+          jq .invita guion.json > invita.json
+          python3 scripts/noticiero/noticiero.py invita.json invita.mp4 robot
+          # Instagram no acepta "edit lists" en el MP4.
+          mkdir reel && ffmpeg -loglevel error -i invita.mp4 -c copy -use_editlist 0 -avoid_negative_ts make_zero -movflags +faststart "reel/reel-$FECHA.mp4"
+          jq '{fecha, youtube, titular: .invita.noticias[0].titular, medio: .invita.noticias[0].medio}' guion.json > "reel/reel-$FECHA.json"
+          echo "hay=si" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: steps.reel.outputs.hay == 'si'
+        with:
+          name: reel
+          path: reel/
+          retention-days: 30
+  # Lo deja donde el Worker lo encuentra (worker/instagram.js). Aparte, para que solo esto pueda escribir en el repo.
+  reel:
+    needs: noticiero
+    if: needs.noticiero.outputs.reel == 'si'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: reel
+          path: reel
+      - run: |
+          gh release view instagram > /dev/null 2>&1 || gh release create instagram --prerelease --latest=false --title "Reels para Instagram" --notes "Los videos que invitan al noticiero del domingo. Los sube solo .github/workflows/noticiero.yml y los publica worker/instagram.js."
+          gh release upload instagram reel/reel-*.mp4 --clobber
+          gh release upload instagram reel/reel-*.json --clobber

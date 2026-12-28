@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import worker, { hoyEnChile } from "./index.js";
-import { armarLaminas, armarMuestra, CRONS_INSTAGRAM, elegirNoticias, estadoInstagram, instagramDelDia, leerPermiso, probarConexion, publicarEnInstagram, renovarPermiso, textoDelPosteo } from "./instagram.js";
+import { armarLaminas, armarMuestra, CRONS_INSTAGRAM, elegirNoticias, estadoInstagram, instagramDelDia, leerPermiso, probarConexion, publicarEnInstagram, publicarReel, renovarPermiso, textoDelPosteo } from "./instagram.js";
 import { EDICIONES } from "./diario.js";
 import { d1 } from "./d1-de-prueba.mjs";
 
@@ -150,6 +150,57 @@ const error = (status, mensaje) => new Response(JSON.stringify({ error: { messag
   assert.equal((await publicarEnInstagram(crearEnv(), DIA, rapido)).estado, "publicado");
 }
 
+// El reel del domingo: solo con el video ya público, una vez, sin chocar con el carrusel del día
+{
+  const DOMINGO = "2027-01-03";
+  const conReel = (op = {}) => {
+    nuevaMeta(op);
+    const deMeta = globalThis.fetch;
+    globalThis.fetch = async (url, o) => {
+      const u = new URL(url);
+      if (u.hostname === "www.youtube.com") return new Response("{}", { status: op.privado ? 403 : 200 });
+      if (u.hostname === "github.com") {
+        if (!u.pathname.includes(`/instagram/reel-${DOMINGO}.`) || op.sinReel) return new Response(null, { status: 404 });
+        return u.pathname.endsWith(".json") ? Response.json({ fecha: DOMINGO, youtube: "0EbeXM_U2Gs", titular: "Lo dijo @alguien.", medio: "CIPER" }) : new Response("video", { headers: { "Content-Type": "application/octet-stream" } });
+      }
+      return deMeta(url, o);
+    };
+  };
+  const contenedor = (ruta, cuerpo) => (ruta === "/99/media" && cuerpo.media_type === "REELS" ? Response.json({ id: "carrusel" }) : null);
+  const env = crearEnv({}, { ...EDICION, fecha: DOMINGO });
+  conReel({ privado: true });
+  assert.equal((await publicarReel(env, DOMINGO, rapido)).estado, "video-no-publico");
+  conReel({ sinReel: true });
+  assert.equal((await publicarReel(env, DOMINGO, rapido)).estado, "sin-reel");
+  assert.equal(meta.pedidos.length, 0);
+  assert.equal((await publicarReel(crearEnv({ INSTAGRAM: "prueba" }), DOMINGO, rapido)).estado, "apagado");
+  conReel({ falla: contenedor });
+  assert.equal((await publicarReel(env, DOMINGO, rapido)).estado, "publicado");
+  const c = meta.pedidos.find((p) => p.cuerpo?.media_type === "REELS").cuerpo;
+  assert.equal(c.video_url, `https://kairos-proxy.rojasgpaulina.workers.dev/instagram/${DOMINGO}/reel.mp4`);
+  assert.ok(c.caption.includes("Lo dijo alguien.") && !/@|https?:/.test(c.caption) && c.is_ai_generated);
+  assert.equal((await publicarReel(env, DOMINGO, rapido)).estado, "ya-tomado");
+  meta.estado = "FINISHED";
+  assert.equal((await publicarEnInstagram(env, DOMINGO, rapido)).estado, "publicado");
+  assert.equal(meta.publicados.length, 2);
+
+  const v = await worker.fetch(new Request(`https://w/instagram/${DOMINGO}/reel.mp4`), env);
+  assert.deepEqual([v.status, v.headers.get("Content-Type"), await v.text()], [200, "video/mp4", "video"]);
+  assert.equal((await worker.fetch(new Request("https://w/instagram/2027-01-10/reel.mp4"), env)).status, 404);
+
+  // El cron: 20:15 en Chile, en verano y en invierno; a otra hora, nada
+  for (const [cron, cuando, sale] of [["15,45 23 * * SUN", "2027-01-03T23:15:00Z", 1], ["15,45 0 * * MON", "2027-01-04T00:45:00Z", 1], ["15,45 23 * * SUN", "2027-07-04T23:15:00Z", 0]]) {
+    conReel({ sinReel: true });
+    let pedidos = 0;
+    const f = globalThis.fetch;
+    globalThis.fetch = (...x) => (pedidos++, f(...x));
+    const tareas = [];
+    await worker.scheduled({ cron, scheduledTime: Date.parse(cuando) }, crearEnv(), { waitUntil: (p) => tareas.push(p) });
+    await Promise.all(tareas);
+    assert.equal(pedidos, sale, cuando);
+  }
+}
+
 // Un día cortado a la mitad se puede retomar a la media hora, no antes
 {
   nuevaMeta();
@@ -215,6 +266,16 @@ const error = (status, mensaje) => new Response(JSON.stringify({ error: { messag
   env.INSTAGRAM_ID = "99";
   assert.equal((await probarConexion(env)).estado, "conexion-ok");
   assert.match((await probarConexion(con({}, { usuario: "otra" }))).detalle, /@otra/);
+  // Un permiso de usuario del sistema no puede preguntar por sí mismo: alcanza con INSTAGRAM_ID
+  const sinDebug = (ruta) => (ruta === "/debug_token" ? error(400, "(#100) You must provide an app access token") : null);
+  env = con({}, { falla: sinDebug });
+  assert.match((await probarConexion(env)).detalle, /#100/);
+  env.INSTAGRAM_ID = "99";
+  assert.equal((await probarConexion(env)).estado, "conexion-ok");
+  assert.equal((await publicarEnInstagram(env, DIA, rapido)).estado, "publicado");
+  env = con({}, { falla: (ruta) => sinDebug(ruta) || (ruta === "/99" ? error(400, "sin acceso") : null) });
+  env.INSTAGRAM_ID = "99";
+  assert.match((await probarConexion(env)).detalle, /sin acceso/);
   assert.match((await probarConexion(con({ scopes: ["instagram_basic"] }))).detalle, /instagram_content_publish/);
   assert.match((await probarConexion(con({ is_valid: false }))).detalle, /generar otro/);
   assert.equal((await probarConexion(crearEnv({ INSTAGRAM_TOKEN: "" }))).estado, "sin-permiso");

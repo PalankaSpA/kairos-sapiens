@@ -24,7 +24,7 @@ import { armarBorrador, guardarBorrador, leerBorrador, leerPublicado, prepararPu
 import { crearPago, contarPago, confirmarPago, estadoDonaciones } from "./donar.js";
 import { atenderAvisos, CRONS_AVISO, estadoAvisos, HORA_AVISO, horaEnChile, mandarAvisos } from "./avisos.js";
 import { inscribir, mandarCorreo } from "./correo.js";
-import { armarMuestra, CRONS_INSTAGRAM, estadoInstagram, HORA_INSTAGRAM, instagramDelDia, probarConexion, publicarEnInstagram, servirImagen } from "./instagram.js";
+import { armarMuestra, CRONS_INSTAGRAM, CRONS_REEL, estadoInstagram, HORA_INSTAGRAM, HORAS_REEL, instagramDelDia, probarConexion, publicarEnInstagram, publicarReel, servirImagen } from "./instagram.js";
 import { armarCorto, armarNoticiero, CRON_NOTICIERO, leerCorto, leerNoticiero } from "./noticiero.js";
 import { actualizarTemasPropios, atenderTemaPropio, estadoTemaPropio, limpiarTemas, temaAbierto } from "./tema-propio.js";
 import { atenderMuro, leerMuro, limpiarMuro } from "./muro.js";
@@ -413,6 +413,12 @@ export default {
       if (horaEnChile(ahora) === HORA_INSTAGRAM) ctx.waitUntil(instagramDelDia(env, hoyEnChile(ahora)).catch(() => null));
       return;
     }
+    // El reel que invita al especial del domingo, cuando ya salió en YouTube.
+    if (CRONS_REEL.includes(evento?.cron)) {
+      const ahora = new Date(evento.scheduledTime ?? Date.now());
+      if (HORAS_REEL.includes(horaEnChile(ahora))) ctx.waitUntil(publicarReel(env, hoyEnChile(ahora)).catch(() => null));
+      return;
+    }
     // El noticiero en video: los domingos se escribe el guion con lo de la semana.
     if (evento?.cron === CRON_NOTICIERO) {
       ctx.waitUntil(armarNoticiero(env, hoyEnChile(new Date(evento.scheduledTime ?? Date.now()))).catch(() => null));
@@ -443,9 +449,9 @@ export default {
       }
       return new Response(null, { status: 200 });
     }
-    // Las imágenes del carrusel: Meta las baja sin Origin.
-    if (request.method === "GET" && new URL(request.url).pathname.startsWith("/instagram/")) {
-      return servirImagen(env, new URL(request.url).pathname).catch(() => new Response(null, { status: 503 }));
+    // Las imágenes del carrusel y el reel del domingo: Meta los baja sin Origin.
+    if (["GET", "HEAD"].includes(request.method) && new URL(request.url).pathname.startsWith("/instagram/")) {
+      return servirImagen(env, new URL(request.url).pathname, request).catch(() => new Response(null, { status: 503 }));
     }
     const origen = request.headers.get("Origin") || "";
     const permitido = origenesPermitidos(env).includes(origen);
