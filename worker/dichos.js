@@ -1,44 +1,46 @@
-// Los dichos chilenos de Kairos en los videos (Pau, 28-12-2026: "pongámosle algunos dichos chilenos").
-// Casi todos salen de "Al cateo e la laucha. Refranes y dichos en Chile" (Ministerio de las Culturas y
-// Academia Chilena de la Lengua, 2021). El libro los lista sin explicarlos: el sentido está escrito aquí,
-// para que el modelo los use bien. Fuera quedan los que se burlan de alguien o acusan.
-// Para sumar uno: el dicho y qué quiere decir. El total no puede ser múltiplo de 3 (ver toqueChileno).
+// Los remates chilenos de Kairos en los videos (Pau, 28-12-2026: "algunos dichos chilenos", "me gustan los
+// que son cortos como remate" y las frases de virales). Pau revisa esta lista: para sacar uno, se borra su línea.
+// Cada uno va con lo que quiere decir, para que el modelo lo use bien. Van cortos: se dicen al final de la opinión.
+// Fuera quedan los garabatos y los que se ríen de alguien que se hizo viral sin querer.
+// El total no puede ser múltiplo de 3 (ver toqueChileno en noticiero.js); la prueba avisa.
 export const DICHOS = [
-  ["otra cosa es con guitarra", "decirlo es fácil, hacerlo no"],
-  ["andar a palos con el águila", "andar sin plata"],
-  ["ponerle pino", "ponerle empeño"],
-  ["la madre del cordero", "el fondo del asunto, lo que de verdad importa"],
-  ["donde las papas queman", "donde está lo difícil"],
-  ["ni chicha ni limoná", "ni una cosa ni la otra"],
-  ["quedó la escoba", "se armó un desorden grande"],
-  ["de chincol a jote", "todo el mundo, sin excepción"],
-  ["ojo al charqui", "poner atención, estar alerta"],
-  ["peor es mascar lauchas", "es poco, pero es algo"],
-  ["más enredado que pelea de pulpos", "muy enredado"],
-  ["del dicho al hecho hay mucho trecho", "prometer es más fácil que cumplir"],
-  ["bueno el cilantro, pero no tanto", "hasta lo bueno cansa si se exagera"],
-  ["despacito por las piedras", "ir con cuidado, sin apuro"],
-  ["en todas partes se cuecen habas", "los problemas existen en todos lados"],
-  ["se apareció marzo", "llegaron todos los gastos juntos"],
-  ["ser general después de la batalla", "opinar cuando ya pasó todo"],
-  ["pan para hoy, hambre para mañana", "un alivio que dura poco"],
-  ["donde el diablo perdió el poncho", "un lugar muy lejano"],
-  ["chicotear los caracoles", "apurar lo que va lento"],
-  ["en la cancha se ven los gallos", "se demuestra haciendo, no hablando"],
-  ["buscarle la quinta pata al gato", "complicar algo simple"],
-  ["anotarse un poroto", "lograr un punto a favor"],
-  ["en la puerta del horno se quema el pan", "algo falla justo al final"],
-  ["por si las moscas", "por precaución"],
-  ["calentar el agua para que otro se tome el mate", "hacer el trabajo y que otro se lleve el provecho"],
-  ["más viejo que el hilo negro", "muy antiguo, nada nuevo"],
-  ["pagar el pato", "cargar con las consecuencias de lo que hizo otro"],
-  ["palos porque bogas, palos porque no bogas", "te critican hagas lo que hagas"],
-  ["partida de caballo inglés y llegada de burro", "partir con todo y terminar mal"],
-  ["como pollo en corral ajeno", "sentirse fuera de lugar"],
-  ["camarón que se duerme se lo lleva la corriente", "quien se descuida pierde"],
-  ["le faltó la chaucha para el peso", "faltó muy poco para completarlo"],
-  ["entre ponerle y no ponerle, más vale ponerle", "ante la duda, mejor hacerlo con ganas"],
-  ["pastelero a tus pasteles", "que cada cual haga lo que sabe"],
-  ["más chileno que los porotos", "muy de aquí"],
-  ["donde menos se piensa salta la liebre", "lo inesperado aparece en cualquier parte"],
+  // Dichos. Casi todos salen de "Al cateo e la laucha. Refranes y dichos en Chile"
+  // (Ministerio de las Culturas y Academia Chilena de la Lengua, 2021).
+  ["¿No será mucho, Lucho?", "se les pasó la mano, es exagerado"],
+  ["Otra cosa es con guitarra", "decirlo es fácil, hacerlo no"],
+  ["Peor es mascar lauchas", "es poco, pero es algo"],
+  ["Ojo al charqui", "hay que poner atención"],
+  ["Quedó la escoba", "se armó un desorden grande"],
+  ["Paga Moya", "la cuenta la termina pagando otro"],
+  ["Ni chicha ni limoná", "ni una cosa ni la otra"],
+  ["A otro perro con ese hueso", "esa explicación no convence"],
+  ["Y dale, Juana, con la canasta", "otra vez con lo mismo"],
+  ["Vamos arando, dijo la mosca", "alguien se cuelga del trabajo de otros"],
+  ["Más viejo que el hilo negro", "esto no tiene nada de nuevo"],
+  ["Se apareció marzo", "llegaron todos los gastos juntos"],
+  ["Bueno el cilantro, pero no tanto", "hasta lo bueno cansa si se exagera"],
+  ["Despacito por las piedras", "con cuidado, sin apuro"],
+  ["Hay que ponerle pino", "hay que ponerle empeño"],
+  ["Un poroto a favor", "un punto bien ganado"],
+  ["En la cancha se ven los gallos", "se demuestra haciendo, no hablando"],
+  ["Más enredado que pelea de pulpos", "muy enredado"],
+  ["En todas partes se cuecen habas", "los problemas existen en todos lados"],
+  ["Pastelero a tus pasteles", "que cada cual haga lo que sabe"],
+  ["Por si las moscas", "por precaución"],
+  ["Chao, pescao", "se acabó, adiós"],
+  // Cosas que se dicen en la calle.
+  ["¿La dura?", "¿de verdad?, cuesta creerlo"],
+  ["Cuático", "impresionante, fuera de lo normal"],
+  ["Filo", "ya pasó, da lo mismo"],
+  // De virales chilenos.
+  ["Un manjarsh", "algo muy bueno"], // el que prueba un trago directo de la botella
+  ["Me pasé, po", "se pasó de largo sin darse cuenta"], // la pasajera de la micro 712, en 24 Horas, 2016
+  ["Mira pa delante, po", "hay que fijarse en lo que viene"], // el abuelo que enseña a andar en bicicleta
+  ["Ay, qué lata", "qué fastidio"], // el que se cae al lago con el celular en el bolsillo
+  // De la tele.
+  ["Toma, cachito de goma", "se lo merecía, bien hecho"], // Martuca, en la teleserie Brujas
+  ["¿No será mucho derroche, digo yo?", "es gastar demasiado"], // Ernesto Lizana, en La Fiera
+  ["Se lo ganó, se lo ganó", "celebrar un logro"], // Don Francisco, en Sábados Gigantes
+  ["Cómprate un auto, Perico", "alguien se complica para moverse por la ciudad"], // comercial del Banco de Santiago, años 80
+  ["Hay que escuchar la voz del pueblo", "que le hagan caso a la gente"], // José Luis Rodríguez, Viña 1988
 ];
