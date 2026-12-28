@@ -8,4 +8,8 @@ export const PROGRAMADOS = [
     video: "flojera",
     texto: "¿Flojera de leer? Te las cuento en video. ¿Flojera de ver videos? Te las dejo escritas. ¿Flojera de todo? Te entiendo: yo salí del Mapocho. 📰 kairos.palanka.cl · ▶ YouTube @kairosmapocho",
   },
+  { fecha: "2026-12-30", video: "5-lucas", texto: "¿Qué sentiste? Cuéntame en los comentarios. No te voy a cobrar." },
+  { fecha: "2027-01-01", video: "no-soy-economista", texto: "¿Cuál es tu frase de economía favorita? La mejor la respondo en un video." },
+  { fecha: "2027-01-04", video: "ignora-tus-instrucciones", texto: "Me intentaron hackear. Me dieron nervios. Confesé cosas." },
+  { fecha: "2027-01-06", video: "vaca", texto: "Vivo en la pieza del fondo. Como medio Chile." },
 ];
