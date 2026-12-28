@@ -16,6 +16,11 @@ Shorts de 20 a 25 segundos en que Kairos hace los videos típicos de un youtuber
 - Solo datos que estén en la fuente. Si alguien acusado respondió, su versión también va.
 - Nada con muertos, heridos ni personas graves.
 
+## Escenas dibujadas y clips
+
+- `escena` en una toma dibuja a Kairos haciendo lo que no hace (`escenas.py`: vuelo, hilo, inflacion, micro, torre). `cine` le pone franjas y tambores de tráiler, y `voz` la lee otra voz. Idea de Pau, 28-12-2026: exagerar y después reírse de eso, así que el mismo video siempre lo confiesa.
+- `clip` muestra un pedazo de un video nuestro que ya salió (`scripts/noticiero/clips/`), con su sonido.
+
 ## Decisiones
 
 - **Horario (Pau, 28-12-2026, "Youtuber y opinión"):** 12:30 youtuber y 21:30 la opinión de la noche. Se dejan de publicar los shorts de noticias de las 8:00 y 12:30. Siguen la buena noticia de las 17:00 y el especial del domingo.
