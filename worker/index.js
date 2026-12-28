@@ -24,7 +24,7 @@ import { armarBorrador, guardarBorrador, leerBorrador, leerPublicado, prepararPu
 import { crearPago, contarPago, confirmarPago, estadoDonaciones } from "./donar.js";
 import { atenderAvisos, CRONS_AVISO, estadoAvisos, HORA_AVISO, horaEnChile, mandarAvisos } from "./avisos.js";
 import { inscribir, mandarCorreo } from "./correo.js";
-import { armarMuestra, CRONS_INSTAGRAM, CRONS_REEL, estadoInstagram, HORA_INSTAGRAM, instagramDelDia, probarConexion, publicarEnInstagram, publicarReel, reelDeAhora, servirImagen } from "./instagram.js";
+import { armarMuestra, CRONS_INSTAGRAM, CRONS_PROGRAMADOS, CRONS_REEL, estadoInstagram, HORA_INSTAGRAM, HORA_PROGRAMADOS, instagramDelDia, probarConexion, publicarEnInstagram, publicarProgramado, publicarReel, reelDeAhora, servirImagen } from "./instagram.js";
 import { lanzarTarea, lanzarVideo } from "./github.js";
 import { armarCorto, armarNoticiero, CRON_ESPECIAL, CRON_NOTICIERO, leerCorto, leerNoticiero } from "./noticiero.js";
 import { armarPreguntas, leerPreguntas } from "./preguntas.js";
@@ -415,6 +415,12 @@ export default {
     if (CRONS_INSTAGRAM.includes(evento?.cron)) {
       const ahora = new Date(evento.scheduledTime ?? Date.now());
       if (horaEnChile(ahora) === HORA_INSTAGRAM) ctx.waitUntil(instagramDelDia(env, hoyEnChile(ahora)).catch(() => null));
+      return;
+    }
+    // Los reels de la campaña (programados.js), a las 19:30 en Chile.
+    if (CRONS_PROGRAMADOS.includes(evento?.cron)) {
+      const ahora = new Date(evento.scheduledTime ?? Date.now());
+      if (horaEnChile(ahora) === HORA_PROGRAMADOS) ctx.waitUntil(publicarProgramado(env, hoyEnChile(ahora)).catch(() => null));
       return;
     }
     // El reel del día, cuando su video ya salió en YouTube.

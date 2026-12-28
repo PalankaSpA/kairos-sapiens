@@ -152,6 +152,7 @@ publicada. Spec en `specs/instagram.md`. No usa IA: las imágenes las saca Brows
 - **Un reel al día:** el short de la noche a las 21:45 y, el domingo, uno que invita al especial a las
   20:15. Solo si su video ya está en YouTube. El archivo lo deja `noticiero.yml` en el release
   `instagram` del repo. Spec, sección 6.
+- **Los reels de la campaña:** se anotan en `programados.js` con su fecha y salen a las 19:30.
 - **Apagarlo:** `INSTAGRAM` en `"0"` en `wrangler.jsonc`, o borrar el secreto.
 
 ## El noticiero en video (`noticiero.js`)
