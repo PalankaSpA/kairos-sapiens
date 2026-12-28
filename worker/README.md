@@ -173,6 +173,7 @@ Tres shorts al día, de cerca de un minuto, y un especial los domingos. Spec en 
   lanza `noticiero.yml` con `cual=domingo`, `subir`, `publicar` y `preguntas=1,3`. Sin aprobación, a las 18:00 el
   especial sale solo, sin la sección. Para leer YouTube hace falta el secreto `YOUTUBE_CLAVE`: una clave de API de
   Google Cloud limitada a YouTube Data API v3. Sin ella, solo se lee el libro.
+- **Una cuña pedida:** un guion en `scripts/noticiero/cunas/AAAA-MM-DD.json` sale esa noche en vez de la automática.
 - **El tarot de los michis**, al final del especial: `scripts/noticiero/tarot.py`. Si cambian los significados en Michi
   Tarot, `python3 scripts/noticiero/traer-cartas.py ../michi-tarot`.
 - **A la hora justa:** los horarios de GitHub se atrasan horas. Con el secreto `GITHUB_LANZADOR` en

@@ -1,0 +1,20 @@
+{
+ "fecha": "2026-12-28",
+ "tipo": "corto",
+ "edicion": "noche",
+ "cuna": true,
+ "saludo": "",
+ "principal": "Matemáticos se organizan contra las empresas de inteligencia artificial.",
+ "noticias": [
+  {
+   "seccion": "Ciencia",
+   "dia": "2026-12-27",
+   "titular": "Matemáticos se organizan contra las empresas de inteligencia artificial.",
+   "quePaso": "",
+   "opina": "La IA resuelve problemas que a los humanos les tomaban décadas, y los humanos se preguntan para qué sirven entonces. No es miedo a la máquina. Es miedo a que el conocimiento quede en manos de quien cobra por él. ¿Quién debería ser dueño de lo que descubre una máquina?",
+   "medio": "La Tercera",
+   "enlace": "https://www.latercera.com/nacional/noticia/matematicas-e-ia-la-rebelion-contra-las-maquinas/"
+  }
+ ],
+ "cierre": "Soy Kairos Del Río. El noticiero completo sale el domingo a las ocho de la noche, en YouTube. Y si no puedes esperar, hay noticias todos los días ahí mismo, en Instagram y en kairos.palanka.cl."
+}
