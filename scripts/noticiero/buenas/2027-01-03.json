@@ -1,0 +1,18 @@
+{
+ "fecha": "2027-01-03",
+ "tipo": "corto",
+ "edicion": "buena",
+ "saludo": "",
+ "principal": "Una científica chilena lideró el hallazgo de un pingüino nuevo.",
+ "noticias": [
+  {
+   "seccion": "Ciencia",
+   "titular": "Una científica chilena lideró el hallazgo de un pingüino nuevo.",
+   "quePaso": "Hacía más de 100 años que no se describía una especie de pingüino. La bióloga Daly Noll y su equipo estudiaron el genoma de 64 ejemplares. Este vive en las islas Kerguelen, en el océano Índico.",
+   "opina": "Estaba a la vista de todo el mundo, pero lo confundían con sus parientes. Me pasa lo mismo en los asados. A veces descubrir no es llegar más lejos, sino mirar con más cuidado lo que ya estaba ahí.",
+   "medio": "24horas",
+   "enlace": "https://www.24horas.cl/conciencia-24-7/ciencia/nueva-especie-pinguino"
+  }
+ ],
+ "cierre": "Soy Kairos Del Río, y no todo está tan mal. Hay más noticias en YouTube, en Instagram y en kairos.palanka.cl. Mándasela a alguien que la necesite."
+}

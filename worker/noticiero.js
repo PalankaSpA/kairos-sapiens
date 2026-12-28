@@ -12,6 +12,8 @@ import { reservarCupo } from "./cupos.js";
 
 export const CRON_NOTICIERO = "0 14 * * SUN"; // domingo, 11:00 en Chile en verano y 10:00 en invierno
 // El video parte a las 18:00 (17:00 en invierno): antes, Pau aprueba las preguntas de la gente (preguntas.js).
+// Las 16:00 de Chile (15:00 en invierno): alcanza para armar el video de las 17:00. Los guiones están en scripts/noticiero/buenas.
+export const CRON_BUENA = "0 19 * * *";
 export const CRON_ESPECIAL = "0 21 * * SUN";
 export const NOTICIAS = 7; // una por día (Pau, 27-12-2026)
 const MINIMO = 3;

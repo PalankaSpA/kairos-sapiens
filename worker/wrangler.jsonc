@@ -17,7 +17,7 @@
   // 22:30 y 23:30 UTC: los reels de la campaña (programados.js); actúa el que cae a las 19:30.
   // 00:15 a 02:45 UTC, y desde las 23:15 el domingo: el reel del día (instagram.js), cuando su video ya es público.
   // Domingo 14:00 UTC: el guion del noticiero en video (noticiero.js).
-  "triggers": { "crons": ["30 9 * * *", "0 13 * * *", "0 23 * * *", "0 11 * * *", "0 12 * * *", "0 16 * * *", "0 17 * * *", "0 14 * * SUN", "0 21 * * SUN", "15,45 23 * * SUN", "15,45 0-2 * * *", "30,50 22,23 * * *"] },
+  "triggers": { "crons": ["30 9 * * *", "0 13 * * *", "0 23 * * *", "0 11 * * *", "0 12 * * *", "0 16 * * *", "0 17 * * *", "0 14 * * SUN", "0 21 * * SUN", "15,45 23 * * SUN", "15,45 0-2 * * *", "30,50 22,23 * * *", "0 19 * * *", "15,45 20,21 * * *"] },
   // Workers AI: el modelo corre en la misma cuenta de Cloudflare, sin API key.
   "ai": { "binding": "AI" },
   // Browser Run saca las imágenes del carrusel. Workers Paid trae 10 horas al mes.

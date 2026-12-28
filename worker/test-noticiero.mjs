@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import worker from "./index.js";
-import { armarCorto, armarInvitacion, armarNoticiero, CIERRE, cierreCuna, CRON_ESPECIAL, CRON_NOTICIERO, leerCorto, leerNoticiero, NOTICIAS, noticiasDeLaSemana, repite, revisarBloque, seLee } from "./noticiero.js";
+import { armarCorto, armarInvitacion, armarNoticiero, CIERRE, cierreCuna, CRON_BUENA, CRON_ESPECIAL, CRON_NOTICIERO, leerCorto, leerNoticiero, NOTICIAS, noticiasDeLaSemana, repite, revisarBloque, seLee } from "./noticiero.js";
 import { lanzarVideo } from "./github.js";
 import { d1 } from "./d1-de-prueba.mjs";
 
@@ -164,7 +164,14 @@ for (const [GITHUB_LANZADOR, veces] of [[undefined, 0], ["permiso", 1]]) {
 }
 assert.match(llamadas[0][0], /noticiero\.yml\/dispatches$/);
 assert.deepEqual(JSON.parse(llamadas[0][1].body), { ref: "main", inputs: { cual: "domingo", voz: "automatica", subir: "true", publicar: "true" } });
+// La buena noticia se lanza todos los días a su hora
+{
+  const cola = [];
+  await worker.scheduled({ cron: CRON_BUENA, scheduledTime: Date.parse("2026-12-29T19:00:00Z") }, crearSemana({ GITHUB_LANZADOR: "permiso" }), { waitUntil: (p) => cola.push(p) });
+  await Promise.all(cola);
+  assert.equal(JSON.parse(llamadas.at(-1)[1].body).inputs.cual, "buena");
+}
 globalThis.fetch = fetchReal;
-for (const cron of [CRON_NOTICIERO, CRON_ESPECIAL]) assert.ok(readFileSync(new URL("./wrangler.jsonc", import.meta.url), "utf8").includes(`"${cron}"`));
+for (const cron of [CRON_NOTICIERO, CRON_ESPECIAL, CRON_BUENA]) assert.ok(readFileSync(new URL("./wrangler.jsonc", import.meta.url), "utf8").includes(`"${cron}"`));
 
 process.stdout.write("noticiero: ok\n");

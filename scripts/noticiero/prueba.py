@@ -72,7 +72,7 @@ assert letreros("Ven a kairos.palanka.cl. Soy una IA. Chao.") == [n.LETREROS[:1]
 assert letreros("Hola. Ven a kairos.palanka.cl. Chao.") == [None, n.LETREROS[:1], n.LETREROS[1:]]
 assert letreros("Soy Kairos. Ven a kairos.palanka.cl. Y a mi canal de YouTube.") == [None, n.LETREROS[:1], [n.CANAL]]
 assert letreros("Soy Kairos. El domingo, en YouTube. Ando en Instagram y en kairos.palanka.cl.") == [None, [n.AVISOS["domingo"], n.CANAL], [n.LETREROS[1], n.LETREROS[0]]]
-assert all(f"{h}:{m:02d}" in n.AVISOS["todos los días"] for h, m in youtube.HORAS.values())
+assert all(f"{h}:{m:02d}" in n.AVISOS["todos los días"] for q, (h, m) in youtube.HORAS.items() if q != "buena")  # las buenas noticias salen mientras haya en la carpeta
 assert letreros("Uno. Dos. Chao.") == [None, None, n.LETREROS]
 
 # Los subtítulos llevan el texto exacto, una vez, sin la campanita
@@ -81,6 +81,12 @@ assert sub.startswith("1\n00:00:01,000 --> 00:00:03,000\nVen a kairos.palanka.cl
 
 # Una cuña: el titular y la opinión, sin saludo
 assert [p["tipo"] for p in n.guion_a_partes({**corto, "saludo": "", "noticias": [{**b, "quePaso": ""}]})] == ["titular", "opina", "suelto"]
+
+# Una buena noticia: la mesa lo dice, y sale a las 17:00 en Chile
+bn = {**corto, "edicion": "buena", "noticias": [b]}
+assert n.guion_a_partes(bn)[1 if bn["saludo"] == "" else 2]["letreros"] == ["Una buena noticia"]
+fb = youtube.ficha(bn, datetime.datetime(2027, 1, 3, 19, 10, tzinfo=utc))
+assert fb["snippet"]["title"] == "Domingo 3 de enero, una buena noticia | Pasó algo" and fb["status"]["publishAt"] == "2027-01-03T20:00:00Z"
 
 # El especial: nombra cada día una vez, con una voz por día, capítulos y una descripción que cabe
 semana = {**g, "tipo": "especial", "noticias": [{**lunes, "dia": f"2026-12-{d}", "enlace": "https://x.cl/" + "n" * 150} for d in (28, 28, 29, 29, 30) for _ in range(9)]}
@@ -104,9 +110,12 @@ assert n.guion_a_partes({**semana, "preguntas": []}) == n.guion_a_partes(semana)
 assert n.RESPONDE in [c[1] for c in n.capitulos(con, [(i * 10 * voz.SR, 0, i) for i in range(len(con))])]
 larga = {"pregunta": "¿" + "Por qué será " * 10 + "así?", "origen": "En el libro de visitas", "responde": "Una respuesta tan larga que " + "igual tiene que caber entera en la pantalla del estudio " * 4 + "sin salirse."}
 for fmt in (n.VERTICAL, n.ANCHO): n.paneles_de(n.partes_de_preguntas([larga]), "domingo 3 de enero", fmt)
-# Las cuñas pedidas: la fecha del nombre es la del guion, y caben en pantalla
-for f in sorted(os.listdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "cunas"))):
-    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "cunas", f), encoding="utf-8") as a: pedida = json.load(a)
-    assert pedida["fecha"] + ".json" == f and pedida["cuna"] and pedida["edicion"] == "noche", f
-    n.paneles_de(n.guion_a_partes(pedida), "lunes 28 de diciembre"); youtube.ficha(pedida)
+# Las cuñas pedidas y las buenas noticias: la fecha del nombre es la del guion, y caben en pantalla
+for carpeta, edicion in (("cunas", "noche"), ("buenas", "buena")):
+    aqui = os.path.join(os.path.dirname(os.path.abspath(__file__)), carpeta)
+    for f in sorted(os.listdir(aqui)):
+        with open(os.path.join(aqui, f), encoding="utf-8") as a: pedida = json.load(a)
+        assert pedida["fecha"] + ".json" == f and pedida["edicion"] == edicion and bool(pedida.get("cuna")) == (edicion == "noche"), f
+        assert all(x["medio"] and x["enlace"].startswith("https://") for x in pedida["noticias"]), f
+        n.paneles_de(n.guion_a_partes(pedida), "miércoles 30 de diciembre"); youtube.ficha(pedida)
 sys.stdout.write("noticiero en video: ok\n")

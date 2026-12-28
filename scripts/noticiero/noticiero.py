@@ -202,6 +202,8 @@ def guion_a_partes(g):
         for tipo, campo in (("que_paso", "quePaso"), ("opina", "opina")):
             if not n.get(campo): continue  # una cuña es solo el titular y la opinión
             fs = [dict(n, tipo=tipo, texto=f) for f in frases(n[campo])]; fs[-1]["aparte"] = True; ps += fs
+        if g.get("edicion") == "buena":
+            for p in ps[desde:]: p["letreros"] = ["Una buena noticia"]
         ps[desde]["nueva"] = True; antes = n.get("dia")
     if g.get("preguntas"): ps += partes_de_preguntas(g["preguntas"])
     if g.get("michi"): ps += tarot.partes(g["michi"], frases)

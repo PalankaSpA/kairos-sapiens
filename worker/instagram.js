@@ -22,6 +22,9 @@ export const reelDeAhora = (dia, hora) => {
   if (domingo) return hora >= 20 ? "especial" : null;
   return hora >= 21 ? "noche" : null;
 };
+// La buena noticia (Pau, 28-12-2026), a las 17:15 de Chile: su video sale a las 17:00. Se reintenta por si se atrasó.
+export const CRONS_BUENA = ["15,45 20,21 * * *"];
+export const HORA_BUENA = 17;
 // Los de la campaña (programados.js), a las 19:30 de Chile. La segunda vuelta es por si la primera falló.
 export const CRONS_PROGRAMADOS = ["30,50 22,23 * * *"];
 export const HORA_PROGRAMADOS = 19;
@@ -209,7 +212,7 @@ async function servirReel(dia, cual, pedido) {
 
 /** GET /instagram/AAAA-MM-DD/n.jpg o /instagram/AAAA-MM-DD/noche.mp4, para que Meta lo baje. Responde sin pedir origen. */
 export async function servirImagen(env, ruta, pedido) {
-  const reel = ruta.match(/^\/instagram\/(\d{4}-\d{2}-\d{2})\/(especial|noche)\.mp4$/);
+  const reel = ruta.match(/^\/instagram\/(\d{4}-\d{2}-\d{2})\/(especial|noche|buena)\.mp4$/);
   if (reel) return servirReel(reel[1], reel[2], pedido);
   const m = ruta.match(/^\/instagram\/(\d{4}-\d{2}-\d{2})\/(\d{1,2})\.jpg$/);
   if (!m) return new Response(null, { status: 404 });
@@ -406,7 +409,7 @@ export function textoDelReel(noticias, cual) {
 /** ¿El video ya se puede ver en YouTube? Uno privado o programado no responde 200. */
 const yaEsPublico = async (id) => (await fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(`https://www.youtube.com/watch?v=${id}`)}`, { signal: AbortSignal.timeout(PLAZO_API_MS) })).ok;
 
-/** Publica el reel de hoy ("especial" o "noche"), una sola vez y solo si su video ya está en YouTube. */
+/** Publica el reel de hoy ("especial", "noche" o "buena"), una sola vez y solo si su video ya está en YouTube. */
 export async function publicarReel(env, dia, cual, { esperar = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
   if (env.INSTAGRAM !== "1") return { estado: "apagado" };
   const permiso = await leerPermiso(env);

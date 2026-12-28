@@ -24,9 +24,9 @@ import { armarBorrador, guardarBorrador, leerBorrador, leerPublicado, prepararPu
 import { crearPago, contarPago, confirmarPago, estadoDonaciones } from "./donar.js";
 import { atenderAvisos, CRONS_AVISO, estadoAvisos, HORA_AVISO, horaEnChile, mandarAvisos } from "./avisos.js";
 import { inscribir, mandarCorreo } from "./correo.js";
-import { armarMuestra, CRONS_INSTAGRAM, CRONS_PROGRAMADOS, CRONS_REEL, estadoInstagram, HORA_INSTAGRAM, HORA_PROGRAMADOS, instagramDelDia, probarConexion, publicarEnInstagram, publicarProgramado, publicarReel, reelDeAhora, servirImagen } from "./instagram.js";
+import { armarMuestra, CRONS_BUENA, CRONS_INSTAGRAM, CRONS_PROGRAMADOS, CRONS_REEL, estadoInstagram, HORA_BUENA, HORA_INSTAGRAM, HORA_PROGRAMADOS, instagramDelDia, probarConexion, publicarEnInstagram, publicarProgramado, publicarReel, reelDeAhora, servirImagen } from "./instagram.js";
 import { lanzarTarea, lanzarVideo } from "./github.js";
-import { armarCorto, armarNoticiero, CRON_ESPECIAL, CRON_NOTICIERO, leerCorto, leerNoticiero } from "./noticiero.js";
+import { armarCorto, armarNoticiero, CRON_BUENA, CRON_ESPECIAL, CRON_NOTICIERO, leerCorto, leerNoticiero } from "./noticiero.js";
 import { armarPreguntas, leerPreguntas } from "./preguntas.js";
 import { actualizarTemasPropios, atenderTemaPropio, estadoTemaPropio, limpiarTemas, temaAbierto } from "./tema-propio.js";
 import { atenderMuro, leerMuro, limpiarMuro } from "./muro.js";
@@ -428,6 +428,16 @@ export default {
       const ahora = new Date(evento.scheduledTime ?? Date.now());
       const cual = reelDeAhora(hoyEnChile(ahora), horaEnChile(ahora));
       if (cual) ctx.waitUntil(publicarReel(env, hoyEnChile(ahora), cual).catch(() => null));
+      return;
+    }
+    // La buena noticia del día: primero su video y, cuando ya salió en YouTube, el reel.
+    if (evento?.cron === CRON_BUENA) {
+      ctx.waitUntil(lanzarVideo(env, "buena").catch(() => null));
+      return;
+    }
+    if (CRONS_BUENA.includes(evento?.cron)) {
+      const ahora = new Date(evento.scheduledTime ?? Date.now());
+      if (horaEnChile(ahora) >= HORA_BUENA) ctx.waitUntil(publicarReel(env, hoyEnChile(ahora), "buena").catch(() => null));
       return;
     }
     // El noticiero en video: los domingos se escribe el guion con lo de la semana.
