@@ -10,8 +10,8 @@
 //   1. POST /donar { tipo, monto } crea la orden (Checkout Pro, API de Orders) con una
 //      referencia al azar y devuelve a dónde ir a pagar.
 //   2. Mercado Pago vuelve a kairos.palanka.cl con la referencia, y el sitio llama a
-//      POST /donar/confirmar. Además Mercado Pago avisa a /donar/aviso, para
-//      que el pago cuente aunque la persona cierre la pestaña.
+//      POST /donar/confirmar. Además Mercado Pago avisa a /donar/aviso (si
+//      está puesto en su panel), para que el pago cuente aunque la persona cierre la pestaña.
 //   3. El Worker le pregunta a Mercado Pago si el pago está aprobado, en pesos, por un
 //      monto válido y con referencia de Kairos, y recién ahí lo suma. Cada pago cuenta una
 //      sola vez (huella HMAC del número de pago).
@@ -33,7 +33,9 @@ export const PRECIO_SIN_PUBLICIDAD = 1000;
 // portada los lee de /contadores.
 export const META_MES = 25000;
 export const META_CAFECITOS = 25000;
-const PREFIJO = { tarrito: "kairos-tarrito:", "sin-publicidad": "kairos-sinpub:", tema: "kairos-tema:" };
+// Mercado Pago acepta en la referencia solo letras, números, "-" y "_", hasta 64. Con ":" (hasta
+// el 28-12-2026) rechazaba la orden y nadie podía pagar.
+const PREFIJO = { tarrito: "kairos-tarrito-", "sin-publicidad": "kairos-sinpub-", tema: "kairos-tema-" };
 
 export const claveMes = (mes) => `donaciones:${mes}`;
 
@@ -125,8 +127,18 @@ export async function estadoDonaciones(env, dia) {
 // POST /donar { tipo, monto } → { url }
 // Usa la API de Orders de Mercado Pago (Checkout Pro). La de Preferences está por
 // descontinuarse (aviso en el panel de Mercado Pago, 23-12-2026).
+// La moneda no se manda: la pone Mercado Pago según el país de la cuenta, y contarPago revisa que
+// sea CLP. El aviso de pago (/donar/aviso) tampoco: se configura en su panel (worker/README.md).
+// motivoMP: por qué rechazó la orden, solo el número y sus códigos de error (nunca sus textos,
+// que pueden repetir lo enviado). Sin esto, un pedido mal armado se veía igual que una caída.
+async function motivoMP(res) {
+  const d = await res.json().catch(() => null);
+  const lista = Array.isArray(d?.errors) ? d.errors : [d];
+  const codigos = lista.map((e) => e?.code ?? e?.error).filter((c) => /^[A-Za-z0-9_-]{1,60}$/.test(String(c ?? "")));
+  return [res.status, ...codigos.slice(0, 3)].join(" ");
+}
 const claveRef = (ref) => `donacion:ref:${ref}`;
-export async function crearPago(env, datos, sitio, avisoUrl, f = fetch) {
+export async function crearPago(env, datos, sitio, f = fetch) {
   const tipo = datos?.tipo;
   const monto = datos?.monto;
   if (!PREFIJO[tipo] || !montoValido(tipo, monto)) return { estado: 400, cuerpo: { error: "pedido-invalido" } };
@@ -149,10 +161,9 @@ export async function crearPago(env, datos, sitio, avisoUrl, f = fetch) {
       headers: { "X-Idempotency-Key": ref },
       body: JSON.stringify({
         type: "online",
-        processing_mode: "automatic",
+        processing_mode: "manual", // el único valor de Checkout Pro; "automatic" es de Checkout API
         external_reference: ref,
         total_amount: String(monto),
-        currency: "CLP",
         description: titulo,
         items: [{
           title: titulo,
@@ -166,7 +177,6 @@ export async function crearPago(env, datos, sitio, avisoUrl, f = fetch) {
             pending_url: vuelta,
             failure_url: `${sitio}/${pagina}?pago=no`,
             auto_return: "approved",
-            callback_url: avisoUrl,
           },
         },
       }),
@@ -174,7 +184,7 @@ export async function crearPago(env, datos, sitio, avisoUrl, f = fetch) {
   } catch {
     return { estado: 502, cuerpo: { error: "mercado-pago-caido" } };
   }
-  if (!res.ok) return { estado: 502, cuerpo: { error: "mercado-pago-caido" } };
+  if (!res.ok) return { estado: 502, cuerpo: { error: "mercado-pago-caido", motivo: await motivoMP(res) } };
   const orden = await res.json().catch(() => null);
   const url = orden?.checkout_url;
   if (typeof url !== "string" || !url.startsWith("https://") || !orden?.id) return { estado: 502, cuerpo: { error: "mercado-pago-caido" } };

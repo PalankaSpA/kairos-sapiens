@@ -118,9 +118,9 @@ assert.equal(sinRepetir([nota("El arte, como terapia", 1), nota("El arte como te
   let enviado;
   const crear = async (u, i) => { enviado = JSON.parse(i.body); return new Response(JSON.stringify({ id: "ORD1", checkout_url: "https://mp/x" }), { status: 201 }); };
   const pedido = { tipo: "tema", monto: 1000, codigo: p.codigo };
-  assert.equal((await crearPago(env, { ...pedido, codigo: codigoNuevo() }, "https://k", "a", crear)).estado, 404);
-  assert.equal((await crearPago(env, { ...pedido, monto: 500 }, "https://k", "a", crear)).estado, 400);
-  assert.equal((await crearPago(env, pedido, "https://k", "a", crear)).cuerpo.url, "https://mp/x");
+  assert.equal((await crearPago(env, { ...pedido, codigo: codigoNuevo() }, "https://k", crear)).estado, 404);
+  assert.equal((await crearPago(env, { ...pedido, monto: 500 }, "https://k", crear)).estado, 400);
+  assert.equal((await crearPago(env, pedido, "https://k", crear)).cuerpo.url, "https://mp/x");
   assert.ok(enviado.config.online.success_url.startsWith("https://k/tema-propio.html?pago=volvio&ref="));
   assert.ok(!JSON.stringify(enviado).includes(p.codigo)); // el código no llega a Mercado Pago
   const ref = enviado.external_reference;
@@ -138,7 +138,7 @@ assert.equal(sinRepetir([nota("El arte, como terapia", 1), nota("El arte como te
 // Con un pago en camino, el tema vencido no se borra
 {
   const { env, p } = await conPrueba({ TEMA_PROPIO_PAGO: "1", MP_ACCESS_TOKEN: "tok" }, Date.now() - 36 * DIA);
-  await crearPago(env, { tipo: "tema", monto: 1000, codigo: p.codigo }, "https://k", "a", async () => new Response(JSON.stringify({ id: "O", checkout_url: "https://mp/x" })));
+  await crearPago(env, { tipo: "tema", monto: 1000, codigo: p.codigo }, "https://k", async () => new Response(JSON.stringify({ id: "O", checkout_url: "https://mp/x" })));
   await limpiarTemas(env, Date.now() + 2 * DIA);
   assert.ok(await temaDeCodigo(env, p.codigo));
 }

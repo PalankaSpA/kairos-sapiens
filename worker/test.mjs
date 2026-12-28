@@ -384,32 +384,37 @@ console.log("ok: todas las pruebas del Worker pasan");
   const kv = new Map();
   const envD = { CONTADORES: { get: async (k) => kv.get(k) ?? null, put: async (k, v) => void kv.set(k, v) }, DIARIO_CLAVE: "clave-larga-123", MURO: d1() };
   // Apagado sin token
-  assert.equal((await crearPago(envD, { tipo: "tarrito", monto: 1000 }, "https://kairos.palanka.cl", "x")).estado, 503);
+  assert.equal((await crearPago(envD, { tipo: "tarrito", monto: 1000 }, "https://kairos.palanka.cl")).estado, 503);
   assert.deepEqual((await estadoDonaciones(envD, "2026-12-23")).tarrito, []);
   envD.MP_ACCESS_TOKEN = "tok";
   assert.equal(montoValido("tarrito", 300), false);
   assert.equal(montoValido("sin-publicidad", 1000), true);
   assert.equal(montoValido("tarrito", 500), true);
   assert.equal(montoValido("tarrito", 300), false);
-  assert.equal((await crearPago(envD, { tipo: "tarrito", monto: 777 }, "s", "x")).estado, 400);
+  assert.equal((await crearPago(envD, { tipo: "tarrito", monto: 777 }, "s")).estado, 400);
   // La venta sin publicidad sigue apagada hasta SIN_PUBLICIDAD_ABIERTA
-  assert.equal((await crearPago(envD, { tipo: "sin-publicidad", monto: 1000 }, "s", "x")).estado, 503);
+  assert.equal((await crearPago(envD, { tipo: "sin-publicidad", monto: 1000 }, "s")).estado, 503);
   let enviado, cabeceras, rutaMP;
   const fOrden = async (u, init) => { rutaMP = u; cabeceras = init.headers; enviado = JSON.parse(init.body); return new Response(JSON.stringify({ id: "ORD01ABC", checkout_url: "https://mp/pagar" })); };
-  const r1 = await crearPago(envD, { tipo: "tarrito", monto: 3000 }, "https://kairos.palanka.cl", "https://w/donar/aviso", fOrden);
+  const r1 = await crearPago(envD, { tipo: "tarrito", monto: 3000 }, "https://kairos.palanka.cl", fOrden);
   assert.equal(r1.cuerpo.url, "https://mp/pagar");
   assert.ok(rutaMP.endsWith("/v1/orders"));
   assert.equal(cabeceras["X-Idempotency-Key"], enviado.external_reference);
   assert.equal(enviado.total_amount, "3000");
-  assert.equal(enviado.currency, "CLP");
-  assert.ok(enviado.external_reference.startsWith("kairos-tarrito:"));
+  // Lo que pide la referencia de Checkout Pro (API de Orders). Con otros valores rechaza la orden.
+  assert.equal(enviado.processing_mode, "manual");
+  assert.match(enviado.external_reference, /^kairos-tarrito-[A-Za-z0-9_-]{1,49}$/);
+  assert.ok(enviado.items[0].external_code.length <= 30);
+  assert.ok(!("currency" in enviado) && !("callback_url" in enviado.config.online));
   assert.ok(enviado.config.online.success_url.startsWith("https://kairos.palanka.cl/?pago=volvio&ref="));
-  assert.equal(enviado.config.online.callback_url, "https://w/donar/aviso");
+  // Si la rechaza, se sabe por qué: el número y el código, nunca el texto de Mercado Pago
+  const fMala = async () => new Response(JSON.stringify({ errors: [{ code: "property_value", message: "algo privado" }] }), { status: 400 });
+  assert.deepEqual((await crearPago(envD, { tipo: "tarrito", monto: 500 }, "s", fMala)).cuerpo, { error: "mercado-pago-caido", motivo: "400 property_value" });
   const ref = enviado.external_reference;
   // Confirmar: cuenta una sola vez, exige referencia y orden pagada
   const { confirmarPago } = await import("./donar.js");
   const orden = (o) => async () => new Response(JSON.stringify({ id: "ORD01ABC", status: "processed", status_detail: "accredited", currency: "CLP", total_amount: "3000", total_paid_amount: "3000", external_reference: ref, payer: { email: "no@se.lee" }, ...o }));
-  assert.equal((await confirmarPago(envD, "kairos-tarrito:otra", "2026-12-23", orden())).estado, 404);
+  assert.equal((await confirmarPago(envD, "kairos-tarrito-otra", "2026-12-23", orden())).estado, 404);
   assert.equal((await confirmarPago(envD, ref, "2026-12-23", orden({ status: "action_required" }))).estado, 409);
   assert.equal((await confirmarPago(envD, ref, "2026-12-23", orden({ total_amount: "10", total_paid_amount: "10" }))).estado, 404);
   assert.equal((await confirmarPago(envD, ref, "2026-12-23", orden({ currency: "USD" }))).estado, 404);
