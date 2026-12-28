@@ -104,4 +104,9 @@ assert n.guion_a_partes({**semana, "preguntas": []}) == n.guion_a_partes(semana)
 assert n.RESPONDE in [c[1] for c in n.capitulos(con, [(i * 10 * voz.SR, 0, i) for i in range(len(con))])]
 larga = {"pregunta": "¿" + "Por qué será " * 10 + "así?", "origen": "En el libro de visitas", "responde": "Una respuesta tan larga que " + "igual tiene que caber entera en la pantalla del estudio " * 4 + "sin salirse."}
 for fmt in (n.VERTICAL, n.ANCHO): n.paneles_de(n.partes_de_preguntas([larga]), "domingo 3 de enero", fmt)
+# Las cuñas pedidas: la fecha del nombre es la del guion, y caben en pantalla
+for f in sorted(os.listdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "cunas"))):
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "cunas", f), encoding="utf-8") as a: pedida = json.load(a)
+    assert pedida["fecha"] + ".json" == f and pedida["cuna"] and pedida["edicion"] == "noche", f
+    n.paneles_de(n.guion_a_partes(pedida), "lunes 28 de diciembre"); youtube.ficha(pedida)
 sys.stdout.write("noticiero en video: ok\n")

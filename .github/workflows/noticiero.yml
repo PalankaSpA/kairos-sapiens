@@ -74,7 +74,10 @@ jobs:
         run: |
           RUTA=https://kairos-proxy.rojasgpaulina.workers.dev/noticiero
           [ "$CUAL" = "domingo" ] || RUTA="$RUTA?corto=$(TZ=America/Santiago date +%F):$CUAL"
-          if ! curl -fsS --retry 5 --retry-all-errors --retry-delay 60 -H "Origin: https://kairos.palanka.cl" "$RUTA" -o guion.json; then
+          # Una cuña pedida por Pau para hoy va en vez de la que escribe el Worker.
+          PEDIDA="scripts/noticiero/cunas/$(TZ=America/Santiago date +%F).json"
+          if [ "$CUAL" = "noche" ] && [ -f "$PEDIDA" ]; then cp "$PEDIDA" guion.json
+          elif ! curl -fsS --retry 5 --retry-all-errors --retry-delay 60 -H "Origin: https://kairos.palanka.cl" "$RUTA" -o guion.json; then
             [ "$CUAL" = "domingo" ] && exit 1
             echo "Esta edición no trajo noticias nuevas suficientes: hoy no hay short."; exit 0
           fi
