@@ -13,8 +13,10 @@ export const ESPECIALES = [
     slug: "mapocho",
     titulo: "El Mapocho verde ya no es metáfora",
     tema: "Los vertidos de la mina Los Bronces, de Anglo American, al estero San Francisco y al río Mapocho desde el 25 de noviembre de 2026, y lo que pasa después: investigaciones, sanciones, salud, agua, fauna, la empresa y el Gobierno.",
-    claves: /mapocho|los bronces|anglo american|estero san francisco|wanblad|planta de c[áa]todos/i,
+    claves: /mapocho|los bronces|anglo american|estero san francisco|wanblad|planta de c[áa]todos|(marcha|protesta|manifestaci[óo]n|cacerolazo|convocatoria)[^.]{0,80}(r[íi]o|agua|minera|cobre)/i,
     pagina: "mapocho.html",
+    // Pau, 28-12-2026: las marchas y protestas por el río van en este especial.
+    nota: "Las marchas, protestas y convocatorias por el río, el agua o Los Bronces también son del tema. Cuenta primero por qué marchan, según la nota. Cuánta gente fue, los heridos o los detenidos van siempre atribuidos a quien da la cifra (Carabineros, organizadores, el medio), y si hay versiones distintas, dilo. No describas caras ni nombres de manifestantes que no sean voceros. Puedes opinar, pero no llames a ir ni a no ir.",
     base: "La base escrita a mano cubre hasta el 23-12-2026.",
     activo: true,
   },
