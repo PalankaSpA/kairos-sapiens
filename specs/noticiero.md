@@ -4,6 +4,8 @@
 
 ## Qué es
 
+**Desde el 29-12-2026 (Pau):** de los tres shorts diarios solo la cuña de la noche va a YouTube; los otros dos guiones se escriben igual para el especial, y a las 12:30 sale el youtuber (`specs/youtuber.md`).
+
 Tres shorts al día y un especial los domingos (Pau, 27-12-2026). Kairos en su mesa frente al Mapocho, "un bot por las noticias verdaderas", con subtítulos y la fuente a la vista.
 
 - **Short:** uno por edición del Diario, de cerca de un minuto, con 2 o 3 noticias comentadas.

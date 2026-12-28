@@ -157,12 +157,11 @@ publicada. Spec en `specs/instagram.md`. No usa IA: las imágenes las saca Brows
 
 ## El noticiero en video (`noticiero.js`)
 
-Tres shorts al día, de cerca de un minuto, y un especial los domingos. Spec en `specs/noticiero.md`.
+Dos shorts al día (12:30, el youtuber; 21:30, la opinión de la noche) y un especial los domingos. Spec en `specs/noticiero.md`.
 
 - **Los shorts:** al salir cada edición del Diario, el Worker elige hasta 3 noticias que no hayan
-  salido en otro short y deja el guion en `GET /noticiero?corto=AAAA-MM-DD:edicion`. GitHub Actions
-  arma el video y YouTube lo publica solo: 8:00, 12:30 y 21:30. Si una edición trae poco nuevo, ese
-  short no sale.
+  salido en otro short y deja el guion en `GET /noticiero?corto=AAAA-MM-DD:edicion`. Los tres
+  guiones sirven para el especial, pero solo el de la noche va a YouTube, a las 21:30 (Pau, 28-12-2026).
 - **El especial del domingo:** a las 11:00 (10:00 en invierno) el Worker junta los shorts de la
   semana, sin volver a usar el modelo, en `GET /noticiero`. Sale a las 20:00, con capítulos por día.
   Dura a lo más 14 minutos y medio: YouTube pide verificar el teléfono del canal para pasar de 15
@@ -175,6 +174,8 @@ Tres shorts al día, de cerca de un minuto, y un especial los domingos. Spec en 
   Google Cloud limitada a YouTube Data API v3. Sin ella, solo se lee el libro.
 - **Una cuña pedida:** un guion en `scripts/noticiero/cunas/AAAA-MM-DD.json` sale esa noche en vez de la automática.
 - **Una buena noticia al día:** un guion en `scripts/noticiero/buenas/AAAA-MM-DD.json` sale ese día a las 17:00 en YouTube y a las 17:15 como reel. Si no hay uno para hoy, no sale nada. Para sacar o cambiar una, se borra o edita su archivo antes de las 16:00.
+- **Kairos youtuber:** un guion en `scripts/noticiero/youtuber/AAAA-MM-DD.json` sale ese día a las 12:30. Lo arma
+  `youtuber.py`. Si no hay uno para hoy, no sale nada. Spec en `specs/youtuber.md`.
 - **El tarot de los michis**, al final del especial: `scripts/noticiero/tarot.py`. Si cambian los significados en Michi
   Tarot, `python3 scripts/noticiero/traer-cartas.py ../michi-tarot`.
 - **A la hora justa:** los horarios de GitHub se atrasan horas. Con el secreto `GITHUB_LANZADOR` en

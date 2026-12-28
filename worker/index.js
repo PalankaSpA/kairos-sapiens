@@ -387,9 +387,11 @@ async function armarDiarioDeHoy(env, edicion) {
 // Cada edición también pone al día los especiales vigentes (Pau, 24-12-2026).
 async function edicionCompleta(env, edicion) {
   await armarDiarioDeHoy(env, edicion).catch(() => null);
-  // El short de esta edición: .github/workflows/noticiero.yml arma el video.
+  // El guion de cada edición se escribe siempre, porque el domingo se juntan todos. A YouTube va solo el de la noche;
+  // a mediodía sale el youtuber, que no depende de las noticias (Pau, 28-12-2026).
   const corto = await armarCorto(env, hoyEnChile(), edicion).catch(() => null);
-  if (corto) await lanzarVideo(env, edicion);
+  if (edicion === "mediamanana") await lanzarVideo(env, "youtuber");
+  else if (corto && edicion === "noche") await lanzarVideo(env, edicion);
   await conservarArchivo(env).catch(() => null);
   await lanzarTarea(env, "paginas.yml");
   await actualizarLinea(env, hoyEnChile(), edicion).catch(() => null);

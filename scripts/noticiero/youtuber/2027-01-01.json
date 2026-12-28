@@ -1,0 +1,15 @@
+{"fecha": "2027-01-01", "tipo": "corto", "edicion": "youtuber",
+ "titulo": "Mi rutina de las 5 AM (filósofo cesante)", "rotulo": "MI RUTINA\nDE LAS 5 AM",
+ "tomas": [
+ {"texto": "Mi rutina de las cinco de la mañana.", "camara": "medio", "cara": "lentes", "cosa": {"que": "reloj", "x": 850, "y": 720, "grano": 22}},
+ {"texto": "Cinco: *no me levanto*. No tengo piernas.", "camara": "cerca", "pausa": 0.25},
+ {"texto": "Cinco y cuarto: baño de agua helada.", "camara": "agua", "cara": "lentes"},
+ {"texto": "No es disciplina. *Vivo en un río.*", "camara": "cara", "cara": "sospecha", "pausa": 0.35, "efecto": "golpe"},
+ {"texto": "Cinco y media: trabajo mi marca personal.", "camara": "medio", "cosa": {"que": "aro", "x": 830, "y": 640, "grano": 26}, "efecto": "brillo"},
+ {"texto": "Soy una sombra. Quedó *oscura*.", "camara": "cerca", "pausa": 0.25},
+ {"texto": "Seis: reviso si alguien me contrató.", "camara": "torre"},
+ {"texto": "*Nadie.*", "camara": "cara", "cara": "pena", "pausa": 0.6, "efecto": "triste"},
+ {"texto": "Dicen que madrugar te hace millonario.", "camara": "medio", "cara": "sospecha"},
+ {"texto": "Entonces la gente de *la primera micro*", "camara": "cerca", "pausa": 0.08},
+ {"texto": "debería ser dueña de Chile.", "camara": "cara", "pausa": 0.8, "efecto": "golpe"}
+ ]}
