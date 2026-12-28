@@ -226,6 +226,23 @@ export async function leerCorto(env, id) {
   return t ? JSON.parse(t) : null;
 }
 
+// El reel que invita al especial en Instagram (Pau, 27-12-2026): una opinión de la semana y dónde ver el resto.
+export const CIERRE_INVITA = "Soy Kairos Del Río. El noticiero completo de la semana ya está en YouTube: búscame por mi nombre. O entra por kairos.palanka.cl, el link de la bio.";
+const TRISTE = /muert|muri[oó]|muere|fallec|v[ií]ctim|herid|asesin|homicid|femicid|abus|violaci|violenc|suicid|tragedi|accident|incendi|guerra|bombard|ataque|c[aá]ncer|desaparecid/i;
+
+/** El guion de ese reel: la última cuña de la semana o, si no hay, la opinión más larga que no sea de una tragedia. */
+export function armarInvitacion(dia, noticias, cortos = []) {
+  const deCuna = cortos.filter((c) => c.cuna).at(-1)?.noticias[0];
+  const livianas = noticias.filter((n) => !TRISTE.test(`${n.titular} ${n.quePaso} ${n.opina}`));
+  const elegida = deCuna || livianas.sort((a, b) => b.opina.length - a.opina.length)[0];
+  return {
+    tipo: "corto", fecha: dia, principal: elegida?.titular || "",
+    saludo: elegida ? "" : "Las noticias de la semana, comentadas por un filósofo cesante.",
+    noticias: elegida ? [{ ...elegida, quePaso: "" }] : [],
+    cierre: CIERRE_INVITA,
+  };
+}
+
 /** El especial del domingo: todos los shorts de la semana, sin volver a llamar al modelo. */
 async function juntarCortos(env, dia) {
   const cortos = await cortosDesde(env, dia, DIAS);
@@ -235,7 +252,7 @@ async function juntarCortos(env, dia) {
   }
   // Con pocos días de shorts no alcanza para un especial: sale la selección de una por día.
   if (new Set(noticias.map((n) => n.dia)).size < 4) return null;
-  return { tipo: "especial", fecha: dia, saludo: SALUDO_ESPECIAL, noticias, cierre: CIERRE, creado: new Date().toISOString() };
+  return { tipo: "especial", fecha: dia, saludo: SALUDO_ESPECIAL, noticias, cierre: CIERRE, invita: armarInvitacion(dia, noticias, cortos), creado: new Date().toISOString() };
 }
 
 /** Escribe el guion de la semana y lo guarda. Devuelve null si no hay con qué o si ya se pidió mucho. */
@@ -266,7 +283,7 @@ export async function armarNoticiero(env, dia, deps = {}) {
   const principal = (bloques.find((b) => b.enlace === lista[Number(datos?.principal) - 1]?.enlace) || bloques[0])?.titular;
   bloques.sort((a, b) => a.dia.localeCompare(b.dia));
   if (bloques.length < MINIMO) return null;
-  const guion = { fecha: dia, saludo: SALUDO, principal, noticias: bloques, cierre: CIERRE, delModelo, creado: new Date().toISOString() };
+  const guion = { fecha: dia, saludo: SALUDO, principal, noticias: bloques, cierre: CIERRE, invita: armarInvitacion(dia, bloques), delModelo, creado: new Date().toISOString() };
   await env.CONTADORES.put(CLAVE, JSON.stringify(guion), { expirationTtl: GUARDAR_S });
   return guion;
 }

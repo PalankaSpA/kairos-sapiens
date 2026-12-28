@@ -11,6 +11,12 @@ import { leerPublicado } from "./diario.js";
 
 export const CRONS_INSTAGRAM = ["0 16 * * *", "0 17 * * *"]; // las 13:00 de Chile en verano y en invierno
 export const HORA_INSTAGRAM = 13;
+// El reel que invita al especial del domingo (Pau, 27-12-2026). El video sale en YouTube a las 20:00;
+// se prueba cada media hora entre las 20:15 y las 21:45 (en invierno, hasta las 20:45), por si se atrasó.
+export const CRONS_REEL = ["15,45 23 * * SUN", "15,45 0 * * MON"];
+export const HORAS_REEL = [20, 21];
+// Ahí lo deja .github/workflows/noticiero.yml.
+const REELS = "https://github.com/PalankaSpA/kairos-sapiens/releases/download/instagram/reel-";
 // Meta da dos clases de permiso, con las mismas llamadas para publicar pero en direcciones
 // distintas. Las apps nuevas usan "Unified Login" (graph.facebook.com); las que ya existían,
 // "Instagram Login", cuyos permisos parten con "IG" y duran 60 días.
@@ -180,8 +186,20 @@ async function guardarImagenes(env, dia, laminas) {
   }
 }
 
-/** GET /instagram/AAAA-MM-DD/n.jpg: la imagen, para que Meta la baje. Responde sin pedir origen. */
-export async function servirImagen(env, ruta) {
+/** GitHub entrega el archivo como descarga; Meta necesita que diga que es un video. */
+async function servirReel(dia, pedido) {
+  const rango = pedido?.headers.get("Range");
+  const r = await fetch(`${REELS}${dia}.mp4`, { method: pedido?.method || "GET", headers: rango ? { Range: rango } : {} });
+  if (!r.ok) return new Response(null, { status: r.status === 416 ? 416 : 404 });
+  const headers = { "Content-Type": "video/mp4", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" };
+  for (const h of ["Content-Length", "Content-Range", "Accept-Ranges"]) if (r.headers.has(h)) headers[h] = r.headers.get(h);
+  return new Response(r.body, { status: r.status, headers });
+}
+
+/** GET /instagram/AAAA-MM-DD/n.jpg o /instagram/AAAA-MM-DD/reel.mp4, para que Meta lo baje. Responde sin pedir origen. */
+export async function servirImagen(env, ruta, pedido) {
+  const reel = ruta.match(/^\/instagram\/(\d{4}-\d{2}-\d{2})\/reel\.mp4$/);
+  if (reel) return servirReel(reel[1], pedido);
   const m = ruta.match(/^\/instagram\/(\d{4}-\d{2}-\d{2})\/(\d{1,2})\.jpg$/);
   if (!m) return new Response(null, { status: 404 });
   const db = await base(env);
@@ -254,17 +272,20 @@ async function buscarCuenta(env, token) {
     return { id: yo.user_id };
   }
   // Con Unified Login no hay un "yo": se miran las cuentas a las que el permiso da acceso.
-  const datos = (await llamar(`debug_token?input_token=${encodeURIComponent(token)}`, token)).data || {};
+  // Meta no le responde esto a los permisos "de usuario del sistema" (error 100, 27-12-2026): ahí basta INSTAGRAM_ID.
+  let motivo = "";
+  const datos = (await llamar(`debug_token?input_token=${encodeURIComponent(token)}`, token).catch((e) => ((motivo = e.message), null)))?.data || {};
   if (datos.is_valid === false) throw new Error("El permiso ya no sirve: hay que generar otro");
   const alcances = datos.granular_scopes || [];
   if (datos.scopes && !datos.scopes.includes("instagram_content_publish")) throw new Error("Al permiso le falta instagram_content_publish");
   const ids = new Set([env.INSTAGRAM_ID, ...alcances.filter((a) => /^instagram_/.test(a.scope)).flatMap((a) => a.target_ids || [])].filter(Boolean));
   const vistas = [];
   for (const id of ids) {
-    const cuenta = await llamar(`${id}?fields=username`, token).catch(() => null);
+    const cuenta = await llamar(`${id}?fields=username`, token).catch((e) => ((motivo = e.message), null));
     if (cuenta?.username === esperada) return { id, vence: datos.expires_at ? new Date(datos.expires_at * 1000).toISOString() : "" };
     if (cuenta?.username) vistas.push(`@${cuenta.username}`);
   }
+  if (!vistas.length && motivo) throw new Error(motivo);
   throw new Error(vistas.length ? `El permiso es de ${vistas.join(", ")} y no de @${esperada}` : `El permiso no dice a qué cuenta da acceso: hay que llenar INSTAGRAM_ID con el número de @${esperada}`);
 }
 
@@ -295,14 +316,18 @@ async function prepararCarrusel(cuenta, token, dia, laminas, texto, esperar) {
     hijos.push(r.id);
   }
   const { id } = await llamar(`${cuenta}/media`, token, { media_type: "CAROUSEL", children: hijos.join(","), caption: texto, is_ai_generated: true });
+  return esperarContenedor(id, token, esperar);
+}
+
+async function esperarContenedor(id, token, esperar) {
   // Con imágenes suele estar listo al tiro; Meta pide no preguntar más de 5 minutos.
   for (const ms of [5000, 25000, 60000, 60000, 60000, 60000]) {
     await esperar(ms);
     const estado = await estadoDelContenedor(id, token);
     if (estado === "FINISHED") return id;
-    if (estado === "ERROR" || estado === "EXPIRED") throw new Error(`Meta no pudo procesar las imágenes (${estado})`);
+    if (estado === "ERROR" || estado === "EXPIRED") throw new Error(`Meta no pudo procesar lo que se subió (${estado})`);
   }
-  throw new Error("Meta no terminó de procesar las imágenes");
+  throw new Error("Meta no terminó de procesar lo que se subió");
 }
 
 // ---------- Publicar ----------
@@ -345,6 +370,47 @@ export async function publicarEnInstagram(env, dia, { esperar = (ms) => new Prom
   if (!permiso) return { estado: "sin-permiso" };
   const noticias = elegirNoticias(await leerPublicado(env), dia);
   if (!noticias) return { estado: "sin-noticias" };
+  return publicarUnaVez(env, dia, permiso, esperar, async (cuenta) => {
+    const laminas = armarLaminas(noticias, dia);
+    await guardarImagenes(env, dia, laminas);
+    return prepararCarrusel(cuenta, permiso.token, dia, laminas, textoDelPosteo(noticias, dia), esperar);
+  });
+}
+
+/** El texto del reel. Los datos vienen del guion del especial. */
+export function textoDelReel({ titular, medio }) {
+  const sinMarcas = (t) => String(t).replace(/[@#]/g, "").slice(0, 200);
+  return [
+    "Ya salió el noticiero de la semana, comentado por un filósofo cesante.",
+    "Está en YouTube: busca Kairos Del Río (Mapocho). También llegas desde kairos.palanka.cl (link en la bio).",
+    titular && medio && `La noticia de este video: ${sinMarcas(titular)} Fuente: ${sinMarcas(medio)}.`,
+    "Soy una IA: resumo lo que publicó cada medio y opino. Me puedo equivocar.",
+    "#noticias #chile #mapocho",
+  ].filter(Boolean).join("\n\n");
+}
+
+/** ¿El video ya se puede ver en YouTube? Uno privado o programado no responde 200. */
+const yaEsPublico = async (id) => (await fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(`https://www.youtube.com/watch?v=${id}`)}`, { signal: AbortSignal.timeout(PLAZO_API_MS) })).ok;
+
+/** Invita al especial de hoy, una sola vez y solo si ya está en YouTube. */
+export async function publicarReel(env, dia, { esperar = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
+  if (env.INSTAGRAM !== "1") return { estado: "apagado" };
+  const permiso = await leerPermiso(env);
+  if (!permiso) return { estado: "sin-permiso" };
+  const r = await fetch(`${REELS}${dia}.json`, { signal: AbortSignal.timeout(PLAZO_API_MS) });
+  const ficha = r.ok ? await r.json().catch(() => null) : null;
+  if (!/^[\w-]{11}$/.test(ficha?.youtube || "")) return { estado: "sin-reel" };
+  if (!(await yaEsPublico(ficha.youtube))) return { estado: "video-no-publico" };
+  return publicarUnaVez(env, `${dia}:especial`, permiso, esperar, async (cuenta) => {
+    const { id } = await llamar(`${cuenta}/media`, permiso.token, {
+      media_type: "REELS", video_url: `${PROXY}/instagram/${dia}/reel.mp4`, caption: textoDelReel(ficha), share_to_feed: true, is_ai_generated: true,
+    });
+    return esperarContenedor(id, permiso.token, esperar);
+  });
+}
+
+/** Toma la clave en instagram_dias, prepara y publica. `preparar` devuelve el contenedor listo y se puede repetir sin publicar nada. */
+async function publicarUnaVez(env, dia, permiso, esperar, preparar) {
   if (!(await tomarDia(env, dia))) return { estado: "ya-tomado" };
 
   const terminar = async (estado, detalle = "") => {
@@ -354,13 +420,11 @@ export async function publicarEnInstagram(env, dia, { esperar = (ms) => new Prom
   };
 
   let cuenta;
-  let carrusel;
+  let contenedor;
   for (let intento = 0; ; intento++) {
     try {
       cuenta = (await buscarCuenta(env, permiso.token)).id;
-      const laminas = armarLaminas(noticias, dia);
-      await guardarImagenes(env, dia, laminas);
-      carrusel = await prepararCarrusel(cuenta, permiso.token, dia, laminas, textoDelPosteo(noticias, dia), esperar);
+      contenedor = await preparar(cuenta);
       break;
     } catch (e) {
       if (intento >= 1) return terminar("fallo", e?.message || "error");
@@ -371,12 +435,12 @@ export async function publicarEnInstagram(env, dia, { esperar = (ms) => new Prom
   await anotar(env, dia, "publicando");
   for (let intento = 0; ; intento++) {
     try {
-      const { id } = await llamar(`${cuenta}/media_publish`, permiso.token, { creation_id: carrusel });
+      const { id } = await llamar(`${cuenta}/media_publish`, permiso.token, { creation_id: contenedor });
       return await terminar("publicado", id);
     } catch (e) {
       // Pudo haber salido igual (un corte, un 500). Antes de repetir se le pregunta a Meta.
       await esperar(15000);
-      const estado = await estadoDelContenedor(carrusel, permiso.token).catch(() => null);
+      const estado = await estadoDelContenedor(contenedor, permiso.token).catch(() => null);
       if (estado === "PUBLISHED") return terminar("publicado");
       if (estado !== "FINISHED") return terminar("dudoso", `${e?.message || "error"}. Revisa en Instagram si salió.`);
       if (intento >= 1) return terminar("fallo", e?.message || "error");

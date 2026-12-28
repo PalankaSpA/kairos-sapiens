@@ -24,7 +24,8 @@ import { armarBorrador, guardarBorrador, leerBorrador, leerPublicado, prepararPu
 import { crearPago, contarPago, confirmarPago, estadoDonaciones } from "./donar.js";
 import { atenderAvisos, CRONS_AVISO, estadoAvisos, HORA_AVISO, horaEnChile, mandarAvisos } from "./avisos.js";
 import { inscribir, mandarCorreo } from "./correo.js";
-import { armarMuestra, CRONS_INSTAGRAM, estadoInstagram, HORA_INSTAGRAM, instagramDelDia, probarConexion, publicarEnInstagram, servirImagen } from "./instagram.js";
+import { armarMuestra, CRONS_INSTAGRAM, CRONS_REEL, estadoInstagram, HORA_INSTAGRAM, HORAS_REEL, instagramDelDia, probarConexion, publicarEnInstagram, publicarReel, servirImagen } from "./instagram.js";
+import { lanzarTarea, lanzarVideo } from "./github.js";
 import { armarCorto, armarNoticiero, CRON_NOTICIERO, leerCorto, leerNoticiero } from "./noticiero.js";
 import { actualizarTemasPropios, atenderTemaPropio, estadoTemaPropio, limpiarTemas, temaAbierto } from "./tema-propio.js";
 import { atenderMuro, leerMuro, limpiarMuro } from "./muro.js";
@@ -385,9 +386,11 @@ async function armarDiarioDeHoy(env, edicion) {
 // Cada edición también pone al día los especiales vigentes (Pau, 24-12-2026).
 async function edicionCompleta(env, edicion) {
   await armarDiarioDeHoy(env, edicion).catch(() => null);
-  // El short de esta edición: .github/workflows/cortos.yml arma el video.
-  await armarCorto(env, hoyEnChile(), edicion).catch(() => null);
+  // El short de esta edición: .github/workflows/noticiero.yml arma el video.
+  const corto = await armarCorto(env, hoyEnChile(), edicion).catch(() => null);
+  if (corto) await lanzarVideo(env, edicion);
   await conservarArchivo(env).catch(() => null);
+  await lanzarTarea(env, "paginas.yml");
   await actualizarLinea(env, hoyEnChile(), edicion).catch(() => null);
   // Los feeds se bajan una vez y sirven para los especiales y para los temas propios.
   const yaBajadas = await bajarTodas((f) => bajarFeed(f, env));
@@ -413,9 +416,15 @@ export default {
       if (horaEnChile(ahora) === HORA_INSTAGRAM) ctx.waitUntil(instagramDelDia(env, hoyEnChile(ahora)).catch(() => null));
       return;
     }
+    // El reel que invita al especial del domingo, cuando ya salió en YouTube.
+    if (CRONS_REEL.includes(evento?.cron)) {
+      const ahora = new Date(evento.scheduledTime ?? Date.now());
+      if (HORAS_REEL.includes(horaEnChile(ahora))) ctx.waitUntil(publicarReel(env, hoyEnChile(ahora)).catch(() => null));
+      return;
+    }
     // El noticiero en video: los domingos se escribe el guion con lo de la semana.
     if (evento?.cron === CRON_NOTICIERO) {
-      ctx.waitUntil(armarNoticiero(env, hoyEnChile(new Date(evento.scheduledTime ?? Date.now()))).catch(() => null));
+      ctx.waitUntil(armarNoticiero(env, hoyEnChile(new Date(evento.scheduledTime ?? Date.now()))).then((g) => g && lanzarVideo(env, "domingo")).catch(() => null));
       return;
     }
     const edicion = edicionPorCron(evento?.cron);
@@ -443,9 +452,9 @@ export default {
       }
       return new Response(null, { status: 200 });
     }
-    // Las imágenes del carrusel: Meta las baja sin Origin.
-    if (request.method === "GET" && new URL(request.url).pathname.startsWith("/instagram/")) {
-      return servirImagen(env, new URL(request.url).pathname).catch(() => new Response(null, { status: 503 }));
+    // Las imágenes del carrusel y el reel del domingo: Meta los baja sin Origin.
+    if (["GET", "HEAD"].includes(request.method) && new URL(request.url).pathname.startsWith("/instagram/")) {
+      return servirImagen(env, new URL(request.url).pathname, request).catch(() => new Response(null, { status: 503 }));
     }
     const origen = request.headers.get("Origin") || "";
     const permitido = origenesPermitidos(env).includes(origen);
