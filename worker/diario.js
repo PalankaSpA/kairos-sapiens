@@ -77,7 +77,11 @@ export const FUENTES = [
   // Pau, 25-12-2026 ("más medios", captura de YouTube). T13: id del canal según vidIQ.
   // Tele13 Radio: el id se busca por su @nombre en YouTube (si no calza, /diario/fuentes dice "canal-no-hallado").
   { medio: "T13", formato: "video", url: "https://www.youtube.com/feeds/videos.xml?channel_id=UCsRnhjcUCR78Q3Ud6OXCTNg", seccion: "chile" },
-  { medio: "Tele13 Radio", formato: "video", canal: "tele13radio", seccion: "chile" },
+  // Id del canal activo, visto en su feed el 28-12-2026 (hay otro canal viejo, de 2017).
+  { medio: "Tele13 Radio", formato: "video", url: "https://www.youtube.com/feeds/videos.xml?channel_id=UCQcmb3lvx7hZCoOXvcCvgBg", seccion: "chile" },
+  // Pau, 28-12-2026: le gustó su entrevista a Álvaro Videla por Los Bronces. El texto de El Mostrador ya
+  // se lee aparte; este es su canal de video (@ElMostradorvodcast).
+  { medio: "El Mostrador (video)", formato: "video", url: "https://www.youtube.com/feeds/videos.xml?channel_id=UCAOZvFm0xSBcom35r6-mcEA", seccion: "chile", independiente: true },
   { medio: "La Tercera", url: LT("nacional"), seccion: "chile" },
   { medio: "La Tercera", url: LT("mundo"), seccion: "mundo" },
   { medio: "La Tercera", url: LT("pulso"), seccion: "economia" },
@@ -324,7 +328,7 @@ async function bajarUno(url, info) {
 // leer, dilo"). Solo cuenta: no guarda titulares. Queda 6 horas en KV, para que nadie
 // pueda hacer que el Worker baje 50 feeds en cada visita.
 export async function estadoFuentes(env, ahora = new Date(), bajar = (f, info) => bajarFeed(f, env, info)) {
-  const clave = "diario:fuentes:v9";
+  const clave = "diario:fuentes:v10";
   try {
     const guardado = await env.CONTADORES?.get(clave, "json");
     if (guardado) return guardado;
