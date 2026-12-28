@@ -7,6 +7,7 @@
 //
 // Datos personales: ninguno.
 
+import { DICHOS } from "./dichos.js";
 import { citas, EDICIONES, leerEdicion, leerIndice, leerJson, mismaNoticia } from "./diario.js";
 import { reservarCupo } from "./cupos.js";
 
@@ -95,20 +96,7 @@ Responde SOLO con JSON, sin texto antes ni después:
 {"cuna":{"id":<número>,"opina":"…"},"noticias":[{"id":<número>,"titular":"…","que_paso":"…","opina":"…"}]}`);
 
 // Un toque chileno de vez en cuando (Pau, 28-12-2026: "que diga po a veces", "algunos dichos chilenos").
-// Se ofrece uno distinto por video, porque con una lista entera el modelo repite siempre el mismo.
-const DICHOS = [
-  ["otra cosa es con guitarra", "decirlo es fácil, hacerlo no"],
-  ["andar a palos con el águila", "andar sin plata"],
-  ["quedó la escoba", "se armó un desorden grande"],
-  ["ponerle color", "exagerar"],
-  ["donde las papas queman", "donde está lo difícil"],
-  ["se apareció marzo", "llegaron todos los gastos juntos"],
-  ["en el camino se arregla la carga", "se parte igual y se va corrigiendo"],
-  ["peor es mascar lauchas", "es poco, pero es algo"],
-  ["no hay plazo que no se cumpla", "todo llega"],
-  ["las cuentas claras conservan la amistad", "mejor transparentar"],
-  ["de a poco se llena el buche", "se avanza con paciencia"],
-];
+// Se ofrece uno distinto por video, porque con una lista entera el modelo repite siempre el mismo (dichos.js).
 export function toqueChileno(dia, edicion = "domingo") {
   const n = Math.floor(Date.parse(`${dia}T12:00:00Z`) / 864e5) * 4 + ["madrugada", "mediamanana", "noche", "domingo"].indexOf(edicion);
   const [dicho, quiere] = DICHOS[n % DICHOS.length];
