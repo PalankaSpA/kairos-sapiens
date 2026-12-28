@@ -32,6 +32,7 @@ export const DICHOS = [
   ["Ni en pelea de perros", "nunca se había visto ni oído algo así"],
   ["Impeke", "impecable, quedó perfecto"],
   ["Cachilupi", "muy bueno, bonito, simpático"],
+  ["Mirá de quién te burlaste", "a alguien con poder le salió el tiro por la culata; nunca contra gente común"],
   // Cosas que se dicen en la calle.
   ["¿La dura?", "¿de verdad?, cuesta creerlo"],
   ["Cuático", "impresionante, fuera de lo normal"],
