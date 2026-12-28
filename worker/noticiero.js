@@ -99,7 +99,7 @@ Responde SOLO con JSON, sin texto antes ni después:
 // Se ofrece uno distinto por video, porque con una lista entera el modelo repite siempre el mismo (dichos.js).
 export function toqueChileno(dia, edicion = "domingo") {
   const n = Math.floor(Date.parse(`${dia}T12:00:00Z`) / 864e5) * 4 + ["madrugada", "mediamanana", "noche", "domingo"].indexOf(edicion);
-  const [dicho, quiere] = DICHOS[n % DICHOS.length];
+  const [dicho, quiere] = DICHOS[(n - Math.floor(n / 3) - 1) % DICHOS.length]; // uno de cada tres videos lleva el "po"
   const cual = n % 3 === 0 ? 'un "po" al final de una frase, como lo diría cualquiera en Chile' : `como remate, al final y en su propia frase: "${dicho}" (quiere decir: ${quiere})`;
   return `\nUn toque chileno: en una sola de las opiniones, y solo si calza natural, usa ${cual}. Cuenta dentro del máximo. No expliques de dónde sale. Si no calza, no lo pongas. Nunca en una tragedia ni para acusar a alguien.\n`;
 }

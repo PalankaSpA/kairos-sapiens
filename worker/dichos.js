@@ -2,7 +2,6 @@
 // que son cortos como remate" y las frases de virales). Pau revisa esta lista: para sacar uno, se borra su línea.
 // Cada uno va con lo que quiere decir, para que el modelo lo use bien. Van cortos: se dicen al final de la opinión.
 // Fuera quedan los garabatos y los que se ríen de alguien que se hizo viral sin querer, salvo los que pide Pau.
-// El total no puede ser múltiplo de 3 (ver toqueChileno en noticiero.js); la prueba avisa.
 export const DICHOS = [
   // Dichos. Casi todos salen de "Al cateo e la laucha. Refranes y dichos en Chile"
   // (Ministerio de las Culturas y Academia Chilena de la Lengua, 2021).
@@ -29,6 +28,10 @@ export const DICHOS = [
   ["Más helado que pata de pingüino", "muy frío, o que deja helado"],
   ["Más helado que canilla de gaviota", "muy frío, o que deja helado"],
   ["Más raro que pescado con hombros", "muy raro, no cuadra"],
+  ["No lo conoce ni su mamá", "nadie sabe quién es ni qué es"],
+  ["Ni en pelea de perros", "nunca se había visto ni oído algo así"],
+  ["Impeke", "impecable, quedó perfecto"],
+  ["Cachilupi", "muy bueno, bonito, simpático"],
   // Cosas que se dicen en la calle.
   ["¿La dura?", "¿de verdad?, cuesta creerlo"],
   ["Cuático", "impresionante, fuera de lo normal"],
