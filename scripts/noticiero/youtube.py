@@ -8,6 +8,7 @@ from zoneinfo import ZoneInfo
 
 # A qué hora sale cada uno. Si GitHub se atrasó, sale MARGEN después de subirse.
 HORAS = {"madrugada": (8, 0), "mediamanana": (12, 30), "noche": (21, 30)}
+CUALES = {"madrugada": "noticias de la mañana", "mediamanana": "noticias del mediodía", "noche": "noticias de la noche"}
 HORA_DOMINGO = (20, 0)
 MARGEN = datetime.timedelta(minutes=20)
 COMPLETO = "Noticias todos los días a las 8:00, 12:30 y 21:30. El noticiero completo de la semana, los domingos a las 20:00: https://www.youtube.com/@kairosmapocho/videos"
@@ -18,14 +19,13 @@ MESES = "enero febrero marzo abril mayo junio julio agosto septiembre octubre no
 def ficha(g, ahora=None, programar=True):
     dia = datetime.date.fromisoformat(g["fecha"]); sin = lambda t: t.replace("<", "").replace(">", "")
     corto, especial = g.get("tipo") == "corto", g.get("tipo") == "especial"
-    fecha = f"{DIAS[dia.weekday()]} {dia.day} de {MESES[dia.month - 1]}"  # el día y la fecha, en todos los títulos (Pau, 28-12-2026)
-    titulo, cola = sin(g.get("principal") or g["noticias"][0]["titular"]).rstrip("."), f" | El noticiero de Kairos, {fecha}"
-    if corto: cola = f" | {'Kairos opina' if g.get('cuna') else 'Kairos'}, {fecha}"
-    if especial: titulo, cola = "Las noticias de la semana en Chile y el mundo, con Kairos", f" | {fecha}"
-    if g.get("titulo"): titulo, cola = sin(g["titulo"]), ""
-    cabe = 100 - len(cola)  # si no cabe, se corta el titular y nunca la fecha
+    # "Lunes 28 de diciembre, noticias de la mañana | titular" (Pau, 28-12-2026)
+    que = "el resumen de la semana" if especial else "Kairos opina" if g.get("cuna") else CUALES.get(g.get("edicion"), "el noticiero de Kairos")
+    inicio = f"{DIAS[dia.weekday()].capitalize()} {dia.day} de {MESES[dia.month - 1]}, {que} | "
+    titulo = sin(g.get("titulo") or g.get("principal") or g["noticias"][0]["titular"]).rstrip(".")
+    cabe = 100 - len(inicio)  # si no cabe, se corta el titular
     if len(titulo) > cabe: titulo = titulo[:cabe - 1].rsplit(" ", 1)[0].rstrip(",;:") + "…"
-    titulo += cola
+    titulo = inicio + titulo
     texto = (f"Un bot por las noticias verdaderas. {'Las noticias del día' if corto else 'Las noticias de la semana'}, "
              "comentadas por un filósofo cesante que se cayó al Mapocho.\n\nEl Diario completo, todos los días, y para conversar: https://kairos.palanka.cl/\n"
              f"{COMPLETO if corto else 'Este es el noticiero completo: sale los domingos a las 20:00.'}\n"

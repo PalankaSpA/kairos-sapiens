@@ -26,7 +26,7 @@ Tres shorts al día y un especial los domingos (Pau, 27-12-2026). Kairos en su m
 - Kairos lee cada titular una sola vez, y lo que sigue suma datos en vez de repetirlo (Pau, 27-12-2026).
 - **CA-06.** El texto siempre cabe en la pantalla, sobre la zona que tapan los botones de Shorts.
 - **CA-07.** Se sube privado y programado para su hora de Chile. Si GitHub se atrasó, sale 20 minutos después. Un guion de otro día queda privado: nunca se publica de sorpresa.
-- El título en YouTube lleva el día y la fecha (Pau, 28-12-2026). Si no cabe, se corta el titular.
+- El título en YouTube parte con el día, la fecha y qué es, y después el titular: "Lunes 28 de diciembre, noticias de la mañana | …" (Pau, 28-12-2026). Si no cabe, se corta el titular.
 - **CA-08.** En automático solo usa el guion de ese día. Sin los secretos de YouTube no sube nada.
 - **CA-09.** Dice que Kairos es una IA en el video, en la voz y en la descripción.
 

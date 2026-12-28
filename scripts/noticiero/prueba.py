@@ -62,7 +62,7 @@ assert [p["tipo"] for p in n.guion_a_partes({**g, "michi": m})].count("michi") =
 corto = {**g, "tipo": "corto", "edicion": "noche", "principal": "Pasó algo.", "noticias": [lunes, b]}
 assert not any(p["tipo"] == "dia" for p in n.guion_a_partes(corto))
 fc = youtube.ficha(corto, datetime.datetime(2027, 1, 3, 23, 50, tzinfo=utc))
-assert fc["snippet"]["title"] == "Pasó algo | Kairos, domingo 3 de enero" and fc["status"]["publishAt"] == "2027-01-04T00:30:00Z"
+assert fc["snippet"]["title"] == f"Domingo 3 de enero, {youtube.CUALES[corto['edicion']]} | Pasó algo" and fc["status"]["publishAt"] == "2027-01-04T00:30:00Z"
 
 assert "kairos.palanka.cl" in fc["snippet"]["description"] and "los domingos a las 20:00: https://www.youtube.com/@kairosmapocho" in fc["snippet"]["description"]
 
@@ -90,9 +90,9 @@ assert len({p["voz"] for p in ps if p.get("voz")}) == 3
 cap = n.capitulos(ps, [(i * 10 * voz.SR, 0, i) for i in range(len(ps))])
 assert [c[1] for c in cap] == ["Saludo", "Lunes", "Martes", "Miércoles"] and cap[0][0] == 0 < cap[1][0]
 fe = youtube.ficha({**semana, "capitulos": cap})["snippet"]
-assert re.search(r" \| (lunes|domingo|martes|miércoles|jueves|viernes|sábado) \d+ de \w+$", fe["title"])
+assert re.match(r"[A-Z]\w+ \d+ de \w+, el resumen de la semana \| ", fe["title"])
 largo = youtube.ficha({**corto, "cuna": True, "principal": "Un titular larguísimo que no cabe " * 4})["snippet"]["title"]
-assert len(largo) <= 100 and largo.endswith("… | Kairos opina, domingo 3 de enero")  # se corta el titular, nunca la fecha
+assert len(largo) <= 100 and largo.startswith("Domingo 3 de enero, Kairos opina | Un titular") and largo.endswith("…")
 assert len(fe["description"].encode()) <= 5000 and "0:20 Lunes" in fe["description"] and len(fe["title"]) <= 100
 assert youtube.ficha(g, datetime.datetime(2027, 1, 3, 15, tzinfo=utc), programar=False)["status"] == {"privacyStatus": "private", "selfDeclaredMadeForKids": False}
 # Kairos responde: la pregunta la lee otra voz, contesta Kairos, y sin preguntas la sección no sale
