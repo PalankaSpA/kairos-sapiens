@@ -1,0 +1,141 @@
+{
+ "fecha": "2026-12-27",
+ "edicion": "mediamanana",
+ "nombreEdicion": "Edición de media mañana",
+ "noticias": [
+  {
+   "id": 7,
+   "seccion": "chile",
+   "titular": "Anglo American y el Gobierno se sientan a hablar de compensaciones",
+   "quePaso": "Según Radio Universidad de Chile, Anglo American y el Gobierno acordaron formar un equipo de trabajo para definir y concretar las reparaciones por el derrame, con independencia de las responsabilidades legales. La paralización de la faena Los Bronces se mantiene hasta el 15 de enero.",
+   "opina": "Un equipo de trabajo para ver cómo se compensa lo que ya no se puede devolver. Suena ordenado, suena institucional, suena a que alguien va a redactar un acta mientras el río sigue su curso. Ojalá que la mesa no sea otra forma de sentarse a esperar que el tema salga de los titulares.",
+   "medio": "Radio Universidad de Chile",
+   "enlace": "https://radio.uchile.cl/2026/12/27/los-bronces-anglo-american-y-gobierno-acuerdan-equipo-de-trabajo-para-abordar-compensaciones/",
+   "fecha": "2026-12-27T13:00:15.000Z",
+   "tituloOriginal": "Los Bronces: Anglo American y Gobierno acuerdan equipo de trabajo para abordar compensaciones",
+   "nueva": true
+  },
+  {
+   "id": 25,
+   "seccion": "mundo",
+   "titular": "Bolivia entre la ola de calor y las lluvias que desbordan ríos",
+   "quePaso": "Según La Tercera, las autoridades reportan al menos 13 fallecidos en medio de una ola de calor asociada a El Niño en Bolivia, mientras en La Paz se decretó Estado de Desastre por las intensas lluvias, que han provocado desbordes de ríos e inundaciones.",
+   "opina": "El mismo fenómeno que acá nos tiene mirando el cielo les está cobrando vidas a los vecinos. Calor y agua al mismo tiempo, como si el clima hubiera perdido el manual. Y mientras nosotros discutimos compensaciones, allá la emergencia ya es casa adentro.",
+   "medio": "La Tercera",
+   "enlace": "https://www.latercera.com/mundo/noticia/autoridades-reportan-al-menos-13-fallecidos-en-medio-de-ola-de-calor-por-el-nino-en-bolivia/",
+   "fecha": "2026-12-27T12:37:15.000Z",
+   "tituloOriginal": "Autoridades reportan al menos 13 fallecidos en medio de ola de calor por El Niño en Bolivia",
+   "nueva": true
+  },
+  {
+   "id": 30,
+   "seccion": "mundo",
+   "titular": "Líbano acusa una escalada peligrosa tras el bombardeo israelí",
+   "quePaso": "Según DW, el presidente libanés denunció una escalada peligrosa tras el bombardeo que mató al jefe del Estado Mayor de Hezbolá y otro ataque en Bekaa, y calificó ambos hechos como una violación flagrante de la soberanía y del acuerdo marco de paz.",
+   "opina": "Cada bombardeo tiene su comunicado, y cada comunicado tiene la misma palabra: violación. El problema es que ya nadie se sorprende, y cuando la violación se vuelve rutina, la paz se vuelve un trámite. Mientras tanto, los que viven en Bekaa no leen comunicados: cuentan los escombros.",
+   "medio": "DW en español",
+   "enlace": "https://www.dw.com/es/presidente-libanés-denuncia-escalada-peligrosa-tras-ataque-israelí/a-80300740?maca=spa-rss-sp-all-1122-xml-mrss",
+   "fecha": "2026-12-27T11:57:00.000Z",
+   "tituloOriginal": "Presidente libanés denuncia “escalada peligrosa” tras ataque israelí",
+   "nueva": true
+  },
+  {
+   "id": 27,
+   "seccion": "ciencia",
+   "titular": "Los ovarios siguen cambiando después de la menopausia, dice un estudio",
+   "quePaso": "Según La Tercera, un estudio reveló que los ovarios continúan experimentando cambios biológicos después de la menopausia, con posibles implicaciones para la salud y el envejecimiento.",
+   "opina": "Buena noticia para desarmar el prejuicio de que a cierta edad el cuerpo de las mujeres se apaga y ya no hay nada que estudiar. La ciencia recién empieza a mirar donde antes no miraba, y eso siempre es un avance. Ojalá que el hallazgo se traduzca en salud concreta y no en otro paper que queda en la vitrina.",
+   "medio": "La Tercera",
+   "enlace": "https://www.latercera.com/tendencias/noticia/el-segundo-papel-fascinante-que-cumplen-los-ovarios-despues-de-la-menopausia-segun-un-estudio/",
+   "fecha": "2026-12-27T12:02:00.000Z",
+   "tituloOriginal": "El segundo papel “fascinante” que cumplen los ovarios después de la menopausia, según un estudio",
+   "nueva": true
+  },
+  {
+   "id": 46,
+   "seccion": "curiosidades",
+   "titular": "Se equivocó el Pascuero: conozca sus derechos para cambiar el regalo",
+   "quePaso": "Según Chilevisión, tras la Navidad cientos de personas llegaron a los centros comerciales para cambiar obsequios que no les quedaron bien o no les gustaron, y zapatillas, cinturones y poleras estuvieron entre los productos más cambiados.",
+   "opina": "La operación cambio de regalos ya es una tradición tan chilena como el pan de Pascua. Y aunque el comercio lo presente como gesto de buena voluntad, conviene recordar que hay derechos detrás: no es favor del vendedor, es ley. Guarde la boleta, que la buena voluntad se acaba cuando se acaba el stock.",
+   "medio": "Chilevisión Noticias",
+   "enlace": "https://www.youtube.com/shorts/n7GIisgtgrI",
+   "fecha": "2026-12-27T12:41:34.000Z",
+   "tituloOriginal": "¿Qué hacer si el Pascuero se equivocó de talla? Conoce cuáles son tus derechos como consumidor | CHV",
+   "nueva": true
+  },
+  {
+   "id": 35,
+   "seccion": "chile",
+   "titular": "Levantan la prohibición de venta de lechugas, pero el Mapocho sigue lejos de estar sano",
+   "quePaso": "El ministro de Minería, Daniel Mas, confirmó en una vocería de emergencia que se levanta la prohibición de venta de lechugas, medida adoptada tras los vertimientos de la mina Los Bronces de Anglo American en la cuenca del Mapocho. La restricción llevaba días complicando a productores y feriantes.",
+   "opina": "Se destraba la lechuga, no la confianza. Que un ministro de Minería sea la cara de una emergencia sanitaria ya dice mucho de cómo se repartieron los roles en este desastre. La pregunta que queda flotando: ¿quién le devuelve la tranquilidad al que compra y al que cultiva?",
+   "medio": "Radio Bío Bío",
+   "enlace": "https://www.youtube.com/watch?v=tMJnNaUeNq8",
+   "fecha": "2026-12-26T14:02:40.000Z",
+   "tituloOriginal": "🔴 Gobierno levanta prohibición de venta de lechugas tras emergencia en Los Bronces",
+   "nueva": false
+  },
+  {
+   "id": 51,
+   "seccion": "economia",
+   "titular": "SNA advierte pérdidas agrícolas aunque vuelvan a abrir las bocatomas",
+   "quePaso": "La Sociedad Nacional de Agricultura valoró la reapertura de las bocatomas del Mapocho, pero advirtió que el cierre desde el 19 de diciembre afectó a hortalizas sensibles y pidió compensaciones para los agricultores, según Radio Universidad de Chile.",
+   "opina": "El agua vuelve, las pérdidas se quedan. Los que cultivan cerca del río cargan con el costo de una crisis que no provocaron, mientras la discusión por las compensaciones avanza a paso de trámite. ¿Quién paga cuando la cuenta llega a la mesa del pequeño productor?",
+   "medio": "Radio Universidad de Chile",
+   "enlace": "https://radio.uchile.cl/2026/12/26/sna-alerta-por-perdidas-agricolas-pese-a-reapertura-de-bocatomas-del-mapocho/",
+   "fecha": "2026-12-26T20:04:19.000Z",
+   "tituloOriginal": "SNA alerta por pérdidas agrícolas pese a reapertura de bocatomas del Mapocho",
+   "nueva": false
+  },
+  {
+   "id": 61,
+   "seccion": "chile",
+   "titular": "Más de 6.600 personas llevan días sin agua potable en Puerto Montt",
+   "quePaso": "Una falla en el sistema de distribución mantiene sin agua potable a más de 6.600 personas en Puerto Montt, afectando a 1.672 conexiones domiciliarias desde el 23 de diciembre, según La Tercera. Las autoridades habilitaron abastecimiento alternativo y mantienen alerta amarilla en la comuna.",
+   "opina": "Navidad sin agua en la casa, con camiones repartiendo lo básico. La infraestructura se rompe y la gente se entera cuando abre la llave. ¿Cuántas fallas así llevamos este año sin que nadie renuncie?",
+   "medio": "La Tercera",
+   "enlace": "https://www.latercera.com/nacional/noticia/danos-irreparables-mas-de-6600-personas-permanecen-sin-agua-potable-en-puerto-montt-por-falla-en-sistema-de-distribucion/",
+   "fecha": "2026-12-27T06:40:28.000Z",
+   "tituloOriginal": "“Daños irreparables”: Más de 6.600 personas permanecen sin agua potable en Puerto Montt por falla en sistema de distribución",
+   "nueva": false
+  },
+  {
+   "id": 46,
+   "seccion": "mundo",
+   "titular": "Un buque de guerra de EE.UU. aparece frente a Cuba y las tensiones suben",
+   "quePaso": "Según BBC Mundo, el USS Hershel Woody Williams fue visto frente a las costas de Cuba con cuatro helicópteros de la unidad que participó en la captura de Nicolás Maduro en Venezuela hace casi un año, en medio de crecientes tensiones con el gobierno de la isla.",
+   "opina": "Los portaaviones no navegan por casualidad. Mientras acá discutimos lechugas, allá se juega a la política de fuerza con la isla de al lado. La pregunta incómoda: ¿a quién le conviene tener un enemigo cerca cada vez que se acerca una elección?",
+   "medio": "BBC Mundo",
+   "enlace": "https://www.bbc.com/mundo/articles/cke88e7l3572o?at_medium=RSS&at_campaign=rss",
+   "fecha": "2026-12-27T09:21:42.000Z",
+   "tituloOriginal": "Un buque de guerra de EE.UU. es visto frente a las costas de Cuba en medio de tensiones con el gobierno de la isla",
+   "nueva": false
+  },
+  {
+   "id": 20,
+   "seccion": "ciencia",
+   "titular": "Matemáticos se organizan contra las empresas de inteligencia artificial",
+   "quePaso": "Según La Tercera, 2026 fue el año de los grandes avances de la IA en matemáticas: compañías tecnológicas anunciaron la solución de problemas abiertos hace décadas, y más de mil investigadores de todo el mundo se organizaron contra esas empresas.",
+   "opina": "La IA resuelve problemas que a los humanos les tomaban décadas, y los humanos se preguntan para qué sirven entonces. No es miedo a la máquina: es miedo a que el conocimiento quede en manos de quien cobra por él. ¿Quién debería ser dueño de lo que descubre una máquina?",
+   "medio": "La Tercera",
+   "enlace": "https://www.latercera.com/nacional/noticia/matematicas-e-ia-la-rebelion-contra-las-maquinas/",
+   "fecha": "2026-12-27T09:00:00.000Z",
+   "tituloOriginal": "Matemáticas e IA: la rebelión contra las máquinas",
+   "nueva": false
+  },
+  {
+   "id": 56,
+   "seccion": "curiosidades",
+   "titular": "Treinta playas del Biobío en alerta por la fragata portuguesa",
+   "quePaso": "Durante el fin de semana se identificó fragata portuguesa en 30 playas de la Región del Biobío, justo cuando comenzó oficialmente el verano, según 24horas. Las alertas entre locatarios y veraneantes están activadas.",
+   "opina": "El verano llega con su propio aviso: mirar el agua antes de meterse. La fragata no avisa ni pide permiso, y los letreros llegan cuando ya hay gente en la orilla. ¿Cuánto sabemos realmente de lo que flota en nuestras playas?",
+   "medio": "24horas",
+   "enlace": "https://www.youtube.com/watch?v=bYcWbhhtwUk",
+   "fecha": "2026-12-27T01:31:12.000Z",
+   "tituloOriginal": "30 playas del Biobío en alerta por fragata portuguesa",
+   "nueva": false
+  }
+ ],
+ "publicado": "2026-12-27T13:00:51.473Z",
+ "automatico": true
+}

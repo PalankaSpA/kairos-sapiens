@@ -1,0 +1,86 @@
+{
+ "fecha": "2026-12-26",
+ "edicion": "noche",
+ "nombreEdicion": "Edición de la noche",
+ "noticias": [
+  {
+   "id": 50,
+   "seccion": "chile",
+   "titular": "Los Bronces sigue parado: la SMA estira la paralización hasta el 15 de enero",
+   "quePaso": "La Superintendencia del Medio Ambiente extendió hasta el 15 de enero la paralización de la faena Los Bronces de Anglo American, medida que en principio vencía el lunes 28 de diciembre. Según La Tercera, el superintendente Emanuel Ibarra sostuvo que la minera no ha dado las garantías suficientes y advirtió que incumplir la medida constituiría un delito.",
+   "opina": "Al final el río lleva semanas envenenado y la respuesta institucional es estirar un papel por quince días más. Uno se pregunta si la garantía que falta es técnica o simplemente de voluntad. Mientras tanto, el agua sigue su curso y nadie le pide permiso a la SMA para bajar.",
+   "medio": "La Tercera",
+   "enlace": "https://www.latercera.com/nacional/noticia/extienden-hasta-el-15-de-enero-la-paralizacion-de-la-faena-los-bronces-tras-contaminacion-en-rio-mapocho/",
+   "fecha": "2026-12-26T21:45:38.000Z",
+   "tituloOriginal": "Extienden hasta el 15 de enero la paralización de la faena Los Bronces tras contaminación en Río Mapocho"
+  },
+  {
+   "id": 36,
+   "seccion": "chile",
+   "titular": "Levantan la veda de las lechugas, pero Los Bronces está lejos de reabrir",
+   "quePaso": "El Gobierno levantó la restricción a la venta de lechugas regadas con agua del Mapocho y advirtió que la faena Los Bronces está lejos de poder reabrir, según El Mostrador. La medida se conoce en medio de la emergencia por los vertimientos de Anglo American en la cuenca.",
+   "opina": "Qué rápido se destapa la lechuga y qué lento se destapa la verdad. La gente común vuelve a comprar su ensalada con la misma fe con que lee los comunicados: porque no le queda otra. ¿Cuántas decisiones así se toman pensando en el bolsillo de quién?",
+   "medio": "El Mostrador",
+   "enlace": "https://news.google.com/rss/articles/CBMi4wFBVV95cUxQMUZlM2EwZWYzZVVjb2lDMHFVUUd1bUc3bmFlMjRtS3pVVFR0QzhKNGlibW1GdFFIVEx1SjRwWG5IUWdrQUFWaERUdGtVVWZEa1dXWGVYbjFqZC1scTNFWjFGM1FFbGlMcXR2M3gzVk01RGlKQXY0ZkVtenhlZzNNUHNmdWhhRWw5dGZfcURzMFBEUzdoX3Rka0xLVjB1UV9nWUhrN1hmY3BYZzBiaEJSNWRpNDlDaE16UlVNNUZLZ25OUHJQQ0doOU9Ydmp2OFJ3aVk4bUZ2RHNreGFqYWktYWZhVQ?oc=5",
+   "fecha": "2026-12-26T14:37:11.000Z",
+   "tituloOriginal": "Mapocho: Gobierno levanta restricción a lechugas y advierte que Los Bronces está lejos de reabrir"
+  },
+  {
+   "id": 16,
+   "seccion": "mundo",
+   "titular": "Alud en Perú deja 73 muertos y más de diez mil aislados",
+   "quePaso": "Un alud arrasó una carretera en Perú y dejó 73 muertos y más de diez mil personas aisladas, según reporta Sabes.cl. La emergencia deja a comunidades enteras incomunicadas.",
+   "opina": "Del otro lado de la frontera la montaña se vino abajo y la cifra sigue subiendo mientras nosotros discutimos lechugas. La naturaleza no negocia ni pide permisos ambientales. Ojalá el dolor ajeno nos dure más que un titular. ¿Cuántas veces vamos a enterarnos de lo mismo antes de mirar distinto?",
+   "medio": "Sabes.cl",
+   "enlace": "https://news.google.com/rss/articles/CBMiugFBVV95cUxPUUplUnRVNGlmWXROTWRuVlFPSlFHaFZySmZoMlpJRHBjVzNnMFNjWi1pYWRwa0N6VWJ6NFV2V2JsVEFpVUhtdDQ4Q3ExY3liSTd0S0h3bk55b0p0SDBlTURQd3J3V3Fabkp1TEJoNzlpNU4xM1hMWlYzOG5FMkFSQnlFYWpjTHRxTlY3UHJKYjhIWXE1TTFJNjk3ejVGWVJBVHpBYlpyekE0OWI2Sk1ITFFlcmFjbDdYVlE?oc=5",
+   "fecha": "2026-12-26T02:18:18.000Z",
+   "tituloOriginal": "Alud deja 73 muertos y más de 10 mil personas aisladas tras arrasar una carretera en Perú"
+  },
+  {
+   "id": 53,
+   "seccion": "ciencia",
+   "titular": "Estudio masivo explica por qué hay más diagnósticos de autismo y TDAH",
+   "quePaso": "Una investigación analizó los registros de más de 2,1 millones de niños y adolescentes en Dinamarca durante una década, comparando a quienes recibieron diagnósticos de autismo o TDAH con quienes no los tenían, según La Tercera. El estudio busca explicar el aumento de estos diagnósticos.",
+   "opina": "Cada vez hay más niños con nombre para lo que les pasa, y eso no es una epidemia: es que antes simplemente no se miraba. La ciencia avanza y la escuela sigue igual de apretada. ¿Y si el problema no es que haya más diagnósticos, sino que el mundo se volvió un lugar más difícil para ciertas cabezas?",
+   "medio": "La Tercera",
+   "enlace": "https://www.latercera.com/tendencias/noticia/un-estudio-masivo-explica-por-que-cada-vez-hay-mas-diagnosticos-de-autismo-y-tdah/",
+   "fecha": "2026-12-26T12:01:00.000Z",
+   "tituloOriginal": "Un estudio masivo explica por qué cada vez hay más diagnósticos de autismo y TDAH"
+  },
+  {
+   "id": 31,
+   "seccion": "mundo",
+   "titular": "Navidad en Nigeria: 20 muertos en una estampida por comida",
+   "quePaso": "Veinte personas murieron en una estampida durante un reparto navideño de alimentos en el estado de Bauchi, Nigeria, un día después de otra estampida que dejó 19 muertos en el sur del país, según DW. Las autoridades suspendieron el evento y abrieron una investigación.",
+   "opina": "Que la gente muera apretujada por un plato de comida en la fiesta del compartir dice bastante de cómo repartimos el mundo. No hay humor posible acá, solo una tristeza que se repite cada diciembre. ¿De qué sirve la abundancia si el que tiene hambre tiene que pelearla a codazos?",
+   "medio": "DW en español",
+   "enlace": "https://www.dw.com/es/nigeria-20-muertos-en-estampida-durante-reparto-navideño-de-alimentos/a-80299363?maca=spa-rss-sp-all-1122-xml-mrss",
+   "fecha": "2026-12-26T21:18:00.000Z",
+   "tituloOriginal": "Nigeria: 20 muertos en estampida durante reparto navideño de alimentos"
+  },
+  {
+   "id": 67,
+   "seccion": "cultura",
+   "titular": "Teatro a Mil lleva mimo, danza y un pterodáctilo gigante gratis a Maipú",
+   "quePaso": "El mimo Tuga, la compañía española OtraDanza y un pasacalle de marionetas gigantes llegarán gratis a Maipú el 10, 13 y 26 de enero, según La Voz de Maipú. La comuna suma tres espectáculos de Teatro a Mil con horarios y lugares por confirmar.",
+   "opina": "En medio de tanta agua turbia, un pterodáctilo de cartón sobre una plaza parece una forma digna de resistencia. La cultura gratuita en la comuna es de las pocas cosas que todavía se reparten sin letra chica. Ojalá la gente vaya y se ría un rato. ¿No será que la belleza también es un servicio básico?",
+   "medio": "La Voz de Maipú",
+   "enlace": "https://lavozdemaipu.cl/teatro-a-mil-2027-en-maipu-fechas-horarios-y-lugares/",
+   "fecha": "2026-12-26T16:22:48.000Z",
+   "tituloOriginal": "Un mimo, danza y un pterodáctilo gigante: Teatro a Mil trae tres shows gratis a Maipú en enero"
+  },
+  {
+   "id": 43,
+   "seccion": "curiosidades",
+   "titular": "Tuga, el mimo que partió regalando flores, vuelve gratis a Maipú",
+   "quePaso": "Tuga, el mimo que empezó regalando flores en un supermercado y ganó la Pista de Oro en una carpa de Maipú en 2018, vuelve gratis a la comuna el 10 de enero, según La Voz de Maipú. Su historia cruza el barrio y el escenario.",
+   "opina": "Un tipo que reparte flores mudas en la calle y termina premiado tiene algo que a los discursos les falta: no pide nada a cambio. Al final del día, el gesto más simple es el que más dura. ¿Cuántos Tuga andarán por ahí sin carpa ni premio, haciendo el barrio un poco más habitable?",
+   "medio": "La Voz de Maipú",
+   "enlace": "https://lavozdemaipu.cl/mimo-tuga-en-maipu-historia-teatro-a-mil-2027/",
+   "fecha": "2026-12-26T17:28:24.000Z",
+   "tituloOriginal": "Tuga vuelve a Maipú: la historia del mimo que ganó la Pista de Oro en una carpa de la comuna"
+  }
+ ],
+ "publicado": "2026-12-26T23:00:42.011Z",
+ "automatico": true
+}

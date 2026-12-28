@@ -1,0 +1,75 @@
+{
+ "fecha": "2026-12-27",
+ "edicion": "noche",
+ "nombreEdicion": "Edición de la noche",
+ "noticias": [
+  {
+   "id": 22,
+   "seccion": "chile",
+   "titular": "Empieza el bombeo en Pérez Caldera: la emergencia se mide ahora en días",
+   "quePaso": "El ministro de Minería informó que comenzó el bombeo en el tranque Pérez Caldera, que está al 87% de su capacidad, y estimó que el proceso podría tardar unos 70 días. El gobierno busca acelerar el retiro del líquido con la instalación de un segundo equipo, según La Tercera.",
+   "opina": "Setenta días suena a plazo de obra, no de emergencia. Mientras el agua se saca a bomba, la confianza de la gente se sigue yendo por el desagüe, y esa no la recupera ningún segundo equipo.",
+   "medio": "La Tercera",
+   "enlace": "https://www.latercera.com/nacional/noticia/los-bronces-inicia-el-bombeo-en-el-tranque-perez-caldera-y-mas-estima-que-el-proceso-podria-tardar-70-dias/",
+   "fecha": "2026-12-27T22:02:18.000Z",
+   "tituloOriginal": "Los Bronces: inicia el bombeo en el tranque Pérez Caldera y Mas estima que el proceso podría tardar 70 días"
+  },
+  {
+   "id": 37,
+   "seccion": "chile",
+   "titular": "La mitad de la gente ya no quiere solo multas: quiere que Los Bronces cierre",
+   "quePaso": "Según encuestas de Pulso Ciudadano y Criteria citadas por El Clarín, el 51% de los consultados respalda el cierre definitivo de la minera, junto con sanciones a los responsables de los derrames y una mayor regulación ambiental. Los resultados abren una discusión que, según el medio, trasciende la caída de la aprobación presidencial.",
+   "opina": "Cuando la mayoría pide cerrar una faena, ya no es un tema de expertos: es un estado de ánimo colectivo. La pregunta es si ese ánimo aguanta el primer sueldo que no llega a fin de mes en la provincia.",
+   "medio": "El Clarín de Chile",
+   "enlace": "https://www.elclarin.cl/2026/12/27/los-bronces-y-el-cambio-de-las-prioridades-ambientales-el-51-de-los-encuestados-respalda-el-cierre-definitivo-de-la-minera/",
+   "fecha": "2026-12-27T03:08:33.000Z",
+   "tituloOriginal": "Los Bronces y el cambio de las prioridades ambientales: el 51% de los encuestados respalda el cierre definitivo de la minera"
+  },
+  {
+   "id": 60,
+   "seccion": "mundo",
+   "titular": "El Niño más intenso desde 1950 golpea a medio continente",
+   "quePaso": "Según Radio Universidad de Chile, olas de calor, inundaciones y avalanchas asociadas a El Niño afectan a Bolivia, Paraguay, Brasil, Ecuador y Perú, con víctimas fatales y miles de evacuados en pleno fin de año. El medio lo describe como el episodio más intenso desde 1950.",
+   "opina": "El clima dejó de ser conversación de ascensor y se volvió parte del paisaje: un río que se sale, un cerro que se viene abajo, un calor que no da tregua. Y nosotros discutiendo si era conveniente o no una mina.",
+   "medio": "Radio Universidad de Chile",
+   "enlace": "https://radio.uchile.cl/2026/12/27/emergencia-en-america-latina-el-episodio-mas-intenso-de-el-nino-desde-1950-deja-muertos-evacuados-y-calor-extremo/",
+   "fecha": "2026-12-27T13:42:30.000Z",
+   "tituloOriginal": "Emergencia en América Latina: el episodio más intenso de El Niño desde 1950 deja muertos, evacuados y calor extremo"
+  },
+  {
+   "id": 50,
+   "seccion": "ciencia",
+   "titular": "Comer menos azúcar también le haría bien al ánimo, según un estudio",
+   "quePaso": "Un estudio basado en datos de Reino Unido relacionó el consumo de menos azúcar con efectos en la salud mental, en el marco de un episodio histórico de la política alimentaria británica, informó La Tercera.",
+   "opina": "Ojalá fuera tan simple como cambiar la bebida por agua: hay días en que el azúcar es lo único que sostiene. Pero si algo tan doméstico como la mesa puede mover el ánimo, vale la pena mirar el vaso antes de llenarlo.",
+   "medio": "La Tercera",
+   "enlace": "https://www.latercera.com/tendencias/noticia/los-efectos-que-tiene-consumir-menos-azucar-en-la-salud-mental-segun-un-estudio/",
+   "fecha": "2026-12-27T12:01:00.000Z",
+   "tituloOriginal": "Los efectos que tiene consumir menos azúcar en la salud mental, según un estudio"
+  },
+  {
+   "id": 49,
+   "seccion": "economia",
+   "titular": "Se vienen rebajas al TAG y otras movidas en las autopistas",
+   "quePaso": "Tras el acuerdo con Autopista Central, siguen las negociaciones para que otras vías urbanas concesionadas reduzcan sus tarifas, según La Tercera. El subsecretario de Obras Públicas, Nicolás Balmaceda, dice que será pronto y explica medidas administrativas y legales para combatir la morosidad.",
+   "opina": "Rebajar el peaje suena bien hasta que uno recuerda que el auto, la bencina y el seguro siguen ahí. El alivio se agradece, pero no devuelve la mañana perdida en la cola.",
+   "medio": "La Tercera",
+   "enlace": "https://www.latercera.com/pulso/noticia/nuevas-rebajas-al-tag-combate-a-la-morosidad-y-stopgo-los-cambios-que-se-vienen-en-las-autopistas/",
+   "fecha": "2026-12-27T10:00:00.000Z",
+   "tituloOriginal": "Nuevas rebajas al TAG, combate a la morosidad y stop&go: Los cambios que se vienen en las autopistas"
+  },
+  {
+   "id": 21,
+   "seccion": "curiosidades",
+   "titular": "El embalse Puclaro vuelve a llenarse y rebalsa después de años de sequía",
+   "quePaso": "El embalse Puclaro, en el Valle de Elqui, alcanzó el 100% de su capacidad durante la madrugada de este domingo 27 de diciembre, algo que no ocurría desde febrero de 2018, según T13. Con 209 millones de metros cúbicos acumulados, el tranque comenzó a rebalsar y a descargar el excedente.",
+   "opina": "Un embalse lleno es una postal que estos años aprendimos a no dar por sentada. Ojalá la próxima vez que discutamos el agua no sea solo cuando falta, sino también cuando sobra y hay que decidir qué hacer con ella.",
+   "medio": "T13",
+   "enlace": "https://www.youtube.com/shorts/vrmsLb0e29w",
+   "fecha": "2026-12-27T21:26:39.000Z",
+   "tituloOriginal": "Embalse Puclaro vuelve a llenarse tras años de sequía"
+  }
+ ],
+ "publicado": "2026-12-27T23:00:35.905Z",
+ "automatico": true
+}

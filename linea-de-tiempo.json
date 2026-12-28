@@ -1,12 +1,74 @@
 [
  {
+  "id": "f69fc65a-0138-41f2-9990-f3fd91862b2c",
+  "fecha": "2026-12-27",
+  "texto": "Una falla en el sistema de distribución deja sin agua potable a más de 6.600 personas y 1.672 conexiones domiciliarias en Puerto Montt desde el 23 de diciembre, con abastecimiento alternativo y alerta amarilla en la comuna.",
+  "medio": "La Tercera",
+  "enlace": "https://www.latercera.com/nacional/noticia/danos-irreparables-mas-de-6600-personas-permanecen-sin-agua-potable-en-puerto-montt-por-falla-en-sistema-de-distribucion/",
+  "kairos": "",
+  "origen": "diario"
+ },
+ {
+  "id": "74d30ddf-5241-4cd7-93c4-5f1fa5d396a2",
+  "fecha": "2026-12-27",
+  "texto": "Las autoridades bolivianas reportan al menos 13 fallecidos por una ola de calor asociada a El Niño, mientras La Paz decreta Estado de Desastre por lluvias, desbordes de ríos e inundaciones.",
+  "medio": "La Tercera",
+  "enlace": "https://www.latercera.com/mundo/noticia/autoridades-reportan-al-menos-13-fallecidos-en-medio-de-ola-de-calor-por-el-nino-en-bolivia/",
+  "kairos": "",
+  "origen": "diario"
+ },
+ {
+  "id": "f16fcae3-6792-4482-9ccb-63ccb487704d",
+  "fecha": "2026-12-26",
+  "texto": "La Superintendencia del Medio Ambiente extiende hasta el 15 de enero la paralización de la faena Los Bronces de Anglo American, al no contar la minera con garantías suficientes según el superintendente Emanuel Ibarra.",
+  "medio": "La Tercera",
+  "enlace": "https://www.latercera.com/nacional/noticia/extienden-hasta-el-15-de-enero-la-paralizacion-de-la-faena-los-bronces-tras-contaminacion-en-rio-mapocho/",
+  "kairos": "",
+  "origen": "diario",
+  "caso": {
+   "id": "los-bronces",
+   "nombre": "Los Bronces y el Mapocho"
+  }
+ },
+ {
+  "id": "18ed3e0f-09f4-44fb-b4d2-2f20dbe1fde7",
+  "fecha": "2026-12-26",
+  "texto": "El Gobierno levanta la restricción a la venta de lechugas regadas con agua del Mapocho y advierte que la faena Los Bronces está lejos de poder reabrir.",
+  "medio": "El Mostrador",
+  "enlace": "https://news.google.com/rss/articles/CBMi4wFBVV95cUxQMUZlM2EwZWYzZVVjb2lDMHFVUUd1bUc3bmFlMjRtS3pVVFR0QzhKNGlibW1GdFFIVEx1SjRwWG5IUWdrQUFWaERUdGtVVWZEa1dXWGVYbjFqZC1scTNFWjFGM1FFbGlMcXR2M3gzVk01RGlKQXY0ZkVtenhlZzNNUHNmdWhhRWw5dGZfcURzMFBEUzdoX3Rka0xLVjB1UV9nWUhrN1hmY3BYZzBiaEJSNWRpNDlDaE16UlVNNUZLZ25OUHJQQ0doOU9Ydmp2OFJ3aVk4bUZ2RHNreGFqYWktYWZhVQ?oc=5",
+  "kairos": "",
+  "origen": "diario"
+ },
+ {
+  "id": "0db857d6-b234-4f9c-957c-12ad079c19db",
+  "fecha": "2026-12-25",
+  "texto": "Ecuador enfrenta inundaciones y desbordes por el fenómeno de El Niño, con 89 personas fallecidas y 88 heridas desde el 29 de agosto.",
+  "medio": "La Tercera",
+  "enlace": "https://www.latercera.com/mundo/noticia/ecuador-enfrenta-inundaciones-y-desbordes-en-navidad-por-el-fenomeno-de-el-nino/",
+  "kairos": "",
+  "origen": "diario"
+ },
+ {
+  "id": "d1f1da5e-c025-4ddc-a0e7-5ea55d12a446",
+  "fecha": "2026-12-24",
+  "texto": "Estados Unidos y China extienden su tregua comercial hasta el 10 de julio de 2027, según confirmó el Gobierno chino.",
+  "medio": "El Periodista",
+  "enlace": "https://www.elperiodista.cl/2026/12/estados-unidos-y-china-extienden-su-tregua-comercial-hasta-julio/",
+  "kairos": "Dos potencias que se amenazan con aranceles y firman una tregua con fecha de vencimiento: la paz también se compra a plazo.",
+  "origen": "diario"
+ },
+ {
   "id": "base-tribunal",
   "fecha": "2026-12-24",
   "texto": "El Tribunal Ambiental reconoce la inminencia de un perjuicio irreparable en el Mapocho y declara admisible la demanda del Estado contra Anglo American.",
   "medio": "La Tercera",
   "enlace": "https://www.latercera.com/nacional/noticia/tribunal-ambiental-decreta-nuevas-cautelares-en-los-bronces-y-reconoce-inminencia-de-un-perjuicio-irreparable-en-el-rio-mapocho/",
   "kairos": "",
-  "origen": "base"
+  "origen": "base",
+  "caso": {
+   "id": "los-bronces",
+   "nombre": "Los Bronces y el Mapocho"
+  }
  },
  {
   "id": "base-onu",
@@ -24,7 +86,11 @@
   "medio": "El Clarín de Chile",
   "enlace": "https://www.elclarin.cl/2026/12/24/gobierno-ordena-clausurar-los-bronces-tras-nuevos-incumplimientos-de-anglo-american/",
   "kairos": "",
-  "origen": "base"
+  "origen": "base",
+  "caso": {
+   "id": "los-bronces",
+   "nombre": "Los Bronces y el Mapocho"
+  }
  },
  {
   "id": "base-cde",
@@ -33,7 +99,11 @@
   "medio": "Meganoticias",
   "enlace": "https://www.meganoticias.cl/nacional/539219-los-bronces-cde-anglo-american-demanda-rio-mapocho-contaminacion-mega-investiga-22-12-2026.html",
   "kairos": "",
-  "origen": "base"
+  "origen": "base",
+  "caso": {
+   "id": "los-bronces",
+   "nombre": "Los Bronces y el Mapocho"
+  }
  },
  {
   "id": "nacimiento",

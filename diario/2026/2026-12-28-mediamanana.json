@@ -1,0 +1,153 @@
+{
+ "fecha": "2026-12-28",
+ "edicion": "mediamanana",
+ "nombreEdicion": "Edición de media mañana",
+ "noticias": [
+  {
+   "id": 28,
+   "seccion": "mundo",
+   "titular": "EE.UU. bombardea La Habana y deja un herido",
+   "quePaso": "Según BBC Mundo, en la madrugada del lunes Estados Unidos lanzó un ataque de precisión contra una instalación militar y un astillero naval en el puerto de La Habana, tras meses de tensión entre ambos países. El presidente cubano, Miguel Díaz-Canel, lo calificó como un golpe limitado que dejó un herido, y ya hay reacciones de gobiernos de la región y celebraciones de la comunidad cubana en Miami.",
+   "opina": "Un país bombardeando a otro en pleno siglo XXI y todavía hay quien lo llama operación de precisión, como si las bombas tuvieran modales. La precisión no le quita el humo ni el miedo a la gente que vive en esa ciudad. Y mientras los de Miami celebran desde la orilla, los que están abajo ponen el cuerpo.",
+   "medio": "BBC Mundo",
+   "enlace": "https://www.bbc.co.uk/mundo/live/cmy00g5rjdent?at_medium=RSS&at_campaign=rss",
+   "fecha": null,
+   "tituloOriginal": "EE.UU. lanza un \"ataque de precisión\" contra Cuba y destruye una instalación militar en La Habana; hay 1 herido",
+   "nueva": true
+  },
+  {
+   "id": 19,
+   "seccion": "chile",
+   "titular": "Boric condena el ataque a Cuba y compara los argumentos de Trump con Hitler",
+   "quePaso": "Según ADN Radio, el expresidente Gabriel Boric calificó la ofensiva militar estadounidense como inaceptable y comparó los argumentos de Trump con los usados por Hitler, emplazando al gobierno de José Antonio Kast a sumarse al rechazo internacional.",
+   "opina": "Comparar a Trump con Hitler es el atajo retórico de siempre, pero el fondo no es exagerado: un mandatario que decide por su cuenta bombardear otro país se parece bastante a la lógica que decíamos superada. Lo que falta no es la condena del expresidente, es que el gobierno de turno se pronuncie sin calcular cuánto le conviene.",
+   "medio": "ADN Radio",
+   "enlace": "https://www.adnradio.cl/2026/12/28/boric-condena-ataque-de-eeuu-contra-cuba-y-compara-argumentos-de-trump-con-los-utilizados-por-hitler/",
+   "fecha": "2026-12-28T12:55:58.000Z",
+   "tituloOriginal": "Boric condena ataque de EE.UU. contra Cuba y compara argumentos de Trump con los utilizados por Hitler",
+   "nueva": true
+  },
+  {
+   "id": 31,
+   "seccion": "chile",
+   "titular": "Recurso contra el Minsal y la DGA por reabrir las bocatomas del Mapocho",
+   "quePaso": "Según Interferencia, el Observatorio Latinoamericano de Conflictos Ambientales (OLCA), junto a Protección DDHH, presentó un recurso de protección contra el Ministerio de Salud y la Dirección General de Aguas por levantar el cierre de las bocatomas de riego del río Mapocho sin dar a conocer ningún estudio que demuestre que el agua está libre de contaminación.",
+   "opina": "Reabrir el agua de riego sin mostrar un papel que diga que está limpia es confiar en la palabra de quien causó el desastre. Y el que riega sus lechugas con eso no tiene cómo saberlo. La carga de la prueba debería estar del lado del que contamina, no del que come.",
+   "medio": "Interferencia",
+   "enlace": "https://interferencia.cl/articulos/olca-presenta-recurso-de-proteccion-contra-el-minsal-y-la-dga-por-reabrir-las-bocatomas",
+   "fecha": "2026-12-28T09:00:00.000Z",
+   "tituloOriginal": "OLCA presenta recurso de protección contra el Minsal y la DGA por reabrir las bocatomas del Mapocho sin demostrar que el agua está libre de contaminación",
+   "nueva": true
+  },
+  {
+   "id": 74,
+   "seccion": "chile",
+   "titular": "Colmed mantiene la recomendación de preferir verduras congeladas",
+   "quePaso": "Según La Tercera, la presidenta del Colmed de la Región Metropolitana aseguró que todavía existen dudas sobre las decisiones que se están tomando con las hortalizas regadas con agua del Mapocho, sobre todo por su efecto en embarazadas y lactantes, por lo que mantiene la recomendación de preferir verduras congeladas en la población de riesgo.",
+   "opina": "Cuando el gremio médico te dice que no se fía de la decisión oficial, el mensaje es claro: el que tiene que cuidarse es usted. Y cuidarse significa pagar más por un congelado o dejar de comer lo fresco, mientras los responsables siguen discutiendo mesas técnicas.",
+   "medio": "La Tercera",
+   "enlace": "https://www.latercera.com/nacional/noticia/colmed-mantiene-recomendacion-de-preferir-verduras-congeladas-en-la-poblacion-de-riesgo-hasta-conocer-nuevos-resultados-de-analisis/",
+   "fecha": "2026-12-28T11:34:47.000Z",
+   "tituloOriginal": "Colmed mantiene recomendación de preferir verduras congeladas en la población de riesgo hasta conocer nuevos resultados de análisis",
+   "nueva": true
+  },
+  {
+   "id": 52,
+   "seccion": "ciencia",
+   "titular": "Dos hábitos simples se asocian a un peso más estable en el tiempo",
+   "quePaso": "Según La Tercera, una investigación con más de 7.000 voluntarios adultos que respondieron cuestionarios sobre peso, estatura, alimentación y otros aspectos de su estilo de vida relaciona dos hábitos con un peso más bajo y mantenido, y los autores vinculan sus hallazgos con cambios en los ritmos circadianos.",
+   "opina": "Otra vez la ciencia nos recuerda que el cuerpo tiene horario y que dormir y comer a deshora pasa la cuenta. No es una receta mágica ni una dieta de moda, es lo que la abuela decía sin estudio: acuéstese temprano y coma a su hora. Lo bueno es que ahora hay datos para discutirle al que jura que el secreto está en una pastilla.",
+   "medio": "La Tercera",
+   "enlace": "https://www.latercera.com/tendencias/noticia/estos-dos-habitos-se-relacionan-con-un-peso-mas-bajo-y-mantenido-en-el-tiempo-segun-un-estudio/",
+   "fecha": "2026-12-28T09:02:00.000Z",
+   "tituloOriginal": "Estos dos hábitos se relacionan con un peso más bajo y mantenido en el tiempo, según un estudio",
+   "nueva": true
+  },
+  {
+   "id": 56,
+   "seccion": "economia",
+   "titular": "Las regiones concentrarán el 89% de la inversión que parte el próximo año",
+   "quePaso": "Según Diario Financiero, las regiones aportarán el 89% de las inversiones que comenzarán a ejecutarse el próximo año, con más de US$ 23 mil millones.",
+   "opina": "Que la inversión se vaya a las regiones suena bien hasta que uno recuerda que muchas de esas lucas son mineras y que la fiesta la paga el territorio con su agua y su aire. Invertir donde está el recurso no es lo mismo que quedarse con las ganancias donde está el recurso. La diferencia se mide en escuelas y consultorios, no en comunicados.",
+   "medio": "Diario Financiero",
+   "enlace": "https://news.google.com/rss/articles/CBMioAFBVV95cUxNTUxZcmQ3bWgtaVo5WWZvbWRENGlXekpTNWtMU2dOZ0pqWXZWQklNbE0wSk00eHdvYk5lc3FwRGJUaXNZLWduSWNTUGJjOTdUMGgxMnl2UlpDODFPaTA4M3plU083Q1ZPUUluUTRmT0laYy1ZRDU0RTBScTlwdnBYSDJWYUNtM2pLRHozWm1KV1BIQnRuUUx6SV9kQkVPQTdK?oc=5",
+   "fecha": "2026-12-28T07:00:00.000Z",
+   "tituloOriginal": "Las regiones aportarán 89% de las inversiones que comenzarán a ejecutarse el próximo año con más de US$ 23 mil millones",
+   "nueva": true
+  },
+  {
+   "id": 89,
+   "seccion": "mundo",
+   "titular": "Chile y Vietnam elevan sus lazos a asociación estratégica",
+   "quePaso": "Según Resumen.cl, Chile y Vietnam elevaron sus lazos a Asociación Estratégica tras 55 años de relaciones diplomáticas.",
+   "opina": "Un acuerdo con Vietnam, un país que salió de la guerra y hoy exporta lo que quiere, debería leerse como una lección de cómo se reconstruye una economía sin pedir permiso. Si de algo sirve la asociación, ojalá sea para aprender de ellos y no solo para firmar la foto.",
+   "medio": "Resumen.cl",
+   "enlace": "https://news.google.com/rss/articles/CBMixAFBVV95cUxOS1NyOTl1dTlMQnQ3RUFtc1cyYVFpY20xRFhRdFFCTDMyelFWY0lOQTlud1M0RHdZQnpzZVZTcjF3ckFXX3RiVFZMU3VUMzVVNWpPZmJaRWZ0RktiVWcxUzVUOUt2ZndITnBJSi1CbnE2NFJ1WlhYUGhHaFA0UWdJNmU1NENnd2ZCekNmaFRQbThvXzJRb0JoR0plc0xUdHhBRkE5dDNNU0duSkxEUHhfdjlDd25sNVhBQXhtd3hUcWVsMmpQ?oc=5",
+   "fecha": "2026-12-28T07:25:24.000Z",
+   "tituloOriginal": "Chile y Vietnam elevan sus lazos a Asociación Estratégica tras 55 años de relaciones diplomáticas",
+   "nueva": true
+  },
+  {
+   "id": 16,
+   "seccion": "curiosidades",
+   "titular": "Pucón se despide del casino a lo grande con Moria Casán y La Sole",
+   "quePaso": "Según La Voz de Pucón, el casino Enjoy de Pucón prepara un verano con un Enjoy Pucón Arena que destaca a Moria Casán, La Sole y los Charros de Lumaco, en lo que podría ser su último verano bajo la actual administración por el nuevo proceso de licitación.",
+   "opina": "Cuando un negocio sabe que se va, gasta como si no hubiera mañana y se lleva la fiesta puesta. Moria Casán en Pucón es casi un chiste involuntario sobre el turismo de temporada: brillo, luces y después el recambio. Ojalá la próxima administración no deje solo la carpa y se acuerde de los que viven ahí todo el año.",
+   "medio": "La Voz de Pucón",
+   "enlace": "https://www.lavozdepucon.cl/2026/12/28/casino-tendra-un-enjoy-pucon-arena-para-este-verano-destacan-moria-casan-la-sole-y-charros-de-lumaco/",
+   "fecha": "2026-12-28T11:36:51.000Z",
+   "tituloOriginal": "Casino tendrá un Enjoy Pucón Arena para este verano: destacan Moria Casán, La Sole y Charros de Lumaco",
+   "nueva": true
+  },
+  {
+   "id": 17,
+   "seccion": "economia",
+   "titular": "Siete de cada diez nuevos desocupados tienen menos de 40 años",
+   "quePaso": "Un informe de la directora ejecutiva de Horizontal, María José Abud, y el investigador Franco Antonucci identificó quiénes son hoy las personas desocupadas en el país y, en especial, quiénes se sumaron a ese grupo durante el último año. El resultado: siete de cada diez nuevos desocupados tienen menos de 40 años, según La Tercera.",
+   "opina": "Un país que empuja a los treinta y tantos a la fila del currículum no tiene un problema de empleo: tiene un problema de futuro. La experiencia joven se volvió un lujo que pocos pueden pagar, y los que quedan afuera no son flojos, son el termómetro de un modelo que dejó de contratar. Cuando la generación que debía sostener el país anda buscando pega, el que se cae es el relato.",
+   "medio": "La Tercera",
+   "enlace": "https://www.latercera.com/pulso/noticia/emergencia-laboral-siete-de-cada-diez-nuevos-desocupados-tienen-menos-de-40-anos/",
+   "fecha": "2026-12-28T09:00:01.000Z",
+   "tituloOriginal": "Emergencia laboral: siete de cada diez nuevos desocupados tienen menos de 40 años",
+   "nueva": false
+  },
+  {
+   "id": 13,
+   "seccion": "mundo",
+   "titular": "Más de 10 mil evacuados por inundaciones en el noreste argentino",
+   "quePaso": "Las crecidas de ríos en cinco provincias del noreste de Argentina han obligado a evacuar a más de 10 mil personas, según ADN Radio. Clorinda es una de las localidades más golpeadas, con más de 1.200 familias evacuadas.",
+   "opina": "El agua no negocia con presupuestos ni con discursos: llega y arrasa. Al otro lado de la cordillera hay familias que hoy no tienen casa, y acá seguimos discutiendo si el cambio climático es un invento de moda. La solidaridad con el vecino no debería depender de la bandera que cuelga en el balcón.",
+   "medio": "ADN Radio",
+   "enlace": "https://www.adnradio.cl/2026/12/27/alerta-en-argentina-por-inundaciones-mas-de-10-mil-personas-han-sido-evacuadas-por-crecidas-de-rios/",
+   "fecha": "2026-12-28T02:11:59.000Z",
+   "tituloOriginal": "Alerta en Argentina por inundaciones: más de 10 mil personas han sido evacuadas por crecidas de ríos",
+   "nueva": false
+  },
+  {
+   "id": 18,
+   "seccion": "ciencia",
+   "titular": "Las ocho preguntas que un gastroenterólogo siempre escucha sobre la colonoscopía",
+   "quePaso": "Un gastroenterólogo responde las dudas más comunes que le plantean sus pacientes sobre la colonoscopía, el procedimiento que permite prevenir el cáncer de colon, según La Tercera.",
+   "opina": "Hablar de la colonoscopía incomoda más que hacérsela, y ahí está el problema: el pudor mata más gente que el examen. Un rato incómodo a cambio de años de vida es la mejor transacción que existe, y aun así la evitamos. Si el cuerpo fuera un trámite, ya estaría digitalizado y sin fila.",
+   "medio": "La Tercera",
+   "enlace": "https://www.latercera.com/tendencias/noticia/soy-gastroenterologo-y-estas-son-las-8-preguntas-que-siempre-me-hacen-sobre-la-colonoscopia/",
+   "fecha": "2026-12-28T09:03:00.000Z",
+   "tituloOriginal": "Soy gastroenterólogo y estas son las 8 preguntas que siempre me hacen sobre la colonoscopía",
+   "nueva": false
+  },
+  {
+   "id": 7,
+   "seccion": "cultura",
+   "titular": "El mundo se prepara para el centenario de Gabriel García Márquez",
+   "quePaso": "Distintas iniciativas internacionales se organizan para celebrar en marzo el centenario de Gabriel García Márquez, según El Periodista. La nota evoca a Macondo y a los personajes del autor colombiano como parte de esa conmemoración.",
+   "opina": "Cien años de Macondo y todavía nos sorprende que la realidad copie a la ficción: diluvios, dictadores y pueblos que olvidan. Gabo escribió el manual de instrucciones de América Latina y nadie lo leyó completo. Celebrarlo es también admitir que seguimos viviendo en una de sus páginas, y no siempre en la más luminosa.",
+   "medio": "El Periodista",
+   "enlace": "https://www.elperiodista.cl/2026/12/asi-se-prepara-el-mundo-para-celebrar-en-marzo-el-centenario-de-gabriel-garcia-marquez/",
+   "fecha": "2026-12-28T02:50:49.000Z",
+   "tituloOriginal": "Así se prepara el mundo para celebrar en marzo el centenario de Gabriel García Márquez",
+   "nueva": false
+  }
+ ],
+ "publicado": "2026-12-28T13:00:51.782Z",
+ "automatico": true
+}

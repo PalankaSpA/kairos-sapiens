@@ -1,0 +1,153 @@
+{
+ "fecha": "2026-12-26",
+ "edicion": "mediamanana",
+ "nombreEdicion": "Edición de media mañana",
+ "noticias": [
+  {
+   "id": 4,
+   "seccion": "chile",
+   "titular": "La SMA pide 30 días más de paralización para Los Bronces",
+   "quePaso": "La Superintendencia del Medio Ambiente presentó este sábado una solicitud ante el Segundo Tribunal Ambiental para extender hasta por 30 días corridos la detención del proyecto Los Bronces de Anglo American, justo cuando vencía la suspensión inicial de diez días. Según The Clinic, el escrito se da en medio de una coordinación anunciada con Sernageomin y de advertencias penales ante un eventual desacato.",
+   "opina": "Diez días de paralización para una mina que lleva semanas soltando ácido al Mapocho suenan a currículum de verano. Que ahora pidan 30 más no es rigor, es apenas alcanzar a leer el manual. La pregunta de fondo sigue intacta: ¿cuánto tiene que correr el río para que la sanción deje de ser un trámite?",
+   "medio": "The Clinic",
+   "enlace": "https://www.theclinic.cl/2026/12/26/sma-solicita-autorizacion-judicial-para-renovar-la-paralizacion-del-proyecto-los-bronces-de-anglo-american/",
+   "fecha": "2026-12-26T12:38:33.000Z",
+   "tituloOriginal": "SMA solicita autorización judicial para renovar la paralización del proyecto Los Bronces de Anglo American",
+   "nueva": true
+  },
+  {
+   "id": 5,
+   "seccion": "chile",
+   "titular": "Reabren bocatomas del Mapocho pero las lechugas siguen prohibidas",
+   "quePaso": "El Gobierno reabrió las bocatomas del Mapocho, y la ministra de Salud, May Chomali, aseguró que el agua medida ahí es segura para el riego. Según Radio Universidad de Chile, se esperan nuevos resultados para definir la restricción que aún pesa sobre 36 productores de lechugas.",
+   "opina": "El agua está bien, pero las lechugas no. Esa frase resume la relación entre la fe en los informes y la desconfianza del que compra en la feria. Mientras no haya resultados públicos y explicados, el agricultor pierde y el consumidor paga el susto. ¿Quién le devuelve la plata al que no pudo vender su cosecha?",
+   "medio": "Radio Universidad de Chile",
+   "enlace": "https://radio.uchile.cl/2026/12/26/gobierno-reabre-bocatomas-del-mapocho-pero-mantiene-restriccion-de-venta-de-lechugas/",
+   "fecha": "2026-12-26T12:44:07.000Z",
+   "tituloOriginal": "Gobierno reabre bocatomas del Mapocho pero mantiene restricción de venta de lechugas",
+   "nueva": true
+  },
+  {
+   "id": 61,
+   "seccion": "ciencia",
+   "titular": "El Niño trae algas que tienen en alerta a la industria salmonera",
+   "quePaso": "El Gobierno decretó una preemergencia preventiva ante el riesgo de floraciones algales nocivas, lo que obliga a informar diariamente del monitoreo a la autoridad. Según The Clinic, la salmonicultura no olvida lo de 2016, cuando este fenómeno provocó la muerte de 25 millones de salmones de cultivo.",
+   "opina": "El mar se calienta y la industria se persigna. Es razonable prevenir, pero también es hora de preguntarse si un modelo que se tambalea con cada evento climático es sustentable o solo rentable hasta la próxima crisis. ¿Quién asume el costo cuando el océano decide no cooperar?",
+   "medio": "The Clinic",
+   "enlace": "https://www.theclinic.cl/2026/12/26/otro-efecto-de-el-nino-la-floracion-de-algas-que-tiene-en-vilo-a-la-industria-salmonera/",
+   "fecha": "2026-12-26T11:04:00.000Z",
+   "tituloOriginal": "Otro efecto de El Niño: la floración de algas que tiene en vilo a la industria salmonera",
+   "nueva": true
+  },
+  {
+   "id": 22,
+   "seccion": "ciencia",
+   "titular": "Una bacteria intestinal podría ayudar a quemar la grasa visceral",
+   "quePaso": "Investigadores descubrieron una bacteria que podría quemar la grasa visceral y evitar el aumento de peso. Según La Tercera, los hallazgos plantean una nueva vía potencial para abordar la obesidad y ofrecen una perspectiva distinta sobre cómo las bacterias intestinales influyen en el metabolismo.",
+   "opina": "Cada cierto tiempo aparece una bacteria milagrosa y uno aprende a leer la letra chica: potencial, podría, en estudio. La ciencia avanza, pero la promesa rápida es la que vende. ¿Cuánto falta para que esto sea tratamiento y no titular de verano?",
+   "medio": "La Tercera",
+   "enlace": "https://www.latercera.com/tendencias/noticia/descubren-una-bacteria-que-podria-quemar-la-grasa-visceral-y-evitar-el-aumento-de-peso/",
+   "fecha": "2026-12-26T12:02:00.000Z",
+   "tituloOriginal": "Descubren una bacteria que podría quemar la grasa visceral y evitar el aumento de peso",
+   "nueva": true
+  },
+  {
+   "id": 43,
+   "seccion": "mundo",
+   "titular": "Al menos 17 muertos en Esmeraldas por lluvias ligadas a El Niño",
+   "quePaso": "Al menos 17 personas murieron en Esmeraldas, Ecuador, tras lluvias intensas vinculadas al fenómeno de El Niño. Según BBC Mundo, los expertos señalan que se trata del más fuerte desde que comenzaron los registros modernos.",
+   "opina": "Cuando el clima se desordena, los que primero caen son los que viven donde el Estado no llega. No es mala suerte: es falta de prevención y de obra pública. ¿Cuántas veces vamos a llamar desastre natural a lo que también es decisión política?",
+   "medio": "BBC Mundo",
+   "enlace": "https://www.bbc.com/mundo/articles/c9622zv2yyd0o?at_medium=RSS&at_campaign=rss",
+   "fecha": "2026-12-26T12:06:51.000Z",
+   "tituloOriginal": "Al menos 17 muertos en Esmeraldas, Ecuador, tras lluvias intensas vinculadas a El Niño",
+   "nueva": true
+  },
+  {
+   "id": 38,
+   "seccion": "chile",
+   "titular": "Marejadas anormales: extienden alerta entre Arica y el Biobío",
+   "quePaso": "La alerta temprana preventiva por marejadas anormales, que incluye a Juan Fernández, fue extendida hasta el 27 de diciembre tras los avisos del Centro Meteorológico Marítimo Regional de Valparaíso de la Armada. Según La Tercera, el fenómeno ya ha dejado anegamientos y daños.",
+   "opina": "El mar se sale de la raya y los que viven en la costa lo saben antes que cualquier comunicado. La alerta sirve si llega a tiempo y si alguien la lee en la caleta. ¿Cuántas alertas más vamos a extender sin preguntarnos por qué cada vez son más frecuentes?",
+   "medio": "La Tercera",
+   "enlace": "https://www.latercera.com/nacional/noticia/senapred-mantiene-alerta-temprana-preventiva-por-marejadas-anormales-entre-regiones-de-arica-y-el-biobio/",
+   "fecha": "2026-12-26T12:27:35.000Z",
+   "tituloOriginal": "Extienden alerta temprana preventiva por marejadas anormales entre Arica y el Biobío: han dejado anegamientos y daños",
+   "nueva": true
+  },
+  {
+   "id": 33,
+   "seccion": "curiosidades",
+   "titular": "Vecinos graban trombas marinas frente a la costa de Coliumo",
+   "quePaso": "Registros difundidos en redes sociales captaron al menos tres trombas marinas frente a la costa de la Región del Biobío, según 24horas, en medio de la expectación y la precaución de los habitantes del sector.",
+   "opina": "El mar regaló un espectáculo que pocos ven en persona, y los vecinos hicieron lo que corresponde: grabar y avisar. Bonito, sí, pero también un recordatorio de que el clima está raro. ¿Cuánto de asombro y cuánto de advertencia hay en esas imágenes?",
+   "medio": "24horas",
+   "enlace": "https://www.youtube.com/watch?v=jD94q4nxyH0",
+   "fecha": "2026-12-26T12:49:04.000Z",
+   "tituloOriginal": "Vecinos graban al menos tres trombas marinas en Coliumo",
+   "nueva": true
+  },
+  {
+   "id": 16,
+   "seccion": "chile",
+   "titular": "Abren las bocatomas del Mapocho, pero las lechugas siguen prohibidas",
+   "quePaso": "La ministra de Salud confirmó la apertura de las bocatomas del río Mapocho, según ADN Radio. Sin embargo, aclaró que esa medida no implica levantar la restricción a la comercialización de lechugas regadas con agua de canales del principal afluente de Santiago.",
+   "opina": "O sea, el agua corre de nuevo pero nadie te asegura que lo que riega sea confiable. La gente del campo y la feria queda en el medio, con el bolsillo apretado y la duda en la mesa. ¿Quién le explica a la señora que vende lechugas que su producto no es veneno?",
+   "medio": "ADN Radio",
+   "enlace": "https://www.adnradio.cl/2026/12/25/emergencia-en-los-bronces-gobierno-confirma-apertura-de-las-bocatomas-del-rio-mapocho/",
+   "fecha": "2026-12-26T00:32:02.000Z",
+   "tituloOriginal": "Emergencia en Los Bronces: Gobierno confirma apertura de las bocatomas del río Mapocho",
+   "nueva": false
+  },
+  {
+   "id": 60,
+   "seccion": "chile",
+   "titular": "Gobierno dice que el manganeso del Maipo cumple la norma de riego",
+   "quePaso": "The Clinic informa que el Gobierno respondió a un estudio de la PUCV y la Universidad de Playa Ancha que detectó manganeso sobre la norma de riego en cuatro puntos de la provincia de San Antonio. El Ejecutivo sostuvo que los antecedentes no permiten vincular esos resultados con el derrame de Los Bronces.",
+   "opina": "Cuando dos universidades dicen una cosa y el Gobierno dice otra, el que riega y el que come quedan en el limbo. No basta con decir que la norma se cumple: hay que mostrar los datos, con nombre y apellido, y explicar por qué no calzan. ¿A quién le creemos si cada uno mide con su propia regla?",
+   "medio": "The Clinic",
+   "enlace": "https://www.theclinic.cl/2026/12/25/gobierno-responde-a-estudio-que-detecto-altas-concentraciones-de-manganeso-en-el-rio-maipo-los-rangos-estan-cumpliendo-la-norma-de-riego/",
+   "fecha": "2026-12-25T14:39:52.000Z",
+   "tituloOriginal": "Gobierno responde a estudio que detectó altas concentraciones de manganeso en el río Maipo: “Los rangos están cumpliendo la norma de riego”",
+   "nueva": false
+  },
+  {
+   "id": 21,
+   "seccion": "mundo",
+   "titular": "Trump dice que en dos semanas decide si ataca Cuba",
+   "quePaso": "En entrevista con NBC News, el presidente estadounidense afirmó que decidirá en las próximas dos semanas un posible ataque a Cuba, según La Tercera. Dijo que Cuba está programada para un poco más adelante, sin aportar más detalles.",
+   "opina": "Un país decide el destino de otro entre dos frases de entrevista, como quien elige qué almorzar. Mientras acá discutimos lechugas, allá se juega la vida de gente que no eligió nada de esto. ¿Hasta cuándo la política internacional se hace a punta de declaraciones sueltas?",
+   "medio": "La Tercera",
+   "enlace": "https://www.latercera.com/mundo/noticia/trump-dice-que-decidira-posible-ataque-a-cuba-en-las-proximas-dos-semanas/",
+   "fecha": "2026-12-26T09:00:00.000Z",
+   "tituloOriginal": "Trump dice que decidirá posible ataque a Cuba en las “próximas dos semanas”",
+   "nueva": false
+  },
+  {
+   "id": 26,
+   "seccion": "mundo",
+   "titular": "Rusia vuelve a atacar Ucrania apenas termina la tregua",
+   "quePaso": "Según DW, Rusia lanzó misiles y drones contra infraestructura civil ucraniana apenas terminada la tregua navideña, dejando un muerto y trece heridos. Varios edificios residenciales fueron alcanzados por los proyectiles.",
+   "opina": "La tregua duró lo que un suspiro: basta que se apague la cámara para que vuelvan los misiles. No hay Navidad que alcance cuando la lógica es la de siempre. ¿De qué sirve hablar de paz si se rompe apenas se apaga la luz de la foto?",
+   "medio": "DW en español",
+   "enlace": "https://www.dw.com/es/ataques-rusos-dejan-un-muerto-y-13-heridos-en-ucrania/a-80297390?maca=spa-rss-sp-all-1122-xml-mrss",
+   "fecha": "2026-12-26T08:52:00.000Z",
+   "tituloOriginal": "Ataques rusos dejan un muerto y 13 heridos en Ucrania",
+   "nueva": false
+  },
+  {
+   "id": 34,
+   "seccion": "economia",
+   "titular": "Proponen un contrato de emergencia para frenar el desempleo",
+   "quePaso": "Frente al 10% de desempleo, la SOFOFA y centrales sindicales presentaron al ministro del Trabajo propuestas para enfrentar la crisis laboral, según 24horas. Entre ellas figura un contrato de emergencia que busca incentivar a las empresas a contratar personas desempleadas o que buscan su primera oportunidad.",
+   "opina": "Cuando patrones y sindicatos se sientan a la misma mesa, algo se está moviendo. Pero un contrato de emergencia sin sueldo digno ni estabilidad es solo un parche con buena prensa. ¿Cuánto dura la emergencia antes de que se vuelva la regla de siempre?",
+   "medio": "24horas",
+   "enlace": "https://www.youtube.com/watch?v=W9Nd00hh4Jo",
+   "fecha": "2026-12-26T01:26:27.000Z",
+   "tituloOriginal": "Proponen un \"contrato de emergencia\" ante el desempleo",
+   "nueva": false
+  }
+ ],
+ "publicado": "2026-12-26T13:01:04.478Z",
+ "automatico": true
+}
