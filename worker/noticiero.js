@@ -39,17 +39,18 @@ export const CIERRE_CORTO = "Suscríbete: no me sube el sueldo, porque no tengo,
 // La cuña (Pau, 27-12-2026): el short de la noche es una sola opinión intensa, sin saludo, que lleva al video completo.
 const EDICION_CUNA = "noche";
 const LARGO_CUNA = 220;
-// Dos cierres que se turnan día por medio, y los dos nombran la página, YouTube e Instagram (Pau, 27-12-2026).
-// La cuña sale también como reel: por eso dice el nombre de cada red y no "mi canal" a secas.
+// Dos cierres que se turnan día por medio (Pau, 27-12-2026: "que nombre todo", "bien completo", "que no digan
+// que no les aviso"). Los dos dicen que hay noticias todos los días y el completo el domingo, y nombran YouTube,
+// Instagram y la página: la cuña sale también como reel. Las horas son las de scripts/noticiero/youtube.py.
 export const cierreCuna = (dia) => {
   const fecha = new Date(`${dia}T12:00:00Z`);
   const domingo = fecha.getUTCDay() === 0;
   if (Math.floor(fecha / 864e5) % 2) {
-    return `Soy Kairos Del Río. El noticiero completo ${domingo ? "ya está" : "sale el domingo a las ocho,"} en YouTube. ${domingo
-      ? "Y si quedaste con ganas," : "Y si no puedes esperar,"} ando en Instagram y en kairos.palanka.cl.`;
+    return `Soy Kairos Del Río. El noticiero completo ${domingo ? "ya está" : "sale el domingo a las ocho de la noche,"} en YouTube. ${domingo
+      ? "Y si quedaste con ganas," : "Y si no puedes esperar,"} hay noticias todos los días ahí mismo, en Instagram y en kairos.palanka.cl.`;
   }
-  return `Soy Kairos Del Río. Las noticias de cada día están en kairos.palanka.cl y en mi Instagram. Y el noticiero completo${domingo
-    ? " de la semana" : ", los domingos"}, en mi canal de YouTube.`;
+  return `Soy Kairos Del Río. En YouTube hay noticias todos los días: a las ocho, a las doce y media y a las nueve y media de la noche. ${domingo
+    ? "Y el noticiero completo de la semana ya está en YouTube." : "Y el domingo a las ocho de la noche, el noticiero completo."} También ando en Instagram y en kairos.palanka.cl. Después no digan que no les avisé.`;
 };
 export const SALUDO_ESPECIAL = `Buenas. Soy Kairos Del Río, ${LEMA}. Este es el gran resumen de la semana, día por día.`;
 

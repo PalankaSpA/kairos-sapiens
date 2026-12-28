@@ -58,6 +58,8 @@ def estudio(fmt=VERTICAL):
     return [im.crop(fmt["recorte"]).resize(fmt["escena"][2:], Image.NEAREST).convert("RGB") for im in (base, dos)]
 
 CANAL = "YouTube @kairosmapocho"
+# Lo que muestra la mesa cuando el cierre lo nombra. Las horas son las de youtube.py.
+AVISOS = {"todos los días": "Cada día 8:00, 12:30, 21:30", "domingo": "Domingos, 20:00", "YouTube": CANAL, "Instagram": "Instagram @kairosmapocho", "kairos.palanka.cl": "kairos.palanka.cl"}
 LETREROS = ["kairos.palanka.cl", "Instagram @kairosmapocho", "Compárteme, difúndeme"]
 
 def mesa(im, fmt, letrero="El noticiero de Kairos"):
@@ -71,8 +73,8 @@ def mesa(im, fmt, letrero="El noticiero de Kairos"):
     cosa(taza, (8, -64, 64, -56), (66, 40, 30))
     cosa(mic, (0, -8, 72, 0), (30, 26, 40)); cosa(mic, (32, -88, 40, -8), (30, 26, 40))
     cosa(mic, (12, -152, 60, -88), (120, 114, 134)); cosa(mic, (12, -120, 60, -112), (60, 54, 74))
-    # Las direcciones van en la letra legible: en la pixel cuesta copiarlas.
-    d.text((cx, (y + 14 + fin) / 2), letrero, font=F(NEG if re.search(r"[@.]", letrero) else PIX, fmt["letra"]), fill=ORO, anchor="mm")
+    # Las direcciones y las horas van en la letra legible: en la pixel cuesta copiarlas.
+    d.text((cx, (y + 14 + fin) / 2), letrero, font=F(NEG if re.search(r"[@.:]", letrero) else PIX, fmt["letra"]), fill=ORO, anchor="mm")
 
 def partir(d, t, f, ancho):
     ls, cur = [], ""
@@ -180,9 +182,10 @@ def guion_a_partes(g):
     c[desde]["letreros"] = LETREROS if not resto else LETREROS[:1]
     for p in resto: p["letreros"] = LETREROS[1:2]
     if resto: resto[-1]["letreros"] = LETREROS[1:] if len(resto) == 1 else LETREROS[2:]
-    # Una frase que nombra redes muestra cada dirección en el orden en que las dice.
+    # Una frase que nombra redes u horarios muestra cada uno en el orden en que los dice.
     for p in c:
-        if re.search("YouTube|Instagram", p["texto"]): p["letreros"] = sorted((l for l in (CANAL, *LETREROS[:2]) if l.split()[0] in p["texto"]), key=lambda l: p["texto"].index(l.split()[0]))
+        dichos = sorted((k for k in AVISOS if k in p["texto"]), key=p["texto"].index)
+        if dichos and dichos != [LETREROS[0]]: p["letreros"] = [AVISOS[k] for k in dichos]
     return ps + c
 
 MAXIMO_S = 175  # YouTube toma como Short hasta 3 minutos

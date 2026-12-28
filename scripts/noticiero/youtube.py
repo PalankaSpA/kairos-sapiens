@@ -10,7 +10,7 @@ from zoneinfo import ZoneInfo
 HORAS = {"madrugada": (8, 0), "mediamanana": (12, 30), "noche": (21, 30)}
 HORA_DOMINGO = (20, 0)
 MARGEN = datetime.timedelta(minutes=20)
-COMPLETO = "El noticiero completo de la semana, los domingos a las 20:00: https://www.youtube.com/@kairosmapocho/videos"
+COMPLETO = "Noticias todos los días a las 8:00, 12:30 y 21:30. El noticiero completo de la semana, los domingos a las 20:00: https://www.youtube.com/@kairosmapocho/videos"
 MAXIMO_TEXTO = 4900  # YouTube acepta 5000 bytes
 MESES = "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split()
 
