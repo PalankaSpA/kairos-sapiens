@@ -12,16 +12,20 @@ HORA_DOMINGO = (20, 0)
 MARGEN = datetime.timedelta(minutes=20)
 COMPLETO = "Noticias todos los días a las 8:00, 12:30 y 21:30. El noticiero completo de la semana, los domingos a las 20:00: https://www.youtube.com/@kairosmapocho/videos"
 MAXIMO_TEXTO = 4900  # YouTube acepta 5000 bytes
+DIAS = "lunes martes miércoles jueves viernes sábado domingo".split()
 MESES = "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split()
 
 def ficha(g, ahora=None, programar=True):
     dia = datetime.date.fromisoformat(g["fecha"]); sin = lambda t: t.replace("<", "").replace(">", "")
     corto, especial = g.get("tipo") == "corto", g.get("tipo") == "especial"
-    titulo = f"El noticiero de Kairos, {dia.day} de {MESES[dia.month - 1]}: {sin(g.get('principal') or g['noticias'][0]['titular']).rstrip('.')}"
-    if corto: titulo = f"{sin(g['principal']).rstrip('.')} | {'Kairos opina' if g.get('cuna') else 'Noticias con Kairos'}"
-    if especial: titulo = f"Las noticias de la semana en Chile y el mundo, con Kairos | {dia.day} de {MESES[dia.month - 1]}"
-    titulo = sin(g.get("titulo") or titulo)
-    if len(titulo) > 100: titulo = titulo[:99].rsplit(" ", 1)[0].rstrip(",;:") + "…"
+    fecha = f"{DIAS[dia.weekday()]} {dia.day} de {MESES[dia.month - 1]}"  # el día y la fecha, en todos los títulos (Pau, 28-12-2026)
+    titulo, cola = sin(g.get("principal") or g["noticias"][0]["titular"]).rstrip("."), f" | El noticiero de Kairos, {fecha}"
+    if corto: cola = f" | {'Kairos opina' if g.get('cuna') else 'Kairos'}, {fecha}"
+    if especial: titulo, cola = "Las noticias de la semana en Chile y el mundo, con Kairos", f" | {fecha}"
+    if g.get("titulo"): titulo, cola = sin(g["titulo"]), ""
+    cabe = 100 - len(cola)  # si no cabe, se corta el titular y nunca la fecha
+    if len(titulo) > cabe: titulo = titulo[:cabe - 1].rsplit(" ", 1)[0].rstrip(",;:") + "…"
+    titulo += cola
     texto = (f"Un bot por las noticias verdaderas. {'Las noticias del día' if corto else 'Las noticias de la semana'}, "
              "comentadas por un filósofo cesante que se cayó al Mapocho.\n\nEl Diario completo, todos los días, y para conversar: https://kairos.palanka.cl/\n"
              f"{COMPLETO if corto else 'Este es el noticiero completo: sale los domingos a las 20:00.'}\n"
