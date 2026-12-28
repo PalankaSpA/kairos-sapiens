@@ -7,7 +7,7 @@
 Tres shorts al día y un especial los domingos (Pau, 27-12-2026). Kairos en su mesa frente al Mapocho, "un bot por las noticias verdaderas", con subtítulos y la fuente a la vista.
 
 - **Short:** uno por edición del Diario, de cerca de un minuto, con 2 o 3 noticias comentadas.
-- **Cuña:** el short de la noche es una sola opinión de Kairos, de 20 a 30 segundos, sin saludo, que invita a ver el video completo (Pau, 27-12-2026). Las demás noticias de esa edición quedan para el domingo.
+- **Cuña:** el short de la noche es una sola opinión de Kairos, de 20 a 30 segundos, sin saludo, que cierra invitando a la página (kairos.palanka.cl) y al canal de YouTube, dichos y en la mesa (Pau, 27-12-2026). La misma cuña sale como reel en Instagram. Las demás noticias de esa edición quedan para el domingo.
 - **Especial del domingo:** todas las noticias de los shorts de la semana, día por día y con una voz por día. Hasta 14 minutos y medio. Va en horizontal (1920x1080), con Kairos a un lado y las noticias en la pantalla del estudio; los shorts siguen en vertical (Pau, 27-12-2026). Los dos salen del mismo guion: cambia solo el formato (`VERTICAL` y `ANCHO` en `noticiero.py`). Al final, Michidamus saca la carta de la semana e invita a preguntarle en michitarot.cl. La carta la sortea el código y lo que dice sale de los significados revisados de Michi Tarot, sin modelo (`tarot.py`).
 
 **En Instagram:** un reel que invita al especial, cada domingo (`specs/instagram.md`, sección 6).
