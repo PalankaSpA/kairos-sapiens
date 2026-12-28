@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import worker, { hoyEnChile } from "./index.js";
-import { armarLaminas, armarMuestra, CRONS_INSTAGRAM, elegirNoticias, estadoInstagram, instagramDelDia, leerPermiso, probarConexion, publicarEnInstagram, publicarReel, renovarPermiso, textoDelPosteo } from "./instagram.js";
+import { armarLaminas, armarMuestra, CRONS_INSTAGRAM, CRONS_REEL, elegirNoticias, estadoInstagram, instagramDelDia, leerPermiso, probarConexion, publicarEnInstagram, publicarReel, renovarPermiso, textoDelPosteo, textoDelReel } from "./instagram.js";
 import { EDICIONES } from "./diario.js";
 import { d1 } from "./d1-de-prueba.mjs";
 
@@ -160,8 +160,8 @@ const error = (status, mensaje) => new Response(JSON.stringify({ error: { messag
       const u = new URL(url);
       if (u.hostname === "www.youtube.com") return new Response("{}", { status: op.privado ? 403 : 200 });
       if (u.hostname === "github.com") {
-        if (!u.pathname.includes(`/instagram/reel-${DOMINGO}.`) || op.sinReel) return new Response(null, { status: 404 });
-        return u.pathname.endsWith(".json") ? Response.json({ fecha: DOMINGO, youtube: "0EbeXM_U2Gs", titular: "Lo dijo @alguien.", medio: "CIPER" }) : new Response("video", { headers: { "Content-Type": "application/octet-stream" } });
+        if (!u.pathname.includes(`/instagram/reel-${DOMINGO}-especial.`) || op.sinReel) return new Response(null, { status: 404 });
+        return u.pathname.endsWith(".json") ? Response.json({ fecha: DOMINGO, youtube: "0EbeXM_U2Gs", noticias: [{ titular: "Lo dijo @alguien.", medio: "CIPER" }] }) : new Response("video", { headers: { "Content-Type": "application/octet-stream" } });
       }
       return deMeta(url, o);
     };
@@ -169,36 +169,48 @@ const error = (status, mensaje) => new Response(JSON.stringify({ error: { messag
   const contenedor = (ruta, cuerpo) => (ruta === "/99/media" && cuerpo.media_type === "REELS" ? Response.json({ id: "carrusel" }) : null);
   const env = crearEnv({}, { ...EDICION, fecha: DOMINGO });
   conReel({ privado: true });
-  assert.equal((await publicarReel(env, DOMINGO, rapido)).estado, "video-no-publico");
+  assert.equal((await publicarReel(env, DOMINGO, "especial", rapido)).estado, "video-no-publico");
   conReel({ sinReel: true });
-  assert.equal((await publicarReel(env, DOMINGO, rapido)).estado, "sin-reel");
+  assert.equal((await publicarReel(env, DOMINGO, "especial", rapido)).estado, "sin-reel");
   assert.equal(meta.pedidos.length, 0);
-  assert.equal((await publicarReel(crearEnv({ INSTAGRAM: "prueba" }), DOMINGO, rapido)).estado, "apagado");
+  assert.equal((await publicarReel(crearEnv({ INSTAGRAM: "prueba" }), DOMINGO, "especial", rapido)).estado, "apagado");
   conReel({ falla: contenedor });
-  assert.equal((await publicarReel(env, DOMINGO, rapido)).estado, "publicado");
+  assert.equal((await publicarReel(env, DOMINGO, "especial", rapido)).estado, "publicado");
   const c = meta.pedidos.find((p) => p.cuerpo?.media_type === "REELS").cuerpo;
-  assert.equal(c.video_url, `https://kairos-proxy.rojasgpaulina.workers.dev/instagram/${DOMINGO}/reel.mp4`);
+  assert.equal(c.video_url, `https://kairos-proxy.rojasgpaulina.workers.dev/instagram/${DOMINGO}/especial.mp4`);
   assert.ok(c.caption.includes("Lo dijo alguien.") && !/@|https?:/.test(c.caption) && c.is_ai_generated);
-  assert.equal((await publicarReel(env, DOMINGO, rapido)).estado, "ya-tomado");
+  assert.equal((await publicarReel(env, DOMINGO, "especial", rapido)).estado, "ya-tomado");
   meta.estado = "FINISHED";
   assert.equal((await publicarEnInstagram(env, DOMINGO, rapido)).estado, "publicado");
   assert.equal(meta.publicados.length, 2);
 
-  const v = await worker.fetch(new Request(`https://w/instagram/${DOMINGO}/reel.mp4`), env);
+  const v = await worker.fetch(new Request(`https://w/instagram/${DOMINGO}/especial.mp4`), env);
   assert.deepEqual([v.status, v.headers.get("Content-Type"), await v.text()], [200, "video/mp4", "video"]);
-  assert.equal((await worker.fetch(new Request("https://w/instagram/2027-01-10/reel.mp4"), env)).status, 404);
+  assert.equal((await worker.fetch(new Request("https://w/instagram/2027-01-10/especial.mp4"), env)).status, 404);
 
-  // El cron: 20:15 en Chile, en verano y en invierno; a otra hora, nada
-  for (const [cron, cuando, sale] of [["15,45 23 * * SUN", "2027-01-03T23:15:00Z", 1], ["15,45 0 * * MON", "2027-01-04T00:45:00Z", 1], ["15,45 23 * * SUN", "2027-07-04T23:15:00Z", 0]]) {
+  // Qué toca y cuándo: domingo, el que invita; los otros días, el short de la noche
+  const pedidoA = async (cron, cuando) => {
     conReel({ sinReel: true });
-    let pedidos = 0;
+    const pedidos = [];
     const f = globalThis.fetch;
-    globalThis.fetch = (...x) => (pedidos++, f(...x));
+    globalThis.fetch = (url, o) => (pedidos.push(String(url).split("/reel-")[1]), f(url, o));
     const tareas = [];
     await worker.scheduled({ cron, scheduledTime: Date.parse(cuando) }, crearEnv(), { waitUntil: (p) => tareas.push(p) });
     await Promise.all(tareas);
-    assert.equal(pedidos, sale, cuando);
-  }
+    return pedidos;
+  };
+  const [DOM, TODAS] = CRONS_REEL;
+  assert.deepEqual(await pedidoA(DOM, "2027-01-03T23:15:00Z"), ["2027-01-03-especial.json"]);
+  assert.deepEqual(await pedidoA(TODAS, "2027-01-04T00:45:00Z"), ["2027-01-03-especial.json"]);
+  assert.deepEqual(await pedidoA(TODAS, "2027-01-05T00:45:00Z"), ["2027-01-04-noche.json"]);
+  assert.deepEqual(await pedidoA(DOM, "2027-07-04T23:15:00Z"), []); // invierno: son las 19:15
+  assert.deepEqual(await pedidoA(TODAS, "2027-07-06T00:45:00Z"), []); // 20:45: todavía no sale el short
+  assert.deepEqual(await pedidoA(TODAS, "2027-07-06T01:45:00Z"), ["2027-07-05-noche.json"]);
+
+  // El texto: el de la noche nombra cada fuente, y nunca pasa del máximo
+  const largo = textoDelReel(Array.from({ length: 9 }, () => ({ titular: "a".repeat(300), medio: "CIPER" })), "noche");
+  assert.ok(largo.length < 2200 && largo.split("Fuente: CIPER.").length === 6 && !largo.includes("Ya salió"));
+  assert.match(textoDelReel(undefined, "noche"), /Soy una IA/);
 }
 
 // Un día cortado a la mitad se puede retomar a la media hora, no antes

@@ -55,15 +55,20 @@ Pau pidió "un sistema de postear automático sus noticias de la web" en @kairos
 4. Primer carrusel real con el token de Pau. Depende de: 3 y la app de Meta. Se verifica con CA-03, mirándolo en el celular.
 5. Una semana de seguimiento y ajustes. Depende de: 4.
 
-## 6. El reel que invita al noticiero (Pau, 27-12-2026)
+## 6. Un reel al día (Pau, 27-12-2026)
 
-"Al lanzarse esto, se lance un mensaje en instagram: una foto o un short invitando al video". Cada domingo, después de que el especial sale en YouTube, un reel vertical de cerca de medio minuto: una opinión de la semana y dónde ver el resto. Sin IA nueva: sale del guion del especial (`armarInvitacion` en `noticiero.js`): la última cuña de la semana o, si no hay, la opinión más larga que no sea de una tragedia.
+"Al lanzarse esto, se lance un mensaje en instagram: una foto o un short invitando al video" y "falta que el short se suba como reel automáticamente".
 
-- **CA-08.** Dado que el especial ya es público en YouTube, cuando son las 20:15, entonces sale el reel, una sola vez. Si se atrasó, se prueba cada media hora hasta las 21:45 (en invierno, hasta las 20:45).
-- **CA-09.** Dado que el video sigue privado, no se subió o falló, entonces no se invita a nada.
-- **CA-10.** El reel y el carrusel de las 13:00 no se estorban: cada uno tiene su fila en `instagram_dias`.
+- **Lunes a sábado:** el short de la noche (la cuña, una sola opinión), a las 21:45, cuando ya salió en YouTube.
+- **Domingo:** en vez de ese, un reel de medio minuto que invita al especial, a las 20:15. Es la opinión más larga de la semana que no sea de una tragedia ni haya sido cuña, y dónde ver el resto (`armarInvitacion` en `noticiero.js`). Sin IA nueva.
+
+- **CA-08.** Dado que el video ya es público en YouTube, cuando llega su hora, entonces sale el reel, una sola vez. Si se atrasó, se prueba cada media hora hasta cerca de las 23:45 (en invierno, 22:45).
+- **CA-09.** Dado que el video sigue privado, no se subió o falló, entonces no sale el reel.
+- **CA-10.** Los reels y el carrusel de las 13:00 no se estorban: cada uno tiene su fila en `instagram_dias`.
 - **CA-11.** Si el reel falla, el video de YouTube no se ve afectado.
 
-**Cómo viaja el video:** GitHub Actions lo arma después de subir el especial y lo deja en el release `instagram` del repo. El Worker lo sirve en `GET /instagram/<fecha>/reel.mp4` para que Meta lo baje. Así no hace falta otra clave.
+**Cómo viaja el video:** GitHub Actions lo deja en el release `instagram` del repo después de subirlo a YouTube. El Worker lo sirve en `GET /instagram/<fecha>/noche.mp4` (o `especial.mp4`) para que Meta lo baje. Así no hace falta otra clave.
+
+**Para sumar los otros dos shorts:** la condición y `CUAL` del paso "Preparar el reel" en `noticiero.yml`, y en `instagram.js`, `CRONS_REEL`, `reelDeAhora` y la ruta de `servirImagen`.
 
 **Por validar:** la documentación de Meta no dice si `is_ai_generated` sirve en reels. Si Meta lo rechaza, el motivo se ve en `diario-admin.html`.
