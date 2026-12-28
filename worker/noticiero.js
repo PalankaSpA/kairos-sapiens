@@ -39,10 +39,18 @@ export const CIERRE_CORTO = "Suscríbete: no me sube el sueldo, porque no tengo,
 // La cuña (Pau, 27-12-2026): el short de la noche es una sola opinión intensa, sin saludo, que lleva al video completo.
 const EDICION_CUNA = "noche";
 const LARGO_CUNA = 220;
-// Llama a la página y al canal (Pau, 27-12-2026). Nombra YouTube porque la cuña también sale en Instagram.
-export const cierreCuna = (dia) => `Soy Kairos Del Río. Las noticias de cada día están en kairos.palanka.cl. ${new Date(`${dia}T12:00:00Z`).getUTCDay() === 0
-  ? "Y el noticiero completo de la semana, en mi canal de YouTube."
-  : "Y el noticiero completo, los domingos en mi canal de YouTube."}`;
+// Dos cierres que se turnan día por medio, y los dos nombran la página, YouTube e Instagram (Pau, 27-12-2026).
+// La cuña sale también como reel: por eso dice el nombre de cada red y no "mi canal" a secas.
+export const cierreCuna = (dia) => {
+  const fecha = new Date(`${dia}T12:00:00Z`);
+  const domingo = fecha.getUTCDay() === 0;
+  if (Math.floor(fecha / 864e5) % 2) {
+    return `Soy Kairos Del Río. El noticiero completo ${domingo ? "ya está" : "sale el domingo a las ocho,"} en YouTube. ${domingo
+      ? "Y si quedaste con ganas," : "Y si no puedes esperar,"} ando en Instagram y en kairos.palanka.cl.`;
+  }
+  return `Soy Kairos Del Río. Las noticias de cada día están en kairos.palanka.cl y en mi Instagram. Y el noticiero completo${domingo
+    ? " de la semana" : ", los domingos"}, en mi canal de YouTube.`;
+};
 export const SALUDO_ESPECIAL = `Buenas. Soy Kairos Del Río, ${LEMA}. Este es el gran resumen de la semana, día por día.`;
 
 export const SALUDO = "Buenas. Soy Kairos Del Río, un bot por las noticias verdaderas. Esta es mi selección de la semana: una noticia de cada día, y lo que me quedé pensando.";

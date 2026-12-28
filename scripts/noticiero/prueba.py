@@ -71,6 +71,7 @@ letreros = lambda cierre: [p.get("letreros") for p in n.guion_a_partes({**g, "ci
 assert letreros("Ven a kairos.palanka.cl. Soy una IA. Chao.") == [n.LETREROS[:1], n.LETREROS[1:2], n.LETREROS[2:]]
 assert letreros("Hola. Ven a kairos.palanka.cl. Chao.") == [None, n.LETREROS[:1], n.LETREROS[1:]]
 assert letreros("Soy Kairos. Ven a kairos.palanka.cl. Y a mi canal de YouTube.") == [None, n.LETREROS[:1], [n.CANAL]]
+assert letreros("Soy Kairos. El domingo, en YouTube. Ando en Instagram y en kairos.palanka.cl.") == [None, [n.CANAL], [n.LETREROS[1], n.LETREROS[0]]]
 assert letreros("Uno. Dos. Chao.") == [None, None, n.LETREROS]
 
 # Los subtítulos llevan el texto exacto, una vez, sin la campanita

@@ -114,8 +114,10 @@ const noticiasQ = [1, 2, 3].map((id) => ({ id, titular: `Titular ${"abc"[id - 1]
 const cu = await armarCorto(q, "2027-01-02", "noche", { pedir: async (_, l, sis) => ((visto = sis), { cuna: { id: 2, opina: "Nadie avisó. Nadie renunció." }, noticias: noticiasQ }) });
 assert.ok(visto.includes('"cuna"') && visto.match(/Responde SOLO/g).length === 1);
 assert.deepEqual([cu.cuna, cu.saludo, cu.noticias.length, cu.noticias[0].opina, cu.noticias[0].quePaso, cu.principal, cu.todas.length], [true, "", 1, "Nadie avisó. Nadie renunció.", "", "Titular b.", 3]);
-assert.notEqual(cierreCuna("2027-01-02"), cierreCuna("2027-01-03"));
-for (const dia of ["2027-01-02", "2027-01-03"]) assert.match(cierreCuna(dia), /kairos\.palanka\.cl\..*YouTube\.$/);
+const cierres = ["2026-12-28", "2026-12-29", "2026-12-30", "2027-01-03", "2027-01-10"].map(cierreCuna);
+assert.deepEqual(cierres.map((c) => c.includes("Las noticias de cada día")), [false, true, false, false, true]); // se turnan
+assert.equal(new Set(cierres).size, 4);
+for (const c of cierres) assert.ok(["kairos.palanka.cl", "YouTube", "Instagram"].every((n) => c.includes(n)) && c.length < 180, c);
 const mala = await armarCorto(q, "2027-01-02", "noche", { pedir: async () => ({ cuna: { id: 2, opina: "Fueron 900 millones." }, noticias: noticiasQ }) });
 assert.equal(mala.noticias[0].opina, "Lo pienso.");
 assert.equal((await armarCorto(q, "2027-01-02", "noche")).cuna, undefined); // sin modelo, el short de siempre
