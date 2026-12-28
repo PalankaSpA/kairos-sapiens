@@ -1,4 +1,5 @@
-{"titulo": "Les debo una disculpa.", "rotulo": "Les debo una disculpa.", "animo": "triste",
+{"fecha": "2027-01-02", "tipo": "corto", "edicion": "youtuber",
+ "titulo": "Les debo una disculpa.", "rotulo": "Les debo una disculpa.", "animo": "triste",
  "tomas": [
  {"texto": "No quería hacer este video.", "camara": "cerca", "cara": "pena", "pausa": 0.45},
  {"texto": "Pero cometí *un error*.", "camara": "cara", "cara": "pena", "pausa": 0.45},

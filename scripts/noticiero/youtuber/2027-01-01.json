@@ -1,4 +1,5 @@
-{"titulo": "Mi rutina de las 5 AM (filósofo cesante)", "rotulo": "MI RUTINA\nDE LAS 5 AM",
+{"fecha": "2027-01-01", "tipo": "corto", "edicion": "youtuber",
+ "titulo": "Mi rutina de las 5 AM (filósofo cesante)", "rotulo": "MI RUTINA\nDE LAS 5 AM",
  "tomas": [
  {"texto": "Mi rutina de las cinco de la mañana.", "camara": "medio", "cara": "lentes", "cosa": {"que": "reloj", "x": 850, "y": 720, "grano": 22}},
  {"texto": "Cinco: *no me levanto*. No tengo piernas.", "camara": "cerca", "pausa": 0.25},

@@ -52,9 +52,9 @@ export const cierreCuna = (dia) => {
   const domingo = fecha.getUTCDay() === 0;
   if (Math.floor(fecha / 864e5) % 2) {
     return `Soy Kairos Del Río. El noticiero completo ${domingo ? "ya está" : "sale el domingo a las ocho de la noche,"} en YouTube. ${domingo
-      ? "Y si quedaste con ganas," : "Y si no puedes esperar,"} hay noticias todos los días ahí mismo, en Instagram y en kairos.palanka.cl.`;
+      ? "Y si quedaste con ganas," : "Y si no puedes esperar,"} salgo todos los días ahí mismo, y las noticias están en Instagram y en kairos.palanka.cl.`;
   }
-  return `Soy Kairos Del Río. En YouTube hay noticias todos los días: a las ocho, a las doce y media y a las nueve y media de la noche. ${domingo
+  return `Soy Kairos Del Río. En YouTube salgo todos los días: a las doce y media de youtuber, y a las nueve y media de la noche con mi opinión. ${domingo
     ? "Y el noticiero completo de la semana ya está en YouTube." : "Y el domingo a las ocho de la noche, el noticiero completo."} También ando en Instagram y en kairos.palanka.cl. Después no digan que no les avisé.`;
 };
 export const SALUDO_ESPECIAL = `Buenas. Soy Kairos Del Río, ${LEMA}. Este es el gran resumen de la semana, día por día.`;

@@ -69,7 +69,7 @@ assert letreros("Ven a kairos.palanka.cl. Soy una IA. Chao.") == [n.LETREROS[:1]
 assert letreros("Hola. Ven a kairos.palanka.cl. Chao.") == [None, n.LETREROS[:1], n.LETREROS[1:]]
 assert letreros("Soy Kairos. Ven a kairos.palanka.cl. Y a mi canal de YouTube.") == [None, n.LETREROS[:1], [n.CANAL]]
 assert letreros("Soy Kairos. El domingo, en YouTube. Ando en Instagram y en kairos.palanka.cl.") == [None, [n.AVISOS["domingo"], n.CANAL], [n.LETREROS[1], n.LETREROS[0]]]
-assert all(f"{h}:{m:02d}" in n.AVISOS["todos los días"] for q, (h, m) in youtube.HORAS.items() if q != "buena")  # las buenas noticias salen mientras haya en la carpeta
+assert all(f"{h}:{m:02d}" in n.AVISOS["todos los días"] for q, (h, m) in youtube.HORAS.items() if q in ("youtuber", "noche"))  # las buenas noticias salen mientras haya en la carpeta
 assert letreros("Uno. Dos. Chao.") == [None, None, n.LETREROS]
 
 # Los subtítulos llevan el texto exacto, una vez, sin la campanita
@@ -115,4 +115,16 @@ for carpeta, edicion in (("cunas", "noche"), ("buenas", "buena")):
         assert pedida["fecha"] + ".json" == f and pedida["edicion"] == edicion and bool(pedida.get("cuna")) == (edicion == "noche"), f
         assert all(x["medio"] and x["enlace"].startswith("https://") for x in pedida["noticias"]), f
         n.paneles_de(n.guion_a_partes(pedida), "miércoles 30 de diciembre"); youtube.ficha(pedida)
+# Los de youtuber: guion bien escrito, con su título y su hora, y sin direcciones leídas en voz alta
+import youtuber as yt
+aqui = os.path.join(os.path.dirname(os.path.abspath(__file__)), "youtuber")
+for f in sorted(os.listdir(aqui)):
+    with open(os.path.join(aqui, f), encoding="utf-8") as a: y = json.load(a)
+    assert (y["fecha"] + ".json", y["edicion"]) == (f, "youtuber") and y["rotulo" if not y.get("video") else "video"], f
+    for t in y["tomas"]:
+        assert t["texto"].count("*") % 2 == 0 and ".cl" not in t["texto"] and yt.trozos(t["texto"]), f
+        assert t.get("camara", "medio") in yt.CAMARAS and t.get("efecto", "golpe") in yt.EFECTOS and t.get("cosa", {"que": "pato"})["que"] in yt.COSAS, f
+    fy = youtube.ficha(y, datetime.datetime.fromisoformat(y["fecha"] + "T14:00:00+00:00"))
+    assert fy["snippet"]["title"] == y["titulo"] and fy["status"]["publishAt"] == y["fecha"] + "T15:30:00Z", f
+    if y.get("video"): assert y["video"]["enlace"] in fy["snippet"]["description"] and y["noticias"], f
 sys.stdout.write("noticiero en video: ok\n")
