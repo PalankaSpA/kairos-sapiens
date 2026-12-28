@@ -94,6 +94,30 @@ La cuña del día:
 Responde SOLO con JSON, sin texto antes ni después:
 {"cuna":{"id":<número>,"opina":"…"},"noticias":[{"id":<número>,"titular":"…","que_paso":"…","opina":"…"}]}`);
 
+// Un toque chileno de vez en cuando (Pau, 28-12-2026: "que diga po a veces", "algunos dichos chilenos").
+// Se ofrece uno distinto por video, porque con una lista entera el modelo repite siempre el mismo.
+const DICHOS = [
+  ["otra cosa es con guitarra", "decirlo es fácil, hacerlo no"],
+  ["andar a palos con el águila", "andar sin plata"],
+  ["quedó la escoba", "se armó un desorden grande"],
+  ["ponerle color", "exagerar"],
+  ["donde las papas queman", "donde está lo difícil"],
+  ["se apareció marzo", "llegaron todos los gastos juntos"],
+  ["en el camino se arregla la carga", "se parte igual y se va corrigiendo"],
+  ["peor es mascar lauchas", "es poco, pero es algo"],
+  ["no hay plazo que no se cumpla", "todo llega"],
+  ["las cuentas claras conservan la amistad", "mejor transparentar"],
+  ["de a poco se llena el buche", "se avanza con paciencia"],
+];
+export function toqueChileno(dia, edicion = "domingo") {
+  const n = Math.floor(Date.parse(`${dia}T12:00:00Z`) / 864e5) * 4 + ["madrugada", "mediamanana", "noche", "domingo"].indexOf(edicion);
+  const [dicho, quiere] = DICHOS[n % DICHOS.length];
+  const cual = n % 3 === 0 ? 'un "po" al final de una frase, como lo diría cualquiera en Chile' : `el dicho "${dicho}" (quiere decir: ${quiere}), acomodado a tu frase`;
+  return `\nUn toque chileno: en una sola de las opiniones, y solo si calza natural, usa ${cual}. Si no calza, no lo pongas. Nunca en una tragedia ni para acusar a alguien.\n`;
+}
+
+const conToque = (sistema, ...cuando) => sistema.replace("\nResponde SOLO", () => `${toqueChileno(...cuando)}\nResponde SOLO`);
+
 const limpiar = (t) => (typeof t === "string" ? t.replace(/EE\.?\s?UU\.?/g, "Estados Unidos").replace(/\s+/g, " ").trim() : "");
 const conPunto = (t) => (/[.?!…]$/.test(t) ? t : `${t}.`);
 const numeros = (t) => t.match(/\d+(?:[.,]\d+)*/g) || [];
@@ -206,7 +230,7 @@ export async function armarCorto(env, dia, edicion, deps = {}) {
   if (lista.length < MINIMO_CORTO) return null;
   if (!(await reservarCupo(env, "noticiero-corto", dia, CORTOS_AL_DIA))) return null;
   // El primer short (27-12-2026) salió sin el modelo: si no responde, se le pide una vez más.
-  const escribir = () => (deps.pedir || pedir)(env, lista, edicion === EDICION_CUNA ? SISTEMA_CUNA : SISTEMA_CORTO);
+  const escribir = () => (deps.pedir || pedir)(env, lista, conToque(edicion === EDICION_CUNA ? SISTEMA_CUNA : SISTEMA_CORTO, dia, edicion));
   const datos = (await escribir()) || (await escribir());
   const bloques = [];
   const usadas = [];
@@ -279,7 +303,7 @@ export async function armarNoticiero(env, dia, deps = {}) {
   }
   if (!(await reservarCupo(env, "noticiero", dia, VECES_AL_DIA))) return null;
   const lista = await noticiasDeLaSemana(env, dia);
-  const datos = await (deps.pedir || pedir)(env, lista);
+  const datos = await (deps.pedir || pedir)(env, lista, conToque(SISTEMA_NOTICIERO, dia));
   const bloques = [];
   const usadas = [];
   const sumar = (escrito, original) => {

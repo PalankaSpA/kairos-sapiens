@@ -36,7 +36,7 @@ Tres shorts al día y un especial los domingos (Pau, 27-12-2026). Kairos en su m
 
 ## Decisiones
 
-- **Voz:** Kokoro (Apache 2.0), en español latino, bajada de tono. La "s" se aspira antes de consonante y la "g" de "gente" es suave. Siete voces que eligieron Pau y Rocío el 27-12-2026 y que se turnan: tres más de hombre, tres más de mujer y una robótica, que es la de la marca y va video por medio (`VOCES` en `voz.py`).
+- **Voz:** Kokoro (Apache 2.0), en español latino, bajada de tono. Desde el 28-12-2026 habla un 15% más rápido con las mismas pausas (`RAPIDEZ`), y sin aspirar la "s" ni suavizar la "j", porque a Pau le sonaba venezolano y a "sh". Lo chileno va en los textos: un "po" o un dicho distinto por video (`toqueChileno` en `worker/noticiero.js`). Siete voces que eligieron Pau y Rocío el 27-12-2026 y que se turnan: tres más de hombre, tres más de mujer y una robótica, que es la de la marca y va video por medio (`VOCES` en `voz.py`).
 - **Costo:** tres llamadas al modelo por día, menos de un dólar al mes. El especial no gasta. El video se arma en GitHub Actions, gratis en repos públicos.
 - **Datos personales:** ninguno en las noticias. En "Kairos responde", el texto de la pregunta sin su autor; lo elegido se borra a los 8 días.
 - **Ganar plata en YouTube:** su política deja fuera los videos que parecen de plantilla. Es el riesgo de publicar tres al día; ayudan la opinión, las voces y las fuentes.

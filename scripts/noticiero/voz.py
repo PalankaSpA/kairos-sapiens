@@ -1,4 +1,7 @@
-"""La voz de Kairos: Kokoro con acento latino, un toque chileno y pausas de verdad.
+"""La voz de Kairos: Kokoro con acento latino y pausas de verdad.
+
+Sin tocar los fonemas (Pau, 28-12-2026): aspirar la s sonaba venezolano y ablandar la j sonaba a "sh".
+Lo chileno va en las palabras del guion, no en el acento.
 
 Pau: para corregir cómo suena una palabra, agrégala a pronunciacion.txt (una por línea:
 como se escribe = como suena).
@@ -31,12 +34,8 @@ def como_suena(texto):
         t = re.sub(rf"(?<!\w){re.escape(a)}(?!\w)", b, t, flags=re.I)
     return t
 
-def chilenizar(f):
-    """Dos rasgos chilenos suaves, sobre los fonemas: la s que se aspira antes de otra
-    consonante (los medios -> loh medios; "Kairos" no, para que se entienda el nombre) y la g/j de "gente" y "mujer"."""
-    f = re.sub(rf"(?<!kˈaiɾo)s(?= ?[ˈˌ]?[bβdðfɡɣklʎmnɲpɾrtʧxʝʃ])(?!t(?:\W|$))", "h", f)  # "Kast" no: sonaba "Kat"
-    f = re.sub(r"x(?=[ˈˌ]?[eiɛj])", "ç", f)
-    return f
+# Todas hablan más rápido que al principio, con las mismas pausas (Pau, 28-12-2026).
+RAPIDEZ = 1.15
 
 # Las voces que eligieron Pau y Rocío (27-12-2026) y que se turnan: qué estilos se mezclan,
 # cuántos semitonos baja y qué tan rápido habla.
@@ -78,13 +77,14 @@ def bajar(a, semitonos):
 _kokoro = None
 
 class Voz:
-    def __init__(self, nombre="susurro", chileno=True, lang="es-419"):
+    def __init__(self, nombre="susurro", lang="es-419"):
         global _kokoro
         _kokoro = _kokoro or Kokoro(f"{MODELOS}/kokoro-v1.0.onnx", f"{MODELOS}/voices-v1.0.bin")
         self.k, self.nombre = _kokoro, nombre
         mezcla, self.semitonos, self.velocidad = {**VOCES, **MICHI}[nombre]
         self.estilo = sum(peso * self.k.get_voice_style(v) for v, peso in mezcla.items())
-        self.chileno, self.lang = chileno, lang
+        self.lang = lang
+        if nombre in VOCES: self.velocidad *= RAPIDEZ
 
     def maullar(self, veces):
         """Maullidos: un "miau" estirado que sube y baja. Cada uno, un poco distinto."""
@@ -100,8 +100,6 @@ class Voz:
         if self.nombre == "michi" and re.fullmatch(r"miau(, miau)*\.", texto, re.I):
             return self.maullar(texto.lower().count("miau"))
         f = self.k.tokenizer.phonemize(como_suena(texto), self.lang)
-        if self.chileno:
-            f = chilenizar(f)
         a, sr = self.k.create(f, voice=self.estilo, speed=self.velocidad, is_phonemes=True)
         assert sr == SR
         fuerte = np.flatnonzero(np.abs(a) > 0.01)  # sin el silencio que trae: la pausa la ponemos acá
