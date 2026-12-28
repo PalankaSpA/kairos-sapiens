@@ -26,6 +26,8 @@ COSAS = {
     "paloma": ["...ggg.....", "..ggrgg....", "..ggggoo...", "..vpvg.....", ".ggggggg...", ".gddddgggg.", "..gdddggggg", "...gggg....", "....r.r...."],
     "aro": ["...yyyyyy...", "..ywwwwwwy..", ".ywy....ywy.", "ywy......ywy", "ywy......ywy", "ywy......ywy", "ywy......ywy", ".ywy....ywy.", "..ywwwwwwy..", "...yyyyyy...", ".....kk.....", ".....kk.....", ".....kk.....", ".....kk....."],
     "placa": ["bbbbbbbbbbbb", "bBbbbbbbbbBb", "bbbbkkbbbbbb", "bbbbkkkbbbbb", "bbbbkkkkbbbb", "bbbbkkkbbbbb", "bbbbkkbbbbbb", "bbbbbbbbbbbb", "bBkkkkkkkkBb", "bbbbbbbbbbbb"],
+    "impresora": ["...wwwwwwww...", "...wggggggw...", "...wwwwwwww...", ".dddddddddddd.", "dggggggggggggd", "dgggggggggrgvd", "dggggggggggggd", "dkkkkkkkkkkkkd", ".dwwwwwwwwwwd.", "..wggggggggw..", "..wwwwwwwwww..", "..wgggggwwww..", "..wwwwwwwwww.."],
+    "cafe": ["...g...g....", "....g...g...", "...g...g....", "............", ".wwwwwwwww..", ".wBBBBBBBwww", ".wwwwwwwww.w", ".wwwwwwwww.w", ".wwwwwwwwww.", "..wwwwwww...", "...wwwww...."],
     "reloj": [".rr......rr.", "rrkkkkkkkkrr", ".kwwwwwwwwk.", "kwwwwkwwwwwk", "kwwwwkwwwwwk", "kwwwwkkkwwwk", "kwwwwwwwwwwk", ".kwwwwwwwwk.", "..kkkkkkkk..", ".kk......kk."],
     "papel": ["wwwwwwwww..", "wggggggwww.", "wwwwwwwwwww", "wgggggggggw", "wwwwwwwwwww", "wggggggggww", "wwwwwwwwwww", "wgggggggggw", "wwwwwwwwwww", "wgggggwwwww", "wwwwwwwwwww", "wwwwwwrrrww", "wwwwwwwwwww"],
 }
@@ -192,6 +194,8 @@ def main():
         if m < p["habla"] + SR * 0.9: subtitulo(im, actual, texto_y, 1 + 0.09 * max(0, 1 - (m - a_desde) / SR / 0.09))
         if k < g.get("rotulo_hasta", 1): rotulo(im, g["rotulo"])
         elif p.get("rotulo"): rotulo(im, p["rotulo"])
+        if p.get("fuente"):  # un dato real siempre muestra de dónde sale
+            d = ImageDraw.Draw(im); d.text((60, 236), f"Fuente: {p['fuente']}", font=F(NEG, 42), fill=ORO, anchor="lm", stroke_width=7, stroke_fill=TINTA)
         d = ImageDraw.Draw(im); d.text((60, 178), "@kairosmapocho · hecho con IA", font=F(NEG, 34), fill=CREMA, anchor="lm", stroke_width=5, stroke_fill=TINTA)
         ff.stdin.write(im.tobytes())
     ff.stdin.close(); assert ff.wait() == 0
