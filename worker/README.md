@@ -255,9 +255,16 @@ Para prenderlo de nuevo:
 2. En Cloudflare: Workers → kairos-proxy → Settings → Variables and Secrets → Add →
    tipo **Secret**, nombre `MP_ACCESS_TOKEN`, pegar el token → Deploy. (No pegarlo en
    ningún chat ni en el repo.)
-3. Probar con un aporte de $500 y ver que la barra suba.
+3. En la misma aplicación: Webhooks → Configurar notificaciones → modo productivo, URL
+   `https://kairos-proxy.rojasgpaulina.workers.dev/donar/aviso`, evento **Order (Mercado Pago)**.
+   Así un pago cuenta aunque la persona cierre la pestaña antes de volver.
+4. Probar con un aporte de $500 y ver que la barra suba. No sirve pagar con la misma cuenta de
+   Mercado Pago que cobra (la de Palanka): hay que usar otra cuenta o una tarjeta.
 
-Se cobra con la API de Orders (`POST /v1/orders`, `GET /v1/orders/{id}`). Mercado Pago avisa cada orden a `/donar/aviso`; igual el Worker le pregunta por el pago
+Si no abre el pago, `POST /donar` responde un `motivo` con el número y los códigos de error de
+Mercado Pago (por ejemplo `401`: token malo; `400 property_value`: pedido mal armado).
+
+Se cobra con la API de Orders (`POST /v1/orders`, `GET /v1/orders/{id}`). Mercado Pago avisa cada orden a `/donar/aviso` (paso 3); igual el Worker le pregunta por el pago
 antes de sumarlo, así que un aviso falso no cuenta. Se guarda el total del mes
 (D1, `donaciones_mes`) y una huella de cada pago, nada de quien pagó. Se suman en una sola
 operación: el mismo pago no cuenta dos veces aunque la persona vuelva justo al llegar el aviso.

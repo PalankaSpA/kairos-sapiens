@@ -612,7 +612,7 @@ export default {
       return responder(c, 200, origen);
     }
     if (ruta === "/donar") {
-      const r = await crearPago(env, datos, origen, `${new URL(request.url).origin}/donar/aviso`);
+      const r = await crearPago(env, datos, origen);
       return responder(r.cuerpo, r.estado, origen);
     }
     if (ruta === "/donar/confirmar") {
