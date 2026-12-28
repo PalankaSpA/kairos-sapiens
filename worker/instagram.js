@@ -11,12 +11,19 @@ import { leerPublicado } from "./diario.js";
 
 export const CRONS_INSTAGRAM = ["0 16 * * *", "0 17 * * *"]; // las 13:00 de Chile en verano y en invierno
 export const HORA_INSTAGRAM = 13;
-// El reel que invita al especial del domingo (Pau, 27-12-2026). El video sale en YouTube a las 20:00;
-// se prueba cada media hora entre las 20:15 y las 21:45 (en invierno, hasta las 20:45), por si se atrasó.
-export const CRONS_REEL = ["15,45 23 * * SUN", "15,45 0 * * MON"];
-export const HORAS_REEL = [20, 21];
+// Un reel al día (Pau, 27-12-2026), siempre después de que su video sale en YouTube:
+// - domingo, el que invita al especial, que sale a las 20:00;
+// - los otros días, el short de la noche, que sale a las 21:30.
+// Se prueba cada media hora mientras el video no esté público, por si se atrasó.
+export const CRONS_REEL = ["15,45 23 * * SUN", "15,45 0-2 * * *"];
+export const reelDeAhora = (dia, hora) => {
+  const domingo = new Date(`${dia}T12:00:00Z`).getUTCDay() === 0;
+  if (domingo) return hora >= 20 ? "especial" : null;
+  return hora >= 21 ? "noche" : null;
+};
 // Ahí lo deja .github/workflows/noticiero.yml.
 const REELS = "https://github.com/PalankaSpA/kairos-sapiens/releases/download/instagram/reel-";
+const archivoDelReel = (dia, cual) => `${REELS}${dia}-${cual}`;
 // Meta da dos clases de permiso, con las mismas llamadas para publicar pero en direcciones
 // distintas. Las apps nuevas usan "Unified Login" (graph.facebook.com); las que ya existían,
 // "Instagram Login", cuyos permisos parten con "IG" y duran 60 días.
@@ -187,19 +194,19 @@ async function guardarImagenes(env, dia, laminas) {
 }
 
 /** GitHub entrega el archivo como descarga; Meta necesita que diga que es un video. */
-async function servirReel(dia, pedido) {
+async function servirReel(dia, cual, pedido) {
   const rango = pedido?.headers.get("Range");
-  const r = await fetch(`${REELS}${dia}.mp4`, { method: pedido?.method || "GET", headers: rango ? { Range: rango } : {} });
+  const r = await fetch(`${archivoDelReel(dia, cual)}.mp4`, { method: pedido?.method || "GET", headers: rango ? { Range: rango } : {} });
   if (!r.ok) return new Response(null, { status: r.status === 416 ? 416 : 404 });
   const headers = { "Content-Type": "video/mp4", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" };
   for (const h of ["Content-Length", "Content-Range", "Accept-Ranges"]) if (r.headers.has(h)) headers[h] = r.headers.get(h);
   return new Response(r.body, { status: r.status, headers });
 }
 
-/** GET /instagram/AAAA-MM-DD/n.jpg o /instagram/AAAA-MM-DD/reel.mp4, para que Meta lo baje. Responde sin pedir origen. */
+/** GET /instagram/AAAA-MM-DD/n.jpg o /instagram/AAAA-MM-DD/noche.mp4, para que Meta lo baje. Responde sin pedir origen. */
 export async function servirImagen(env, ruta, pedido) {
-  const reel = ruta.match(/^\/instagram\/(\d{4}-\d{2}-\d{2})\/reel\.mp4$/);
-  if (reel) return servirReel(reel[1], pedido);
+  const reel = ruta.match(/^\/instagram\/(\d{4}-\d{2}-\d{2})\/(especial|noche)\.mp4$/);
+  if (reel) return servirReel(reel[1], reel[2], pedido);
   const m = ruta.match(/^\/instagram\/(\d{4}-\d{2}-\d{2})\/(\d{1,2})\.jpg$/);
   if (!m) return new Response(null, { status: 404 });
   const db = await base(env);
@@ -377,13 +384,16 @@ export async function publicarEnInstagram(env, dia, { esperar = (ms) => new Prom
   });
 }
 
-/** El texto del reel. Los datos vienen del guion del especial. */
-export function textoDelReel({ titular, medio }) {
+/** El texto del reel. Las noticias vienen del guion del video. */
+export function textoDelReel(noticias, cual) {
   const sinMarcas = (t) => String(t).replace(/[@#]/g, "").slice(0, 200);
+  const fuentes = (Array.isArray(noticias) ? noticias : []).filter((n) => n?.titular && n?.medio).slice(0, 5)
+    .map((n) => `${sinMarcas(n.titular)} Fuente: ${sinMarcas(n.medio)}.`).join("\n");
   return [
-    "Ya salió el noticiero de la semana, comentado por un filósofo cesante.",
-    "Está en YouTube: busca Kairos Del Río (Mapocho). También llegas desde kairos.palanka.cl (link en la bio).",
-    titular && medio && `La noticia de este video: ${sinMarcas(titular)} Fuente: ${sinMarcas(medio)}.`,
+    cual === "especial" && "Ya salió el noticiero de la semana, comentado por un filósofo cesante.",
+    cual === "especial" && "Está en YouTube: busca Kairos Del Río (Mapocho). También llegas desde kairos.palanka.cl (link en la bio).",
+    fuentes && `${cual === "especial" ? "La noticia de este video: " : ""}${fuentes}`,
+    cual !== "especial" && "El Diario completo está en kairos.palanka.cl (link en la bio). El noticiero de la semana, los domingos en YouTube: busca Kairos Del Río (Mapocho).",
     "Soy una IA: resumo lo que publicó cada medio y opino. Me puedo equivocar.",
     "#noticias #chile #mapocho",
   ].filter(Boolean).join("\n\n");
@@ -392,18 +402,18 @@ export function textoDelReel({ titular, medio }) {
 /** ¿El video ya se puede ver en YouTube? Uno privado o programado no responde 200. */
 const yaEsPublico = async (id) => (await fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(`https://www.youtube.com/watch?v=${id}`)}`, { signal: AbortSignal.timeout(PLAZO_API_MS) })).ok;
 
-/** Invita al especial de hoy, una sola vez y solo si ya está en YouTube. */
-export async function publicarReel(env, dia, { esperar = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
+/** Publica el reel de hoy ("especial" o "noche"), una sola vez y solo si su video ya está en YouTube. */
+export async function publicarReel(env, dia, cual, { esperar = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
   if (env.INSTAGRAM !== "1") return { estado: "apagado" };
   const permiso = await leerPermiso(env);
   if (!permiso) return { estado: "sin-permiso" };
-  const r = await fetch(`${REELS}${dia}.json`, { signal: AbortSignal.timeout(PLAZO_API_MS) });
+  const r = await fetch(`${archivoDelReel(dia, cual)}.json`, { signal: AbortSignal.timeout(PLAZO_API_MS) });
   const ficha = r.ok ? await r.json().catch(() => null) : null;
   if (!/^[\w-]{11}$/.test(ficha?.youtube || "")) return { estado: "sin-reel" };
   if (!(await yaEsPublico(ficha.youtube))) return { estado: "video-no-publico" };
-  return publicarUnaVez(env, `${dia}:especial`, permiso, esperar, async (cuenta) => {
+  return publicarUnaVez(env, `${dia}:${cual}`, permiso, esperar, async (cuenta) => {
     const { id } = await llamar(`${cuenta}/media`, permiso.token, {
-      media_type: "REELS", video_url: `${PROXY}/instagram/${dia}/reel.mp4`, caption: textoDelReel(ficha), share_to_feed: true, is_ai_generated: true,
+      media_type: "REELS", video_url: `${PROXY}/instagram/${dia}/${cual}.mp4`, caption: textoDelReel(ficha.noticias, cual), share_to_feed: true, is_ai_generated: true,
     });
     return esperarContenedor(id, permiso.token, esperar);
   });
@@ -464,6 +474,6 @@ export async function estadoInstagram(env) {
     modo: env.INSTAGRAM || "0",
     conectado: Boolean(permiso),
     vence: permiso?.vence || null,
-    dias: (await db.prepare("SELECT fecha, estado, detalle, momento FROM instagram_dias ORDER BY fecha DESC LIMIT 7").all()).results,
+    dias: (await db.prepare("SELECT fecha, estado, detalle, momento FROM instagram_dias ORDER BY fecha DESC LIMIT 14").all()).results,
   };
 }

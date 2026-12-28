@@ -120,18 +120,21 @@ jobs:
         with:
           path: guion-subido.json
           key: ${{ steps.guion.outputs.marca }}
-      # El reel de Instagram que invita al especial (Pau, 27-12-2026). Va al final: si falla, YouTube ya salió.
-      - name: Armar el reel que invita al especial
+      # El reel de Instagram (Pau, 27-12-2026): el short de la noche y, el domingo, uno que invita al especial.
+      # Va al final: si falla, YouTube ya salió.
+      - name: Preparar el reel
         id: reel
-        if: endsWith(steps.guion.outputs.marca, '-domingo') && steps.ya.outputs.cache-hit != 'true' && (github.event_name == 'schedule' || (inputs.subir && inputs.publicar))
+        if: (endsWith(steps.guion.outputs.marca, '-domingo') || endsWith(steps.guion.outputs.marca, '-noche')) && steps.ya.outputs.cache-hit != 'true' && (github.event_name == 'schedule' || (inputs.subir && inputs.publicar))
         run: |
-          jq -e '.youtube and .invita' guion.json > /dev/null || { echo "Sin video en YouTube o sin invitación: no hay reel."; exit 0; }
-          FECHA=$(jq -r .fecha guion.json)
-          jq .invita guion.json > invita.json
-          python3 scripts/noticiero/noticiero.py invita.json invita.mp4 robot
+          jq -e .youtube guion.json > /dev/null || { echo "Sin video en YouTube: no hay reel."; exit 0; }
+          FECHA=$(jq -r .fecha guion.json); CUAL=noche; VIDEO=noticiero.mp4; cp guion.json del-reel.json
+          if [ "$(jq -r .tipo guion.json)" != "corto" ]; then
+            CUAL=especial; VIDEO=invita.mp4; jq .invita guion.json > del-reel.json
+            python3 scripts/noticiero/noticiero.py del-reel.json invita.mp4 robot
+          elif [ "$(date -d "$FECHA" +%u)" = "7" ]; then echo "El reel del domingo es el que invita al especial."; exit 0; fi
           # Instagram no acepta "edit lists" en el MP4.
-          mkdir reel && ffmpeg -loglevel error -i invita.mp4 -c copy -use_editlist 0 -avoid_negative_ts make_zero -movflags +faststart "reel/reel-$FECHA.mp4"
-          jq '{fecha, youtube, titular: .invita.noticias[0].titular, medio: .invita.noticias[0].medio}' guion.json > "reel/reel-$FECHA.json"
+          mkdir reel && ffmpeg -loglevel error -i "$VIDEO" -c copy -use_editlist 0 -avoid_negative_ts make_zero -movflags +faststart "reel/reel-$FECHA-$CUAL.mp4"
+          jq --slurpfile g guion.json '{fecha, youtube: $g[0].youtube, noticias: [.noticias[] | {titular, medio}]}' del-reel.json > "reel/reel-$FECHA-$CUAL.json"
           echo "hay=si" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         if: steps.reel.outputs.hay == 'si'
@@ -156,6 +159,6 @@ jobs:
           name: reel
           path: reel
       - run: |
-          gh release view instagram > /dev/null 2>&1 || gh release create instagram --prerelease --latest=false --title "Reels para Instagram" --notes "Los videos que invitan al noticiero del domingo. Los sube solo .github/workflows/noticiero.yml y los publica worker/instagram.js."
+          gh release view instagram > /dev/null 2>&1 || gh release create instagram --prerelease --latest=false --title "Reels para Instagram" --notes "Los reels de Kairos. Los sube solo .github/workflows/noticiero.yml y los publica worker/instagram.js."
           gh release upload instagram reel/reel-*.mp4 --clobber
           gh release upload instagram reel/reel-*.json --clobber

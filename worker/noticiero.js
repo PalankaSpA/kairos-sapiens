@@ -230,11 +230,12 @@ export async function leerCorto(env, id) {
 export const CIERRE_INVITA = "Soy Kairos Del Río. El noticiero completo de la semana ya está en YouTube: búscame por mi nombre. O entra por kairos.palanka.cl, el link de la bio.";
 const TRISTE = /muert|muri[oó]|muere|fallec|v[ií]ctim|herid|asesin|homicid|femicid|abus|violaci|violenc|suicid|tragedi|accident|incendi|guerra|bombard|ataque|c[aá]ncer|desaparecid/i;
 
-/** El guion de ese reel: la última cuña de la semana o, si no hay, la opinión más larga que no sea de una tragedia. */
+/** El guion de ese reel: la opinión más larga que no sea de una tragedia ni haya salido como cuña, porque esas ya fueron reels. */
 export function armarInvitacion(dia, noticias, cortos = []) {
-  const deCuna = cortos.filter((c) => c.cuna).at(-1)?.noticias[0];
+  const cunas = cortos.filter((c) => c.cuna).map((c) => c.noticias[0].enlace);
   const livianas = noticias.filter((n) => !TRISTE.test(`${n.titular} ${n.quePaso} ${n.opina}`));
-  const elegida = deCuna || livianas.sort((a, b) => b.opina.length - a.opina.length)[0];
+  const porLargo = livianas.sort((a, b) => b.opina.length - a.opina.length);
+  const elegida = porLargo.find((n) => !cunas.includes(n.enlace)) || porLargo[0];
   return {
     tipo: "corto", fecha: dia, principal: elegida?.titular || "",
     saludo: elegida ? "" : "Las noticias de la semana, comentadas por un filósofo cesante.",

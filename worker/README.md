@@ -148,8 +148,9 @@ publicada. Spec en `specs/instagram.md`. No usa IA: las imágenes las saca Brows
   Worker lo renueva cada semana y guarda el nuevo en D1. Si deja de servir, se genera otro en la app de Meta y se cambia el secreto.
 - **No sale dos veces:** `instagram_dias` tiene una fila por día. "dudoso" quiere decir que Meta no
   confirmó: hay que mirar en Instagram antes de insistir.
-- **El reel del domingo:** invita al especial cuando ya está en YouTube, a las 20:15. El video lo deja
-  `noticiero.yml` en el release `instagram` del repo. Spec, sección 6.
+- **Un reel al día:** el short de la noche a las 21:45 y, el domingo, uno que invita al especial a las
+  20:15. Solo si su video ya está en YouTube. El archivo lo deja `noticiero.yml` en el release
+  `instagram` del repo. Spec, sección 6.
 - **Apagarlo:** `INSTAGRAM` en `"0"` en `wrangler.jsonc`, o borrar el secreto.
 
 ## El noticiero en video (`noticiero.js`)
