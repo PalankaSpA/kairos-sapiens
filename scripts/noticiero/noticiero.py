@@ -99,6 +99,7 @@ def dibujar_panel(p, fecha, escala, fmt=VERTICAL):
         d.text((fmt["w"] / 2, 178), fecha, font=F(NOR, 38), fill=GRIS, anchor="mm")
         d.text((x, 1612), "Un bot por las noticias verdaderas", font=F(NEG, 34), fill=VERDE)
         d.text((x, 1656), "Hecho con IA · Palanka", font=F(NOR, 30), fill=GRIS)
+    if p["tipo"] in ("pregunta", "responde"): return panel_de_pregunta(im, p, x, y, ancho, escala)
     if p["tipo"] == "michi": return panel_del_michi(im, p, x, y, ancho, escala)
     if p.get("seccion"):
         d.text((x, y), " · ".join(filter(None, (p.get("dia"), p["seccion"]))).upper(), font=F(NEG, 36), fill=VERDE); y += 54
@@ -117,6 +118,20 @@ def dibujar_panel(p, fecha, escala, fmt=VERTICAL):
         y += 24 if op else 14
     if p.get("medio") and p["tipo"] != "opina":
         d.text((x0, y), f"Fuente: {p['medio']}", font=F(NOR, 34), fill=GRIS); y += 44
+    return im, y
+
+def panel_de_pregunta(im, p, x, y, ancho, escala):
+    """Kairos responde: la pregunta como un comentario, sin decir de quién es, y abajo la respuesta."""
+    d = ImageDraw.Draw(im); responde = p["tipo"] == "responde"
+    f = F(NEG, int((44 if responde else 60) * escala)); ls = partir(d, f"“{p['pregunta']}”", f, ancho - 80); alto = int(f.size * 1.25)
+    h = 84 + alto * len(ls) + 26
+    d.rounded_rectangle((x, y, x + ancho + 20, y + h), 24, fill=(44, 40, 58)); d.polygon([(x + 50, y + h), (x + 110, y + h), (x + 50, y + h + 36)], fill=(44, 40, 58))
+    d.text((x + 40, y + 24), p["origen"], font=F(NEG, 34), fill=VERDE); y += 84
+    for l in ls: d.text((x + 40, y), l, font=f, fill=ORO if responde else CREMA); y += alto
+    y += 26 + 60
+    if responde:
+        f = F(NOR, int(58 * escala))
+        for l in partir(d, p["texto"], f, ancho): d.text((x, y), l, font=f, fill=CREMA); y += int(f.size * 1.28)
     return im, y
 
 def panel_del_michi(im, p, x, y, ancho, escala):
@@ -155,6 +170,19 @@ def campanita(notas, paso=0.16, largo=1.3, vol=0.16):
         j = int(i * paso * SR); a[j:j + len(s)] += s
     return a
 
+RESPONDE = "Kairos responde"
+def partes_de_preguntas(preguntas):
+    """La sección de preguntas de la gente. Sin preguntas no sale. Cada una se lee con otra voz y contesta Kairos."""
+    ps = [dict(tipo="suelto", texto=f, letreros=[RESPONDE]) for f in frases("Ahora, Kairos responde. Como un youtuber, pero sin silla gamer.")]
+    ps[0]["nueva"] = ps[-1]["aparte"] = True
+    for i, q in enumerate(preguntas):
+        k = dict(pregunta=q["pregunta"], origen=q["origen"], enlace=f"pregunta-{i}", letreros=[RESPONDE])
+        ps.append(dict(k, tipo="pregunta", texto=q["pregunta"], voz=["mujer", "profunda", "dora"][i % 3], nueva=True, aparte=True))
+        fs = [dict(k, tipo="responde", texto=f) for f in frases(q["responde"])]; fs[-1]["aparte"] = True; ps += fs
+    fs = [dict(tipo="suelto", texto=f, letreros=[RESPONDE]) for f in frases("¿Quieres preguntarme algo? Déjalo en los comentarios. Contesto los domingos, y no digo quién preguntó.")]
+    fs[-1]["aparte"] = True
+    return ps + fs
+
 def guion_a_partes(g):
     # La historia (opcional): Kairos sale del río de a poco.
     h = g.get("historia") or []
@@ -175,6 +203,7 @@ def guion_a_partes(g):
             if not n.get(campo): continue  # una cuña es solo el titular y la opinión
             fs = [dict(n, tipo=tipo, texto=f) for f in frases(n[campo])]; fs[-1]["aparte"] = True; ps += fs
         ps[desde]["nueva"] = True; antes = n.get("dia")
+    if g.get("preguntas"): ps += partes_de_preguntas(g["preguntas"])
     if g.get("michi"): ps += tarot.partes(g["michi"], frases)
     c = [dict(tipo="suelto", texto=f) for f in frases(g["cierre"])]; c[-1]["aparte"] = True
     # Al decir la dirección, la mesa la muestra; después, Instagram y el remate (Pau, 27-12-2026).
@@ -203,6 +232,7 @@ def capitulos(partes, tramos):
     inicio = {}
     for a, _, i in tramos: inicio.setdefault(i, a)
     return [[0, "Saludo"]] + [[int(inicio[i] / SR), p["texto"].rstrip(".")] for i, p in enumerate(partes) if p["tipo"] == "dia"] + \
+        [[int(inicio[i] / SR), RESPONDE] for i, p in enumerate(partes) if p["tipo"] == "pregunta"][:1] + \
         [[int(inicio[i] / SR), "El tarot de los michis"] for i, p in enumerate(partes) if p["tipo"] == "michi"][:1]
 
 def grabar(voces, partes, dichas):
@@ -271,7 +301,7 @@ def main():
         while k + 1 < len(tramos) and tramos[k][1] <= m: k += 1
         trozo = audio[m:m + SR // FPS]; e = float(np.sqrt((trozo ** 2).mean())) if habla[m] else 0
         a, b, i = tramos[k]; ls = partes[i].get("letreros") or [None]
-        clave = (i, ls[min(len(ls) - 1, max(0, m - a) * len(ls) // (b - a))], 0 if e < 0.03 else 1 if e < 0.1 else 2, n % 53 in (0, 1), (n // 10) % 2, (n // 20) % 2)
+        clave = (i, ls[min(len(ls) - 1, max(0, m - a) * len(ls) // (b - a))], 0 if e < 0.03 or partes[i]["tipo"] == "pregunta" else 1 if e < 0.1 else 2, n % 53 in (0, 1), (n // 10) % 2, (n // 20) % 2)
         if clave not in cache:
             if len(cache) > 60: cache.clear()
             i, letrero, boca, cerrado, rio, sube = clave

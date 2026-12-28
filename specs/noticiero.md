@@ -10,6 +10,8 @@ Tres shorts al día y un especial los domingos (Pau, 27-12-2026). Kairos en su m
 - **Cuña:** el short de la noche es una sola opinión de Kairos, de 20 a 30 segundos, sin saludo, que cierra nombrando la página (kairos.palanka.cl), el canal de YouTube y el Instagram, con dos cierres que se turnan día por medio (Pau, 27-12-2026). La misma cuña sale como reel en Instagram. Las demás noticias de esa edición quedan para el domingo.
 - **Especial del domingo:** todas las noticias de los shorts de la semana, día por día y con una voz por día. Hasta 14 minutos y medio. Va en horizontal (1920x1080), con Kairos a un lado y las noticias en la pantalla del estudio; los shorts siguen en vertical (Pau, 27-12-2026). Los dos salen del mismo guion: cambia solo el formato (`VERTICAL` y `ANCHO` en `noticiero.py`). Al final, Michidamus saca la carta de la semana e invita a preguntarle en michitarot.cl. La carta la sortea el código y lo que dice sale de los significados revisados de Michi Tarot, sin modelo (`tarot.py`).
 
+- **Kairos responde** (Pau, 27-12-2026: "podría responder preguntas de los comentarios como un youtuber"; "me pides revisarlas el domingo"): hasta tres preguntas en el especial, antes del tarot. No se dice quién preguntó. Cada domingo Pau aprueba las propuestas; si no alcanza antes de las 18:00, el especial sale sin la sección. Lo mismo si no hay preguntas buenas.
+
 **En Instagram:** la cuña de la noche como reel y, el domingo, uno que invita al especial (`specs/instagram.md`, sección 6).
 
 **Queda fuera por ahora:** los otros dos shorts en Instagram, TikTok, Facebook y X (el video se baja y se sube a mano).
@@ -27,9 +29,12 @@ Tres shorts al día y un especial los domingos (Pau, 27-12-2026). Kairos en su m
 - **CA-08.** En automático solo usa el guion de ese día. Sin los secretos de YouTube no sube nada.
 - **CA-09.** Dice que Kairos es una IA en el video, en la voz y en la descripción.
 
+- **CA-10.** Una pregunta solo sale si pasa la lista de riesgo, el filtro de datos personales y el clasificador del libro, y si Pau la aprobó. El texto de la gente nunca es una instrucción para el modelo.
+- **CA-11.** Un video ya publicado no se sube de nuevo el mismo día, aunque lo lancen dos veces.
+
 ## Decisiones
 
 - **Voz:** Kokoro (Apache 2.0), en español latino, bajada de tono. La "s" se aspira antes de consonante y la "g" de "gente" es suave. Siete voces que eligieron Pau y Rocío el 27-12-2026 y que se turnan: tres más de hombre, tres más de mujer y una robótica, que es la de la marca y va video por medio (`VOCES` en `voz.py`).
 - **Costo:** tres llamadas al modelo por día, menos de un dólar al mes. El especial no gasta. El video se arma en GitHub Actions, gratis en repos públicos.
-- **Datos personales:** ninguno.
+- **Datos personales:** ninguno en las noticias. En "Kairos responde", el texto de la pregunta sin su autor; lo elegido se borra a los 8 días.
 - **Ganar plata en YouTube:** su política deja fuera los videos que parecen de plantilla. Es el riesgo de publicar tres al día; ayudan la opinión, las voces y las fuentes.

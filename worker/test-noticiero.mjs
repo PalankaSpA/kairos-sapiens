@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import worker from "./index.js";
-import { armarCorto, armarInvitacion, armarNoticiero, CIERRE, cierreCuna, CRON_NOTICIERO, leerCorto, leerNoticiero, NOTICIAS, noticiasDeLaSemana, repite, revisarBloque, seLee } from "./noticiero.js";
+import { armarCorto, armarInvitacion, armarNoticiero, CIERRE, cierreCuna, CRON_ESPECIAL, CRON_NOTICIERO, leerCorto, leerNoticiero, NOTICIAS, noticiasDeLaSemana, repite, revisarBloque, seLee } from "./noticiero.js";
 import { lanzarVideo } from "./github.js";
 import { d1 } from "./d1-de-prueba.mjs";
 
@@ -134,7 +134,7 @@ assert.deepEqual(esp.noticias.map((n) => n.dia), siete);
 const c = crearSemana();
 const esperas = [];
 await worker.scheduled({ cron: CRON_NOTICIERO, scheduledTime: Date.parse("2027-01-03T14:00:00Z") }, c, { waitUntil: (p) => esperas.push(p) });
-assert.equal(esperas.length, 1);
+assert.equal(esperas.length, 2); // el guion y las preguntas de la gente
 await Promise.all(esperas);
 const pedir = (ruta, op = {}) => worker.fetch(new Request(`https://k.example${ruta}`, { headers: { Origin: "https://kairos.palanka.cl" }, ...op }), c);
 assert.equal((await (await pedir("/noticiero")).json()).fecha, DIA);
@@ -154,11 +154,17 @@ for (const [GITHUB_LANZADOR, veces] of [[undefined, 0], ["permiso", 1]]) {
   const cola = [];
   await worker.scheduled({ cron: CRON_NOTICIERO, scheduledTime: Date.parse("2027-01-03T14:00:00Z") }, en, { waitUntil: (p) => cola.push(p) });
   await Promise.all(cola);
+  assert.equal(llamadas.length, 0); // a las 11:00 solo se escribe: el video espera el ok a las preguntas
+  await worker.scheduled({ cron: CRON_ESPECIAL, scheduledTime: Date.parse("2027-01-10T21:00:00Z") }, en, { waitUntil: (p) => cola.push(p) });
+  await Promise.all(cola);
+  assert.equal(llamadas.length, 0); // un guion de otro domingo no se lanza
+  await worker.scheduled({ cron: CRON_ESPECIAL, scheduledTime: Date.parse("2027-01-03T21:00:00Z") }, en, { waitUntil: (p) => cola.push(p) });
+  await Promise.all(cola);
   assert.equal(llamadas.length, veces);
 }
 assert.match(llamadas[0][0], /noticiero\.yml\/dispatches$/);
 assert.deepEqual(JSON.parse(llamadas[0][1].body), { ref: "main", inputs: { cual: "domingo", voz: "automatica", subir: "true", publicar: "true" } });
 globalThis.fetch = fetchReal;
-assert.ok(readFileSync(new URL("./wrangler.jsonc", import.meta.url), "utf8").includes(`"${CRON_NOTICIERO}"`));
+for (const cron of [CRON_NOTICIERO, CRON_ESPECIAL]) assert.ok(readFileSync(new URL("./wrangler.jsonc", import.meta.url), "utf8").includes(`"${cron}"`));
 
 process.stdout.write("noticiero: ok\n");

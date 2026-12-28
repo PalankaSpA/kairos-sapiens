@@ -26,7 +26,8 @@ import { atenderAvisos, CRONS_AVISO, estadoAvisos, HORA_AVISO, horaEnChile, mand
 import { inscribir, mandarCorreo } from "./correo.js";
 import { armarMuestra, CRONS_INSTAGRAM, CRONS_REEL, estadoInstagram, HORA_INSTAGRAM, instagramDelDia, probarConexion, publicarEnInstagram, publicarReel, reelDeAhora, servirImagen } from "./instagram.js";
 import { lanzarTarea, lanzarVideo } from "./github.js";
-import { armarCorto, armarNoticiero, CRON_NOTICIERO, leerCorto, leerNoticiero } from "./noticiero.js";
+import { armarCorto, armarNoticiero, CRON_ESPECIAL, CRON_NOTICIERO, leerCorto, leerNoticiero } from "./noticiero.js";
+import { armarPreguntas, leerPreguntas } from "./preguntas.js";
 import { actualizarTemasPropios, atenderTemaPropio, estadoTemaPropio, limpiarTemas, temaAbierto } from "./tema-propio.js";
 import { atenderMuro, leerMuro, limpiarMuro } from "./muro.js";
 import { actualizarLinea, atenderLinea, leerEspera, leerLinea } from "./linea.js";
@@ -425,7 +426,15 @@ export default {
     }
     // El noticiero en video: los domingos se escribe el guion con lo de la semana.
     if (evento?.cron === CRON_NOTICIERO) {
-      ctx.waitUntil(armarNoticiero(env, hoyEnChile(new Date(evento.scheduledTime ?? Date.now()))).then((g) => g && lanzarVideo(env, "domingo")).catch(() => null));
+      const dia = hoyEnChile(new Date(evento.scheduledTime ?? Date.now()));
+      ctx.waitUntil(armarNoticiero(env, dia).catch(() => null));
+      ctx.waitUntil(armarPreguntas(env, dia).catch(() => null));
+      return;
+    }
+    // Más tarde se arma el video. Si Pau ya aprobó las preguntas, el video ya salió y esta tarea no hace nada.
+    if (evento?.cron === CRON_ESPECIAL) {
+      const dia = hoyEnChile(new Date(evento.scheduledTime ?? Date.now()));
+      ctx.waitUntil(leerNoticiero(env).then((g) => g?.fecha === dia && lanzarVideo(env, "domingo")).catch(() => null));
       return;
     }
     const edicion = edicionPorCron(evento?.cron);
@@ -486,6 +495,10 @@ export default {
       const corto = new URL(request.url).searchParams.get("corto");
       const guion = await (corto ? leerCorto(env, corto) : leerNoticiero(env)).catch(() => null);
       return guion ? responder(guion, 200, origen) : responder({ error: "sin-noticiero" }, 404, origen);
+    }
+    if (request.method === "GET" && ruta === "/noticiero/preguntas") {
+      const propuestas = await leerPreguntas(env, hoyEnChile()).catch(() => null);
+      return propuestas ? responder(propuestas, 200, origen) : responder({ error: "sin-preguntas" }, 404, origen);
     }
     if (request.method === "GET" && ruta === "/especiales") {
       const todos = new URL(request.url).searchParams.get("todos") === "1";
