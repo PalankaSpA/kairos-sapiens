@@ -266,6 +266,16 @@ const error = (status, mensaje) => new Response(JSON.stringify({ error: { messag
   env.INSTAGRAM_ID = "99";
   assert.equal((await probarConexion(env)).estado, "conexion-ok");
   assert.match((await probarConexion(con({}, { usuario: "otra" }))).detalle, /@otra/);
+  // Un permiso de usuario del sistema no puede preguntar por sí mismo: alcanza con INSTAGRAM_ID
+  const sinDebug = (ruta) => (ruta === "/debug_token" ? error(400, "(#100) You must provide an app access token") : null);
+  env = con({}, { falla: sinDebug });
+  assert.match((await probarConexion(env)).detalle, /#100/);
+  env.INSTAGRAM_ID = "99";
+  assert.equal((await probarConexion(env)).estado, "conexion-ok");
+  assert.equal((await publicarEnInstagram(env, DIA, rapido)).estado, "publicado");
+  env = con({}, { falla: (ruta) => sinDebug(ruta) || (ruta === "/99" ? error(400, "sin acceso") : null) });
+  env.INSTAGRAM_ID = "99";
+  assert.match((await probarConexion(env)).detalle, /sin acceso/);
   assert.match((await probarConexion(con({ scopes: ["instagram_basic"] }))).detalle, /instagram_content_publish/);
   assert.match((await probarConexion(con({ is_valid: false }))).detalle, /generar otro/);
   assert.equal((await probarConexion(crearEnv({ INSTAGRAM_TOKEN: "" }))).estado, "sin-permiso");

@@ -272,17 +272,20 @@ async function buscarCuenta(env, token) {
     return { id: yo.user_id };
   }
   // Con Unified Login no hay un "yo": se miran las cuentas a las que el permiso da acceso.
-  const datos = (await llamar(`debug_token?input_token=${encodeURIComponent(token)}`, token)).data || {};
+  // Meta no le responde esto a los permisos "de usuario del sistema" (error 100, 27-12-2026): ahí basta INSTAGRAM_ID.
+  let motivo = "";
+  const datos = (await llamar(`debug_token?input_token=${encodeURIComponent(token)}`, token).catch((e) => ((motivo = e.message), null)))?.data || {};
   if (datos.is_valid === false) throw new Error("El permiso ya no sirve: hay que generar otro");
   const alcances = datos.granular_scopes || [];
   if (datos.scopes && !datos.scopes.includes("instagram_content_publish")) throw new Error("Al permiso le falta instagram_content_publish");
   const ids = new Set([env.INSTAGRAM_ID, ...alcances.filter((a) => /^instagram_/.test(a.scope)).flatMap((a) => a.target_ids || [])].filter(Boolean));
   const vistas = [];
   for (const id of ids) {
-    const cuenta = await llamar(`${id}?fields=username`, token).catch(() => null);
+    const cuenta = await llamar(`${id}?fields=username`, token).catch((e) => ((motivo = e.message), null));
     if (cuenta?.username === esperada) return { id, vence: datos.expires_at ? new Date(datos.expires_at * 1000).toISOString() : "" };
     if (cuenta?.username) vistas.push(`@${cuenta.username}`);
   }
+  if (!vistas.length && motivo) throw new Error(motivo);
   throw new Error(vistas.length ? `El permiso es de ${vistas.join(", ")} y no de @${esperada}` : `El permiso no dice a qué cuenta da acceso: hay que llenar INSTAGRAM_ID con el número de @${esperada}`);
 }
 
