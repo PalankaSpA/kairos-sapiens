@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import worker, { hoyEnChile } from "./index.js";
-import { armarLaminas, armarMuestra, CRONS_INSTAGRAM, CRONS_PROGRAMADOS, CRONS_REEL, elegirNoticias, estadoInstagram, instagramDelDia, leerPermiso, probarConexion, publicarEnInstagram, publicarProgramado, publicarReel, renovarPermiso, textoDelPosteo, textoDelReel } from "./instagram.js";
+import { armarLaminas, armarMuestra, CRONS_BUENA, CRONS_INSTAGRAM, CRONS_PROGRAMADOS, CRONS_REEL, elegirNoticias, estadoInstagram, instagramDelDia, leerPermiso, probarConexion, publicarEnInstagram, publicarProgramado, publicarReel, renovarPermiso, textoDelPosteo, textoDelReel } from "./instagram.js";
 import { EDICIONES } from "./diario.js";
 import { PROGRAMADOS } from "./programados.js";
 import { d1 } from "./d1-de-prueba.mjs";
@@ -201,6 +201,10 @@ const error = (status, mensaje) => new Response(JSON.stringify({ error: { messag
     return pedidos;
   };
   const [DOM, TODAS] = CRONS_REEL;
+  // La buena noticia: también los domingos, y recién desde las 17:00 en Chile
+  assert.deepEqual(await pedidoA(CRONS_BUENA[0], "2027-01-03T20:15:00Z"), ["2027-01-03-buena.json"]);
+  assert.deepEqual(await pedidoA(CRONS_BUENA[0], "2027-07-05T20:15:00Z"), []); // invierno: 16:15
+  assert.deepEqual(await pedidoA(CRONS_BUENA[0], "2027-07-05T21:15:00Z"), ["2027-07-05-buena.json"]);
   assert.deepEqual(await pedidoA(DOM, "2027-01-03T23:15:00Z"), ["2027-01-03-especial.json"]);
   assert.deepEqual(await pedidoA(TODAS, "2027-01-04T00:45:00Z"), ["2027-01-03-especial.json"]);
   assert.deepEqual(await pedidoA(TODAS, "2027-01-05T00:45:00Z"), ["2027-01-04-noche.json"]);

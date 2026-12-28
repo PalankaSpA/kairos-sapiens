@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import worker from "./index.js";
-import { armarCorto, armarInvitacion, armarNoticiero, CIERRE, cierreCuna, CRON_ESPECIAL, CRON_NOTICIERO, leerCorto, leerNoticiero, NOTICIAS, noticiasDeLaSemana, repite, revisarBloque, seLee } from "./noticiero.js";
+import { armarCorto, armarInvitacion, armarNoticiero, CIERRE, cierreCuna, CRON_BUENA, CRON_ESPECIAL, CRON_NOTICIERO, leerCorto, leerNoticiero, NOTICIAS, noticiasDeLaSemana, repite, revisarBloque, seLee, toqueChileno } from "./noticiero.js";
 import { lanzarVideo } from "./github.js";
 import { d1 } from "./d1-de-prueba.mjs";
 
@@ -144,6 +144,13 @@ assert.equal((await pedir(`/noticiero?corto=${DIA}:madrugada`)).status, 404);
 assert.equal((await worker.fetch(new Request("https://k.example/noticiero"), c)).status, 403);
 const admin = (clave) => pedir("/diario/admin", { method: "POST", headers: { Origin: "https://kairos.palanka.cl", "Content-Type": "application/json" }, body: JSON.stringify({ clave, accion: "noticiero" }) });
 assert.equal((await admin("mala")).status, 401);
+// Un toque chileno distinto por video: el "po" o un dicho, siempre antes de la forma de responder
+{
+  assert.match(visto, /Un toque chileno: [^]+\nResponde SOLO con JSON/);
+  const toques = Array.from({ length: 33 }, (_, i) => toqueChileno(new Date(Date.parse("2027-01-01T12:00:00Z") + i * 864e5).toISOString().slice(0, 10), "madrugada"));
+  assert.ok(toques.every((t) => !t.includes("undefined")) && toques.some((t) => t.includes('un "po"')) && new Set(toques).size === 12);
+  assert.notEqual(toqueChileno("2027-01-01", "madrugada"), toqueChileno("2027-01-01", "noche"));
+}
 // Con el permiso de GitHub, el Worker lanza el video apenas escribe el guion; sin él, no llama a nadie
 const llamadas = [];
 const fetchReal = globalThis.fetch;
@@ -164,7 +171,14 @@ for (const [GITHUB_LANZADOR, veces] of [[undefined, 0], ["permiso", 1]]) {
 }
 assert.match(llamadas[0][0], /noticiero\.yml\/dispatches$/);
 assert.deepEqual(JSON.parse(llamadas[0][1].body), { ref: "main", inputs: { cual: "domingo", voz: "automatica", subir: "true", publicar: "true" } });
+// La buena noticia se lanza todos los días a su hora
+{
+  const cola = [];
+  await worker.scheduled({ cron: CRON_BUENA, scheduledTime: Date.parse("2026-12-29T19:00:00Z") }, crearSemana({ GITHUB_LANZADOR: "permiso" }), { waitUntil: (p) => cola.push(p) });
+  await Promise.all(cola);
+  assert.equal(JSON.parse(llamadas.at(-1)[1].body).inputs.cual, "buena");
+}
 globalThis.fetch = fetchReal;
-for (const cron of [CRON_NOTICIERO, CRON_ESPECIAL]) assert.ok(readFileSync(new URL("./wrangler.jsonc", import.meta.url), "utf8").includes(`"${cron}"`));
+for (const cron of [CRON_NOTICIERO, CRON_ESPECIAL, CRON_BUENA]) assert.ok(readFileSync(new URL("./wrangler.jsonc", import.meta.url), "utf8").includes(`"${cron}"`));
 
 process.stdout.write("noticiero: ok\n");

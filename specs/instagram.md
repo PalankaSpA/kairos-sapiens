@@ -61,6 +61,7 @@ Pau pidió "un sistema de postear automático sus noticias de la web" en @kairos
 
 - **Lunes a sábado:** el short de la noche (la cuña, una sola opinión), a las 21:45, cuando ya salió en YouTube.
 - **Domingo:** en vez de ese, un reel de medio minuto que invita al especial, a las 20:15. Es la opinión más larga de la semana que no sea de una tragedia ni haya sido cuña, y dónde ver el resto (`armarInvitacion` en `noticiero.js`). Sin IA nueva.
+- **Todos los días que haya una:** la buena noticia, a las 17:15 (`CRONS_BUENA`).
 
 - **CA-08.** Dado que el video ya es público en YouTube, cuando llega su hora, entonces sale el reel, una sola vez. Si se atrasó, se prueba cada media hora hasta cerca de las 23:45 (en invierno, 22:45).
 - **CA-09.** Dado que el video sigue privado, no se subió o falló, entonces no sale el reel.

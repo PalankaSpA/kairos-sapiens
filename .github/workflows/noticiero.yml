@@ -8,13 +8,14 @@ on:
     - cron: "15 10 * * *" # short de la madrugada, sale a las 8:00
     - cron: "40 13 * * *" # short de media mañana, sale a las 12:30
     - cron: "40 23 * * *" # short de la noche, sale a las 21:30
+    - cron: "20 19 * * *" # buena noticia, sale a las 17:00 (si hay una para hoy en scripts/noticiero/buenas)
     - cron: "10 21 * * 0" # especial del domingo, sale a las 20:00 (después del plazo para aprobar las preguntas)
   workflow_dispatch:
     inputs:
       cual:
         description: Qué video
         type: choice
-        options: [domingo, madrugada, mediamanana, noche]
+        options: [domingo, madrugada, mediamanana, noche, buena]
         default: domingo
       voz:
         description: Voz (en automático se turnan)
@@ -36,7 +37,7 @@ on:
 permissions:
   contents: read
 # Uno a la vez por video: si se lanza a mano y después llega el automático, este espera y ve que ya salió.
-concurrency: noticiero-${{ inputs.cual || (github.event.schedule == '15 10 * * *' && 'madrugada') || (github.event.schedule == '40 13 * * *' && 'mediamanana') || (github.event.schedule == '40 23 * * *' && 'noche') || 'domingo' }}
+concurrency: noticiero-${{ inputs.cual || (github.event.schedule == '15 10 * * *' && 'madrugada') || (github.event.schedule == '40 13 * * *' && 'mediamanana') || (github.event.schedule == '40 23 * * *' && 'noche') || (github.event.schedule == '20 19 * * *' && 'buena') || 'domingo' }}
 jobs:
   noticiero:
     runs-on: ubuntu-latest
@@ -70,13 +71,17 @@ jobs:
         env:
           EVENTO: ${{ github.event_name }}
           PREGUNTAS: ${{ inputs.preguntas }}
-          CUAL: ${{ inputs.cual || (github.event.schedule == '15 10 * * *' && 'madrugada') || (github.event.schedule == '40 13 * * *' && 'mediamanana') || (github.event.schedule == '40 23 * * *' && 'noche') || 'domingo' }}
+          CUAL: ${{ inputs.cual || (github.event.schedule == '15 10 * * *' && 'madrugada') || (github.event.schedule == '40 13 * * *' && 'mediamanana') || (github.event.schedule == '40 23 * * *' && 'noche') || (github.event.schedule == '20 19 * * *' && 'buena') || 'domingo' }}
         run: |
           RUTA=https://kairos-proxy.rojasgpaulina.workers.dev/noticiero
           [ "$CUAL" = "domingo" ] || RUTA="$RUTA?corto=$(TZ=America/Santiago date +%F):$CUAL"
           # Una cuña pedida por Pau para hoy va en vez de la que escribe el Worker.
           PEDIDA="scripts/noticiero/cunas/$(TZ=America/Santiago date +%F).json"
-          if [ "$CUAL" = "noche" ] && [ -f "$PEDIDA" ]; then cp "$PEDIDA" guion.json
+          BUENA="scripts/noticiero/buenas/$(TZ=America/Santiago date +%F).json"
+          if [ "$CUAL" = "buena" ]; then
+            [ -f "$BUENA" ] || { echo "No hay una buena noticia escrita para hoy."; exit 0; }
+            cp "$BUENA" guion.json
+          elif [ "$CUAL" = "noche" ] && [ -f "$PEDIDA" ]; then cp "$PEDIDA" guion.json
           elif ! curl -fsS --retry 5 --retry-all-errors --retry-delay 60 -H "Origin: https://kairos.palanka.cl" "$RUTA" -o guion.json; then
             [ "$CUAL" = "domingo" ] && exit 1
             echo "Esta edición no trajo noticias nuevas suficientes: hoy no hay short."; exit 0
@@ -104,9 +109,12 @@ jobs:
         if: steps.guion.outputs.hay == 'si' && steps.ya.outputs.cache-hit != 'true'
         env:
           VOZ: ${{ inputs.voz }}
+          MARCA: ${{ steps.guion.outputs.marca }}
         run: |
           python3 scripts/noticiero/prueba.py
           [ "$VOZ" = "automatica" ] && VOZ=""
+          # Las buenas noticias van siempre con la voz de la marca.
+          [[ "$MARCA" == *-buena && -z "$VOZ" ]] && VOZ=robot
           python3 scripts/noticiero/noticiero.py guion.json noticiero.mp4 "$VOZ"
       - uses: actions/upload-artifact@v4
         if: steps.guion.outputs.hay == 'si' && steps.ya.outputs.cache-hit != 'true'
@@ -138,14 +146,14 @@ jobs:
       # Va al final: si falla, YouTube ya salió.
       - name: Preparar el reel
         id: reel
-        if: (endsWith(steps.guion.outputs.marca, '-domingo') || endsWith(steps.guion.outputs.marca, '-noche')) && steps.ya.outputs.cache-hit != 'true' && (github.event_name == 'schedule' || (inputs.subir && inputs.publicar))
+        if: (endsWith(steps.guion.outputs.marca, '-domingo') || endsWith(steps.guion.outputs.marca, '-noche') || endsWith(steps.guion.outputs.marca, '-buena')) && steps.ya.outputs.cache-hit != 'true' && (github.event_name == 'schedule' || (inputs.subir && inputs.publicar))
         run: |
           jq -e .youtube guion.json > /dev/null || { echo "Sin video en YouTube: no hay reel."; exit 0; }
-          FECHA=$(jq -r .fecha guion.json); CUAL=noche; VIDEO=noticiero.mp4; cp guion.json del-reel.json
+          FECHA=$(jq -r .fecha guion.json); CUAL=$(jq -r '.edicion // ""' guion.json); VIDEO=noticiero.mp4; cp guion.json del-reel.json
           if [ "$(jq -r .tipo guion.json)" != "corto" ]; then
             CUAL=especial; VIDEO=invita.mp4; jq .invita guion.json > del-reel.json
             python3 scripts/noticiero/noticiero.py del-reel.json invita.mp4 robot
-          elif [ "$(date -d "$FECHA" +%u)" = "7" ]; then echo "El reel del domingo es el que invita al especial."; exit 0; fi
+          elif [ "$CUAL" = "noche" ] && [ "$(date -d "$FECHA" +%u)" = "7" ]; then echo "El reel del domingo es el que invita al especial."; exit 0; fi
           # Instagram no acepta "edit lists" en el MP4.
           mkdir reel && ffmpeg -loglevel error -i "$VIDEO" -c copy -use_editlist 0 -avoid_negative_ts make_zero -movflags +faststart "reel/reel-$FECHA-$CUAL.mp4"
           jq --slurpfile g guion.json '{fecha, youtube: $g[0].youtube, noticias: [.noticias[] | {titular, medio}]}' del-reel.json > "reel/reel-$FECHA-$CUAL.json"

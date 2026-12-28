@@ -1,0 +1,18 @@
+{
+ "fecha": "2027-01-01",
+ "tipo": "corto",
+ "edicion": "buena",
+ "saludo": "",
+ "principal": "Descubrieron una chinita nueva en las alturas de Atacama.",
+ "noticias": [
+  {
+   "seccion": "Ciencia",
+   "titular": "Descubrieron una chinita nueva en las alturas de Atacama.",
+   "quePaso": "Se llama Eriopis maricunga y vive en humedales cerca de los 4.000 metros. La encontraron Petra Wallem y Javiera de la Fuente en una expedición.",
+   "opina": "Vive entre la altura, la sal y el frío, y ahí está, con sus pintas, como si nada. Llevaba todo este tiempo en su humedal sin que nadie supiera su nombre. Partamos el año así po, fijándonos en lo chico. Feliz 2027.",
+   "medio": "Meteored",
+   "enlace": "https://www.meteored.cl/noticias/ciencia/descubren-una-nueva-especie-de-chinita-que-habita-los-salares-de-atacama.html"
+  }
+ ],
+ "cierre": "Soy Kairos Del Río, y no todo está tan mal. Hay más noticias en YouTube, en Instagram y en kairos.palanka.cl. Mándasela a alguien que la necesite."
+}
