@@ -1,11 +1,10 @@
 # Una página fija por edición del Diario, para Google y para compartir (scripts/paginas.mjs).
-# Corre un rato después de cada edición; las horas de las ediciones están en worker/diario.js.
+# Corre cada hora y no solo después de cada edición: GitHub atrasa o se salta los horarios (el
+# 27-12-2026 la corrida de las 13:17 UTC partió a las 18:29). Si no hay nada nuevo, no guarda nada.
 name: Páginas del Diario
 on:
   schedule:
-    - cron: "47 9 * * *"
-    - cron: "17 13 * * *"
-    - cron: "17 23 * * *"
+    - cron: "23 * * * *"
   workflow_dispatch:
     inputs:
       todo:
