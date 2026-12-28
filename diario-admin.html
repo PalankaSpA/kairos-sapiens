@@ -236,7 +236,7 @@ function pintarInstagram(d) {
   ul.textContent = '';
   for (const x of d.dias) {
     const li = document.createElement('li');
-    li.textContent = `${x.fecha.replace(':especial', ', reel que invita al noticiero').replace(':noche', ', reel de la noche')}: ${DIA_IG[x.estado] || x.estado}${x.detalle && x.estado !== 'publicado' ? `. ${x.detalle}` : ''}`;
+    li.textContent = `${x.fecha.replace(':especial', ', reel que invita al noticiero').replace(':noche', ', reel de la noche').replace(':campaña', ', reel de la campaña')}: ${DIA_IG[x.estado] || x.estado}${x.detalle && x.estado !== 'publicado' ? `. ${x.detalle}` : ''}`;
     ul.appendChild(li);
   }
   if (d.resultado?.imagenes) {

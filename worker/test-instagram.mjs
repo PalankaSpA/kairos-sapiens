@@ -2,8 +2,9 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import worker, { hoyEnChile } from "./index.js";
-import { armarLaminas, armarMuestra, CRONS_INSTAGRAM, CRONS_REEL, elegirNoticias, estadoInstagram, instagramDelDia, leerPermiso, probarConexion, publicarEnInstagram, publicarReel, renovarPermiso, textoDelPosteo, textoDelReel } from "./instagram.js";
+import { armarLaminas, armarMuestra, CRONS_INSTAGRAM, CRONS_PROGRAMADOS, CRONS_REEL, elegirNoticias, estadoInstagram, instagramDelDia, leerPermiso, probarConexion, publicarEnInstagram, publicarProgramado, publicarReel, renovarPermiso, textoDelPosteo, textoDelReel } from "./instagram.js";
 import { EDICIONES } from "./diario.js";
+import { PROGRAMADOS } from "./programados.js";
 import { d1 } from "./d1-de-prueba.mjs";
 
 const DIA = "2026-12-27";
@@ -211,6 +212,38 @@ const error = (status, mensaje) => new Response(JSON.stringify({ error: { messag
   const largo = textoDelReel(Array.from({ length: 9 }, () => ({ titular: "a".repeat(300), medio: "CIPER" })), "noche");
   assert.ok(largo.length < 2200 && largo.split("Fuente: CIPER.").length === 6 && !largo.includes("Ya salió"));
   assert.match(textoDelReel(undefined, "noche"), /Soy una IA/);
+}
+
+// Los reels de la campaña: el de hoy, una vez, sin gastar el carrusel; otro día, nada
+{
+  const falla = (ruta, cuerpo) => (ruta === "/99/media" && cuerpo.media_type === "REELS" ? Response.json({ id: "carrusel" }) : null);
+  const lista = [{ fecha: DIA, video: "flojera", texto: "Hola" }];
+  nuevaMeta({ falla });
+  const env = crearEnv();
+  assert.equal((await publicarProgramado(env, "2026-12-29", { ...rapido, lista })).estado, "sin-reel");
+  assert.equal(meta.pedidos.length, 0);
+  const dos = await Promise.all([1, 2].map(() => publicarProgramado(env, DIA, { ...rapido, lista })));
+  assert.deepEqual(dos.map((x) => x.estado).sort(), ["publicado", "ya-tomado"]);
+  const c = meta.pedidos.find((p) => p.cuerpo?.media_type === "REELS").cuerpo;
+  assert.deepEqual([c.video_url, c.caption], ["https://kairos.palanka.cl/videos/flojera.mp4", "Hola"]);
+  meta.estado = "FINISHED";
+  assert.equal((await publicarEnInstagram(env, DIA, rapido)).estado, "publicado");
+  assert.equal((await publicarProgramado(crearEnv({ INSTAGRAM: "0" }), DIA, { ...rapido, lista })).estado, "apagado");
+  // La lista de verdad: un video que existe por cada fecha, sin repetir el día
+  assert.equal(new Set(PROGRAMADOS.map((p) => p.fecha)).size, PROGRAMADOS.length);
+  for (const p of PROGRAMADOS) {
+    assert.match(p.fecha, /^\d{4}-\d{2}-\d{2}$/);
+    assert.ok(p.texto.length > 0 && p.texto.length < 2200);
+    assert.ok(!readFileSync(new URL(`../videos/${p.video}.mp4`, import.meta.url)).includes("elst"), p.video);
+  }
+  // 19:30 en Chile, en verano y en invierno: la conexión se consulta solo a esa hora
+  for (const [cuando, sale] of [["2026-12-28T22:30:00Z", 1], ["2026-12-28T23:30:00Z", 0]]) {
+    const tareas = [];
+    await worker.scheduled({ cron: CRONS_PROGRAMADOS[0], scheduledTime: Date.parse(cuando) }, crearEnv({ INSTAGRAM: "0" }), { waitUntil: (p) => tareas.push(p) });
+    assert.equal(tareas.length, sale, cuando);
+  }
+  const config = readFileSync(new URL("./wrangler.jsonc", import.meta.url), "utf8");
+  for (const cron of [...CRONS_PROGRAMADOS, ...CRONS_REEL]) assert.ok(config.includes(`"${cron}"`), cron);
 }
 
 // Un día cortado a la mitad se puede retomar a la media hora, no antes

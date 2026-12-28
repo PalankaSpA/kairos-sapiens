@@ -8,6 +8,7 @@
 // Datos personales: ninguno. El permiso de Instagram sirve solo para publicar.
 
 import { leerPublicado } from "./diario.js";
+import { PROGRAMADOS } from "./programados.js";
 
 export const CRONS_INSTAGRAM = ["0 16 * * *", "0 17 * * *"]; // las 13:00 de Chile en verano y en invierno
 export const HORA_INSTAGRAM = 13;
@@ -21,6 +22,9 @@ export const reelDeAhora = (dia, hora) => {
   if (domingo) return hora >= 20 ? "especial" : null;
   return hora >= 21 ? "noche" : null;
 };
+// Los de la campaña (programados.js), a las 19:30 de Chile. La segunda vuelta es por si la primera falló.
+export const CRONS_PROGRAMADOS = ["30,50 22,23 * * *"];
+export const HORA_PROGRAMADOS = 19;
 // Ahí lo deja .github/workflows/noticiero.yml.
 const REELS = "https://github.com/PalankaSpA/kairos-sapiens/releases/download/instagram/reel-";
 const archivoDelReel = (dia, cual) => `${REELS}${dia}-${cual}`;
@@ -411,12 +415,22 @@ export async function publicarReel(env, dia, cual, { esperar = (ms) => new Promi
   const ficha = r.ok ? await r.json().catch(() => null) : null;
   if (!/^[\w-]{11}$/.test(ficha?.youtube || "")) return { estado: "sin-reel" };
   if (!(await yaEsPublico(ficha.youtube))) return { estado: "video-no-publico" };
-  return publicarUnaVez(env, `${dia}:${cual}`, permiso, esperar, async (cuenta) => {
-    const { id } = await llamar(`${cuenta}/media`, permiso.token, {
-      media_type: "REELS", video_url: `${PROXY}/instagram/${dia}/${cual}.mp4`, caption: textoDelReel(ficha.noticias, cual), share_to_feed: true, is_ai_generated: true,
-    });
-    return esperarContenedor(id, permiso.token, esperar);
-  });
+  return subirReel(env, `${dia}:${cual}`, permiso, `${PROXY}/instagram/${dia}/${cual}.mp4`, textoDelReel(ficha.noticias, cual), esperar);
+}
+
+const subirReel = (env, clave, permiso, video, texto, esperar) => publicarUnaVez(env, clave, permiso, esperar, async (cuenta) => {
+  const { id } = await llamar(`${cuenta}/media`, permiso.token, { media_type: "REELS", video_url: video, caption: texto, share_to_feed: true, is_ai_generated: true });
+  return esperarContenedor(id, permiso.token, esperar);
+});
+
+/** Publica el reel de la campaña anotado para hoy en programados.js, una sola vez. */
+export async function publicarProgramado(env, dia, { esperar = (ms) => new Promise((r) => setTimeout(r, ms)), lista = PROGRAMADOS } = {}) {
+  if (env.INSTAGRAM !== "1") return { estado: "apagado" };
+  const reel = lista.find((p) => p.fecha === dia);
+  if (!reel) return { estado: "sin-reel" };
+  const permiso = await leerPermiso(env);
+  if (!permiso) return { estado: "sin-permiso" };
+  return subirReel(env, `${dia}:campaña`, permiso, `${SITIO}/videos/${reel.video}.mp4`, reel.texto, esperar);
 }
 
 /** Toma la clave en instagram_dias, prepara y publica. `preparar` devuelve el contenedor listo y se puede repetir sin publicar nada. */
