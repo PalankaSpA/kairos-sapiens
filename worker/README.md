@@ -48,6 +48,7 @@ node worker/test-correo.mjs
 node worker/test-tema-propio.mjs
 node worker/test-linea.mjs
 node worker/test-noticiero.mjs
+node worker/test-preguntas.mjs
 node scripts/test-paginas.mjs
 ```
 
@@ -166,6 +167,11 @@ Tres shorts al día, de cerca de un minuto, y un especial los domingos. Spec en 
   Dura a lo más 14 minutos y medio: YouTube pide verificar el teléfono del canal para pasar de 15
   (`MAXIMO_ESPECIAL_S` en `scripts/noticiero/noticiero.py`). Con menos de 4 días de shorts, sale una
   selección de una noticia por día.
+- **Kairos responde** (`preguntas.js`): el domingo a las 11:00 junta preguntas de la semana (comentarios de YouTube y
+  libro de visitas), las filtra y deja hasta tres con su respuesta en `GET /noticiero/preguntas`. Pau las aprueba y se
+  lanza `noticiero.yml` con `cual=domingo`, `subir`, `publicar` y `preguntas=1,3`. Sin aprobación, a las 18:00 el
+  especial sale solo, sin la sección. Para leer YouTube hace falta el secreto `YOUTUBE_CLAVE`: una clave de API de
+  Google Cloud limitada a YouTube Data API v3. Sin ella, solo se lee el libro.
 - **El tarot de los michis**, al final del especial: `scripts/noticiero/tarot.py`. Si cambian los significados en Michi
   Tarot, `python3 scripts/noticiero/traer-cartas.py ../michi-tarot`.
 - **A la hora justa:** los horarios de GitHub se atrasan horas. Con el secreto `GITHUB_LANZADOR` en

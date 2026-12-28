@@ -8,7 +8,7 @@ on:
     - cron: "15 10 * * *" # short de la madrugada, sale a las 8:00
     - cron: "40 13 * * *" # short de media mañana, sale a las 12:30
     - cron: "40 23 * * *" # short de la noche, sale a las 21:30
-    - cron: "40 14 * * 0" # especial del domingo, sale a las 20:00
+    - cron: "10 21 * * 0" # especial del domingo, sale a las 20:00 (después del plazo para aprobar las preguntas)
   workflow_dispatch:
     inputs:
       cual:
@@ -29,6 +29,10 @@ on:
         description: Si se sube, que salga público hoy a su hora
         type: boolean
         default: false
+      preguntas:
+        description: "Kairos responde: los números que aprobó Pau, como 1,3. Vacío, sin la sección"
+        type: string
+        default: ""
 permissions:
   contents: read
 # Uno a la vez por video: si se lanza a mano y después llega el automático, este espera y ve que ya salió.
@@ -65,6 +69,7 @@ jobs:
         id: guion
         env:
           EVENTO: ${{ github.event_name }}
+          PREGUNTAS: ${{ inputs.preguntas }}
           CUAL: ${{ inputs.cual || (github.event.schedule == '15 10 * * *' && 'madrugada') || (github.event.schedule == '40 13 * * *' && 'mediamanana') || (github.event.schedule == '40 23 * * *' && 'noche') || 'domingo' }}
         run: |
           RUTA=https://kairos-proxy.rojasgpaulina.workers.dev/noticiero
@@ -78,9 +83,15 @@ jobs:
           if [ "$EVENTO" = "schedule" ]; then
             [ "$(jq -r .fecha guion.json)" = "$(TZ=America/Santiago date +%F)" ] || { echo "El guion no es de hoy"; exit 1; }
           fi
+          if [ "$CUAL" = "domingo" ] && [ -n "$PREGUNTAS" ]; then
+            [[ "$PREGUNTAS" =~ ^[1-3](,[1-3])*$ ]] || { echo "Preguntas mal escritas: van como 1,3"; exit 1; }
+            curl -fsS --retry 5 --retry-all-errors --retry-delay 20 -H "Origin: https://kairos.palanka.cl" "$RUTA/preguntas" -o preguntas.json
+            jq --slurpfile p preguntas.json --argjson van "[$PREGUNTAS]" '.preguntas = [$p[0].preguntas[] | select(.id as $id | $van | index($id))]' guion.json > con.json
+            mv con.json guion.json
+          fi
       - name: ¿Ya salió hoy?
         id: ya
-        if: steps.guion.outputs.hay == 'si' && github.event_name == 'schedule'
+        if: steps.guion.outputs.hay == 'si' && (github.event_name == 'schedule' || (inputs.subir && inputs.publicar))
         uses: actions/cache/restore@v4
         with:
           path: guion-subido.json

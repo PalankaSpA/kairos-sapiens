@@ -92,4 +92,13 @@ assert [c[1] for c in cap] == ["Saludo", "Lunes", "Martes", "Miércoles"] and ca
 fe = youtube.ficha({**semana, "capitulos": cap})["snippet"]
 assert len(fe["description"].encode()) <= 5000 and "0:20 Lunes" in fe["description"] and len(fe["title"]) <= 100
 assert youtube.ficha(g, datetime.datetime(2027, 1, 3, 15, tzinfo=utc), programar=False)["status"] == {"privacyStatus": "private", "selfDeclaredMadeForKids": False}
+# Kairos responde: la pregunta la lee otra voz, contesta Kairos, y sin preguntas la sección no sale
+q = {"pregunta": "¿Eres una IA?", "origen": "En YouTube", "responde": "Sí. Y sin contrato."}
+con = n.guion_a_partes({**semana, "preguntas": [q] * 3})
+assert [p["tipo"] for p in con].count("pregunta") == 3 and [p["tipo"] for p in con].count("responde") == 6
+assert all(p["voz"] in voz.VOCES and p["voz"] != "robot" for p in con if p["tipo"] == "pregunta") and not any(p.get("voz") for p in con if p["tipo"] == "responde")
+assert n.guion_a_partes({**semana, "preguntas": []}) == n.guion_a_partes(semana)
+assert n.RESPONDE in [c[1] for c in n.capitulos(con, [(i * 10 * voz.SR, 0, i) for i in range(len(con))])]
+larga = {"pregunta": "¿" + "Por qué será " * 10 + "así?", "origen": "En el libro de visitas", "responde": "Una respuesta tan larga que " + "igual tiene que caber entera en la pantalla del estudio " * 4 + "sin salirse."}
+for fmt in (n.VERTICAL, n.ANCHO): n.paneles_de(n.partes_de_preguntas([larga]), "domingo 3 de enero", fmt)
 sys.stdout.write("noticiero en video: ok\n")

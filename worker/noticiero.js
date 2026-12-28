@@ -11,6 +11,8 @@ import { citas, EDICIONES, leerEdicion, leerIndice, leerJson, mismaNoticia } fro
 import { reservarCupo } from "./cupos.js";
 
 export const CRON_NOTICIERO = "0 14 * * SUN"; // domingo, 11:00 en Chile en verano y 10:00 en invierno
+// El video parte a las 18:00 (17:00 en invierno): antes, Pau aprueba las preguntas de la gente (preguntas.js).
+export const CRON_ESPECIAL = "0 21 * * SUN";
 export const NOTICIAS = 7; // una por día (Pau, 27-12-2026)
 const MINIMO = 3;
 const POR_SECCION = 3;
