@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import worker from "./index.js";
-import { armarCorto, armarNoticiero, CIERRE, CRON_NOTICIERO, leerCorto, leerNoticiero, NOTICIAS, noticiasDeLaSemana, repite, revisarBloque, seLee } from "./noticiero.js";
+import { armarCorto, armarInvitacion, armarNoticiero, CIERRE, CRON_NOTICIERO, leerCorto, leerNoticiero, NOTICIAS, noticiasDeLaSemana, repite, revisarBloque, seLee } from "./noticiero.js";
 import { d1 } from "./d1-de-prueba.mjs";
 
 const DIA = "2027-01-03";
@@ -69,6 +69,17 @@ assert.equal(caido.noticias.length, NOTICIAS);
 assert.equal(caido.delModelo, 0);
 assert.equal(await armarNoticiero(crearEnv({}, []), DIA), null);
 assert.equal(await armarNoticiero(crearSemana({}, siete.slice(5)), DIA), null); // dos días no alcanzan
+
+// La invitación para Instagram: una cuña si hay; si no, la opinión más larga que no sea de una tragedia
+{
+  const n = (titular, opina, mas = {}) => ({ titular, quePaso: "Pasó.", opina, medio: "CIPER", enlace: titular, ...mas });
+  const semana = [n("Corta.", "Uf."), n("Larga.", "Una opinión larga."), n("Mueren tres.", "Una opinión mucho más larga que las otras.")];
+  assert.deepEqual(armarInvitacion(DIA, semana).noticias.map((x) => [x.titular, x.quePaso]), [["Larga.", ""]]);
+  assert.equal(armarInvitacion(DIA, semana, [{ cuna: true, noticias: [n("Vieja.", "a")] }, { cuna: true, noticias: [n("Cuña.", "b")] }, { noticias: [n("Short.", "c")] }]).principal, "Cuña.");
+  const triste = armarInvitacion(DIA, semana.slice(2));
+  assert.ok(triste.noticias.length === 0 && triste.saludo);
+  assert.equal(g.invita.noticias.length, 1);
+}
 
 // Tope de veces al día
 const t = crearSemana();

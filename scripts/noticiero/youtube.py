@@ -76,6 +76,8 @@ def main():
     r = pedir(r.headers["Location"], video, {**permiso, "Content-Type": "video/mp4"}, "PUT")
     video = json.load(r)["id"]
     print(f"Subido: https://youtu.be/{video}, sale {meta['status'].get('publishAt', 'cuando Pau lo publique')}")
+    g["youtube"] = video  # para el reel que invita a verlo (noticiero.yml)
+    with open(sys.argv[1], "w", encoding="utf-8") as f: json.dump(g, f, ensure_ascii=False, indent=1)
     srt = sys.argv[2].replace(".mp4", ".srt")
     if os.path.exists(srt):
         with open(srt, "rb") as f: print(subir_subtitulos(video, f.read(), permiso))
