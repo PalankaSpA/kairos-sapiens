@@ -148,9 +148,10 @@ assert.equal((await admin("mala")).status, 401);
 // Un toque chileno distinto por video: el "po" o un dicho, siempre antes de la forma de responder
 {
   assert.match(visto, /Un toque chileno: [^]+\nResponde SOLO con JSON/);
-  const toques = Array.from({ length: DICHOS.length * 3 }, (_, i) => toqueChileno(new Date(Date.parse("2027-01-01T12:00:00Z") + i * 864e5).toISOString().slice(0, 10), "madrugada"));
+  const ediciones = ["madrugada", "mediamanana", "noche", "domingo"];
+  const toques = Array.from({ length: DICHOS.length * 3 }, (_, i) => new Date(Date.parse("2027-01-01T12:00:00Z") + i * 864e5).toISOString().slice(0, 10)).flatMap((d) => ediciones.map((e) => toqueChileno(d, e)));
   assert.ok(toques.every((t) => !t.includes("undefined")) && toques.some((t) => t.includes('un "po"')) && new Set(toques).size === DICHOS.length + 1); // salen todos, y el po
-  assert.ok(DICHOS.length % 3 && new Set(DICHOS.map(([d]) => d)).size === DICHOS.length && DICHOS.every(([d, q]) => d.length <= 50 && q));
+  assert.ok(DICHOS.length % 3 && new Set(DICHOS.map(([d]) => d)).size === DICHOS.length && DICHOS.every(([d, q]) => d.length <= 35 && q && seLee(`Una opinión. ${d}.`, 200, "")));
   assert.notEqual(toqueChileno("2027-01-01", "madrugada"), toqueChileno("2027-01-01", "noche"));
 }
 // Con el permiso de GitHub, el Worker lanza el video apenas escribe el guion; sin él, no llama a nadie
