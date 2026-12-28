@@ -167,6 +167,10 @@ Tres shorts al día, de cerca de un minuto, y un especial los domingos. Spec en 
   selección de una noticia por día.
 - **El tarot de los michis**, al final del especial: `scripts/noticiero/tarot.py`. Si cambian los significados en Michi
   Tarot, `python3 scripts/noticiero/traer-cartas.py ../michi-tarot`.
+- **A la hora justa:** los horarios de GitHub se atrasan horas. Con el secreto `GITHUB_LANZADOR` en
+  Cloudflare, el Worker lanza el video (y las páginas del Diario) apenas escribe el guion; los
+  horarios de GitHub quedan de respaldo y no repiten un video ya subido. Es un "fine-grained token"
+  de GitHub, dueño PalankaSpA, solo este repositorio, con un permiso: Actions, Read and write.
 - **La voz** es Kokoro, gratis, y corre en Actions. Los videos quedan para bajar 30 días ahí mismo,
   en "Noticiero en video". Sin los secretos de YouTube no se sube nada.
 - **Las horas** de publicación están en `scripts/noticiero/youtube.py`. Si GitHub se atrasa, el video

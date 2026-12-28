@@ -18,7 +18,7 @@ def ficha(g, ahora=None, programar=True):
     dia = datetime.date.fromisoformat(g["fecha"]); sin = lambda t: t.replace("<", "").replace(">", "")
     corto, especial = g.get("tipo") == "corto", g.get("tipo") == "especial"
     titulo = f"El noticiero de Kairos, {dia.day} de {MESES[dia.month - 1]}: {sin(g.get('principal') or g['noticias'][0]['titular']).rstrip('.')}"
-    if corto: titulo = f"{sin(g['principal']).rstrip('.')} | Noticias con Kairos"
+    if corto: titulo = f"{sin(g['principal']).rstrip('.')} | {'Kairos opina' if g.get('cuna') else 'Noticias con Kairos'}"
     if especial: titulo = f"Las noticias de la semana en Chile y el mundo, con Kairos | {dia.day} de {MESES[dia.month - 1]}"
     titulo = sin(g.get("titulo") or titulo)
     if len(titulo) > 100: titulo = titulo[:99].rsplit(" ", 1)[0].rstrip(",;:") + "…"

@@ -2,7 +2,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import worker from "./index.js";
-import { armarCorto, armarInvitacion, armarNoticiero, CIERRE, CRON_NOTICIERO, leerCorto, leerNoticiero, NOTICIAS, noticiasDeLaSemana, repite, revisarBloque, seLee } from "./noticiero.js";
+import { armarCorto, armarInvitacion, armarNoticiero, CIERRE, cierreCuna, CRON_NOTICIERO, leerCorto, leerNoticiero, NOTICIAS, noticiasDeLaSemana, repite, revisarBloque, seLee } from "./noticiero.js";
+import { lanzarVideo } from "./github.js";
 import { d1 } from "./d1-de-prueba.mjs";
 
 const DIA = "2027-01-03";
@@ -105,6 +106,18 @@ assert.equal(await armarCorto(k, "2027-01-02", "otra"), null);
 assert.deepEqual(await leerCorto(k, "2027-01-02:madrugada"), m);
 for (const malo of ["2027-01-02", "2027-01-02:x", "ultimo", "2027-01-02:constructor", ""]) assert.equal(await leerCorto(k, malo), null);
 
+// El de la noche es una cuña: una sola opinión, y guarda todas para el domingo
+const q = crearSemana({}, ["2027-01-02"]);
+q.kv.set("diario:archivo:2027-01-02:noche", JSON.stringify({ fecha: "2027-01-02", noticias: [nota(0), nota(1), nota(2)] }));
+const noticiasQ = [1, 2, 3].map((id) => ({ id, titular: `Titular ${"abc"[id - 1]}`, que_paso: "Pasó algo.", opina: "Lo pienso." }));
+const cu = await armarCorto(q, "2027-01-02", "noche", { pedir: async (_, l, sis) => ((visto = sis), { cuna: { id: 2, opina: "Nadie avisó. Nadie renunció." }, noticias: noticiasQ }) });
+assert.ok(visto.includes('"cuna"') && visto.match(/Responde SOLO/g).length === 1);
+assert.deepEqual([cu.cuna, cu.saludo, cu.noticias.length, cu.noticias[0].opina, cu.noticias[0].quePaso, cu.principal, cu.todas.length], [true, "", 1, "Nadie avisó. Nadie renunció.", "", "Titular b.", 3]);
+assert.notEqual(cierreCuna("2027-01-02"), cierreCuna("2027-01-03"));
+const mala = await armarCorto(q, "2027-01-02", "noche", { pedir: async () => ({ cuna: { id: 2, opina: "Fueron 900 millones." }, noticias: noticiasQ }) });
+assert.equal(mala.noticias[0].opina, "Lo pienso.");
+assert.equal((await armarCorto(q, "2027-01-02", "noche")).cuna, undefined); // sin modelo, el short de siempre
+
 // El especial del domingo junta los shorts, sin modelo. Con menos de cuatro días, sale la selección.
 const z = crearSemana();
 for (const [i, f] of siete.entries()) z.kv.set(`noticiero:corto:${f}:noche`, JSON.stringify({ id: `${f}:noche`, noticias: [{ titular: TEMAS[i], quePaso: "Pasó.", opina: "Uf.", dia: f, enlace: `https://x.cl/${i}` }] }));
@@ -127,6 +140,21 @@ assert.equal((await pedir(`/noticiero?corto=${DIA}:madrugada`)).status, 404);
 assert.equal((await worker.fetch(new Request("https://k.example/noticiero"), c)).status, 403);
 const admin = (clave) => pedir("/diario/admin", { method: "POST", headers: { Origin: "https://kairos.palanka.cl", "Content-Type": "application/json" }, body: JSON.stringify({ clave, accion: "noticiero" }) });
 assert.equal((await admin("mala")).status, 401);
+// Con el permiso de GitHub, el Worker lanza el video apenas escribe el guion; sin él, no llama a nadie
+const llamadas = [];
+const fetchReal = globalThis.fetch;
+globalThis.fetch = async (url, op) => (llamadas.push([url, op]), new Response(null, { status: 204 }));
+assert.equal(await lanzarVideo({}, "noche"), false);
+for (const [GITHUB_LANZADOR, veces] of [[undefined, 0], ["permiso", 1]]) {
+  const en = crearSemana({ GITHUB_LANZADOR });
+  const cola = [];
+  await worker.scheduled({ cron: CRON_NOTICIERO, scheduledTime: Date.parse("2027-01-03T14:00:00Z") }, en, { waitUntil: (p) => cola.push(p) });
+  await Promise.all(cola);
+  assert.equal(llamadas.length, veces);
+}
+assert.match(llamadas[0][0], /noticiero\.yml\/dispatches$/);
+assert.deepEqual(JSON.parse(llamadas[0][1].body), { ref: "main", inputs: { cual: "domingo", voz: "automatica", subir: "true", publicar: "true" } });
+globalThis.fetch = fetchReal;
 assert.ok(readFileSync(new URL("./wrangler.jsonc", import.meta.url), "utf8").includes(`"${CRON_NOTICIERO}"`));
 
 process.stdout.write("noticiero: ok\n");
