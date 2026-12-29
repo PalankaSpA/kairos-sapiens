@@ -84,6 +84,16 @@ larga, de 12 caracteres o más):
 Para probar sin esperar la mañana: entrar a `diario-admin.html` y apretar "Armar de nuevo"
 (máximo 3 veces al día; cada vez es una llamada al modelo).
 
+## Las reflexiones (`reflexiones.js`)
+
+`reflexiones/`, spec en `specs/reflexiones.md`. Una llamada al modelo por reflexión, dos si la primera no pasa la revisión.
+
+- **La de la semana** se escribe y publica sola el miércoles con la edición de la madrugada (si falla, jueves o viernes).
+- **Desde algo que alguien dijo:** `diario-admin.html`, sección Reflexiones. Kairos propone, Pau corrige y publica.
+- **Escritas a mano:** se suman a `reflexiones/escritas.json`. Con fecha futura, salen ese día.
+- **Quitar una:** en `diario-admin.html`; las escritas a mano, borrándolas del archivo.
+- Las páginas las escribe `scripts/paginas.mjs`, igual que las del Diario.
+
 ## La línea de tiempo (`linea.js`)
 
 `linea.html`, spec en `specs/linea-de-tiempo.md`. Se guarda para siempre en D1 (`kairos-muro`, tablas

@@ -29,6 +29,7 @@ import { lanzarTarea, lanzarVideo } from "./github.js";
 import { armarCorto, armarNoticiero, CRON_BUENA, CRON_ESPECIAL, CRON_NOTICIERO, leerCorto, leerNoticiero } from "./noticiero.js";
 import { armarPreguntas, leerPreguntas } from "./preguntas.js";
 import { actualizarTemasPropios, atenderTemaPropio, estadoTemaPropio, limpiarTemas, temaAbierto } from "./tema-propio.js";
+import { borradorDeFrase, leerReflexiones, publicarReflexion, quitarReflexion, reflexionDeLaSemana } from "./reflexiones.js";
 import { atenderMuro, leerMuro, limpiarMuro } from "./muro.js";
 import { actualizarLinea, atenderLinea, leerEspera, leerLinea } from "./linea.js";
 import { leerPasado, pedirPasado } from "./pasado.js";
@@ -349,6 +350,17 @@ async function atenderDiarioAdmin(env, datos, origen) {
       return responder({ error: "instagram-caido", detalle: String(e?.message || "").slice(0, 200) }, 503, origen);
     }
   }
+  // Las reflexiones (reflexiones.js). Publicar o quitar rehace las páginas al tiro.
+  if (datos.accion === "reflexion-escribir") {
+    const r = await borradorDeFrase(env, fecha, datos).catch(() => ({ error: "sin-reflexion" }));
+    return responder(r, r.error ? 400 : 200, origen);
+  }
+  if (datos.accion === "reflexion-publicar" || datos.accion === "reflexion-quitar") {
+    const r = datos.accion === "reflexion-publicar" ? await publicarReflexion(env, fecha, datos.reflexion)
+      : (await quitarReflexion(env, datos.id)) ? { ok: true } : { error: "pedido-invalido" };
+    if (!r.error) await lanzarTarea(env, "paginas.yml");
+    return responder(r, r.error ? 400 : 200, origen);
+  }
   if (datos.accion === "despublicar") {
     await env.CONTADORES.delete("diario:publicado");
     return responder({ ok: true }, 200, origen);
@@ -393,6 +405,8 @@ async function edicionCompleta(env, edicion) {
   if (edicion === "mediamanana") await lanzarVideo(env, "youtuber");
   else if (corto && edicion === "noche") await lanzarVideo(env, edicion);
   await conservarArchivo(env).catch(() => null);
+  // La reflexión de la semana (reflexiones.js), antes de escribir las páginas.
+  if (edicion === EDICION_INICIAL) await reflexionDeLaSemana(env, hoyEnChile()).catch(() => null);
   await lanzarTarea(env, "paginas.yml");
   await actualizarLinea(env, hoyEnChile(), edicion).catch(() => null);
   // Los feeds se bajan una vez y sirven para los especiales y para los temas propios.
@@ -508,6 +522,10 @@ export default {
       const publicado = await leerPublicado(env).catch(() => null);
       if (!publicado) return responder({ error: "sin-diario" }, 404, origen);
       return responder(publicado, 200, origen);
+    }
+    if (request.method === "GET" && ruta === "/reflexiones") {
+      const reflexiones = await leerReflexiones(env).catch(() => null);
+      return reflexiones ? responder({ reflexiones }, 200, origen) : responder({ error: "reflexiones-caidas" }, 503, origen);
     }
     if (request.method === "GET" && ruta === "/noticiero") {
       const corto = new URL(request.url).searchParams.get("corto");

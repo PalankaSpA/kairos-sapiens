@@ -4,7 +4,7 @@
 // noticia solo podía mandar la portada, y Google no tenía nada fijo que guardar. Estas páginas
 // son HTML puro. Las corre .github/workflows/paginas.yml después de cada edición.
 // Solo baja lo que ya es público. Con "todo" rehace también las ediciones antiguas.
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -16,7 +16,7 @@ const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
 // Las de estos días se rehacen siempre, por si Pau las corrigió en diario-admin.html.
 const DIAS_QUE_SE_REHACEN = 10;
 const SECCION = { chile: "Chile", mundo: "Mundo", economia: "Economía", ciencia: "Ciencia", cultura: "Cultura", curiosidades: "Curiosidades" };
-const FIJAS = ["", "diario/", "mapocho.html", "linea.html", "temas.html", "ayuda.html", "privacidad.html"];
+const FIJAS = ["", "diario/", "reflexiones/", "mapocho.html", "linea.html", "temas.html", "ayuda.html", "privacidad.html"];
 
 const esc = (t) => String(t ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const recortar = (t, n) => (t.length <= n ? t : t.slice(0, n - 1).replace(/\s+\S*$/, "") + "…");
@@ -51,7 +51,7 @@ function cabeza({ titulo, descripcion, ruta, tipo }) {
 <main>
 `;
 }
-const PIE = `  <footer><a href="../">Kairos Del Río</a> · <a href="./">Todas las ediciones</a> · <a href="../ayuda.html">Líneas de ayuda</a> · <a href="../privacidad.html">Privacidad y términos</a> · Hecho por <a href="https://palanka.cl">Palanka Estudio</a></footer>
+const PIE = `  <footer><a href="../">Kairos Del Río</a> · <a href="../diario/">Todas las ediciones</a> · <a href="../reflexiones/">Reflexiones</a> · <a href="../ayuda.html">Líneas de ayuda</a> · <a href="../privacidad.html">Privacidad y términos</a> · Hecho por <a href="https://palanka.cl">Palanka Estudio</a></footer>
 <script src="../js/redes.js" defer></script>
 </main>
 </body>
@@ -104,6 +104,84 @@ ${lista.map((e) => `    <li><span class="cuando">${esc(fechaLarga(e.fecha))} · 
 ${PIE}`;
 }
 
+// ---------- Las reflexiones (specs/reflexiones.md) ----------
+
+const VOLVER = `  <a class="volver" href="../">← Ir al Diario de Kairos</a>\n`;
+const parrafos = (lista) => lista.map((p) => `    <p>${esc(p)}</p>`).join("\n");
+
+function deDonde({ origen, fuentes = [] }) {
+  if (origen?.tipo === "frase") return `  <blockquote class="frase"><p>${esc(origen.frase)}</p><p class="quien">${esc(origen.quien || "Algo que alguien dijo")}</p></blockquote>\n`;
+  return fuentes.length ? `  <p class="nota">Nace de las noticias que Kairos comentó esta semana.</p>\n` : "";
+}
+
+export function paginaReflexion(r, { anterior, siguiente } = {}) {
+  const ruta = `reflexiones/${r.id}.html`;
+  const enlace = (x, texto) => (x ? `<a href="${x.id}.html">${texto}</a>` : "<span></span>");
+  const fuentes = (r.fuentes || []).filter((f) => /^https?:\/\//.test(f.enlace || ""));
+  return cabeza({ titulo: `${r.titulo} · Reflexiones de Kairos`, descripcion: recortar(r.bajada, 200), ruta, tipo: "article" }) + VOLVER + `  <p class="antetitulo">Reflexión</p>
+  <h1>${esc(r.titulo)}</h1>
+  <p class="bajada">${esc(r.bajada)}</p>
+  <p class="nota"><time datetime="${r.fecha}">${esc(fechaLarga(r.fecha))}</time></p>
+${deDonde(r)}  <div id="texto" class="reflexion">
+${parrafos(r.parrafos)}
+    <h2>La otra mirada</h2>
+    <p>${esc(r.otraMirada)}</p>
+    <h2>Ahora tú</h2>
+    <ul class="preguntas">
+${r.preguntas.map((p) => `      <li>${esc(p)}</li>`).join("\n")}
+    </ul>
+  </div>
+  <p class="acciones"><a class="boton" href="../#conversar-reflexion=${r.id}">Conversarla con Kairos →</a> <a href="../visitas.html">Dejar tu opinión en el libro de visitas</a> <a href="https://wa.me/?text=${encodeURIComponent(`${r.titulo} ${SITIO}${ruta}`)}" target="_blank" rel="noopener">Mandarla por WhatsApp</a></p>
+${fuentes.length ? `  <p class="fuente">Las noticias: ${fuentes.map((f) => `<a href="${esc(f.enlace)}" rel="noopener nofollow">${esc(f.titular.replace(/\.$/, ""))} (${esc(f.medio)})</a>`).join(" · ")}</p>\n` : ""}  <p class="nota">Kairos es una inteligencia artificial y se puede equivocar. No tiene la última palabra: solo pone el tema en la mesa.</p>
+  <nav class="otras" aria-label="Otras reflexiones">${enlace(anterior, "← La anterior")}${enlace(siguiente, "La siguiente →")}</nav>
+${PIE}`;
+}
+
+export function indiceReflexiones(lista) {
+  return cabeza({
+    titulo: "Reflexiones de Kairos",
+    descripcion: "Ideas para pensar con calma, desde las noticias o desde algo que alguien dijo. Kairos pone el tema; la opinión es tuya.",
+    ruta: "reflexiones/",
+    tipo: "website",
+  }) + VOLVER + `  <h1>Reflexiones</h1>
+  <p class="bajada">Para pensar con más calma que un titular. A veces nacen de las noticias y a veces de algo que alguien dijo. Yo pongo el tema; la opinión es tuya.</p>
+  <ul class="lista">
+${lista.map((r) => `    <li><span class="cuando">${esc(fechaLarga(r.fecha))}</span><a href="${r.id}.html">${esc(r.titulo)}</a><br>${esc(r.bajada)}</li>`).join("\n")}
+  </ul>
+${PIE}`;
+}
+
+/** Las del Worker y las escritas a mano (reflexiones/escritas.json), sin las que tienen fecha futura. */
+export function juntarReflexiones(escritas, delWorker, hoy) {
+  const porId = new Map([...delWorker, ...escritas].map((r) => [r.id, r]));
+  return [...porId.values()]
+    .filter((r) => /^\d{4}-\d{2}-\d{2}-[a-z0-9-]{1,60}$/.test(r.id) && r.fecha <= hoy)
+    .sort((a, b) => b.fecha.localeCompare(a.fecha) || a.id.localeCompare(b.id));
+}
+
+async function escribirReflexiones(hoy) {
+  const carpeta = join(RAIZ, "reflexiones");
+  const escritas = JSON.parse(readFileSync(join(carpeta, "escritas.json"), "utf8"));
+  const respuesta = await traer("reflexiones").catch(() => null);
+  // Si el Worker no contesta, lo publicado queda como está: no se borra nada por una caída.
+  if (!respuesta && existsSync(join(carpeta, "index.html"))) return null;
+  const lista = juntarReflexiones(escritas, respuesta?.reflexiones || [], hoy);
+  const van = new Set(["index.html"]);
+  for (const [i, r] of lista.entries()) {
+    van.add(`${r.id}.html`);
+    writeFileSync(join(carpeta, `${r.id}.html`), paginaReflexion(r, { anterior: lista[i + 1], siguiente: lista[i - 1] }));
+  }
+  for (const f of readdirSync(carpeta)) if (f.endsWith(".html") && !van.has(f)) rmSync(join(carpeta, f));
+  writeFileSync(join(carpeta, "index.html"), indiceReflexiones(lista));
+  const u = lista[0];
+  writeFileSync(join(carpeta, "ultima.json"), JSON.stringify(u ? { id: u.id, titulo: u.titulo, bajada: u.bajada, fecha: u.fecha } : {}) + "\n");
+  return lista;
+}
+
+/** Las páginas de reflexiones que ya están escritas, para el sitemap. */
+const reflexionesEnDisco = () => readdirSync(join(RAIZ, "reflexiones")).filter((f) => /^\d{4}-.*\.html$/.test(f)).sort().reverse()
+  .map((f) => ({ pagina: `reflexiones/${f}`, fecha: f.slice(0, 10) }));
+
 export function sitemap(paginas) {
   const urls = [...FIJAS.map((r) => `  <url><loc>${SITIO}${r}</loc></url>`), ...paginas.map((p) => `  <url><loc>${SITIO}${p.pagina}</loc><lastmod>${p.fecha}</lastmod></url>`)];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`;
@@ -150,7 +228,8 @@ async function principal(todo) {
     escritas++;
   }
   writeFileSync(join(RAIZ, "diario/index.html"), paginaIndice(lista));
-  writeFileSync(join(RAIZ, "sitemap.xml"), sitemap(lista));
+  await escribirReflexiones(new Date().toLocaleDateString("en-CA", { timeZone: "America/Santiago" }));
+  writeFileSync(join(RAIZ, "sitemap.xml"), sitemap([...reflexionesEnDisco(), ...lista]));
   process.stdout.write(`${escritas} páginas escritas, ${readdirSync(join(RAIZ, "diario")).length - 1} en total\n`);
 }
 

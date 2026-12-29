@@ -86,6 +86,23 @@
     <div id="noticieroGuion"></div>
   </section>
 
+  <section id="reflexiones" hidden aria-labelledby="reflexionesTitulo">
+    <h2 id="reflexionesTitulo">Reflexiones</h2>
+    <p class="estado">La de la semana sale sola cada miércoles. Aquí puedes hacer otra desde algo que alguien dijo. No pongas el nombre de alguien que no sabe que lo vas a publicar.</p>
+    <label for="reflexionFrase">Qué dijo</label>
+    <textarea id="reflexionFrase" rows="3" maxlength="300"></textarea>
+    <label for="reflexionQuien">Quién o dónde (opcional, se muestra)</label>
+    <textarea id="reflexionQuien" rows="1" maxlength="80" placeholder="Una vecina, en la feria"></textarea>
+    <div class="fila">
+      <button type="button" id="reflexionEscribir">Que Kairos lo piense</button>
+      <button type="button" class="principal" id="reflexionPublicar" hidden>Publicar esta reflexión</button>
+    </div>
+    <p class="estado" id="reflexionEstado" role="status"></p>
+    <div id="reflexionBorrador"></div>
+    <h3>Publicadas</h3>
+    <ul id="reflexionLista"></ul>
+  </section>
+
   <section id="sugerencias" hidden aria-labelledby="sugerenciasTitulo">
     <h2 id="sugerenciasTitulo">Lo que recomienda la gente</h2>
     <p class="estado">Medios de noticias que te recomiendan y contadores que les gustaría ver (las últimas 100, de los últimos 3 meses). No entran solos al diario: si te gusta un medio, pídeme sumarlo.</p>
@@ -282,6 +299,60 @@ $('noticieroEscribir').addEventListener('click', async () => {
   boton.disabled = false;
 });
 
+// Reflexiones (Pau, 29-12-2026): el borrador se puede corregir antes de publicarlo.
+let reflexion = null;
+const ERROR_REFLEXION = {
+  'frase-invalida': 'La frase tiene que tener entre 8 y 300 letras.', 'dato-personal': 'La frase trae un dato personal o un enlace. Sácalo y prueba de nuevo.',
+  'frase-delicada': 'Esa frase habla de alguien que lo puede estar pasando muy mal: no la uso para una reflexión.',
+  'texto-invalido': 'Algo quedó muy corto o muy largo. Deja al menos dos párrafos y una pregunta con signo de interrogación.',
+  'sin-reflexion': 'No salió una buena esta vez. Prueba de nuevo (hay un máximo por día).',
+};
+const avisarReflexion = (t) => { $('reflexionEstado').textContent = t; };
+async function listarReflexiones() {
+  const ul = $('reflexionLista');
+  const d = await fetch(PROXY_URL + 'reflexiones').then((r) => r.json()).catch(() => ({}));
+  ul.textContent = '';
+  for (const r of d.reflexiones || []) {
+    const li = document.createElement('li');
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = 'Quitar'; b.setAttribute('aria-label', 'Quitar: ' + r.titulo);
+    b.addEventListener('click', async () => {
+      if (!confirm(`¿Quitar "${r.titulo}"? No se puede recuperar.`)) return;
+      try { await pedir('reflexion-quitar', { id: r.id }); avisarReflexion('Quitada. La página desaparece en unos minutos.'); listarReflexiones(); }
+      catch (e) { avisarReflexion('No se pudo quitar.'); }
+    });
+    li.append(`${r.fecha} · ${r.titulo} `, b);
+    ul.appendChild(li);
+  }
+  if (!ul.children.length) ul.appendChild(Object.assign(document.createElement('li'), { textContent: 'Todavía ninguna desde aquí.' }));
+}
+$('reflexionEscribir').addEventListener('click', async () => {
+  $('reflexionEscribir').disabled = true;
+  avisarReflexion('Kairos lo está pensando… puede tardar un minuto.');
+  try {
+    const { reflexion: r } = await pedir('reflexion-escribir', { frase: $('reflexionFrase').value, quien: $('reflexionQuien').value });
+    const campos = [['Título', r.titulo, 2, 90], ['Bajada', r.bajada, 2, 200], ['Texto (un párrafo por línea)', r.parrafos.join('\n\n'), 16, 3400], ['La otra mirada', r.otraMirada, 5, 600], ['Preguntas (una por línea)', r.preguntas.join('\n'), 4, 700]].map((c) => campo(...c));
+    $('reflexionBorrador').replaceChildren(...campos.map(([caja]) => caja));
+    reflexion = { origen: r.origen, campos: campos.map(([, t]) => t) };
+    $('reflexionPublicar').hidden = false;
+    avisarReflexion('Este es el borrador. Corrígelo si quieres; todavía no se publica nada.');
+  } catch (e) { avisarReflexion(ERROR_REFLEXION[e.message] || 'No se pudo. Prueba de nuevo.'); }
+  $('reflexionEscribir').disabled = false;
+});
+$('reflexionPublicar').addEventListener('click', async () => {
+  const [titulo, bajada, texto, otraMirada, preguntas] = reflexion.campos.map((t) => t.value);
+  const separar = (t) => t.split(/\n+/).map((x) => x.trim()).filter(Boolean);
+  $('reflexionPublicar').disabled = true;
+  try {
+    await pedir('reflexion-publicar', { reflexion: { origen: reflexion.origen, titulo, bajada, parrafos: separar(texto), otraMirada, preguntas: separar(preguntas) } });
+    $('reflexionBorrador').textContent = $('reflexionFrase').value = $('reflexionQuien').value = '';
+    $('reflexionPublicar').hidden = true;
+    avisarReflexion('Publicada. Su página aparece en unos minutos.');
+    listarReflexiones();
+  } catch (e) { avisarReflexion(ERROR_REFLEXION[e.message] || 'No se pudo publicar.'); }
+  $('reflexionPublicar').disabled = false;
+});
+
 async function ver() {
   avisar('Cargando…');
   try {
@@ -293,6 +364,8 @@ async function ver() {
     pintarSugerencias(d.sugerencias || []);
     instagram('instagram');
     $('noticiero').hidden = false;
+    $('reflexiones').hidden = false;
+    listarReflexiones();
     if (d.publicado) avisar($('estado').textContent + ` Publicado ahora: el del ${d.publicado.fecha}.`);
   } catch (e) { avisar(MENSAJES[e.message] || 'No se pudo conectar. Prueba de nuevo.'); }
 }

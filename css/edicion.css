@@ -23,3 +23,14 @@ article:target { border-top-color: #7fd6a4; }
 .lista li { border-top: 1px solid #463f52; padding: 0.6rem 0; }
 .lista .cuando { display: block; color: #7fd6a4; font-size: 0.9rem; }
 footer { margin-top: 3rem; }
+/* Reflexiones (reflexiones/*.html) */
+.bajada { font-size: 1.15rem; margin: 0 0 1rem; }
+.frase { margin: 1.2rem 0; padding: 0.8rem 1rem; border-left: 6px solid #7fd6a4; background: rgba(127, 214, 164, 0.08); font-size: 1.2rem; }
+.frase p { margin: 0; }
+.frase .quien { margin-top: 0.4rem; color: #b8afa2; font-size: 0.92rem; }
+.reflexion { font-size: 1.08rem; }
+.reflexion h2 { margin-top: 2rem; }
+.preguntas { padding-left: 1.2rem; }
+.preguntas li { margin-bottom: 0.6rem; }
+.acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.4rem; margin: 2rem 0 1rem; }
+.acciones a { display: inline-flex; align-items: center; min-height: 2.75rem; }
