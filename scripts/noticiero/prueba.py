@@ -123,6 +123,7 @@ for f in sorted(os.listdir(aqui)):
     assert (y["fecha"] + ".json", y["edicion"]) == (f, "youtuber") and y["rotulo" if not y.get("video") else "video"], f
     for t in y["tomas"]:
         if t.get("clip"): assert os.path.exists(os.path.join(yt.CLIPS, t["clip"])), f; continue
+        if t.get("silencio"): assert t["silencio"] < 4 and t["escena"] in escenas.ESCENAS, f; continue
         assert t.get("escena", "vuelo") in escenas.ESCENAS and t.get("voz", "robot") in voz.VOCES, f
         assert t["texto"].count("*") % 2 == 0 and ".cl" not in t["texto"] and yt.trozos(t["texto"]), f
         assert t.get("camara", "medio") in yt.CAMARAS and t.get("efecto", "golpe") in yt.EFECTOS and t.get("cosa", {"que": "pato"})["que"] in yt.COSAS, f

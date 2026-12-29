@@ -82,7 +82,25 @@ def torre(fondo, k, t, n):
     s = k("lentes", 3); puno(d, 57, 104, x, base + 5); im.paste(s, (14, 78), s)
     d.rectangle((0, 118, A, L), fill=(24, 48, 38)); return im
 
-ESCENAS = {"vuelo": vuelo, "hilo": hilo, "inflacion": inflacion, "micro": micro, "torre": torre}
+def disertacion(fondo, k, t, n):
+    """Una disertación en grupo: cuatro personas inventadas, sin parecido con nadie, que se miran entre ellas."""
+    im = Image.new("RGB", (A, L), (40, 62, 104)); d = ImageDraw.Draw(im); d.rectangle((0, 112, A, L), fill=(74, 52, 44)); d.rectangle((0, 110, A, 112), fill=(28, 40, 70))
+    d.rectangle((16, 27, 74, 54), fill=NEGRO); d.rectangle((17, 28, 73, 53), fill=CREMA)  # la cartulina, pegada chueca
+    for x in range(20, 71): d.line((x, 41 + int(2 * math.sin(x / 4)), x, 48 + int(2 * math.sin(x / 4))), fill=(94, 200, 130))
+    d.polygon([(22, 38), (31, 30), (40, 38)], fill=(120, 96, 80)); d.polygon([(34, 38), (45, 31), (56, 38)], fill=(150, 120, 98)); d.rectangle((60, 31, 65, 36), fill=ORO)
+    turno = int(t / 0.55); mira = [(1, 1, -1, -1), (-1, 1, 1, -1), (1, -1, -1, 1), (0, 0, 0, 0)][turno % 4]
+    for i, (x, y, piel, pelo) in enumerate(((12, 68, (222, 178, 146), (54, 40, 36)), (34, 64, (196, 148, 116), (32, 28, 34)), (56, 66, (232, 194, 164), (120, 110, 112)), (78, 70, (206, 160, 128), (84, 56, 40)))):
+        y += 1 if (n + i * 11) % 60 < 6 else 0
+        d.rectangle((x - 10, y + 17, x + 10, 116), fill=NEGRO); d.rectangle((x - 9, y + 18, x + 9, 116), fill=(44, 50, 72)); d.polygon([(x - 3, y + 17), (x + 3, y + 17), (x, y + 25)], fill=CREMA)
+        if i in (0, 2): d.rectangle((x - 10, y - 1, x + 10, y + 24), fill=NEGRO); d.rectangle((x - 9, y, x + 9, y + 23), fill=pelo)  # pelo largo
+        d.rectangle((x - 8, y - 1, x + 8, y + 17), fill=NEGRO); d.rectangle((x - 7, y, x + 7, y + 16), fill=piel); d.rectangle((x - 7, y, x + 7, y + 3), fill=pelo)
+        for ox in (-5, 2): d.rectangle((x + ox, y + 7, x + ox + 3, y + 9), fill=(250, 250, 250)); px = x + ox + 1 + mira[i]; d.rectangle((px, y + 7, px + 1, y + 9), fill=NEGRO)
+        d.line((x - 2, y + 13, x + 2, y + 13), fill=(110, 60, 56))
+        if (n + i * 17) % 50 < 34: g = (n + i * 17) % 50 // 3; d.rectangle((x + 8, y + 3 + g, x + 8, y + 4 + g), fill=(120, 190, 240))  # la gota de sudor
+    d.rectangle((26, 94, 64, 124), fill=NEGRO); d.rectangle((27, 95, 63, 124), fill=(150, 98, 62)); d.rectangle((27, 95, 63, 98), fill=(180, 124, 84)); d.line((45, 86, 45, 94), fill=NEGRO); d.rectangle((44, 84, 46, 87), fill=(150, 146, 164))
+    return im
+
+ESCENAS = {"disertacion": disertacion, "vuelo": vuelo, "hilo": hilo, "inflacion": inflacion, "micro": micro, "torre": torre}
 
 def cuadro(cual, fondo, kairos, t, n, cine):
     im = ESCENAS[cual](fondo, kairos, t, n)

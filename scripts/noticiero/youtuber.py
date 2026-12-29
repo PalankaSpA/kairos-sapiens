@@ -3,7 +3,7 @@ Uso: python3 youtuber.py guion.json salida.mp4
 A pantalla completa, con cortes, acercamientos y subtítulos grandes. Usa la voz de la marca (voz.py) y el
 fondo del sitio. La música y los efectos los genera el código: no hay nada con licencia.
 Guion: {"titulo", "rotulo", "tomas": [{"texto", "camara", "cara", "cosa", "golpe", "pausa", ...}]}.
-En "texto", *así* va en dorado. Una toma también puede ser una "escena" dibujada (escenas.py), con otra "voz" y con franjas de
+En "texto", *así* va en dorado. "silencio" son segundos sin hablar, sin texto. Una toma también puede ser una "escena" dibujada (escenas.py), con otra "voz" y con franjas de
 "cine", o un "clip" de un video nuestro que ya salió (carpeta clips), con su propio sonido y sin texto."""
 import json, os, re, subprocess, sys, wave
 import numpy as np
@@ -73,7 +73,9 @@ def triste():  # tres notas para abajo
     return np.concatenate([np.sign(np.sin(2 * np.pi * hz * seg(d))) * np.exp(-2.5 * seg(d)) * 0.06 for hz, d in ((311, .2), (293, .2), (277, .55))])
 def brillo():
     t = seg(0.5); return sum(np.sin(2 * np.pi * hz * t) * np.exp(-7 * t) * 0.07 for hz in (1046, 1318, 1568))
-EFECTOS = {"golpe": golpe, "triste": triste, "brillo": brillo}
+def grillo():  # nadie contesta
+    t = seg(2.4); return np.sin(2 * np.pi * 4300 * t) * (np.sin(2 * np.pi * 32 * t) > 0) * ((t % 0.8) < 0.34) * 0.05
+EFECTOS = {"grillo": grillo, "golpe": golpe, "triste": triste, "brillo": brillo}
 
 def musica(largo, animo):
     """Un arpegio de consola vieja, muy bajito. Alegre para los videos de youtuber, lento para los tristes."""
@@ -152,15 +154,15 @@ def main():
     salida = sys.argv[2]; tomas = g["tomas"]; pista, t = [], 0
     voces = {v: Voz(v) for v in {p.get("voz", g.get("voz", "robot")) for p in tomas}}; clips = {p["clip"]: cuadros_clip(p["clip"]) for p in tomas if p.get("clip")}
     for i, p in enumerate(tomas):
-        a = sonido_clip(p["clip"]) if p.get("clip") else voces[p.get("voz", g.get("voz", "robot"))].frase(p["texto"].replace("*", "")); a = a / np.abs(a).max() * 0.8
+        a = sonido_clip(p["clip"]) if p.get("clip") else np.full(int(SR * p["silencio"]), 1e-6, np.float32) if p.get("silencio") else voces[p.get("voz", g.get("voz", "robot"))].frase(p["texto"].replace("*", "")); a = a if p.get("silencio") else a / np.abs(a).max() * 0.8
         s = np.zeros(int(SR * p.get("pausa", 0.16)), np.float32)
         p["desde"], p["habla"], p["hasta"] = t, t + len(a), t + len(a) + len(s); pista += [a, s]; t = p["hasta"]
-        if p.get("clip"): p["sub"] = []; continue
+        if p.get("clip") or p.get("silencio"): p["sub"] = []; continue
         ts = trozos(p["texto"]); largos = [len(" ".join(x for x, _ in tr)) + 3 for tr in ts]; c = np.cumsum([0] + largos) / sum(largos)
         p["sub"] = [(p["desde"] + len(a) * c[k], tr) for k, tr in enumerate(ts)]
     solo_voz = np.concatenate(pista); fondo_musical = musica(len(solo_voz) / SR, g.get("animo"))[:len(solo_voz)].copy()
     for i, p in enumerate(tomas):  # el clip trae su sonido, y las escenas de cine van con tambores
-        if p.get("clip"): fondo_musical[p["desde"]:p["hasta"]] = 0
+        if p.get("clip") or p.get("silencio"): fondo_musical[p["desde"]:p["hasta"]] = 0
         if p.get("cine") and not (i and tomas[i - 1].get("cine")):
             fin = next((q["desde"] for q in tomas[i:] if not q.get("cine")), len(solo_voz)); fondo_musical[p["desde"]:fin] = epica((fin - p["desde"]) / SR + 0.1)[:fin - p["desde"]]
     audio = solo_voz + fondo_musical
@@ -168,7 +170,7 @@ def main():
         s = s[:len(audio) - donde]; audio[donde:donde + len(s)] += s
     for i, p in enumerate(tomas):
         if i: poner(corte(), p["desde"])
-        if p.get("efecto"): poner(EFECTOS[p["efecto"]](), p["habla"] - int(SR * 0.05) if p["efecto"] != "brillo" else p["desde"])
+        if p.get("efecto"): poner(EFECTOS[p["efecto"]](), p["habla"] - int(SR * 0.05) if p["efecto"] not in ("brillo", "grillo") else p["desde"])
     wav = salida.replace(".mp4", ".wav")
     with wave.open(wav, "wb") as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(audio, -1, 1) * 32767).astype("<i2").tobytes())
