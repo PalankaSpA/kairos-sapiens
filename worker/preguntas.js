@@ -19,6 +19,7 @@ const DIAS_MS = 7 * 24 * 60 * 60 * 1000;
 const LARGO = { minimo: 12, pregunta: 140, responde: 260 };
 const POR_FILTRAR = 20; // cada una es una llamada corta al modelo
 const VECES_AL_DIA = 3;
+const PRUEBAS_AL_DIA = 10; // probarYouTube es público: que nadie gaste la cuota de Google
 const GUARDAR_S = 60 * 60 * 24 * 8;
 const PLAZO_MS = 55000;
 const CLAVE = (dia) => `noticiero:preguntas:${dia}`;
@@ -60,13 +61,24 @@ async function deYouTube(env, ahora) {
     return r.json();
   };
   const canal = (await pedir("channels", { part: "id", forHandle: CANAL })).items?.[0]?.id;
-  if (!canal) return [];
+  if (!canal) throw new Error("youtube-sin-canal");
   const { items = [] } = await pedir("commentThreads", { part: "snippet", allThreadsRelatedToChannelId: canal, order: "time", maxResults: "100", textFormat: "plainText" });
   return items
     .map((i) => i.snippet?.topLevelComment?.snippet)
     .filter((c) => c && c.authorChannelId?.value !== canal && Date.parse(c.publishedAt) >= ahora - DIAS_MS)
     .sort((a, b) => (b.likeCount || 0) - (a.likeCount || 0))
     .map((c) => ({ origen: "En YouTube", texto: c.textDisplay }));
+}
+
+/** ¿Kairos puede leer los comentarios de YouTube? Solo dice si funciona y cuántos hay: nunca qué dicen ni de quién son. */
+export async function probarYouTube(env, dia, ahora = Date.now()) {
+  if (!env.YOUTUBE_CLAVE) return { estado: "sin-clave" };
+  if (!(await reservarCupo(env, "probar-youtube", dia, PRUEBAS_AL_DIA))) return { estado: "sin-cupo" };
+  try {
+    return { estado: "ok", comentarios: (await deYouTube(env, ahora)).length };
+  } catch (e) {
+    return { estado: /^youtube-/.test(e?.message) ? e.message : "youtube-caido" };
+  }
 }
 
 async function delLibro(env, ahora) {

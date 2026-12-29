@@ -1,7 +1,7 @@
 // "Kairos responde": filtros, respuestas y lectura, con YouTube y el modelo simulados: node worker/test-preguntas.mjs
 import assert from "node:assert/strict";
 import worker, { hoyEnChile } from "./index.js";
-import { armarPreguntas, leerPreguntas, preguntaDe } from "./preguntas.js";
+import { armarPreguntas, leerPreguntas, preguntaDe, probarYouTube } from "./preguntas.js";
 import { leerMuro } from "./muro.js";
 import { d1 } from "./d1-de-prueba.mjs";
 
@@ -49,12 +49,21 @@ assert.ok(!JSON.stringify([...e.kv]).match(/Ana|alguien|UCotro/)); // nunca qui�
 assert.ok(pedidos.every(([url, op]) => !url.includes("secreta") && op.headers["X-Goog-Api-Key"] === "secreta"));
 assert.deepEqual(await leerPreguntas(e, DIA), r);
 
+// La prueba de la clave: solo el estado y cuántos comentarios de la semana hay, con tope diario
+assert.deepEqual(await probarYouTube(e, DIA, ahora), { estado: "ok", comentarios: 5 });
+assert.deepEqual(await probarYouTube(crear(), DIA, ahora), { estado: "sin-clave" });
+for (let i = 0; i < 9; i++) await probarYouTube(e, DIA, ahora);
+assert.deepEqual(await probarYouTube(e, DIA, ahora), { estado: "sin-cupo" });
+
 // Sin clave, sin modelo o con YouTube caído: no hay sección y nada falla
 pedidos.length = 0;
 assert.equal(await armarPreguntas(crear(), DIA, { ahora }), null);
 assert.equal(pedidos.length, 0);
 globalThis.fetch = async () => new Response("", { status: 403 });
 assert.equal(await armarPreguntas(crear({ YOUTUBE_CLAVE: "x" }), DIA, { ahora }), null);
+assert.deepEqual(await probarYouTube(crear({ YOUTUBE_CLAVE: "x" }), DIA, ahora), { estado: "youtube-403" });
+globalThis.fetch = async () => Response.json({ items: [] });
+assert.deepEqual(await probarYouTube(crear({ YOUTUBE_CLAVE: "x" }), DIA, ahora), { estado: "youtube-sin-canal" });
 globalThis.fetch = real;
 
 // La lectura para la revisión del domingo: solo la de hoy
@@ -62,4 +71,6 @@ const pedir = (env) => worker.fetch(new Request("https://k.example/noticiero/pre
 assert.equal((await pedir(e)).status, 404);
 e.kv.set(`noticiero:preguntas:${hoyEnChile()}`, JSON.stringify({ fecha: hoyEnChile(), preguntas: [] }));
 assert.equal((await pedir(e)).status, 200);
+const prueba = await worker.fetch(new Request("https://k.example/noticiero/youtube", { headers: { Origin: "https://kairos.palanka.cl" } }), crear());
+assert.deepEqual(await prueba.json(), { estado: "sin-clave" });
 console.log("preguntas: ok");
