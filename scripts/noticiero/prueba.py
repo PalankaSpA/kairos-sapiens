@@ -116,12 +116,14 @@ for carpeta, edicion in (("cunas", "noche"), ("buenas", "buena")):
         assert all(x["medio"] and x["enlace"].startswith("https://") for x in pedida["noticias"]), f
         n.paneles_de(n.guion_a_partes(pedida), "miércoles 30 de diciembre"); youtube.ficha(pedida)
 # Los de youtuber: guion bien escrito, con su título y su hora, y sin direcciones leídas en voz alta
-import youtuber as yt
+import escenas, youtuber as yt
 aqui = os.path.join(os.path.dirname(os.path.abspath(__file__)), "youtuber")
 for f in sorted(os.listdir(aqui)):
     with open(os.path.join(aqui, f), encoding="utf-8") as a: y = json.load(a)
     assert (y["fecha"] + ".json", y["edicion"]) == (f, "youtuber") and y["rotulo" if not y.get("video") else "video"], f
     for t in y["tomas"]:
+        if t.get("clip"): assert os.path.exists(os.path.join(yt.CLIPS, t["clip"])), f; continue
+        assert t.get("escena", "vuelo") in escenas.ESCENAS and t.get("voz", "robot") in voz.VOCES, f
         assert t["texto"].count("*") % 2 == 0 and ".cl" not in t["texto"] and yt.trozos(t["texto"]), f
         assert t.get("camara", "medio") in yt.CAMARAS and t.get("efecto", "golpe") in yt.EFECTOS and t.get("cosa", {"que": "pato"})["que"] in yt.COSAS, f
     fy = youtube.ficha(y, datetime.datetime.fromisoformat(y["fecha"] + "T14:00:00+00:00"))

@@ -12,3 +12,4 @@ SOFOFA = sofofa
 House tour = jáus tur
 Cyber Day = sáiber déi
 Nietzsche = niche
+Excel = éxel
