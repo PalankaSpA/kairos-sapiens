@@ -212,7 +212,7 @@ def main():
             for j, o in enumerate((0, 26, 60)):  # las ondas alrededor
                 a = sp.width // 2 + o + int(10 * np.sin(n / 9 + j)); d.rectangle((W // 2 + corre - a, nivel + j * 2 * q, W // 2 + corre + a, nivel + j * 2 * q + q), fill=(120, 214, 150) if g.get("animo") != "triste" else (150, 170, 160)) if j == 0 else [
                     d.rectangle((W // 2 + corre + sg * a - 40, nivel + j * 2 * q, W // 2 + corre + sg * a + 40, nivel + j * 2 * q + q), fill=(94, 190, 128) if g.get("animo") != "triste" else (130, 150, 140)) for sg in (-1, 1)]
-        if p.get("video"): pantalla(im, g["video"], flota // 3)
+        if p.get("video"): pantalla(im, p["video"] if isinstance(p["video"], dict) else g["video"], flota // 3)
         if cosa:
             c = pixeles(COSAS[cosa["que"]], PALETA, cosa.get("grano", 30)); salto = int(60 * max(0, 1 - dentro / 0.15))
             cx_, cy_ = cosa.get("x", 800) - c.width // 2, cosa.get("y", 800) - c.height // 2 + flota // 2 + salto
