@@ -5,6 +5,7 @@
 name: Noticiero en video
 on:
   schedule:
+    - cron: "20 10 * * *" # la noticia de la mañana, sale a las 8:00 (respaldo: la lanza antes el Worker)
     - cron: "40 13 * * *" # Kairos youtuber, sale a las 12:30 (si hay uno para hoy en scripts/noticiero/youtuber)
     - cron: "40 23 * * *" # short de la noche, sale a las 21:30
     - cron: "20 19 * * *" # buena noticia, sale a las 17:00 (si hay una para hoy en scripts/noticiero/buenas)
@@ -36,7 +37,7 @@ on:
 permissions:
   contents: read
 # Uno a la vez por video: si se lanza a mano y después llega el automático, este espera y ve que ya salió.
-concurrency: noticiero-${{ inputs.cual || (github.event.schedule == '40 13 * * *' && 'youtuber') || (github.event.schedule == '40 23 * * *' && 'noche') || (github.event.schedule == '20 19 * * *' && 'buena') || 'domingo' }}
+concurrency: noticiero-${{ inputs.cual || (github.event.schedule == '20 10 * * *' && 'madrugada') || (github.event.schedule == '40 13 * * *' && 'youtuber') || (github.event.schedule == '40 23 * * *' && 'noche') || (github.event.schedule == '20 19 * * *' && 'buena') || 'domingo' }}
 jobs:
   noticiero:
     runs-on: ubuntu-latest
@@ -70,7 +71,7 @@ jobs:
         env:
           EVENTO: ${{ github.event_name }}
           PREGUNTAS: ${{ inputs.preguntas }}
-          CUAL: ${{ inputs.cual || (github.event.schedule == '40 13 * * *' && 'youtuber') || (github.event.schedule == '40 23 * * *' && 'noche') || (github.event.schedule == '20 19 * * *' && 'buena') || 'domingo' }}
+          CUAL: ${{ inputs.cual || (github.event.schedule == '20 10 * * *' && 'madrugada') || (github.event.schedule == '40 13 * * *' && 'youtuber') || (github.event.schedule == '40 23 * * *' && 'noche') || (github.event.schedule == '20 19 * * *' && 'buena') || 'domingo' }}
         run: |
           RUTA=https://kairos-proxy.rojasgpaulina.workers.dev/noticiero
           [ "$CUAL" = "domingo" ] || RUTA="$RUTA?corto=$(TZ=America/Santiago date +%F):$CUAL"

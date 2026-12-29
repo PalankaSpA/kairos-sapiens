@@ -399,11 +399,11 @@ async function armarDiarioDeHoy(env, edicion) {
 // Cada edición también pone al día los especiales vigentes (Pau, 24-12-2026).
 async function edicionCompleta(env, edicion) {
   await armarDiarioDeHoy(env, edicion).catch(() => null);
-  // El guion de cada edición se escribe siempre, porque el domingo se juntan todos. A YouTube va solo el de la noche;
+  // El guion de cada edición se escribe siempre, porque el domingo se juntan todos. A YouTube van el de la mañana (Pau, 29-12-2026) y el de la noche;
   // a mediodía sale el youtuber, que no depende de las noticias (Pau, 28-12-2026).
   const corto = await armarCorto(env, hoyEnChile(), edicion).catch(() => null);
   if (edicion === "mediamanana") await lanzarVideo(env, "youtuber");
-  else if (corto && edicion === "noche") await lanzarVideo(env, edicion);
+  else if (corto) await lanzarVideo(env, edicion);
   await conservarArchivo(env).catch(() => null);
   // La reflexión de la semana (reflexiones.js), antes de escribir las páginas.
   if (edicion === EDICION_INICIAL) await reflexionDeLaSemana(env, hoyEnChile()).catch(() => null);

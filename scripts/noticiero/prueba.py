@@ -61,6 +61,9 @@ assert not any(p["tipo"] == "dia" for p in n.guion_a_partes(corto))
 fc = youtube.ficha(corto, datetime.datetime(2027, 1, 3, 23, 50, tzinfo=utc))
 assert fc["snippet"]["title"] == f"Domingo 3 de enero, {youtube.CUALES[corto['edicion']]} | Pasó algo" and fc["status"]["publishAt"] == "2027-01-04T00:30:00Z"
 
+fm = youtube.ficha({**corto, "edicion": "madrugada"}, datetime.datetime(2027, 1, 3, 9, 50, tzinfo=utc))
+assert fm["snippet"]["title"] == "Pasó algo | Noticias con Kairos" and fm["status"]["publishAt"] == "2027-01-03T11:00:00Z"
+assert youtube.ficha({**corto, "edicion": "madrugada", "principal": "a" * 90 + "."})["snippet"]["title"] == "a" * 90
 assert "kairos.palanka.cl" in fc["snippet"]["description"] and "los domingos a las 20:00: https://www.youtube.com/@kairosmapocho" in fc["snippet"]["description"]
 
 # Al despedirse, la mesa muestra la dirección, Instagram y el remate
