@@ -27,7 +27,7 @@ import { inscribir, mandarCorreo } from "./correo.js";
 import { armarMuestra, CRONS_BUENA, CRONS_INSTAGRAM, CRONS_PROGRAMADOS, CRONS_REEL, estadoInstagram, HORA_BUENA, HORA_INSTAGRAM, HORA_PROGRAMADOS, instagramDelDia, probarConexion, publicarEnInstagram, publicarProgramado, publicarReel, reelDeAhora, servirImagen } from "./instagram.js";
 import { lanzarTarea, lanzarVideo } from "./github.js";
 import { armarCorto, armarNoticiero, CRON_BUENA, CRON_ESPECIAL, CRON_NOTICIERO, leerCorto, leerNoticiero } from "./noticiero.js";
-import { armarPreguntas, leerPreguntas } from "./preguntas.js";
+import { armarPreguntas, leerPreguntas, probarYouTube } from "./preguntas.js";
 import { actualizarTemasPropios, atenderTemaPropio, estadoTemaPropio, limpiarTemas, temaAbierto } from "./tema-propio.js";
 import { borradorDeFrase, leerReflexiones, publicarReflexion, quitarReflexion, reflexionDeLaSemana } from "./reflexiones.js";
 import { atenderMuro, leerMuro, limpiarMuro } from "./muro.js";
@@ -535,6 +535,9 @@ export default {
     if (request.method === "GET" && ruta === "/noticiero/preguntas") {
       const propuestas = await leerPreguntas(env, hoyEnChile()).catch(() => null);
       return propuestas ? responder(propuestas, 200, origen) : responder({ error: "sin-preguntas" }, 404, origen);
+    }
+    if (request.method === "GET" && ruta === "/noticiero/youtube") {
+      return responder(await probarYouTube(env, hoyEnChile()).catch(() => ({ estado: "sin-cupo" })), 200, origen);
     }
     if (request.method === "GET" && ruta === "/especiales") {
       const todos = new URL(request.url).searchParams.get("todos") === "1";
