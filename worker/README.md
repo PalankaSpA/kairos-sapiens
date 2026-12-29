@@ -167,7 +167,7 @@ publicada. Spec en `specs/instagram.md`. No usa IA: las imágenes las saca Brows
 
 ## El noticiero en video (`noticiero.js`)
 
-Dos shorts al día (12:30, el youtuber; 21:30, la opinión de la noche) y un especial los domingos. Spec en `specs/noticiero.md`.
+Tres shorts al día (8:00, la noticia de la mañana; 12:30, el youtuber; 21:30, la opinión de la noche) y un especial los domingos. Spec en `specs/noticiero.md`.
 
 - **Los shorts:** al salir cada edición del Diario, el Worker elige hasta 3 noticias que no hayan
   salido en otro short y deja el guion en `GET /noticiero?corto=AAAA-MM-DD:edicion`. Los tres

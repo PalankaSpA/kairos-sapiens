@@ -97,10 +97,12 @@ ed("2027-01-02", "mediamanana", [4, 5, 0, 1]);
 ed("2027-01-02", "noche", [6, 0, 4]);
 let visto = "";
 const m = await armarCorto(k, "2027-01-02", "madrugada", { pedir: async (_, l, sis) => ((visto = sis), { noticias: [{ id: 3, titular: "Cierra una biblioteca", que_paso: "Pasó algo.", opina: "Lo pienso." }, { id: 77 }] }) });
-assert.deepEqual(m.noticias.map((n) => n.enlace.slice(-1)), ["2", "0", "1"]);
+// El de la mañana va con una sola noticia, la principal; las demás quedan para el domingo (Pau, 29-12-2026)
+assert.deepEqual([m.noticias, m.todas].map((l) => l.map((n) => n.enlace.slice(-1))), [["2"], ["2", "0", "1"]]);
+assert.ok(m.noticias[0].quePaso && /una IA.*kairos\.palanka\.cl\.$/.test(m.cierre));
 assert.equal(m.principal, "Cierra una biblioteca.");
 assert.equal(m.delModelo, 1);
-assert.match(m.saludo, /^Buenos días.*un bot por las noticias verdaderas\.$/);
+assert.equal(m.saludo, "");
 assert.ok(/noticiero corto/.test(visto) && /Elige 3 y/.test(visto) && !/semana|domingo|cada fecha/.test(visto.replace("durante la semana", "")), visto);
 assert.deepEqual((await armarCorto(k, "2027-01-02", "mediamanana")).noticias.map((n) => n.enlace.slice(-1)), ["4", "5"]);
 assert.equal(await armarCorto(k, "2027-01-02", "noche"), null); // queda una sola nueva
@@ -122,6 +124,11 @@ for (const c of cierres) assert.ok(["kairos.palanka.cl", "YouTube", "Instagram",
 const mala = await armarCorto(q, "2027-01-02", "noche", { pedir: async () => ({ cuna: { id: 2, opina: "Fueron 900 millones." }, noticias: noticiasQ }) });
 assert.equal(mala.noticias[0].opina, "Lo pienso.");
 assert.equal((await armarCorto(q, "2027-01-02", "noche")).cuna, undefined); // sin modelo, el short de siempre
+
+// En la mañana basta una noticia nueva
+const u = crearSemana({}, ["2027-01-02"]);
+u.kv.set("diario:archivo:2027-01-02:madrugada", JSON.stringify({ fecha: "2027-01-02", noticias: [nota(0)] }));
+assert.equal((await armarCorto(u, "2027-01-02", "madrugada")).noticias.length, 1);
 
 // El especial del domingo junta los shorts, sin modelo. Con menos de cuatro días, sale la selección.
 const z = crearSemana();

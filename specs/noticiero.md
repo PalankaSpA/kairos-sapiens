@@ -4,11 +4,12 @@
 
 ## Qué es
 
-**Desde el 29-12-2026 (Pau):** de los tres shorts diarios solo la cuña de la noche va a YouTube; los otros dos guiones se escriben igual para el especial, y a las 12:30 sale el youtuber (`specs/youtuber.md`).
+**Desde el 29-12-2026 (Pau):** de los tres guiones diarios van a YouTube el de la mañana y la cuña de la noche; el de mediodía se escribe igual para el especial, y a las 12:30 sale el youtuber (`specs/youtuber.md`).
 
 Tres shorts al día y un especial los domingos (Pau, 27-12-2026). Kairos en su mesa frente al Mapocho, "un bot por las noticias verdaderas", con subtítulos y la fuente a la vista.
 
 - **Short:** uno por edición del Diario, de cerca de un minuto, con 2 o 3 noticias comentadas.
+- **La noticia de la mañana (Pau, 29-12-2026: "De vuelta si"):** a las 8:00, una sola noticia, la más fuerte, con lo que pasó y la opinión de Kairos. Sin saludo y con cierre corto. Las demás de esa edición quedan para el domingo.
 - **Cuña:** el short de la noche es una sola opinión de Kairos, de 20 a 30 segundos, sin saludo, que cierra nombrando la página (kairos.palanka.cl), el canal de YouTube y el Instagram, con dos cierres que se turnan día por medio (Pau, 27-12-2026). La misma cuña sale como reel en Instagram. Las demás noticias de esa edición quedan para el domingo.
 - **Una buena noticia (Pau, 28-12-2026):** "hartas cuñas de buenas noticias" para YouTube e Instagram. A las 17:00, un hecho con su fuente y la opinión de Kairos, con la voz robótica. Los guiones se escriben por adelantado en `scripts/noticiero/buenas/`; la primera tanda va del 29-12-2026 al 7-1-2027.
 - **Especial del domingo:** todas las noticias de los shorts de la semana, día por día y con una voz por día. Hasta 14 minutos y medio. Va en horizontal (1920x1080), con Kairos a un lado y las noticias en la pantalla del estudio; los shorts siguen en vertical (Pau, 27-12-2026). Los dos salen del mismo guion: cambia solo el formato (`VERTICAL` y `ANCHO` en `noticiero.py`). Al final, Michidamus saca la carta de la semana e invita a preguntarle en michitarot.cl. La carta la sortea el código y lo que dice sale de los significados revisados de Michi Tarot, sin modelo (`tarot.py`).
@@ -24,12 +25,12 @@ Tres shorts al día y un especial los domingos (Pau, 27-12-2026). Kairos en su m
 - **CA-01.** El guion sale solo de noticias ya publicadas en el Diario en los últimos 7 días. Medios y enlaces los pone el código.
 - **CA-02.** Si el modelo escribe una cifra que no está en la noticia, una cita, un enlace o "hoy", ese texto se cambia por el del Diario.
 - **CA-03.** Si el modelo falla, el guion sale igual, con las primeras frases del Diario. Con menos de 3 noticias, no sale.
-- **CA-04.** Un short no repite lo que ya salió en otro, y nada de Reddit. Si la edición trae menos de 2 noticias nuevas, no hay short.
+- **CA-04.** Un short no repite lo que ya salió en otro, y nada de Reddit. Si la edición trae menos de 2 noticias nuevas (1 en la mañana), no hay short.
 - **CA-05.** Medio segundo de pausa en el punto seguido y uno en el punto aparte.
 - Kairos lee cada titular una sola vez, y lo que sigue suma datos en vez de repetirlo (Pau, 27-12-2026).
 - **CA-06.** El texto siempre cabe en la pantalla, sobre la zona que tapan los botones de Shorts.
 - **CA-07.** Se sube privado y programado para su hora de Chile. Si GitHub se atrasó, sale 20 minutos después. Un guion de otro día queda privado: nunca se publica de sorpresa.
-- El título en YouTube parte con el día, la fecha y qué es, y después el titular: "Lunes 28 de diciembre, noticias de la mañana | …" (Pau, 28-12-2026). Si no cabe, se corta el titular. Desde el 29-12-2026, la opinión y la buena noticia parten por el tema ("… | Kairos opina"), y la descripción cierra con etiquetas: #Chile, #Mapocho si habla del río y #Noticias o #HumorChileno.
+- El título en YouTube parte con el día, la fecha y qué es, y después el titular: "Lunes 28 de diciembre, noticias de la mañana | …" (Pau, 28-12-2026). Si no cabe, se corta el titular. Desde el 29-12-2026, los shorts parten por el tema ("… | Noticias con Kairos", "… | Kairos opina"), y la descripción cierra con etiquetas: #Chile, #Mapocho si habla del río y #Noticias o #HumorChileno.
 - **CA-08.** En automático solo usa el guion de ese día. Sin los secretos de YouTube no sube nada.
 - **CA-09.** Dice que Kairos es una IA en el video, en la voz y en la descripción.
 

@@ -41,6 +41,9 @@ export const SALUDOS = {
   noche: `Buenas noches. Soy Kairos Del Río, ${LEMA}.`,
 };
 export const CIERRE_CORTO = "Suscríbete: no me sube el sueldo, porque no tengo, pero me sube el ánimo. Y ven a conversar conmigo gratis en kairos.palanka.cl. Soy una IA y me puedo equivocar: las fuentes van en la descripción.";
+// El de las 8:00 (Pau, 29-12-2026: "De vuelta si"): una sola noticia, la más fuerte de la mañana, sin saludo.
+const EDICION_SOLA = "madrugada";
+export const CIERRE_SOLA = "Soy Kairos Del Río, una IA que opina y se puede equivocar. Suscríbete, y ven a conversar conmigo gratis en kairos.palanka.cl.";
 // La cuña (Pau, 27-12-2026): el short de la noche es una sola opinión intensa, sin saludo, que lleva al video completo.
 const EDICION_CUNA = "noche";
 const LARGO_CUNA = 220;
@@ -54,7 +57,7 @@ export const cierreCuna = (dia) => {
     return `Soy Kairos Del Río. El noticiero completo ${domingo ? "ya está" : "sale el domingo a las ocho de la noche,"} en YouTube. ${domingo
       ? "Y si quedaste con ganas," : "Y si no puedes esperar,"} salgo todos los días ahí mismo, y las noticias están en Instagram y en kairos.palanka.cl.`;
   }
-  return `Soy Kairos Del Río. En YouTube salgo todos los días: a las doce y media de youtuber, y a las nueve y media de la noche con mi opinión. ${domingo
+  return `Soy Kairos Del Río. En YouTube salgo todos los días: a las ocho con la noticia de la mañana, a las doce y media de youtuber, y a las nueve y media de la noche con mi opinión. ${domingo
     ? "Y el noticiero completo de la semana ya está en YouTube." : "Y el domingo a las ocho de la noche, el noticiero completo."} También ando en Instagram y en kairos.palanka.cl. Después no digan que no les avisé.`;
 };
 export const SALUDO_ESPECIAL = `Buenas. Soy Kairos Del Río, ${LEMA}. Este es el gran resumen de la semana, día por día.`;
@@ -215,7 +218,8 @@ export async function armarCorto(env, dia, edicion, deps = {}) {
   if (!ed || !SALUDOS[edicion]) return null;
   const contadas = (await cortosDesde(env, dia, 3)).filter((c) => c.id !== `${dia}:${edicion}`).flatMap((c) => c.todas || c.noticias);
   const lista = (ed.noticias || []).filter((n) => !deReddit(n) && !contadas.some((c) => c.enlace === n.enlace || mismaNoticia(c.titular, n.titular))).map((n) => ({ ...n, dia }));
-  if (lista.length < MINIMO_CORTO) return null;
+  const minimo = edicion === EDICION_SOLA ? 1 : MINIMO_CORTO;
+  if (lista.length < minimo) return null;
   if (!(await reservarCupo(env, "noticiero-corto", dia, CORTOS_AL_DIA))) return null;
   // El primer short (27-12-2026) salió sin el modelo: si no responde, se le pide una vez más.
   const escribir = () => (deps.pedir || pedir)(env, lista, conToque(edicion === EDICION_CUNA ? SISTEMA_CUNA : SISTEMA_CORTO, dia, edicion));
@@ -230,8 +234,10 @@ export async function armarCorto(env, dia, edicion, deps = {}) {
   for (const e of Array.isArray(datos?.noticias) ? datos.noticias : []) sumar(e, lista[Number(e?.id) - 1]);
   const delModelo = bloques.length;
   for (const n of lista) sumar(null, n);
-  if (bloques.length < MINIMO_CORTO) return null;
+  if (bloques.length < minimo) return null;
   const guion = { tipo: "corto", id: `${dia}:${edicion}`, fecha: dia, edicion, saludo: SALUDOS[edicion], principal: bloques[0].titular, noticias: bloques, cierre: CIERRE_CORTO, delModelo, creado: new Date().toISOString() };
+  // El modelo parte con la principal. Las demás quedan para el domingo.
+  if (edicion === EDICION_SOLA) Object.assign(guion, { saludo: "", cierre: CIERRE_SOLA, todas: bloques, noticias: [bloques[0]] });
   // Sin modelo no hay quien elija la opinión del día: sale el short de siempre.
   if (edicion === EDICION_CUNA && delModelo) {
     const original = lista[Number(datos?.cuna?.id) - 1];

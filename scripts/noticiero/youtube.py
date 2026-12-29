@@ -7,12 +7,12 @@ import datetime, json, os, sys, urllib.error, urllib.parse, urllib.request
 from zoneinfo import ZoneInfo
 
 # A qué hora sale cada uno. Si GitHub se atrasó, sale MARGEN después de subirse.
-# Desde el 29-12-2026, de las tres ediciones del Diario solo la de la noche va a YouTube; a mediodía sale el youtuber (Pau).
+# Desde el 29-12-2026, de las tres ediciones del Diario la de mediodía no va a YouTube: a esa hora sale el youtuber (Pau).
 HORAS = {"madrugada": (8, 0), "mediamanana": (12, 30), "youtuber": (12, 30), "noche": (21, 30), "buena": (17, 0)}
 CUALES = {"madrugada": "noticias de la mañana", "mediamanana": "noticias del mediodía", "noche": "noticias de la noche", "buena": "una buena noticia"}
 HORA_DOMINGO = (20, 0)
 MARGEN = datetime.timedelta(minutes=20)
-COMPLETO = "Videos todos los días a las 12:30 y a las 21:30. El noticiero completo de la semana, los domingos a las 20:00: https://www.youtube.com/@kairosmapocho/videos"
+COMPLETO = "Videos todos los días a las 8:00, a las 12:30 y a las 21:30. El noticiero completo de la semana, los domingos a las 20:00: https://www.youtube.com/@kairosmapocho/videos"
 MAXIMO_TEXTO = 4900  # YouTube acepta 5000 bytes
 DIAS = "lunes martes miércoles jueves viernes sábado domingo".split()
 MESES = "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split()
@@ -26,9 +26,10 @@ def ficha(g, ahora=None, programar=True):
     titulo = sin(g.get("titulo") or g.get("principal") or g["noticias"][0]["titular"]).rstrip(".")
     cabe = 100 - len(inicio)  # si no cabe, se corta el titular
     if len(titulo) > cabe: titulo = titulo[:cabe - 1].rsplit(" ", 1)[0].rstrip(",;:") + "…"
-    # La opinión y la buena noticia parten por el tema: en el celular solo se leen las primeras palabras y nadie busca una fecha (29-12-2026).
-    if corto and (g.get("cuna") or g.get("edicion") == "buena"):
-        fin = " | Kairos opina" if g.get("cuna") else " | Una buena noticia"; tema = sin(g.get("titulo") or g.get("principal") or g["noticias"][0]["titular"]).rstrip(".")
+    # Los shorts parten por el tema: en el celular solo se leen las primeras palabras y nadie busca una fecha (29-12-2026).
+    if corto and (g.get("cuna") or g.get("edicion") in ("buena", "madrugada")):
+        fin = " | Kairos opina" if g.get("cuna") else " | Una buena noticia" if g["edicion"] == "buena" else " | Noticias con Kairos"; tema = sin(g.get("titulo") or g.get("principal") or g["noticias"][0]["titular"]).rstrip(".")
+        if g.get("edicion") == "madrugada" and len(tema + fin) > 100: fin = ""  # mejor el titular entero: el canal ya se ve al lado
         cabe = 100 - len(fin); titulo = (tema if len(tema) <= cabe else tema[:cabe - 1].rsplit(" ", 1)[0].rstrip(",;:") + "…") + fin
     else: titulo = inicio + titulo
     youtuber = g.get("edicion") == "youtuber"
