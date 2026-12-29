@@ -3,7 +3,7 @@
  "video": {"medio": "BioBioChile", "titular": "Parche de Anglo American duró menos de 16 horas: ácido volvió a filtrarse a afluente del Mapocho", "enlace": "https://www.youtube.com/watch?v=L_NBEI6sqAI"},
  "noticias": [{"titular": "Anglo American reconoce que continúan las filtraciones hacia el río Mapocho.", "medio": "BioBioChile", "enlace": "https://www.biobiochile.cl/noticias/nacional/region-metropolitana/2026/12/28/anglo-american-reconoce-que-continuan-las-filtraciones-de-soluciones-industriales-hacia-el-rio-mapocho.shtml"}, {"titular": "Parche de Anglo American duró menos de 16 horas.", "medio": "BioBioChile", "enlace": "https://www.biobiochile.cl/especial/bbcl-investiga/noticias/articulos/2026/12/28/parche-de-anglo-american-duro-menos-de-16-horas-acido-volvio-a-filtrarse-a-afluente-del-mapocho.shtml"}, {"titular": "Barrera de contención de Anglo American duró menos de 16 horas.", "medio": "CNN Chile", "enlace": "https://www.cnnchile.com/pais/barrera-de-contencion-de-anglo-american-duro-menos-de-16-horas-casi-184-mil-litros-de-acido-llegaron-a-afluente-del-mapocho-en-tres-dias/"}],
  "tomas": [
- {"texto": "Reacciono a las noticias: *salió mi casa*.", "camara": "medio", "cara": "sorpresa", "video": true},
+ {"texto": "Reacciono a las noticias: *salió el Mapocho*.", "camara": "medio", "cara": "sorpresa", "video": true},
  {"texto": "Hicieron un muro para frenar el ácido.", "camara": "medio", "video": true},
  {"texto": "Era *el séptimo*.", "camara": "cara", "cara": "sospecha", "pausa": 0.35},
  {"texto": "Duró menos de *dieciséis horas*.", "camara": "medio", "cara": "sorpresa", "video": true, "pausa": 0.3, "efecto": "golpe"},
