@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import worker, { hoyEnChile } from "./index.js";
-import { armarLaminas, armarMuestra, CRONS_BUENA, CRONS_INSTAGRAM, CRONS_PROGRAMADOS, CRONS_REEL, elegirNoticias, estadoInstagram, instagramDelDia, leerPermiso, probarConexion, publicarEnInstagram, publicarProgramado, publicarReel, renovarPermiso, textoDelPosteo, textoDelReel } from "./instagram.js";
+import { armarLaminas, armarMuestra, CRONS_BUENA, CRONS_INSTAGRAM, CRONS_PROGRAMADOS, CRONS_REEL, CRONS_REFLEXION, elegirNoticias, estadoInstagram, instagramDelDia, leerPermiso, probarConexion, publicarEnInstagram, publicarProgramado, publicarReel, renovarPermiso, textoDelPosteo, textoDelReel, textoDeReflexion, tocaReelDeReflexion } from "./instagram.js";
 import { EDICIONES } from "./diario.js";
 import { PROGRAMADOS } from "./programados.js";
 import { d1 } from "./d1-de-prueba.mjs";
@@ -216,6 +216,10 @@ const error = (status, mensaje) => new Response(JSON.stringify({ error: { messag
   const largo = textoDelReel(Array.from({ length: 9 }, () => ({ titular: "a".repeat(300), medio: "CIPER" })), "noche");
   assert.ok(largo.length < 2200 && largo.split("Fuente: CIPER.").length === 6 && !largo.includes("Ya salió"));
   assert.match(textoDelReel(undefined, "noche"), /Soy una IA/);
+  assert.match(textoDeReflexion({ titulo: "¿Quién?", pregunta: "¿Qué harías @tú?" }), /^¿Quién\?[^@]+¿Qué harías tú\?/);
+  // Miércoles a viernes desde las 19:00; con un reel de campaña ese día, desde las 20:00
+  const lista = [{ fecha: "2026-12-30" }];
+  assert.deepEqual([["2027-01-13", 18], ["2027-01-13", 19], ["2027-01-12", 20], ["2026-12-30", 19], ["2026-12-30", 20]].map(([d, h]) => tocaReelDeReflexion(d, h, lista)), [false, true, false, false, true]);
 }
 
 // Los reels de la campaña: el de hoy, una vez, sin gastar el carrusel; otro día, nada
@@ -247,7 +251,7 @@ const error = (status, mensaje) => new Response(JSON.stringify({ error: { messag
     assert.equal(tareas.length, sale, cuando);
   }
   const config = readFileSync(new URL("./wrangler.jsonc", import.meta.url), "utf8");
-  for (const cron of [...CRONS_PROGRAMADOS, ...CRONS_REEL]) assert.ok(config.includes(`"${cron}"`), cron);
+  for (const cron of [...CRONS_PROGRAMADOS, ...CRONS_REEL, ...CRONS_REFLEXION]) assert.ok(config.includes(`"${cron}"`), cron);
 }
 
 // Un día cortado a la mitad se puede retomar a la media hora, no antes

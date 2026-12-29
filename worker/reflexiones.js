@@ -15,6 +15,7 @@ import { datoPersonal, limpiar } from "./muro.js";
 import { noticiasDeLaSemana } from "./noticiero.js";
 
 const CLAVE = "reflexiones:lista";
+const CLAVE_VIDEO = "reflexiones:video";
 const VECES_AL_DIA = 6;
 const MAXIMO_GUARDADAS = 1000;
 const NOTICIAS_AL_MODELO = 40;
@@ -162,6 +163,65 @@ export async function reflexionDeLaSemana(env, dia, deps = {}) {
   }, deps);
   if (!r) return null;
   return guardar(env, { id: idDe(dia, r.titulo), fecha: dia, origen: { tipo: "semana" }, ...r });
+}
+
+// ---------- El video (Pau, 29-12-2026: "Le haremos video y formato distinto a las reflexiones") ----------
+// Sale el miércoles a las 19:00. Lo arma scripts/noticiero/reflejo.py: Kairos dice su idea y su reflejo le lleva la contra.
+// Si ese día hay un guion escrito a mano en scripts/noticiero/reflexiones/, va ese.
+
+const VIDEO = { frase: 130, idea: [180, 620], otra: [80, 330] };
+export const PASO = "Pero mi reflejo no está de acuerdo.";
+export const VUELTA = "No te vamos a decir quién tiene razón.";
+
+export const SISTEMA_VIDEO = `Eres Kairos Del Río, filósofo cesante caído al Mapocho, una IA. Te paso una reflexión tuya, ya publicada, y la conviertes en el guion de un video corto y pausado que se lee en voz alta. Primero hablas tú; después habla tu reflejo en el agua, que piensa distinto. La decisión es de quien mira.
+
+- "idea": tu idea, en 4 o 5 grupos de 1 a 3 frases. En total, entre 6 y 10 frases y máximo 550 letras. Parte por algo concreto y cotidiano, no por la noticia. Que se entienda sin haber leído nada: un solo hilo, de principio a fin.
+- "otra": la otra mirada, en 2 o 3 grupos de 1 frase, máximo 280 letras. Con respeto, como algo que también es cierto. Sin decir "yo creo" ni nombrar a Kairos.
+- "pregunta": el número de la pregunta que mejor cierra.
+
+Reglas:
+- Cada frase, máximo 110 letras, completa y con su punto. Frases para el oído: cortas, sin paréntesis, sin punto y coma, sin comillas ni siglas.
+- Usa solo lo que dice la reflexión. Nada de hechos, cifras ni nombres nuevos, y ninguna acusación.
+- Español de Chile, claro y seco, sin autoayuda y sin género para ti ni para quien mira.
+
+Responde SOLO con JSON, sin texto antes ni después:
+{"idea":[["…","…"],["…"]],"otra":[["…"],["…"]],"pregunta":<número>}`;
+
+/** El guion que escribió el modelo, o null si inventa cifras o citas, o si no cabe en el video. */
+export function revisarVideo(datos, r) {
+  const grupos = (v) => (Array.isArray(v) ? v.map(lineas).filter((g) => g.length) : []);
+  const idea = grupos(datos?.idea);
+  const otra = grupos(datos?.otra);
+  const pregunta = r.preguntas[Number(datos?.pregunta) - 1];
+  const material = [r.titulo, r.bajada, ...r.parrafos, r.otraMirada].join("\n");
+  const frases = [...idea.flat(), ...otra.flat()];
+  const entra = (g, [minimo, maximo]) => { const n = g.flat().join(" ").length; return n >= minimo && n <= maximo; };
+  if (!pregunta || !entra(idea, VIDEO.idea) || !entra(otra, VIDEO.otra)) return null;
+  if (!frases.every((f) => f.length <= VIDEO.frase && /[.?!…]$/.test(f))) return null;
+  const todo = frases.join("\n");
+  if (/https?:|www\.|[<>[\]*#]/i.test(todo) || !numeros(todo).every((n) => numeros(material).includes(n))) return null;
+  return citas(todo).every((c) => normalizar(material).includes(normalizar(c))) ? { idea, otra, pregunta } : null;
+}
+
+export async function leerVideo(env) {
+  const t = await env.CONTADORES.get(CLAVE_VIDEO);
+  return t ? JSON.parse(t) : null;
+}
+
+export const diaDeVideo = (dia) => [3, 4, 5].includes(new Date(`${dia}T12:00:00Z`).getUTCDay());
+
+/** El guion de la reflexión de esta semana, una sola vez. Si el miércoles falló, se intenta el jueves y el viernes. */
+export async function videoDeLaSemana(env, dia, deps = {}) {
+  if (!diaDeVideo(dia)) return null;
+  const desde = new Date(new Date(`${dia}T12:00:00Z`) - 2 * 864e5).toISOString().slice(0, 10);
+  const r = (await leerReflexiones(env)).find((x) => x.origen?.tipo === "semana" && x.fecha >= desde && x.fecha <= dia);
+  if (!r || (await leerVideo(env))?.id === r.id) return null;
+  const mensaje = `${r.titulo}\n\n${r.parrafos.join("\n\n")}\n\nLa otra mirada: ${r.otraMirada}\n\nPreguntas:\n${r.preguntas.map((p, i) => `[${i + 1}] ${p}`).join("\n")}`;
+  const v = await escribir(env, dia, SISTEMA_VIDEO, mensaje, (d) => revisarVideo(d, r), deps);
+  if (!v) return null;
+  const guion = { fecha: dia, tipo: "corto", edicion: "reflexion", id: r.id, titulo: r.titulo, idea: v.idea, paso: PASO, otra: v.otra, vuelta: VUELTA, pregunta: v.pregunta, noticias: r.fuentes || [] };
+  await env.CONTADORES.put(CLAVE_VIDEO, JSON.stringify(guion));
+  return guion;
 }
 
 /** La frase que llega de afuera, limpia, o { error }. */

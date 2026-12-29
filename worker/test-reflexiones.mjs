@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import worker from "./index.js";
-import { borradorDeFrase, darForma, idDe, leerReflexiones, publicarReflexion, reflexionDeLaSemana, revisar, tocaEstaSemana, validarFrase } from "./reflexiones.js";
+import { borradorDeFrase, darForma, idDe, leerReflexiones, leerVideo, publicarReflexion, reflexionDeLaSemana, revisar, revisarVideo, tocaEstaSemana, validarFrase, videoDeLaSemana } from "./reflexiones.js";
 import { d1 } from "./d1-de-prueba.mjs";
 
 const DIA = "2026-12-30"; // miércoles
@@ -40,6 +40,21 @@ assert.equal(await reflexionDeLaSemana(e, DIA), null); // sin modelo no sale nad
 assert.equal(await reflexionDeLaSemana(e, DIA, { pedir: async () => buena({ fuentes: [] }) }), null);
 assert.ok(await reflexionDeLaSemana(e, "2026-12-31", { pedir: async () => buena() }));
 
+// El video: una vez por reflexión, con lo que dice la reflexión, y si el miércoles falla se intenta después
+const frase = "Una frase que se puede decir en voz alta sin apuro y se entiende.";
+const video = (extra = {}) => ({ idea: [[frase, frase], [frase], [frase]], otra: [[frase], [frase]], pregunta: 1, ...extra });
+const [ref] = await leerReflexiones(e);
+assert.ok(revisarVideo(video(), ref));
+for (const mala of [{ pregunta: 9 }, { idea: [["Corta."]] }, { otra: [] }, { idea: [[frase, frase, frase, "Son 777."]] }, { idea: [[frase, frase, frase, "Sin punto"]] }, { idea: [[frase, frase, "x".repeat(131) + "."]] }, { otra: [[frase, 'Dijo "nunca dicho".']] }, { idea: Array(12).fill([frase]) }]) assert.equal(revisarVideo(video(mala), ref), null, JSON.stringify(mala).slice(0, 80));
+assert.equal(ref.fecha, "2026-12-31");
+assert.equal(await videoDeLaSemana(e, "2026-12-31", { pedir: async () => null }), null);
+const g = await videoDeLaSemana(e, "2027-01-01", { pedir: async () => video() });
+assert.deepEqual([g.fecha, g.id, g.edicion, g.pregunta, g.noticias.length], ["2027-01-01", ref.id, "reflexion", "¿Qué decides tú?", 2]);
+assert.deepEqual(await leerVideo(e), g);
+assert.equal(await videoDeLaSemana(e, "2027-01-01", { pedir: async () => assert.fail() }), null);
+assert.equal(await videoDeLaSemana(e, "2027-01-02", { pedir: async () => assert.fail() }), null); // sábado
+assert.equal(await videoDeLaSemana(e, "2027-01-06", { pedir: async () => assert.fail() }), null); // la de esa semana todavía no existe
+
 // Algo que alguien dijo
 assert.deepEqual(validarFrase({ frase: "«Nadie nos avisó»", quien: "Una vecina" }), { frase: "Nadie nos avisó", quien: "Una vecina" });
 for (const [frase, error] of [["Hola", "frase-invalida"], ["x".repeat(301), "frase-invalida"], ["Escríbeme a hola@x.cl", "dato-personal"], ["Me quiero matar", "frase-delicada"]]) assert.equal(validarFrase({ frase }).error, error);
@@ -52,6 +67,9 @@ assert.equal((await publicarReflexion(e, DIA, b.reflexion)).reflexion.id, "2026-
 // Por la web: leer es público; quitar pide la clave
 const pedir = (ruta, cuerpo) => worker.fetch(new Request("https://k.example" + ruta, { method: cuerpo ? "POST" : "GET", headers: { Origin: "https://kairos.palanka.cl" }, body: cuerpo && JSON.stringify(cuerpo) }), e);
 assert.equal((await (await pedir("/reflexiones")).json()).reflexiones.length, 1);
+assert.equal((await pedir("/reflexiones/video")).status, 404);
+e.kv.set("reflexiones:video", JSON.stringify(g));
+assert.equal((await (await pedir("/reflexiones/video")).json()).id, ref.id);
 const quitar = { accion: "reflexion-quitar", id: "2026-12-30-quien-decide" };
 assert.equal((await pedir("/diario/admin", { ...quitar, clave: "otra" })).status, 401);
 assert.equal((await pedir("/diario/admin", { ...quitar, clave: "clave-larga-123" })).status, 200);

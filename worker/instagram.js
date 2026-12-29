@@ -28,6 +28,11 @@ export const HORA_BUENA = 17;
 // Los de la campaña (programados.js), a las 19:30 de Chile. La segunda vuelta es por si la primera falló.
 export const CRONS_PROGRAMADOS = ["30,50 22,23 * * *"];
 export const HORA_PROGRAMADOS = 19;
+// La reflexión de la semana (Pau, 29-12-2026), a las 19:15 de Chile: su video sale el miércoles a las 19:00, o el
+// jueves o viernes si falló. Si ese día hay un reel de la campaña a las 19:30, va a las 20:15 para no pisarlo.
+export const CRONS_REFLEXION = ["15,45 22,23 * * WED-FRI"];
+export const tocaReelDeReflexion = (dia, hora, lista = PROGRAMADOS) =>
+  [3, 4, 5].includes(new Date(`${dia}T12:00:00Z`).getUTCDay()) && hora >= (lista.some((p) => p.fecha === dia) ? 20 : 19);
 // Ahí lo deja .github/workflows/noticiero.yml.
 const REELS = "https://github.com/PalankaSpA/kairos-sapiens/releases/download/instagram/reel-";
 const archivoDelReel = (dia, cual) => `${REELS}${dia}-${cual}`;
@@ -212,7 +217,7 @@ async function servirReel(dia, cual, pedido) {
 
 /** GET /instagram/AAAA-MM-DD/n.jpg o /instagram/AAAA-MM-DD/noche.mp4, para que Meta lo baje. Responde sin pedir origen. */
 export async function servirImagen(env, ruta, pedido) {
-  const reel = ruta.match(/^\/instagram\/(\d{4}-\d{2}-\d{2})\/(especial|noche|buena)\.mp4$/);
+  const reel = ruta.match(/^\/instagram\/(\d{4}-\d{2}-\d{2})\/(especial|noche|buena|reflexion)\.mp4$/);
   if (reel) return servirReel(reel[1], reel[2], pedido);
   const m = ruta.match(/^\/instagram\/(\d{4}-\d{2}-\d{2})\/(\d{1,2})\.jpg$/);
   if (!m) return new Response(null, { status: 404 });
@@ -409,7 +414,19 @@ export function textoDelReel(noticias, cual) {
 /** ¿El video ya se puede ver en YouTube? Uno privado o programado no responde 200. */
 const yaEsPublico = async (id) => (await fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(`https://www.youtube.com/watch?v=${id}`)}`, { signal: AbortSignal.timeout(PLAZO_API_MS) })).ok;
 
-/** Publica el reel de hoy ("especial", "noche" o "buena"), una sola vez y solo si su video ya está en YouTube. */
+/** El texto del reel de una reflexión: el título y la pregunta, para que contesten. */
+export function textoDeReflexion({ titulo, pregunta }) {
+  const sinMarcas = (t) => String(t || "").replace(/[@#]/g, "").slice(0, 200);
+  return [
+    sinMarcas(titulo),
+    `Kairos dice una cosa y su reflejo, otra. Ahora tú: ${sinMarcas(pregunta)}`,
+    "La reflexión completa está en kairos.palanka.cl (link en la bio).",
+    "Soy una IA y me puedo equivocar.",
+    "#reflexiones #chile #mapocho",
+  ].join("\n\n");
+}
+
+/** Publica el reel de hoy ("especial", "noche", "buena" o "reflexion"), una sola vez y solo si su video ya está en YouTube. */
 export async function publicarReel(env, dia, cual, { esperar = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
   if (env.INSTAGRAM !== "1") return { estado: "apagado" };
   const permiso = await leerPermiso(env);
@@ -418,7 +435,7 @@ export async function publicarReel(env, dia, cual, { esperar = (ms) => new Promi
   const ficha = r.ok ? await r.json().catch(() => null) : null;
   if (!/^[\w-]{11}$/.test(ficha?.youtube || "")) return { estado: "sin-reel" };
   if (!(await yaEsPublico(ficha.youtube))) return { estado: "video-no-publico" };
-  return subirReel(env, `${dia}:${cual}`, permiso, `${PROXY}/instagram/${dia}/${cual}.mp4`, textoDelReel(ficha.noticias, cual), esperar);
+  return subirReel(env, `${dia}:${cual}`, permiso, `${PROXY}/instagram/${dia}/${cual}.mp4`, cual === "reflexion" ? textoDeReflexion(ficha) : textoDelReel(ficha.noticias, cual), esperar);
 }
 
 const subirReel = (env, clave, permiso, video, texto, esperar) => publicarUnaVez(env, clave, permiso, esperar, async (cuenta) => {
