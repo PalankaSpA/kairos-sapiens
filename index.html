@@ -137,6 +137,11 @@
   .hoja-costado { display: contents; }
   .horoscopo-bola { display: block; width: 100%; height: auto; image-rendering: pixelated; border: 2px solid var(--accent-dim); margin: 0.2rem 0 0.6rem; box-shadow: 0 0 18px rgba(170, 130, 230, 0.35); }
   .noticia-horoscopo .noticia-seccion { color: #c9a8f0; letter-spacing: 0.2em; }
+  .hoja .noticia-reflexion, html.tema-pixel .hoja .noticia-reflexion { margin: 0; background: none; border: none; border-top: 1px solid var(--border); padding: 0.9rem 0 0; }
+  html.tema-pixel .hoja .noticia-reflexion { border-top: 3px solid var(--border); }
+  .noticia-reflexion h3 a { color: inherit; text-decoration: none; }
+  .noticia-reflexion h3 a:hover, .noticia-reflexion h3 a:focus-visible { text-decoration: underline; }
+  .reflexion-todas { display: inline-flex; align-items: center; min-height: 2.75rem; margin-left: 0.6rem; font-size: 0.88rem; color: var(--accent); }
   .hoja .noticia-horoscopo { order: 1; margin: 0; background: none; border: none; border-top: 1px solid var(--border); padding: 0.9rem 0 0; }
   html.tema-pixel .hoja .noticia-horoscopo { background: none; border: none; border-top: 3px solid var(--border); padding: 0.9rem 0 0; }
   .diario-otra { text-align: center; margin-top: 1rem; font-size: 0.95rem; }
@@ -227,6 +232,10 @@
     .hoja-costado { display: block; grid-area: costado; border-left: 1px solid var(--border); padding-left: 1rem; min-width: 0; }
     .hoja .contadores { border-top: none; padding: 0; }
     .hoja .noticia-horoscopo { margin-top: 1rem; }
+    .hoja .noticia-reflexion { border-top: none !important; padding-top: 0; }
+    .hoja .noticia-reflexion h3 { font-size: 1.15rem; }
+    .hoja .noticia-reflexion p { font-size: 0.92rem; }
+    .reflexion-todas { margin-left: 0; }
     .hoja .noticia-horoscopo h3 { font-size: 1.15rem; }
     .hoja .noticia-horoscopo p { font-size: 0.92rem; }
     .hoja-resto { grid-area: resto; }
@@ -1086,7 +1095,7 @@
   }
   /* Pixelify solo en títulos y cosas grandes; sin ligaduras ("fi" parecía una A). */
   html.tema-pixel .setup-logo, html.tema-pixel .diario-titulo, html.tema-pixel .hoja-lead .noticia h3,
-  html.tema-pixel .diario-lista .noticia h3, html.tema-pixel .noticia-horoscopo h3, html.tema-pixel .bienvenida h2,
+  html.tema-pixel .diario-lista .noticia h3, html.tema-pixel .noticia-horoscopo h3, html.tema-pixel .noticia-reflexion h3 a, html.tema-pixel .bienvenida h2,
   html.tema-pixel .sucucho-cabecera h2, html.tema-pixel .panel-cabecera h2, html.tema-pixel .tema-muestra-pixel,
   html.tema-pixel .bloque h2, html.tema-pixel .sucucho-texto h3, html.tema-pixel .tarrito-titulo {
     font-family: 'Pixelify Sans', 'Atkinson Hyperlegible', ui-monospace, monospace !important;
@@ -1438,6 +1447,14 @@
     <aside class="hoja-costado" aria-label="Al costado del diario">
     <!-- La cacerola: aviso de cada mañana. La llena y la muestra js/cacerola.js cuando está abierta. -->
     <section class="cacerola" id="cacerola" aria-labelledby="cacerolaTitulo" hidden></section>
+    <!-- La última reflexión (Pau, 29-12-2026). La llena cargarReflexion() desde reflexiones/ultima.json. -->
+    <article class="noticia noticia-reflexion" id="reflexion" hidden>
+      <div class="noticia-seccion">Reflexión</div>
+      <h3><a id="reflexionTitulo" href="reflexiones/"></a></h3>
+      <p id="reflexionBajada"></p>
+      <a class="conversar-btn" id="reflexionLeer" href="reflexiones/">Leer y pensarlo →</a>
+      <a class="reflexion-todas" href="reflexiones/">Todas las reflexiones</a>
+    </article>
     <article class="noticia noticia-horoscopo">
       <div class="noticia-seccion">✦ El oráculo ✦</div>
       <h3>Horóscopo: doce magias, ninguna bien hecha</h3>
@@ -1467,6 +1484,7 @@
     <button type="button" class="footer-btn" onclick="abrirBienvenida()">¿Quién es Kairos?</button> ·
     <button type="button" class="footer-btn compartir-btn" onclick="compartirCausa(this)">Compartir Kairos ↗</button> ·
     <a href="diario/">Todas las ediciones</a> ·
+    <a href="reflexiones/">Reflexiones</a> ·
     <a href="ayuda.html">Líneas de ayuda</a> ·
     <a href="privacidad.html">Privacidad y términos</a> ·
     <a href="https://michitarot.cl" rel="noopener">Michi Tarot</a>, su hermano ·
@@ -2742,11 +2760,46 @@ async function cargarEspeciales() {
     }
   } catch (e) { /* sin especiales: la portada sigue igual */ }
 }
+// Las reflexiones (reflexiones/*.html, que escribe scripts/paginas.mjs).
+async function cargarReflexion() {
+  try {
+    const r = await fetch('reflexiones/ultima.json');
+    if (!r.ok) return;
+    const { id, titulo, bajada } = await r.json();
+    if (!RE_REFLEXION.test(id)) return;
+    document.getElementById('reflexionTitulo').textContent = titulo;
+    document.getElementById('reflexionBajada').textContent = bajada;
+    for (const x of ['reflexionTitulo', 'reflexionLeer']) document.getElementById(x).href = `reflexiones/${id}.html`;
+    document.getElementById('reflexion').hidden = false;
+  } catch (e) { /* sin reflexión: la portada sigue igual */ }
+}
+const RE_REFLEXION = /^\d{4}-\d{2}-\d{2}-[a-z0-9-]{1,60}$/;
+// "Conversarla con Kairos" llega con #conversar-reflexion=<id>: el texto sale de su página.
+async function conversarReflexion(id) {
+  if (!RE_REFLEXION.test(id)) return;
+  try {
+    const r = await fetch(`reflexiones/${id}.html`);
+    if (!r.ok) return;
+    const pagina = new DOMParser().parseFromString(await r.text(), 'text/html');
+    elegirNoticia({
+      esReflexion: true,
+      titular: pagina.querySelector('h1').textContent,
+      texto: pagina.getElementById('texto').textContent.replace(/\s+/g, ' ').trim().slice(0, 4500),
+      medio: 'tus reflexiones',
+      enlace: `https://kairos.palanka.cl/reflexiones/${id}.html`,
+    });
+  } catch (e) { /* queda la portada */ }
+}
 // Desde mapocho.html: "Conversarlo con Kairos" llega con #conversar-mapocho.
 window.addEventListener('load', () => {
   if (location.hash === '#conversar-mapocho') {
     history.replaceState(null, '', location.pathname + location.search);
     setTimeout(conversarMapocho, 300);
+  }
+  if (location.hash.startsWith('#conversar-reflexion=')) {
+    const id = location.hash.split('=')[1];
+    history.replaceState(null, '', location.pathname + location.search);
+    setTimeout(() => conversarReflexion(id), 300);
   }
 });
 
@@ -2829,6 +2882,12 @@ function contextoCierre() {
 function contextoNoticia() {
   if (!noticiaElegida) return '';
   const n = noticiaElegida;
+  if (n.esReflexion) return `
+
+REFLEXIÓN TUYA DE LA QUE QUIERE CONVERSAR (la publicaste en ${n.enlace}):
+${n.titular}
+${n.texto}
+Aquí facilitas: la idea es que la persona desarrolle su propia opinión, no que adopte la tuya. Tómate en serio lo que diga, ayúdale a ordenar sus razones y muéstrale otra mirada cuando sirva. Si te convence, dilo. No inventes datos, cifras ni citas que no estén arriba.`;
   return `
 
 NOTICIA DE LA QUE QUIERE CONVERSAR (de tu diario${n.fecha ? `, publicada el ${new Date(n.fecha).toLocaleDateString('es-CL', { timeZone: 'America/Santiago', day: 'numeric', month: 'long' })}` : ''}):
@@ -2896,7 +2955,9 @@ CONTEXTO DE SESIÓN:
 Estado actual: ${state.desc}
 Cómo quiere que le digas: ${userName}${contextoHoy()}${contextoNoticia()}${contextoMapocho()}`;
 
-  const greetingPrompt = noticiaElegida
+  const greetingPrompt = noticiaElegida?.esReflexion
+    ? `Saluda a ${userName} en una línea y entra a la reflexión: en una o dos frases, la duda que a ti te sigue quedando, y pregúntale qué piensa. No más de 4 líneas.`
+    : noticiaElegida
     ? `Saluda a ${userName} en una línea y entra al tema de la noticia: di en dos o tres frases qué te hace ruido de ella y pregúntale qué piensa. No más de 4-5 líneas.`
     : `Saluda a ${userName} de manera breve y genuina. Pregúntale qué trae hoy. No más de 3-4 líneas. Natural, sin ceremonias.`;
 
@@ -4038,7 +4099,7 @@ function bienvenidaVista() {
 // especial) o ya tiene el sucucho abierto, la bienvenida no se le pone encima.
 function bienvenidaEstorba() {
   const h = location.hash.slice(1);
-  return PESTANAS_SUCUCHO.includes(h) || h === 'conversar-mapocho' || document.getElementById('sucucho').open;
+  return PESTANAS_SUCUCHO.includes(h) || h.startsWith('conversar-') || document.getElementById('sucucho').open;
 }
 function mostrarBienvenidaSiToca() {
   if (bienvenidaEstorba()) return;
@@ -4066,6 +4127,7 @@ pintarSombraPixel();
 document.getElementById('diarioFecha').textContent = fechaLarga(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Santiago' }).format(new Date()));
 cargarDiario();
 cargarEspeciales();
+cargarReflexion();
 cargarContadores();
 document.getElementById('momentoLabel').textContent = `¿Cómo encuentra Kairos ${momentoDelDia()}?`;
 if (leerLocal(CONSENT_KEY, '') === CONSENT_VERSION) document.getElementById('consentInput').checked = true;
