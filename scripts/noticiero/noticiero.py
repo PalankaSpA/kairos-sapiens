@@ -59,7 +59,7 @@ def estudio(fmt=VERTICAL):
 
 CANAL = "YouTube @kairosmapocho"
 # Lo que muestra la mesa cuando el cierre lo nombra. Las horas son las de youtube.py.
-AVISOS = {"todos los días": "Cada día, 12:30 y 21:30", "domingo": "Domingos, 20:00", "YouTube": CANAL, "Instagram": "Instagram @kairosmapocho", "kairos.palanka.cl": "kairos.palanka.cl"}
+AVISOS = {"todos los días": "Cada día, 8:00, 12:30 y 21:30", "domingo": "Domingos, 20:00", "YouTube": CANAL, "Instagram": "Instagram @kairosmapocho", "kairos.palanka.cl": "kairos.palanka.cl"}
 LETREROS = ["kairos.palanka.cl", "Instagram @kairosmapocho", "Compárteme, difúndeme"]
 
 def mesa(im, fmt, letrero="El noticiero de Kairos"):

@@ -23,7 +23,7 @@ Shorts de 20 a 25 segundos en que Kairos hace los videos típicos de un youtuber
 
 ## Decisiones
 
-- **Horario (Pau, 28-12-2026, "Youtuber y opinión"):** 12:30 youtuber y 21:30 la opinión de la noche. Se dejan de publicar los shorts de noticias de las 8:00 y 12:30. Siguen la buena noticia de las 17:00 y el especial del domingo.
+- **Horario (Pau, 28-12-2026, "Youtuber y opinión"):** 12:30 youtuber y 21:30 la opinión de la noche. Se dejan de publicar los shorts de noticias de las 8:00 y 12:30. El de las 8:00 volvió el 30-12-2026, con una sola noticia (`specs/noticiero.md`). Siguen la buena noticia de las 17:00 y el especial del domingo.
 - Los cinco primeros guiones van del 29-12-2026 al 2-1-2027. Los siguientes, Pau los ve por tandas antes de programarlos.
 - El título va sin la fecha, a diferencia de los shorts de noticias.
 - **Línea (Pau, 28-12-2026):** crítica social, que muestre la desconexión. La burla apunta a quien da el consejo o toma la decisión, nunca a quien gana poco o perdió la pega. Cada video con un dato lo muestra con su fuente en pantalla (`fuente` en la toma).

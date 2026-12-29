@@ -167,7 +167,7 @@ publicada. Spec en `specs/instagram.md`. No usa IA: las imágenes las saca Brows
 
 ## El noticiero en video (`noticiero.js`)
 
-Dos shorts al día (12:30, el youtuber; 21:30, la opinión de la noche) y un especial los domingos. Spec en `specs/noticiero.md`.
+Tres shorts al día (8:00, la noticia de la mañana; 12:30, el youtuber; 21:30, la opinión de la noche) y un especial los domingos. Spec en `specs/noticiero.md`.
 
 - **Los shorts:** al salir cada edición del Diario, el Worker elige hasta 3 noticias que no hayan
   salido en otro short y deja el guion en `GET /noticiero?corto=AAAA-MM-DD:edicion`. Los tres
@@ -181,7 +181,8 @@ Dos shorts al día (12:30, el youtuber; 21:30, la opinión de la noche) y un esp
   libro de visitas), las filtra y deja hasta tres con su respuesta en `GET /noticiero/preguntas`. Pau las aprueba y se
   lanza `noticiero.yml` con `cual=domingo`, `subir`, `publicar` y `preguntas=1,3`. Sin aprobación, a las 18:00 el
   especial sale solo, sin la sección. Para leer YouTube hace falta el secreto `YOUTUBE_CLAVE`: una clave de API de
-  Google Cloud limitada a YouTube Data API v3. Sin ella, solo se lee el libro.
+  Google Cloud limitada a YouTube Data API v3. Sin ella, solo se lee el libro. `GET /noticiero/youtube` dice si la clave
+  funciona y cuántos comentarios hay en la semana, sin mostrarlos.
 - **Una cuña pedida:** un guion en `scripts/noticiero/cunas/AAAA-MM-DD.json` sale esa noche en vez de la automática.
 - **Una buena noticia al día:** un guion en `scripts/noticiero/buenas/AAAA-MM-DD.json` sale ese día a las 17:00 en YouTube y a las 17:15 como reel. Si no hay uno para hoy, no sale nada. Para sacar o cambiar una, se borra o edita su archivo antes de las 16:00.
 - **Kairos youtuber:** un guion en `scripts/noticiero/youtuber/AAAA-MM-DD.json` sale ese día a las 12:30. Lo arma

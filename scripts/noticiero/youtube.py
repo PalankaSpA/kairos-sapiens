@@ -7,12 +7,12 @@ import datetime, json, os, sys, urllib.error, urllib.parse, urllib.request
 from zoneinfo import ZoneInfo
 
 # A qué hora sale cada uno. Si GitHub se atrasó, sale MARGEN después de subirse.
-# Desde el 29-12-2026, de las tres ediciones del Diario solo la de la noche va a YouTube; a mediodía sale el youtuber (Pau).
+# Desde el 29-12-2026, de las tres ediciones del Diario la de mediodía no va a YouTube: a esa hora sale el youtuber (Pau).
 HORAS = {"madrugada": (8, 0), "mediamanana": (12, 30), "youtuber": (12, 30), "noche": (21, 30), "buena": (17, 0)}
 CUALES = {"madrugada": "noticias de la mañana", "mediamanana": "noticias del mediodía", "noche": "noticias de la noche", "buena": "una buena noticia"}
 HORA_DOMINGO = (20, 0)
 MARGEN = datetime.timedelta(minutes=20)
-COMPLETO = "Videos todos los días a las 12:30 y a las 21:30. El noticiero completo de la semana, los domingos a las 20:00: https://www.youtube.com/@kairosmapocho/videos"
+COMPLETO = "Videos todos los días a las 8:00, a las 12:30 y a las 21:30. El noticiero completo de la semana, los domingos a las 20:00: https://www.youtube.com/@kairosmapocho/videos"
 MAXIMO_TEXTO = 4900  # YouTube acepta 5000 bytes
 DIAS = "lunes martes miércoles jueves viernes sábado domingo".split()
 MESES = "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split()
@@ -26,7 +26,12 @@ def ficha(g, ahora=None, programar=True):
     titulo = sin(g.get("titulo") or g.get("principal") or g["noticias"][0]["titular"]).rstrip(".")
     cabe = 100 - len(inicio)  # si no cabe, se corta el titular
     if len(titulo) > cabe: titulo = titulo[:cabe - 1].rsplit(" ", 1)[0].rstrip(",;:") + "…"
-    titulo = inicio + titulo
+    # Los shorts parten por el tema: en el celular solo se leen las primeras palabras y nadie busca una fecha (29-12-2026).
+    if corto and (g.get("cuna") or g.get("edicion") in ("buena", "madrugada")):
+        fin = " | Kairos opina" if g.get("cuna") else " | Una buena noticia" if g["edicion"] == "buena" else " | Noticias con Kairos"; tema = sin(g.get("titulo") or g.get("principal") or g["noticias"][0]["titular"]).rstrip(".")
+        if g.get("edicion") == "madrugada" and len(tema + fin) > 100: fin = ""  # mejor el titular entero: el canal ya se ve al lado
+        cabe = 100 - len(fin); titulo = (tema if len(tema) <= cabe else tema[:cabe - 1].rsplit(" ", 1)[0].rstrip(",;:") + "…") + fin
+    else: titulo = inicio + titulo
     youtuber = g.get("edicion") == "youtuber"
     if youtuber: titulo = sin(g["titulo"])  # los de humor van con su título, sin la fecha
     texto = (f"Un bot por las noticias verdaderas. {'Las noticias del día' if corto else 'Las noticias de la semana'}, "
@@ -46,6 +51,10 @@ def ficha(g, ahora=None, programar=True):
     for n in g.get("noticias") or []:  # las que quepan enteras: en el video se ven todas
         linea = f"\n• {sin(n['titular'])} {sin(n['medio'])}: {n['enlace']}"
         if len((texto + linea).encode()) <= MAXIMO_TEXTO: texto += linea
+    # YouTube muestra estas etiquetas junto al título. La del Mapocho, solo si el video habla del río.
+    todo = json.dumps([titulo, g.get("noticias"), g.get("tomas")], ensure_ascii=False).lower()
+    etiquetas = "\n\n#Chile " + ("#Mapocho " if "mapocho" in todo else "") + ("#HumorChileno" if youtuber else "#Noticias")
+    if len((texto + etiquetas).encode()) <= 5000: texto = texto.rstrip() + etiquetas
     chile = ZoneInfo("America/Santiago")
     sale = datetime.datetime.combine(dia, datetime.time(*(HORAS[g["edicion"]] if corto else HORA_DOMINGO)), chile)
     ahora = ahora or datetime.datetime.now(datetime.timezone.utc)

@@ -61,6 +61,9 @@ assert not any(p["tipo"] == "dia" for p in n.guion_a_partes(corto))
 fc = youtube.ficha(corto, datetime.datetime(2027, 1, 3, 23, 50, tzinfo=utc))
 assert fc["snippet"]["title"] == f"Domingo 3 de enero, {youtube.CUALES[corto['edicion']]} | Pasó algo" and fc["status"]["publishAt"] == "2027-01-04T00:30:00Z"
 
+fm = youtube.ficha({**corto, "edicion": "madrugada"}, datetime.datetime(2027, 1, 3, 9, 50, tzinfo=utc))
+assert fm["snippet"]["title"] == "Pasó algo | Noticias con Kairos" and fm["status"]["publishAt"] == "2027-01-03T11:00:00Z"
+assert youtube.ficha({**corto, "edicion": "madrugada", "principal": "a" * 90 + "."})["snippet"]["title"] == "a" * 90
 assert "kairos.palanka.cl" in fc["snippet"]["description"] and "los domingos a las 20:00: https://www.youtube.com/@kairosmapocho" in fc["snippet"]["description"]
 
 # Al despedirse, la mesa muestra la dirección, Instagram y el remate
@@ -83,7 +86,7 @@ assert [p["tipo"] for p in n.guion_a_partes({**corto, "saludo": "", "noticias": 
 bn = {**corto, "edicion": "buena", "noticias": [b]}
 assert n.guion_a_partes(bn)[1 if bn["saludo"] == "" else 2]["letreros"] == ["Una buena noticia"]
 fb = youtube.ficha(bn, datetime.datetime(2027, 1, 3, 19, 10, tzinfo=utc))
-assert fb["snippet"]["title"] == "Domingo 3 de enero, una buena noticia | Pasó algo" and fb["status"]["publishAt"] == "2027-01-03T20:00:00Z"
+assert fb["snippet"]["title"] == "Pasó algo | Una buena noticia" and fb["status"]["publishAt"] == "2027-01-03T20:00:00Z"
 
 # El especial: nombra cada día una vez, con una voz por día, capítulos y una descripción que cabe
 semana = {**g, "tipo": "especial", "noticias": [{**lunes, "dia": f"2026-12-{d}", "enlace": "https://x.cl/" + "n" * 150} for d in (28, 28, 29, 29, 30) for _ in range(9)]}
@@ -95,7 +98,7 @@ assert [c[1] for c in cap] == ["Saludo", "Lunes", "Martes", "Miércoles"] and ca
 fe = youtube.ficha({**semana, "capitulos": cap})["snippet"]
 assert re.match(r"[A-Z]\w+ \d+ de \w+, el resumen de la semana \| ", fe["title"])
 largo = youtube.ficha({**corto, "cuna": True, "principal": "Un titular larguísimo que no cabe " * 4})["snippet"]["title"]
-assert len(largo) <= 100 and largo.startswith("Domingo 3 de enero, Kairos opina | Un titular") and largo.endswith("…")
+assert len(largo) <= 100 and largo.startswith("Un titular") and largo.endswith("… | Kairos opina")
 assert len(fe["description"].encode()) <= 5000 and "0:20 Lunes" in fe["description"] and len(fe["title"]) <= 100
 assert youtube.ficha(g, datetime.datetime(2027, 1, 3, 15, tzinfo=utc), programar=False)["status"] == {"privacyStatus": "private", "selfDeclaredMadeForKids": False}
 # Kairos responde: la pregunta la lee otra voz, contesta Kairos, y sin preguntas la sección no sale
@@ -123,10 +126,12 @@ for f in sorted(os.listdir(aqui)):
     assert (y["fecha"] + ".json", y["edicion"]) == (f, "youtuber") and y["rotulo" if not y.get("video") else "video"], f
     for t in y["tomas"]:
         if t.get("clip"): assert os.path.exists(os.path.join(yt.CLIPS, t["clip"])), f; continue
+        if t.get("tele"): assert os.path.exists(os.path.join(yt.CLIPS, t["tele"]["clip"])) and t["tele"]["fuente"], f; continue  # lo real siempre dice de dónde sale
         assert t.get("escena", "vuelo") in escenas.ESCENAS and t.get("voz", "robot") in voz.VOCES, f
         assert t["texto"].count("*") % 2 == 0 and ".cl" not in t["texto"] and yt.trozos(t["texto"]), f
         assert t.get("camara", "medio") in yt.CAMARAS and t.get("efecto", "golpe") in yt.EFECTOS and t.get("cosa", {"que": "pato"})["que"] in yt.COSAS, f
     fy = youtube.ficha(y, datetime.datetime.fromisoformat(y["fecha"] + "T14:00:00+00:00"))
     assert fy["snippet"]["title"] == y["titulo"] and fy["status"]["publishAt"] == y["fecha"] + "T15:30:00Z", f
+    assert "#Chile " in fy["snippet"]["description"] and ("#Mapocho" in fy["snippet"]["description"]) == ("mapocho" in json.dumps([y["titulo"], y.get("noticias"), y["tomas"]]).lower()), f
     if y.get("video"): assert y["video"]["enlace"] in fy["snippet"]["description"] and y["noticias"], f
 sys.stdout.write("noticiero en video: ok\n")
