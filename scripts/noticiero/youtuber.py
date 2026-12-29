@@ -3,8 +3,10 @@ Uso: python3 youtuber.py guion.json salida.mp4
 A pantalla completa, con cortes, acercamientos y subtítulos grandes. Usa la voz de la marca (voz.py) y el
 fondo del sitio. La música y los efectos los genera el código: no hay nada con licencia.
 Guion: {"titulo", "rotulo", "tomas": [{"texto", "camara", "cara", "cosa", "golpe", "pausa", ...}]}.
-En "texto", *así* va en dorado. "silencio" son segundos sin hablar, sin texto. Una toma también puede ser una "escena" dibujada (escenas.py), con otra "voz" y con franjas de
-"cine", o un "clip" de un video nuestro que ya salió (carpeta clips), con su propio sonido y sin texto."""
+En "texto", *así* va en dorado. Una toma también puede ser una "escena" dibujada (escenas.py), con otra "voz" y con franjas de
+"cine", o un "clip" de un video nuestro que ya salió (carpeta clips), con su propio sonido y sin texto.
+"tele" es un trozo corto de una grabación real, {"clip", "fuente", "leyenda", "cuenta"}: se ve en la tele dibujada, con su
+fuente, mientras Kairos mira callado. "cuenta" es el segundo desde el que corre el reloj de nadie contesta."""
 import json, os, re, subprocess, sys, wave
 import numpy as np
 from PIL import Image, ImageDraw
@@ -17,7 +19,8 @@ CREMA, ORO, VERDE, TINTA = (244, 238, 228), (255, 205, 96), (140, 240, 160), (12
 AGUA = 141  # a qué altura del fondo le llega el agua a Kairos
 # Dónde mira la cámara: centro x, borde de arriba y alto, en píxeles del fondo (320x180). El último, cuánto se corre Kairos.
 CAMARAS = {"cerca": (118, 88, 84, 0), "medio": (150, 75, 106, 0), "cerro": (52, 30, 136, 130), "torre": (228, 30, 136, -190),
-           "puente": (246, 84, 92, -60), "agua": (100, 104, 72, 0), "cara": (128, 101, 62, 0)}
+           "puente": (246, 84, 92, -60), "agua": (100, 104, 72, 0), "cara": (128, 101, 62, 0),
+           "tele": (150, 64, 106, 0)}  # deja sitio arriba para la grabación real
 
 # ---------- Cosas en píxeles ----------
 PALETA = {"k": (16, 13, 22), "w": (240, 234, 222), "g": (150, 146, 164), "d": (92, 88, 108), "o": (240, 168, 60), "y": (255, 214, 110), "r": (214, 78, 72),
@@ -73,9 +76,7 @@ def triste():  # tres notas para abajo
     return np.concatenate([np.sign(np.sin(2 * np.pi * hz * seg(d))) * np.exp(-2.5 * seg(d)) * 0.06 for hz, d in ((311, .2), (293, .2), (277, .55))])
 def brillo():
     t = seg(0.5); return sum(np.sin(2 * np.pi * hz * t) * np.exp(-7 * t) * 0.07 for hz in (1046, 1318, 1568))
-def grillo():  # nadie contesta
-    t = seg(2.4); return np.sin(2 * np.pi * 4300 * t) * (np.sin(2 * np.pi * 32 * t) > 0) * ((t % 0.8) < 0.34) * 0.05
-EFECTOS = {"grillo": grillo, "golpe": golpe, "triste": triste, "brillo": brillo}
+EFECTOS = {"golpe": golpe, "triste": triste, "brillo": brillo}
 
 def musica(largo, animo):
     """Un arpegio de consola vieja, muy bajito. Alegre para los videos de youtuber, lento para los tristes."""
@@ -102,7 +103,7 @@ def epica(largo):
 CLIPS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "clips")
 def sonido_clip(archivo):
     return np.frombuffer(subprocess.run(["ffmpeg", "-loglevel", "error", "-i", f"{CLIPS}/{archivo}", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-"], capture_output=True, check=True).stdout, "<f4")
-def cuadros_clip(archivo):
+def cuadros_clip(archivo, W=W, H=H):
     crudo = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", f"{CLIPS}/{archivo}", "-vf", f"fps={FPS},scale={W}:{H}", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, check=True).stdout
     return np.frombuffer(crudo, np.uint8).reshape(-1, H, W, 3)
 
@@ -148,21 +149,33 @@ def pantalla(im, v, flota):
     d.text((x + 100, y + 46), v["medio"], font=F(NEG, 48), fill=CREMA, anchor="lm")
     for i, l in enumerate(lineas): d.text((x + 48, y + 116 + 64 * i), l, font=f, fill=CREMA)
 
+TELE = (60, 330, 960, 540)  # dónde va la grabación real: x, y, ancho y alto
+def tele(im, cuadro, t, dentro):
+    x, y, a, h = TELE; d = ImageDraw.Draw(im)
+    d.rectangle((x - 26, y - 106, x + a + 26, y + h + 26), fill=TINTA); d.rectangle((x - 14, y - 94, x + a + 14, y + h + 14), fill=(104, 64, 44)); d.rectangle((x, y - 80, x + a, y), fill=(190, 52, 48))
+    d.text((x + 24, y - 40), f"Video real: {t['fuente']}", font=F(NEG, 40), fill=CREMA, anchor="lm"); im.paste(Image.fromarray(cuadro), (x, y))
+    lineas = t.get("leyenda", "").split("\n") if t.get("cuenta") is None or dentro < t["cuenta"] else []
+    for i, l in enumerate(lineas): d.text((W / 2, 1490 + i * 70), l, font=F(NEG, 56), fill=CREMA, anchor="mm", stroke_width=9, stroke_fill=TINTA)
+    if t.get("cuenta") is not None and dentro >= t["cuenta"]:
+        d.text((W / 2, 1510), f"{int(dentro - t['cuenta'])} s sin respuesta", font=F(NEG, 84), fill=ORO, anchor="mm", stroke_width=11, stroke_fill=TINTA)
+
 # ---------- Armado ----------
 def main():
     with open(sys.argv[1], encoding="utf-8") as f: g = json.load(f)
     salida = sys.argv[2]; tomas = g["tomas"]; pista, t = [], 0
     voces = {v: Voz(v) for v in {p.get("voz", g.get("voz", "robot")) for p in tomas}}; clips = {p["clip"]: cuadros_clip(p["clip"]) for p in tomas if p.get("clip")}
+    clips.update({p["tele"]["clip"]: cuadros_clip(p["tele"]["clip"], TELE[2], TELE[3]) for p in tomas if p.get("tele")})
     for i, p in enumerate(tomas):
-        a = sonido_clip(p["clip"]) if p.get("clip") else np.full(int(SR * p["silencio"]), 1e-6, np.float32) if p.get("silencio") else voces[p.get("voz", g.get("voz", "robot"))].frase(p["texto"].replace("*", "")); a = a if p.get("silencio") else a / np.abs(a).max() * 0.8
+        grabado = p.get("clip") or p.get("tele", {}).get("clip")
+        a = sonido_clip(grabado) if grabado else voces[p.get("voz", g.get("voz", "robot"))].frase(p["texto"].replace("*", "")); a = a / np.abs(a).max() * 0.8
         s = np.zeros(int(SR * p.get("pausa", 0.16)), np.float32)
         p["desde"], p["habla"], p["hasta"] = t, t + len(a), t + len(a) + len(s); pista += [a, s]; t = p["hasta"]
-        if p.get("clip") or p.get("silencio"): p["sub"] = []; continue
+        if grabado: p["sub"] = []; continue
         ts = trozos(p["texto"]); largos = [len(" ".join(x for x, _ in tr)) + 3 for tr in ts]; c = np.cumsum([0] + largos) / sum(largos)
         p["sub"] = [(p["desde"] + len(a) * c[k], tr) for k, tr in enumerate(ts)]
     solo_voz = np.concatenate(pista); fondo_musical = musica(len(solo_voz) / SR, g.get("animo"))[:len(solo_voz)].copy()
     for i, p in enumerate(tomas):  # el clip trae su sonido, y las escenas de cine van con tambores
-        if p.get("clip") or p.get("silencio"): fondo_musical[p["desde"]:p["hasta"]] = 0
+        if p.get("clip") or p.get("tele"): fondo_musical[p["desde"]:p["hasta"]] = 0
         if p.get("cine") and not (i and tomas[i - 1].get("cine")):
             fin = next((q["desde"] for q in tomas[i:] if not q.get("cine")), len(solo_voz)); fondo_musical[p["desde"]:fin] = epica((fin - p["desde"]) / SR + 0.1)[:fin - p["desde"]]
     audio = solo_voz + fondo_musical
@@ -170,7 +183,7 @@ def main():
         s = s[:len(audio) - donde]; audio[donde:donde + len(s)] += s
     for i, p in enumerate(tomas):
         if i: poner(corte(), p["desde"])
-        if p.get("efecto"): poner(EFECTOS[p["efecto"]](), p["habla"] - int(SR * 0.05) if p["efecto"] not in ("brillo", "grillo") else p["desde"])
+        if p.get("efecto"): poner(EFECTOS[p["efecto"]](), p["habla"] - int(SR * 0.05) if p["efecto"] != "brillo" else p["desde"])
     wav = salida.replace(".mp4", ".wav")
     with wave.open(wav, "wb") as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(audio, -1, 1) * 32767).astype("<i2").tobytes())
@@ -205,7 +218,7 @@ def main():
             im = cuadro(p["escena"], fondo, lambda cara, grano: kairos(cara, habla, n % 97 < 4, grano), dentro, n, p.get("cine")); texto_y = 1480 if not p.get("cine") else 1560
         if p.get("kairos", True) and not dibujada:
             grano = max(18, int(p.get("grano", px * 2.05)))
-            sp = kairos(p.get("cara", "normal"), 0 if e < 0.03 else 1 if e < 0.1 else 2, n % 97 < 4, grano)
+            sp = kairos(p.get("cara", "normal"), 0 if e < 0.03 or p.get("tele") else 1 if e < 0.1 else 2, n % 97 < 4, grano)
             sale = 1 if k else min(1, 0.55 + dentro * 3)  # aparece desde el agua
             x = W // 2 - sp.width // 2 + corre; y = agua - int(sp.height * 0.86 * sale) + flota
             nivel = agua + (0 if sale == 1 else 0)
@@ -214,6 +227,7 @@ def main():
             for j, o in enumerate((0, 26, 60)):  # las ondas alrededor
                 a = sp.width // 2 + o + int(10 * np.sin(n / 9 + j)); d.rectangle((W // 2 + corre - a, nivel + j * 2 * q, W // 2 + corre + a, nivel + j * 2 * q + q), fill=(120, 214, 150) if g.get("animo") != "triste" else (150, 170, 160)) if j == 0 else [
                     d.rectangle((W // 2 + corre + sg * a - 40, nivel + j * 2 * q, W // 2 + corre + sg * a + 40, nivel + j * 2 * q + q), fill=(94, 190, 128) if g.get("animo") != "triste" else (130, 150, 140)) for sg in (-1, 1)]
+        if p.get("tele"): c = clips[p["tele"]["clip"]]; tele(im, c[min(int(dentro * FPS), len(c) - 1)], p["tele"], dentro)
         if p.get("video"): pantalla(im, p["video"] if isinstance(p["video"], dict) else g["video"], flota // 3)
         if cosa:
             c = pixeles(COSAS[cosa["que"]], PALETA, cosa.get("grano", 30)); salto = int(60 * max(0, 1 - dentro / 0.15))
@@ -229,7 +243,7 @@ def main():
         if p.get("fuente"):  # un dato real siempre muestra de dónde sale
             d = ImageDraw.Draw(im); d.text((60, 236), f"Fuente: {p['fuente']}", font=F(NEG, 42), fill=ORO, anchor="lm", stroke_width=7, stroke_fill=TINTA)
         if p.get("cine") and dentro < 0.1: im = Image.blend(im, Image.new("RGB", im.size, CREMA), 0.8 * (1 - dentro / 0.1))  # destello al cortar
-        if not p.get("clip"): d = ImageDraw.Draw(im); d.text((60, 178), "@kairosmapocho · hecho con IA", font=F(NEG, 34), fill=CREMA, anchor="lm", stroke_width=5, stroke_fill=TINTA)
+        if not p.get("clip"): d = ImageDraw.Draw(im); d.text((60, 178), "@kairosmapocho" + ("" if p.get("tele") else " · hecho con IA"), font=F(NEG, 34), fill=CREMA, anchor="lm", stroke_width=5, stroke_fill=TINTA)
         ff.stdin.write(im.tobytes())
     ff.stdin.close(); assert ff.wait() == 0
     os.remove(wav); print(f"{salida}: {len(audio) / SR:.0f} s")
