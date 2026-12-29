@@ -24,12 +24,12 @@ import { armarBorrador, guardarBorrador, leerBorrador, leerPublicado, prepararPu
 import { crearPago, contarPago, confirmarPago, estadoDonaciones } from "./donar.js";
 import { atenderAvisos, CRONS_AVISO, estadoAvisos, HORA_AVISO, horaEnChile, mandarAvisos } from "./avisos.js";
 import { inscribir, mandarCorreo } from "./correo.js";
-import { armarMuestra, CRONS_BUENA, CRONS_INSTAGRAM, CRONS_PROGRAMADOS, CRONS_REEL, estadoInstagram, HORA_BUENA, HORA_INSTAGRAM, HORA_PROGRAMADOS, instagramDelDia, probarConexion, publicarEnInstagram, publicarProgramado, publicarReel, reelDeAhora, servirImagen } from "./instagram.js";
+import { armarMuestra, CRONS_BUENA, CRONS_INSTAGRAM, CRONS_PROGRAMADOS, CRONS_REEL, CRONS_REFLEXION, estadoInstagram, HORA_BUENA, HORA_INSTAGRAM, HORA_PROGRAMADOS, instagramDelDia, probarConexion, publicarEnInstagram, publicarProgramado, publicarReel, reelDeAhora, tocaReelDeReflexion, servirImagen } from "./instagram.js";
 import { lanzarTarea, lanzarVideo } from "./github.js";
 import { armarCorto, armarNoticiero, CRON_BUENA, CRON_ESPECIAL, CRON_NOTICIERO, leerCorto, leerNoticiero } from "./noticiero.js";
 import { armarPreguntas, leerPreguntas, probarYouTube } from "./preguntas.js";
 import { actualizarTemasPropios, atenderTemaPropio, estadoTemaPropio, limpiarTemas, temaAbierto } from "./tema-propio.js";
-import { borradorDeFrase, leerReflexiones, publicarReflexion, quitarReflexion, reflexionDeLaSemana } from "./reflexiones.js";
+import { borradorDeFrase, diaDeVideo, leerReflexiones, leerVideo, publicarReflexion, quitarReflexion, reflexionDeLaSemana, videoDeLaSemana } from "./reflexiones.js";
 import { atenderMuro, leerMuro, limpiarMuro } from "./muro.js";
 import { actualizarLinea, atenderLinea, leerEspera, leerLinea } from "./linea.js";
 import { leerPasado, pedirPasado } from "./pasado.js";
@@ -408,6 +408,11 @@ async function edicionCompleta(env, edicion) {
   // La reflexión de la semana (reflexiones.js), antes de escribir las páginas.
   if (edicion === EDICION_INICIAL) await reflexionDeLaSemana(env, hoyEnChile()).catch(() => null);
   await lanzarTarea(env, "paginas.yml");
+  // Y su video, que sale a las 19:00. Se lanza siempre: puede haber un guion escrito a mano en el repo. Sin guion de hoy, la tarea no hace nada.
+  if (edicion === EDICION_INICIAL && diaDeVideo(hoyEnChile())) {
+    await videoDeLaSemana(env, hoyEnChile()).catch(() => null);
+    await lanzarVideo(env, "reflexion");
+  }
   await actualizarLinea(env, hoyEnChile(), edicion).catch(() => null);
   // Los feeds se bajan una vez y sirven para los especiales y para los temas propios.
   const yaBajadas = await bajarTodas((f) => bajarFeed(f, env));
@@ -444,6 +449,13 @@ export default {
       const ahora = new Date(evento.scheduledTime ?? Date.now());
       const cual = reelDeAhora(hoyEnChile(ahora), horaEnChile(ahora));
       if (cual) ctx.waitUntil(publicarReel(env, hoyEnChile(ahora), cual).catch(() => null));
+      if (tocaReelDeReflexion(hoyEnChile(ahora), horaEnChile(ahora))) ctx.waitUntil(publicarReel(env, hoyEnChile(ahora), "reflexion").catch(() => null));
+      return;
+    }
+    // El de la reflexión de la semana. Los CRONS_REEL de arriba lo siguen intentando más tarde.
+    if (CRONS_REFLEXION.includes(evento?.cron)) {
+      const ahora = new Date(evento.scheduledTime ?? Date.now());
+      if (tocaReelDeReflexion(hoyEnChile(ahora), horaEnChile(ahora))) ctx.waitUntil(publicarReel(env, hoyEnChile(ahora), "reflexion").catch(() => null));
       return;
     }
     // La buena noticia del día: primero su video y, cuando ya salió en YouTube, el reel.
@@ -526,6 +538,11 @@ export default {
     if (request.method === "GET" && ruta === "/reflexiones") {
       const reflexiones = await leerReflexiones(env).catch(() => null);
       return reflexiones ? responder({ reflexiones }, 200, origen) : responder({ error: "reflexiones-caidas" }, 503, origen);
+    }
+    // El guion del video, para .github/workflows/noticiero.yml.
+    if (request.method === "GET" && ruta === "/reflexiones/video") {
+      const guion = await leerVideo(env).catch(() => null);
+      return guion ? responder(guion, 200, origen) : responder({ error: "sin-video" }, 404, origen);
     }
     if (request.method === "GET" && ruta === "/noticiero") {
       const corto = new URL(request.url).searchParams.get("corto");

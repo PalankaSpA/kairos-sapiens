@@ -134,4 +134,15 @@ for f in sorted(os.listdir(aqui)):
     assert fy["snippet"]["title"] == y["titulo"] and fy["status"]["publishAt"] == y["fecha"] + "T15:30:00Z", f
     assert "#Chile " in fy["snippet"]["description"] and ("#Mapocho" in fy["snippet"]["description"]) == ("mapocho" in json.dumps([y["titulo"], y.get("noticias"), y["tomas"]]).lower()), f
     if y.get("video"): assert y["video"]["enlace"] in fy["snippet"]["description"] and y["noticias"], f
+# Las reflexiones escritas a mano: con su fecha, su página, a las 19:00, y se pueden dibujar
+import reflejo
+aqui = os.path.join(os.path.dirname(os.path.abspath(__file__)), "reflexiones")
+for f in sorted(os.listdir(aqui)):
+    with open(os.path.join(aqui, f), encoding="utf-8") as a: r = json.load(a)
+    assert (r["fecha"] + ".json", r["edicion"], r["tipo"]) == (f, "reflexion", "corto") and all(r[k] for k in ("id", "titulo", "idea", "paso", "otra", "vuelta", "pregunta")), f
+    fr = youtube.ficha(r, datetime.datetime.fromisoformat(r["fecha"] + "T10:00:00+00:00"))
+    assert fr["snippet"]["title"].startswith(r["titulo"]) and fr["status"]["publishAt"][11:] in ("22:00:00Z", "23:00:00Z"), f
+    assert r["id"] in fr["snippet"]["description"] and "#Reflexiones" in fr["snippet"]["description"], f
+fondos = {m: reflejo.mitad(reflejo.paisaje(m), reflejo.figura(m, 1, False), 0, 0) for m in reflejo.MUNDOS}
+assert reflejo.girar(reflejo.escena(fondos, "kairos", 3, 1.0), reflejo.escena(fondos, "reflejo", 3, None), 0.5).shape == (320, 180, 3)
 sys.stdout.write("noticiero en video: ok\n")

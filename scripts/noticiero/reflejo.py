@@ -1,14 +1,16 @@
 """Las reflexiones de Kairos en video: Kairos de noche en el río, y su reflejo, que piensa distinto.
 Uso: python3 reflejo.py guion.json salida.mp4
+El guion lo escribe worker/reflexiones.js, o va a mano en reflexiones/AAAA-MM-DD.json.
 Tres momentos, como en la web: la idea de Kairos (noche azul); la otra mirada (el mundo se da vuelta y habla el
 reflejo, en ámbar, con otra voz), y "Ahora tú": Kairos se hunde y queda la pregunta, en silencio, para quien mira.
 Sin cortes, sin chistes en pantalla y con pausas largas: lo contrario del youtuber. Deja también el .srt."""
 import json, os, subprocess, sys, wave
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, features
 from voz import Voz, SR
 from noticiero import F, NEG, PIX, KAIROS, REPO, subtitulos
 
+SIN_LIGAR = ["-liga"] if features.check("raqm") else None  # sin raqm no hay ligaduras que quitar
 FPS, W, H, PX = 30, 1080, 1920, 6
 w, h, AGUA = W // PX, H // PX, 188          # el dibujo se hace chico (180x320) y se agranda
 ORILLA, IZQ = 122, 118                      # en el fondo del sitio: dónde empieza el río y desde qué columna se mira
@@ -90,8 +92,8 @@ def escribir(im, texto, desde, dura, t, color, y=300, tipo=NEG, s=74, apaga=1, d
         x = 96
         for p in l:
             a = np.clip((t - desde - dura * 0.94 * van / largo) / 0.22 + 0.4, 0, 1) * apaga if not de_una else apaga; van += len(p) + 1
-            if a > 0: d.text((x, y), p, font=f, fill=color + (int(255 * a),), stroke_width=6, stroke_fill=TINTA + (int(210 * a),), features=["-liga"])
-            x += d.textlength(p + " ", font=f, features=["-liga"])
+            if a > 0: d.text((x, y), p, font=f, fill=color + (int(255 * a),), stroke_width=6, stroke_fill=TINTA + (int(210 * a),), features=SIN_LIGAR)
+            x += d.textlength(p + " ", font=f, features=SIN_LIGAR)
         y += int(f.size * 1.24)
     im.paste(capa, (0, 0), capa)
 
