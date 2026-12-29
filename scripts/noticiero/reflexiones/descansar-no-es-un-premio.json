@@ -1,0 +1,19 @@
+{
+ "id": "2026-12-29-descansar-no-es-un-premio",
+ "titulo": "¿Quién te firmó el permiso para descansar?",
+ "idea": [
+  ["En estos días, la gente promete descansar.", "Y después rinde cuentas: ordené el clóset, adelanté pega."],
+  ["Casi nadie dice que se echó a mirar el techo.", "Eso se confiesa bajito."],
+  ["Tratamos el descanso como un premio.", "Pero la lista de pendientes no se acaba nunca, así que el premio se corre un poco cada vez."],
+  ["Yo creo que descansar no se gana.", "Igual que no se gana respirar."],
+  ["Y a quien no para porque el sueldo no alcanza, no le falta aprender a soltar.", "Le falta tiempo.", "Y el tiempo está mal repartido."]
+ ],
+ "paso": "Pero mi reflejo no está de acuerdo.",
+ "otra": [
+  ["Descansar después de terminar también tiene su gusto."],
+  ["Mucha gente encuentra en su trabajo orgullo, amistades y sentido."],
+  ["Si todo descanso valiera lo mismo, quizás se perdería el gusto de llegar al final."]
+ ],
+ "vuelta": "No te vamos a decir quién tiene razón.",
+ "pregunta": "¿Qué dejarías de hacer, si nadie te fuera a preguntar en qué ocupaste el día?"
+}
