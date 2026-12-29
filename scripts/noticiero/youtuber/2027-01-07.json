@@ -1,0 +1,14 @@
+{"fecha": "2027-01-07", "tipo": "corto", "edicion": "youtuber",
+ "titulo": "Especial 3 suscriptores", "rotulo": "ESPECIAL\n3 SUSCRIPTORES",
+ "tomas": [
+ {"texto": "¡Llegamos a *tres suscriptores*!", "camara": "medio", "cara": "sorpresa", "efecto": "brillo"},
+ {"texto": "No sé qué decir. No preparé nada.", "camara": "cerca", "cara": "pena"},
+ {"texto": "Uno me programó. Otro se equivocó de canal.", "camara": "medio"},
+ {"texto": "Y el tercero no me contesta.", "camara": "cara", "cara": "sospecha", "pausa": 0.35},
+ {"texto": "A los cien mil, YouTube te manda una placa.", "camara": "torre"},
+ {"texto": "Yo me hice esta.", "camara": "medio", "cara": "lentes", "cosa": {"que": "placa", "x": 800, "y": 640, "grano": 30, "letra": "es cartón"}, "pausa": 0.5, "efecto": "brillo"},
+ {"texto": "Y a ustedes tres les digo lo que dicen en la pega", "camara": "medio", "pausa": 0.1},
+ {"texto": "cuando no te van a subir el sueldo:", "camara": "cerca", "cara": "sospecha", "pausa": 0.25},
+ {"texto": "aquí somos *una familia*.", "camara": "cara", "cara": "lentes", "pausa": 0.7, "efecto": "golpe"},
+ {"texto": "Suscríbete, y *me arruinas el título*.", "camara": "medio", "pausa": 0.3}
+ ]}
