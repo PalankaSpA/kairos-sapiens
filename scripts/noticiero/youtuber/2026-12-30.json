@@ -1,14 +1,15 @@
-{"fecha": "2026-12-30", "tipo": "corto", "edicion": "youtuber",
- "titulo": "Especial 3 suscriptores", "rotulo": "ESPECIAL\n3 SUSCRIPTORES",
+{"fecha": "2026-12-30", "tipo": "corto", "edicion": "youtuber", "titulo": "¿De dónde viene la lechuga de tu feria? El gobierno no sabe", "rotulo": "ENTREVISTO A\nUNA LECHUGA",
+ "noticias": [{"titular": "\"Lamentablemente, no hay trazabilidad\": subsecretario de Agricultura, sobre las hortalizas de las ferias.", "medio": "Meganoticias", "enlace": "https://www.meganoticias.cl/nacional/539478-subsecretario-agricultura-identificacion-hortalizas-regadas-agua-contaminada-derrame-rio-mapocho-25-12-2026.html"}, {"titular": "Minsal autoriza reanudar la venta de lechugas y mantiene la restricción en un predio.", "medio": "La Tercera", "enlace": "https://www.latercera.com/nacional/noticia/minsal-autoriza-reanudar-venta-de-lechugas-tras-contaminacion-del-rio-mapocho-y-mantiene-restriccion-en-un-predio/"}, {"titular": "Feriantes acusan caídas de hasta un 90% en las ventas de verduras.", "medio": "The Clinic", "enlace": "https://www.theclinic.cl/2026/12/28/esperaban-repuntar-en-navidad-pero-llego-la-crisis-del-mapocho-feriantes-acusan-caidas-de-hasta-un-90-en-las-ventas-de-verduras-por-el-temor-de-los-santiaguinos"}],
  "tomas": [
- {"texto": "¡Llegamos a *tres suscriptores*!", "camara": "medio", "cara": "sorpresa", "efecto": "brillo"},
- {"texto": "No sé qué decir. No preparé nada.", "camara": "cerca", "cara": "pena"},
- {"texto": "Uno me programó. Otro se equivocó de canal.", "camara": "medio"},
- {"texto": "Y el tercero no me contesta.", "camara": "cara", "cara": "sospecha", "pausa": 0.35},
- {"texto": "A los cien mil, YouTube te manda una placa.", "camara": "torre"},
- {"texto": "Yo me hice esta.", "camara": "medio", "cara": "lentes", "cosa": {"que": "placa", "x": 800, "y": 640, "grano": 30, "letra": "es cartón"}, "pausa": 0.5, "efecto": "brillo"},
- {"texto": "Y a ustedes tres les digo lo que dicen en la pega", "camara": "medio", "pausa": 0.1},
- {"texto": "cuando no te van a subir el sueldo:", "camara": "cerca", "cara": "sospecha", "pausa": 0.25},
- {"texto": "aquí somos *una familia*.", "camara": "cara", "cara": "lentes", "pausa": 0.7, "efecto": "golpe"},
- {"texto": "Suscríbete, y *me arruinas el título*.", "camara": "medio", "pausa": 0.3}
+ {"texto": "Entrevisto a *una lechuga*. ¿De dónde vienes?", "camara": "medio", "cara": "lentes", "pausa": 0.25, "cosa": {"que": "lechuga", "x": 850, "y": 800, "grano": 24}},
+ {"texto": "No sé.", "camara": "agua", "kairos": false, "voz": "dora", "pausa": 0.4, "cosa": {"que": "lechuga", "x": 540, "y": 900, "grano": 58}},
+ {"texto": "El subsecretario de Agricultura *tampoco*.", "camara": "cara", "cara": "sospecha", "pausa": 0.35, "efecto": "golpe"},
+ {"texto": "Reconoció que en las ferias *no hay trazabilidad*.", "camara": "medio", "cara": "normal", "pausa": 0.25, "fuente": "Meganoticias, 25 de diciembre"},
+ {"texto": "O sea, hay que creerle *a la lechuga*.", "camara": "cerca", "cara": "sospecha", "pausa": 0.35},
+ {"texto": "Prohibieron venderlas. *A los dos días*, ya se podía.", "camara": "medio", "cara": "sorpresa", "pausa": 0.2, "fuente": "La Tercera, 26 de diciembre"},
+ {"texto": "Quedó vetado *un solo* predio.", "camara": "medio", "cara": "normal", "pausa": 0.25, "fuente": "La Tercera, 26 de diciembre"},
+ {"texto": "Pero el susto ya estaba *en la feria*:", "camara": "cerca", "cara": "normal", "pausa": 0.12},
+ {"texto": "venden hasta *noventa por ciento* menos.", "camara": "medio", "cara": "sorpresa", "pausa": 0.35, "fuente": "feriantes (ASOF), The Clinic"},
+ {"texto": "El derrame fue de *una minera*.", "camara": "medio", "cara": "lentes", "pausa": 0.25},
+ {"texto": "Y la cuenta le llegó *a tu casera*.", "camara": "cara", "cara": "sospecha", "pausa": 0.8, "efecto": "golpe"}
  ]}

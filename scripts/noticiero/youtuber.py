@@ -28,6 +28,7 @@ PALETA = {"k": (16, 13, 22), "w": (240, 234, 222), "g": (150, 146, 164), "d": (9
 COSAS = {
     "carro": ["kk............", ".kk...........", "..kgkgkgkgkgkg", "..gkgkgkgkgkg.", "..kgkgkgkgkgk.", "...kgkgkgkgk..", "...kkkkkkkkk..", "...k.......k..", "..kkkkkkkkkk..", "...kk.....kk..", "...kk.....kk.."],
     "pato": ["....vvv.....", "...vvkvv....", "...vvvvvoo..", "...vvvvv....", "....www.....", ".b..bbbbb...", ".bbbbBBbbb..", "..bbBBBbbb..", "...bbbbbb..."],
+    "lechuga": ["....vv..vvv...", "..vvwvvvvwvv..", ".vvVvvwwvvVvv.", ".vwvvkvvkvvwv.", "vvvVvkvvkvVvvv", "vVvvvvvvvvvvVv", "vvwvvvkkvvvwvv", ".vvVvvvvvvVvv.", ".VvvwvvvvwvvV.", "..VVvvwwvvVV..", "....VVwwVV...."],
     "paloma": ["...ggg.....", "..ggrgg....", "..ggggoo...", "..vpvg.....", ".ggggggg...", ".gddddgggg.", "..gdddggggg", "...gggg....", "....r.r...."],
     "aro": ["...yyyyyy...", "..ywwwwwwy..", ".ywy....ywy.", "ywy......ywy", "ywy......ywy", "ywy......ywy", "ywy......ywy", ".ywy....ywy.", "..ywwwwwwy..", "...yyyyyy...", ".....kk.....", ".....kk.....", ".....kk.....", ".....kk....."],
     "placa": ["bbbbbbbbbbbb", "bBbbbbbbbbBb", "bbbbkkbbbbbb", "bbbbkkkbbbbb", "bbbbkkkkbbbb", "bbbbkkkbbbbb", "bbbbkkbbbbbb", "bbbbbbbbbbbb", "bBkkkkkkkkBb", "bbbbbbbbbbbb"],

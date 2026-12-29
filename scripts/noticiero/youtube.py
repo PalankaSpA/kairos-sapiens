@@ -26,7 +26,11 @@ def ficha(g, ahora=None, programar=True):
     titulo = sin(g.get("titulo") or g.get("principal") or g["noticias"][0]["titular"]).rstrip(".")
     cabe = 100 - len(inicio)  # si no cabe, se corta el titular
     if len(titulo) > cabe: titulo = titulo[:cabe - 1].rsplit(" ", 1)[0].rstrip(",;:") + "…"
-    titulo = inicio + titulo
+    # La opinión y la buena noticia parten por el tema: en el celular solo se leen las primeras palabras y nadie busca una fecha (29-12-2026).
+    if corto and (g.get("cuna") or g.get("edicion") == "buena"):
+        fin = " | Kairos opina" if g.get("cuna") else " | Una buena noticia"; tema = sin(g.get("titulo") or g.get("principal") or g["noticias"][0]["titular"]).rstrip(".")
+        cabe = 100 - len(fin); titulo = (tema if len(tema) <= cabe else tema[:cabe - 1].rsplit(" ", 1)[0].rstrip(",;:") + "…") + fin
+    else: titulo = inicio + titulo
     youtuber = g.get("edicion") == "youtuber"
     if youtuber: titulo = sin(g["titulo"])  # los de humor van con su título, sin la fecha
     texto = (f"Un bot por las noticias verdaderas. {'Las noticias del día' if corto else 'Las noticias de la semana'}, "
@@ -46,6 +50,10 @@ def ficha(g, ahora=None, programar=True):
     for n in g.get("noticias") or []:  # las que quepan enteras: en el video se ven todas
         linea = f"\n• {sin(n['titular'])} {sin(n['medio'])}: {n['enlace']}"
         if len((texto + linea).encode()) <= MAXIMO_TEXTO: texto += linea
+    # YouTube muestra estas etiquetas junto al título. La del Mapocho, solo si el video habla del río.
+    todo = json.dumps([titulo, g.get("noticias"), g.get("tomas")], ensure_ascii=False).lower()
+    etiquetas = "\n\n#Chile " + ("#Mapocho " if "mapocho" in todo else "") + ("#HumorChileno" if youtuber else "#Noticias")
+    if len((texto + etiquetas).encode()) <= 5000: texto = texto.rstrip() + etiquetas
     chile = ZoneInfo("America/Santiago")
     sale = datetime.datetime.combine(dia, datetime.time(*(HORAS[g["edicion"]] if corto else HORA_DOMINGO)), chile)
     ahora = ahora or datetime.datetime.now(datetime.timezone.utc)

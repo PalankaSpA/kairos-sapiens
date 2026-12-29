@@ -83,7 +83,7 @@ assert [p["tipo"] for p in n.guion_a_partes({**corto, "saludo": "", "noticias": 
 bn = {**corto, "edicion": "buena", "noticias": [b]}
 assert n.guion_a_partes(bn)[1 if bn["saludo"] == "" else 2]["letreros"] == ["Una buena noticia"]
 fb = youtube.ficha(bn, datetime.datetime(2027, 1, 3, 19, 10, tzinfo=utc))
-assert fb["snippet"]["title"] == "Domingo 3 de enero, una buena noticia | Pasó algo" and fb["status"]["publishAt"] == "2027-01-03T20:00:00Z"
+assert fb["snippet"]["title"] == "Pasó algo | Una buena noticia" and fb["status"]["publishAt"] == "2027-01-03T20:00:00Z"
 
 # El especial: nombra cada día una vez, con una voz por día, capítulos y una descripción que cabe
 semana = {**g, "tipo": "especial", "noticias": [{**lunes, "dia": f"2026-12-{d}", "enlace": "https://x.cl/" + "n" * 150} for d in (28, 28, 29, 29, 30) for _ in range(9)]}
@@ -95,7 +95,7 @@ assert [c[1] for c in cap] == ["Saludo", "Lunes", "Martes", "Miércoles"] and ca
 fe = youtube.ficha({**semana, "capitulos": cap})["snippet"]
 assert re.match(r"[A-Z]\w+ \d+ de \w+, el resumen de la semana \| ", fe["title"])
 largo = youtube.ficha({**corto, "cuna": True, "principal": "Un titular larguísimo que no cabe " * 4})["snippet"]["title"]
-assert len(largo) <= 100 and largo.startswith("Domingo 3 de enero, Kairos opina | Un titular") and largo.endswith("…")
+assert len(largo) <= 100 and largo.startswith("Un titular") and largo.endswith("… | Kairos opina")
 assert len(fe["description"].encode()) <= 5000 and "0:20 Lunes" in fe["description"] and len(fe["title"]) <= 100
 assert youtube.ficha(g, datetime.datetime(2027, 1, 3, 15, tzinfo=utc), programar=False)["status"] == {"privacyStatus": "private", "selfDeclaredMadeForKids": False}
 # Kairos responde: la pregunta la lee otra voz, contesta Kairos, y sin preguntas la sección no sale
@@ -129,5 +129,6 @@ for f in sorted(os.listdir(aqui)):
         assert t.get("camara", "medio") in yt.CAMARAS and t.get("efecto", "golpe") in yt.EFECTOS and t.get("cosa", {"que": "pato"})["que"] in yt.COSAS, f
     fy = youtube.ficha(y, datetime.datetime.fromisoformat(y["fecha"] + "T14:00:00+00:00"))
     assert fy["snippet"]["title"] == y["titulo"] and fy["status"]["publishAt"] == y["fecha"] + "T15:30:00Z", f
+    assert "#Chile " in fy["snippet"]["description"] and ("#Mapocho" in fy["snippet"]["description"]) == ("mapocho" in json.dumps([y["titulo"], y.get("noticias"), y["tomas"]]).lower()), f
     if y.get("video"): assert y["video"]["enlace"] in fy["snippet"]["description"] and y["noticias"], f
 sys.stdout.write("noticiero en video: ok\n")
