@@ -5,7 +5,7 @@ El guion lo escribe worker/noticiero.js. Las voces están en voz.py; sin elegir,
 import datetime, io, json, os, re, subprocess, sys, textwrap, wave
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
-from voz import Voz, frases, voz_del_dia, SR, VOCES, PAUSA_PUNTO, PAUSA_APARTE
+from voz import Voz, frases, voz_del_dia, SR, VOCES, PAUSA_PUNTO, PAUSA_APARTE, parejo
 
 import tarot
 from fontTools.ttLib import TTFont
@@ -270,7 +270,7 @@ def grabar(voces, partes, dichas):
             c = campanita([784, 659], 0.1, 0.5, 0.09); tramos.append((t, t + len(c), i)); pista.append(c); t += len(c)
         v = voces(p.get("voz"), p["tipo"] == "michi"); clave = (v.nombre, v.velocidad, p["texto"])
         if clave not in dichas: dichas[clave] = v.frase(p["texto"])
-        a = dichas[clave]; a = a / np.abs(a).max() * 0.75
+        a = parejo(dichas[clave], p["texto"], 0.75)
         s = np.zeros(int(SR * (PAUSA_APARTE if p.get("aparte") else PAUSA_PUNTO)), np.float32)
         tramos.append((t, t + len(a) + len(s), i)); pista += [a, s]; t += len(a) + len(s)
     return pista, tramos

@@ -3,10 +3,10 @@ Uso: python3 horoscopo.py guion.json salida.mp4
 Los guiones salen de los textos de Michi Tarot (en ese repo: npm run guiones-video). El cielo de cada signo es su
 constelación, con las estrellas en su lugar y como se ve desde Chile (el norte, abajo). Deja también el .srt.
 Guion: {"fecha", "tipo": "corto", "edicion": "horoscopo", "titulo", "rotulo", "tomas": [{"quien", "texto", "signo", "astro"}]}."""
-import json, os, subprocess, sys, wave
+import datetime, json, os, subprocess, sys, wave
 import numpy as np
 from PIL import Image, ImageDraw
-from voz import Voz, SR, frases
+from voz import Voz, SR, frases, parejo
 from noticiero import F, NEG, PIX, NOR, partir, subtitulos
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
@@ -176,10 +176,13 @@ def cajita(largo):
 def main():
     with open(sys.argv[1], encoding="utf-8") as f: g = json.load(f)
     salida = sys.argv[2]; voces = {q: Voz(q) for q in {t["quien"] for t in g["tomas"]}}
+    # Los lunes se turnan los tres maullidos; el especial va con el principal.
+    dia = datetime.date.fromisoformat(g["fecha"])
+    for v in voces.values(): v.turno = dia.toordinal() // 7 % 3 if dia.weekday() == 0 else 0
     partes = [dict(t, texto=x, ultima=x is fs[-1]) for t in g["tomas"] for fs in [frases(t["texto"])] for x in fs]
     pista, tramos, t = [np.zeros(SR // 4, np.float32)], [(0, SR // 4, 0)], SR // 4
     for i, p in enumerate(partes):
-        a = voces[p["quien"]].frase(p["texto"]); a = a / np.abs(a).max() * 0.78
+        a = voces[p["quien"]].frase(p["texto"]); a = parejo(a, p["texto"], 0.78)
         s = np.zeros(int(SR * (0.75 if p["ultima"] else 0.32)), np.float32)
         pista += [a, s]; tramos.append((t, t + len(a) + len(s), i)); t += len(a) + len(s)
     voz = np.concatenate(pista); audio = voz + cajita(len(voz) / SR)[:len(voz)]; wav = salida.replace(".mp4", ".wav")

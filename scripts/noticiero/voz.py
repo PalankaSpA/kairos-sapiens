@@ -6,7 +6,7 @@ Lo chileno va en las palabras del guion, no en el acento.
 Pau: para corregir cómo suena una palabra, agrégala a pronunciacion.txt (una por línea:
 como se escribe = como suena).
 """
-import os, re, subprocess
+import os, re, subprocess, wave
 import numpy as np
 from kokoro_onnx import Kokoro
 
@@ -57,8 +57,9 @@ VOCES = {
     "mujer": ({"ef_dora": 0.6, "af_bella": 0.4}, -2, 0.95),
     "robot": ({"ef_dora": 0.5, "em_alex": 0.5}, -1, 0.95),  # la voz de la marca: robótica, pero que se entienda
 }
-# La de Michidamus, solo para él: más aguda (Pau, 27-12-2026).
-MICHI = {"michi": ({"em_alex": 0.7, "em_santa": 0.3}, 4.5, 1.0),
+# La de Michidamus, solo para él: aguda (Pau, 27-12-2026), pero suave (Pau, 30-12-2026): con algo de
+# susurro, un poco menos aguda, más lenta y sin el brillo que raspa.
+MICHI = {"michi": ({"em_alex": 0.5, "em_santa": 0.2, "af_nicole": 0.3}, 3, 0.94),
          "melisa": ({"ef_dora": 0.8, "af_bella": 0.2}, 1, 0.95)}  # la de Melisa: cálida y sin apuro (horoscopo.py)
 
 def voz_del_dia(n):
@@ -79,10 +80,28 @@ def bajar(a, semitonos):
     r = 2 ** (semitonos / 12)
     filtro = (f"asetrate={int(SR * r)},aresample={SR},atempo={r ** -0.8:.4f},"
               "bass=g=3:f=130,acompressor=threshold=-20dB:ratio=2.5:attack=8:release=120")
+    return filtrar(a, filtro)
+
+MAULLIDOS = ("suave", "agudo", "ronco")  # el suave es el principal y los otros se turnan con él (Pau, 30-12-2026)
+
+def maullido(nombre):
+    with wave.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "maullido", f"{nombre}.wav"), "rb") as w:
+        assert w.getframerate() == SR and w.getnchannels() == 1
+        return np.frombuffer(w.readframes(w.getnframes()), "<i2").astype(np.float32) / 32768
+
+def es_maullido(texto): return bool(re.fullmatch(r"miau(, miau)*\.", texto, re.I))
+
+def parejo(a, texto, tope):
+    """Al mismo volumen que el resto: un maullido es una nota sostenida, y al mismo tope suena más fuerte."""
+    return a / np.abs(a).max() * tope * (0.55 if es_maullido(texto) else 1)
+
+def filtrar(a, filtro):
     crudo = ["-f", "f32le", "-ar", str(SR), "-ac", "1"]
     sale = subprocess.run(["ffmpeg", "-loglevel", "error", *crudo, "-i", "-", "-af", filtro, *crudo, "-"],
                           input=a.astype("<f4").tobytes(), capture_output=True, check=True).stdout
     return np.frombuffer(sale, "<f4")
+
+def suavizar(a): return filtrar(a, "treble=g=-6:f=3800,equalizer=f=2800:t=q:w=1:g=-3")
 
 _kokoro = None
 
@@ -93,27 +112,25 @@ class Voz:
         self.k, self.nombre = _kokoro, nombre
         mezcla, self.semitonos, self.velocidad = {**VOCES, **MICHI}[nombre]
         self.estilo = sum(peso * self.k.get_voice_style(v) for v, peso in mezcla.items())
-        self.lang = lang
+        self.lang = lang; self.turno = 0  # con qué maullido parte
         if nombre in VOCES: self.velocidad *= RAPIDEZ
 
     def maullar(self, veces):
-        """Maullidos: un "miau" estirado que sube y baja. Cada uno, un poco distinto."""
-        a, _ = self.k.create("mˈiːaːaːaːuː", voice=self.estilo, speed=0.5, is_phonemes=True)
-        fuerte = np.flatnonzero(np.abs(a) > 0.02); a = a[fuerte[0]:fuerte[-1]]; sale = []
+        """Maullidos de gatos de verdad (maullido/LEEME.md): parte el de este video y siguen los otros."""
+        sale = []
         for i in range(veces):
-            avance = np.cumsum(1.75 + 0.12 * (i % 3) + 0.55 * np.sin(np.pi * np.linspace(0, 1, len(a)) ** 0.8))
-            m = np.interp(avance[avance < len(a) - 1], np.arange(len(a)), a).astype(np.float32)
-            sale += [m, np.zeros(int(SR * 0.16), np.float32)]
+            sale += [maullido(MAULLIDOS[(self.turno + i) % 3]), np.zeros(int(SR * 0.22), np.float32)]
         return np.concatenate(sale[:-1])
 
     def frase(self, texto):
-        if self.nombre == "michi" and re.fullmatch(r"miau(, miau)*\.", texto, re.I):
+        if self.nombre == "michi" and es_maullido(texto):
             return self.maullar(texto.lower().count("miau"))
         f = fonemas(self.k, texto, self.lang)
         a, sr = self.k.create(f, voice=self.estilo, speed=self.velocidad, is_phonemes=True)
         assert sr == SR
         fuerte = np.flatnonzero(np.abs(a) > 0.01)  # sin el silencio que trae: la pausa la ponemos acá
         a = bajar(a[max(0, fuerte[0] - 480): fuerte[-1] + 1800], self.semitonos)
+        if self.nombre == "michi": a = suavizar(a)
         return robotizar(a) if self.nombre == "robot" else a
 
 def frases(texto):
