@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import worker from "./index.js";
-import { armarCorto, armarDiario, armarInvitacion, armarNoticiero, CIERRE, cierreCuna, CRON_BUENA, CRON_ESPECIAL, CRON_NOTICIERO, leerCorto, leerNoticiero, NOTICIAS, noticiasDeLaSemana, POR_DIARIO, repite, revisarBloque, seLee, toqueChileno } from "./noticiero.js";
+import { armarCorto, armarDiario, armarInvitacion, armarNoticiero, CIERRE, cierreCorto, cierreCuna, CRON_BUENA, CRON_ESPECIAL, CRON_NOTICIERO, leerCorto, leerNoticiero, NOTICIAS, noticiasDeLaSemana, POR_DIARIO, REMATES, repite, revisarBloque, seLee, toqueChileno } from "./noticiero.js";
 import { DICHOS } from "./dichos.js";
 import { lanzarVideo } from "./github.js";
 import { d1 } from "./d1-de-prueba.mjs";
@@ -99,7 +99,7 @@ let visto = "";
 const m = await armarCorto(k, "2027-01-02", "madrugada", { pedir: async (_, l, sis) => ((visto = sis), { noticias: [{ id: 3, titular: "Cierra una biblioteca", que_paso: "Pasó algo.", opina: "Lo pienso." }, { id: 77 }] }) });
 // El de la mañana va con una sola noticia, la principal; las demás quedan para el domingo (Pau, 29-12-2026)
 assert.deepEqual([m.noticias, m.todas].map((l) => l.map((n) => n.enlace.slice(-1))), [["2"], ["2", "0", "1"]]);
-assert.ok(m.noticias[0].quePaso && /una IA.*kairos\.palanka\.cl\.$/.test(m.cierre));
+assert.ok(m.noticias[0].quePaso && m.cierre === cierreCorto("2027-01-02"));
 assert.equal(m.principal, "Cierra una biblioteca.");
 assert.equal(m.delModelo, 1);
 assert.equal(m.saludo, "");
@@ -146,6 +146,12 @@ assert.deepEqual([veces, segunda.noticias[0].opina, segunda.principal, segunda.c
 assert.match(toqueChileno("2027-01-02", "noche"), /en la opinión de la cuña/);
 assert.equal((await armarCorto(q, "2027-01-02", "noche")).cuna, undefined); // sin modelo, el short de siempre
 
+// El cierre de los shorts: dice que es una IA, dónde conversar y termina con un remate distinto cada día (Pau, 30-12-2026)
+{
+  const ocho = Array.from({ length: 8 }, (_, i) => cierreCorto(`2027-01-0${i + 1}`));
+  assert.ok(new Set(ocho).size === 8 && ocho.every((c) => /una IA.*kairos\.palanka\.cl\. Sígueme/.test(c) && !/equivoc|undefined/.test(c)));
+  assert.ok(REMATES.every((r) => r.length <= 60 && seLee(r, 60, "")));
+}
 // En la mañana basta una noticia nueva
 const u = crearSemana({}, ["2027-01-02"]);
 u.kv.set("diario:archivo:2027-01-02:madrugada", JSON.stringify({ fecha: "2027-01-02", noticias: [nota(0)] }));
