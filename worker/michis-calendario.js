@@ -5,6 +5,7 @@
 export const TEXTOS = {
   "presentacion": "Michidamus saca una carta y te contesta de frente. Melisa saca tres y te dice la verdad con delicadeza. Los dos son gatos, así que ninguno sabe el futuro.\n\nTu tarot personalizado, gratis, en michitarot.cl (link en la bio). Se vienen más gatos: síguenos.\n\n#tarot #gatos #pixelart #tarotgratis #chile",
   "rituales-signos": "Doce rituales chicos para la noche del 31, uno por signo. Sin velas, sin fuego y sin promesas: Melisa dice que con hacer una pausa ya es harto.\n\nGuárdalo y mándaselo a tu gente. Tu tarot personalizado, gratis, en michitarot.cl (link en la bio). Síguenos.\n\n#rituales #añonuevo #horoscopo2027 #gatos #chile",
+  "drako-papelito": "Drako quema el papelito de Año Nuevo por ti. Escribes con intención lo que ya no quieres cargar, y él lo convierte en ceniza. En la pantalla, eso sí: nada de fósforos, que está todo seco.\n\nEstá bajo el puente, en michitarot.cl (link en la bio), y es gratis. ¿Qué quemarías tú? Síguenos, que se vienen más gatos.\n\n#añonuevo #rituales #tarot #gatos #chile",
   "rituales-ano-nuevo": "El Gato Gris anda de viaje y mandó cinco rituales por correo. Michidamus les puso carta del tarot, porque alguien tenía que trabajar.\n\n¿Cuál vas a hacer? Los pasos completos están en michitarot.cl/torre. Síguenos.\n\n#rituales #añonuevo #tarot #gatos #chile",
   "numerologia-2027": "2 + 0 + 2 + 7 = 11. Para tu año personal, suma las cifras de tu día y de tu mes de nacimiento, y agrégale 11. Si pasa de 9, vuelve a sumar.\n\n¿Qué número te dio? Cuéntanos. Tu número de vida lo mira Melisa en michitarot.cl (link en la bio).\n\n#numerologia #numerologia2027 #añonuevo #gatos #chile",
   "tarot-2027": "La carta del año es La Justicia. Michidamus dice que le cae bien porque tampoco acepta excusas.\n\nEsa es la del año. La tuya la sacas gratis en michitarot.cl (link en la bio). Síguenos.\n\n#tarot #tarot2027 #lajusticia #gatos #chile",
@@ -29,6 +30,7 @@ export const TEXTOS = {
 export const CALENDARIO = [
   { fecha: "2026-12-30", hora: 12, tipo: "reel", pieza: "presentacion" },
   { fecha: "2026-12-31", hora: 9, tipo: "carrusel", pieza: "rituales-signos" },
+  { fecha: "2026-12-31", hora: 15, tipo: "reel", pieza: "drako-papelito" },
   { fecha: "2026-12-31", tipo: "reel", pieza: "rituales-ano-nuevo" },
   { fecha: "2027-01-01", tipo: "reel", pieza: "numerologia-2027" },
   { fecha: "2027-01-02", tipo: "reel", pieza: "tarot-2027" },
