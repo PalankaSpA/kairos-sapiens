@@ -61,7 +61,7 @@ VOCES = {
 # susurro, un poco menos aguda, más lenta y sin el brillo que raspa.
 MICHI = {"michi": ({"em_alex": 0.5, "em_santa": 0.2, "af_nicole": 0.3}, 3, 0.94),
          "maestro": ({"em_santa": 0.6, "em_alex": 0.4}, -1, 0.93),  # el gato del horóscopo chino: sereno y digno
-         "drako": ({"em_santa": 0.35, "am_puck": 0.4, "em_alex": 0.25}, 1.5, 1.04),  # el dragoncito: chispeante y algo rasposo
+         "drako": ({"am_puck": 0.6, "em_alex": 0.4}, 3, 1.05),  # el dragoncito: chispeante (la 2 de sus muestras; Pau, 30-12-2026)
          "melisa": ({"ef_dora": 0.8, "af_bella": 0.2}, 1, 0.95)}  # la de Melisa: cálida y sin apuro (horoscopo.py)
 
 def voz_del_dia(n):
@@ -103,12 +103,6 @@ def filtrar(a, filtro):
                           input=a.astype("<f4").tobytes(), capture_output=True, check=True).stdout
     return np.frombuffer(sale, "<f4")
 
-def raspar(a):
-    """Un poco de carraspera: la voz tiembla rápido y desparejo, como con humo en la garganta."""
-    az = np.random.default_rng(7); n = len(a); paso = SR // 75
-    g = np.interp(np.arange(n), np.arange(0, n + paso, paso), az.uniform(0.55, 1, n // paso + 2)[:len(np.arange(0, n + paso, paso))])
-    return (np.tanh(a * g * 2.2) / 2.2 * 1.25).astype(np.float32)
-
 def suavizar(a): return filtrar(a, "treble=g=-6:f=3800,equalizer=f=2800:t=q:w=1:g=-3")
 
 _kokoro = None
@@ -139,7 +133,6 @@ class Voz:
         fuerte = np.flatnonzero(np.abs(a) > 0.01)  # sin el silencio que trae: la pausa la ponemos acá
         a = bajar(a[max(0, fuerte[0] - 480): fuerte[-1] + 1800], self.semitonos)
         if self.nombre == "michi": a = suavizar(a)
-        if self.nombre == "drako": a = raspar(a)
         return robotizar(a) if self.nombre == "robot" else a
 
 def frases(texto):
