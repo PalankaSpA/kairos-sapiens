@@ -168,7 +168,7 @@ publicada. Spec en `specs/instagram.md`. No usa IA: las imágenes las saca Brows
 ## El Instagram de los michis (`michis.js`)
 
 Un reel o un carrusel al día, a las 18:10 de Chile, según `michis-calendario.js`. Va aparte del de Kairos:
-otro permiso, otras tablas (`michis_*`) y otra cuenta. Está apagado hasta que Pau apruebe el calendario.
+otro permiso, otras tablas (`michis_*`) y otra cuenta. Pau aprobó el calendario el 30-12-2026; sale apenas esté conectada la cuenta.
 
 - **Conectar la cuenta** (una vez), con la misma app "Kairos Diario" de Meta:
   1. Pasar la cuenta de los michis a profesional, tipo Creador.
@@ -178,7 +178,7 @@ otro permiso, otras tablas (`michis_*`) y otra cuenta. Está apagado hasta que P
      Secret `MICHI_INSTAGRAM_TOKEN`. No va en el repo ni en un chat, y no se toca `INSTAGRAM_TOKEN`.
   4. En `wrangler.jsonc`, el usuario en `MICHI_INSTAGRAM_CUENTA`, sin @. Después, en `diario-admin.html`,
      "Probar la conexión de los michis": no publica nada.
-  5. `MICHI_INSTAGRAM` en `"1"`.
+  5. `MICHI_INSTAGRAM` en `"1"` (ya está).
 - **Sumar algo:** su guion en `scripts/noticiero/piezas/` y una línea y un texto en `michis-calendario.js`. Al
   fusionar, `michis.yml` arma los archivos. A lo más 10 imágenes por carrusel: es el límite de Meta.
 - **Un día que falló** se reintenta a las 18:40 y no se recupera después.

@@ -72,7 +72,7 @@
     "INSTAGRAM_ID": "17841477562910904",
     // El Instagram de los michis (michis.js): "1" publica lo de michis-calendario.js, otro valor nada.
     // Necesita el secreto MICHI_INSTAGRAM_TOKEN y el usuario de la cuenta, sin @, para no publicar en otra.
-    "MICHI_INSTAGRAM": "0",
+    "MICHI_INSTAGRAM": "1",
     "MICHI_INSTAGRAM_CUENTA": "",
     // El diario por correo (correo.js), con Brevo. Apagado hasta llenar estos tres y cargar el
     // secreto BREVO_API_KEY. Pasos en README.md.
