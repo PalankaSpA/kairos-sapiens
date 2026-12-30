@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import worker from "./index.js";
 import { leerPermiso } from "./instagram.js";
-import { CRONS_MICHIS, estadoMichis, probarMichis, publicarMichis } from "./michis.js";
+import { CRONS_MICHIS, estadoMichis, probarMichis, publicarMichis, tocaMichis } from "./michis.js";
 import { CALENDARIO, TEXTOS } from "./michis-calendario.js";
 import { d1 } from "./d1-de-prueba.mjs";
 
@@ -36,6 +36,7 @@ const nuevaMeta = (o = {}) => {
     if (ruta === "/me/assigned_instagram_accounts") return Response.json({ data: meta.cuentas });
     const cuenta = meta.cuentas.find((c) => ruta === `/${c.id}`);
     if (cuenta) return Response.json(cuenta);
+    if (ruta === "/22/media" && !cuerpo) return Response.json({ data: meta.subidos || [] });
     if (ruta === "/22/media") return Response.json({ id: cuerpo.is_carousel_item ? "hijo" : "listo" });
     if (ruta === "/listo") return Response.json({ status_code: "FINISHED" });
     if (ruta === "/22/media_publish") { meta.publicados.push(cuerpo.creation_id); return Response.json({ id: "post" }); }
@@ -47,15 +48,15 @@ const nuevaMeta = (o = {}) => {
 {
   nuevaMeta();
   const env = crearEnv();
-  const dos = await Promise.all([1, 2].map(() => publicarMichis(env, "2027-01-01", op)));
+  const dos = await Promise.all([1, 2].map(() => publicarMichis(env, "2027-01-01", 18, op)));
   assert.deepEqual(dos.map((x) => x.estado).sort(), ["publicado", "ya-tomado"]);
   const reel = meta.pedidos.find((p) => p.cuerpo?.media_type === "REELS").cuerpo;
   assert.deepEqual([reel.video_url, reel.caption, reel.is_ai_generated], ["https://kairos-proxy.rojasgpaulina.workers.dev/instagram/michis/uno.mp4", "Miau", true]);
-  assert.equal((await publicarMichis(env, "2027-01-02", op)).estado, "publicado");
+  assert.equal((await publicarMichis(env, "2027-01-02", 18, op)).estado, "publicado");
   const hijos = meta.pedidos.filter((p) => p.cuerpo?.is_carousel_item).map((p) => p.cuerpo);
   assert.deepEqual(hijos.map((h) => [h.image_url.split("/michis/")[1], h.alt_text]), [["uno-1.jpg", "una"], ["uno-2.jpg", "dos"]]);
   assert.equal(meta.publicados.length, 2);
-  assert.equal((await publicarMichis(env, "2027-01-03", op)).estado, "nada-hoy");
+  assert.equal((await publicarMichis(env, "2027-01-03", 18, op)).estado, "nada-hoy");
 
   // El permiso y el registro de Kairos no se tocan
   const { results } = await env.MURO.prepare("SELECT name FROM sqlite_master WHERE name = 'instagram_dias'").all();
@@ -70,16 +71,24 @@ const nuevaMeta = (o = {}) => {
 {
   for (const [extra, estado] of [[{ MICHI_INSTAGRAM: "0" }, "apagado"], [{ MICHI_INSTAGRAM_CUENTA: "" }, "sin-cuenta"], [{ MICHI_INSTAGRAM_CUENTA: "kairosmapocho" }, "sin-cuenta"], [{ MICHI_INSTAGRAM_TOKEN: "" }, "sin-permiso"]]) {
     nuevaMeta();
-    assert.equal((await publicarMichis(crearEnv(extra), "2027-01-01", op)).estado, estado);
+    assert.equal((await publicarMichis(crearEnv(extra), "2027-01-01", 18, op)).estado, estado);
     assert.equal(meta.pedidos.length, 0);
   }
   nuevaMeta({ ficha: null });
-  assert.equal((await publicarMichis(crearEnv(), "2027-01-01", op)).estado, "sin-archivo");
+  assert.equal((await publicarMichis(crearEnv(), "2027-01-01", 18, op)).estado, "sin-archivo");
   nuevaMeta({ cuentas: [{ id: "11", username: "kairosmapocho" }] });
-  const r = await publicarMichis(crearEnv(), "2027-01-01", op);
+  const r = await publicarMichis(crearEnv(), "2027-01-01", 18, op);
   assert.equal(r.estado, "fallo");
   assert.match(r.detalle, /@kairosmapocho y no de @losmichis/);
   assert.equal(meta.publicados.length, 0);
+}
+
+// Lo que Pau subió a mano con ese texto no se repite
+{
+  nuevaMeta({ subidos: [{ caption: "Otra cosa", media_type: "VIDEO" }, { caption: "Miau, y algo más", media_type: "VIDEO" }, {}] });
+  assert.equal((await publicarMichis(crearEnv(), "2027-01-01", 18, op)).estado, "ya-subido");
+  assert.equal(meta.publicados.length, 0);
+  assert.equal((await publicarMichis(crearEnv(), "2027-01-02", 18, op)).estado, "publicado"); // el carrusel del mismo tema sí sale
 }
 
 // Probar la conexión no publica, y la página de Pau pide la clave
@@ -106,11 +115,15 @@ const nuevaMeta = (o = {}) => {
     await worker.scheduled({ cron: CRONS_MICHIS[0], scheduledTime: Date.parse(cuando) }, crearEnv({ MICHI_INSTAGRAM: "0" }), { waitUntil: (p) => tareas.push(p) });
     assert.equal(tareas.length, sale, cuando);
   }
+  // Con hora propia, sale a esa hora y no a la de siempre
+  assert.equal(tocaMichis("2026-12-30", 12)?.pieza, "presentacion");
+  assert.equal(tocaMichis("2026-12-30", 18), undefined);
+  assert.deepEqual([9, 18].map((h) => tocaMichis("2026-12-31", h)?.pieza), ["rituales-signos", "rituales-ano-nuevo"]);
 }
 
-// El calendario de verdad: una cosa por día, en orden, con su guion, su texto y a lo más 10 imágenes
+// El calendario de verdad: una cosa a la vez, en orden, con su guion, su texto y a lo más 10 imágenes
 {
-  const fechas = CALENDARIO.map((c) => c.fecha);
+  const fechas = CALENDARIO.map((c) => `${c.fecha} ${String(c.hora ?? 18).padStart(2, "0")}`);
   assert.deepEqual(fechas, [...new Set(fechas)].sort());
   for (const c of CALENDARIO) {
     const ruta = new URL(`../scripts/noticiero/piezas/${c.pieza}.json`, import.meta.url);

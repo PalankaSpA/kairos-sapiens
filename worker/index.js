@@ -24,7 +24,7 @@ import { armarBorrador, guardarBorrador, leerBorrador, leerPublicado, prepararPu
 import { crearPago, contarPago, confirmarPago, estadoDonaciones } from "./donar.js";
 import { atenderAvisos, CRONS_AVISO, estadoAvisos, HORA_AVISO, horaEnChile, mandarAvisos } from "./avisos.js";
 import { inscribir, mandarCorreo } from "./correo.js";
-import { CRONS_MICHIS, estadoMichis, HORA_MICHIS, probarMichis, publicarMichis, servirMichis } from "./michis.js";
+import { CRONS_MICHIS, estadoMichis, HORA_MICHIS, probarMichis, publicarMichis, servirMichis, tocaMichis } from "./michis.js";
 import { armarMuestra, CRONS_BUENA, CRONS_INSTAGRAM, CRONS_PROGRAMADOS, CRONS_REEL, CRONS_REFLEXION, estadoInstagram, HORA_BUENA, HORA_INSTAGRAM, HORA_PROGRAMADOS, instagramDelDia, probarConexion, publicarEnInstagram, publicarProgramado, publicarReel, reelDeAhora, tocaReelDeReflexion, servirImagen } from "./instagram.js";
 import { lanzarTarea, lanzarVideo } from "./github.js";
 import { armarCorto, armarDiario, armarNoticiero, CRON_BUENA, CRON_ESPECIAL, CRON_NOTICIERO, leerCorto, leerNoticiero } from "./noticiero.js";
@@ -450,10 +450,10 @@ export default {
       if (horaEnChile(ahora) === HORA_INSTAGRAM) ctx.waitUntil(instagramDelDia(env, hoyEnChile(ahora)).catch(() => null));
       return;
     }
-    // Lo del día en el Instagram de los michis, a las 18:10 en Chile.
+    // Lo que toque en el Instagram de los michis (michis-calendario.js). A la hora de siempre se renueva el permiso.
     if (CRONS_MICHIS.includes(evento?.cron)) {
       const ahora = new Date(evento.scheduledTime ?? Date.now());
-      if (horaEnChile(ahora) === HORA_MICHIS) ctx.waitUntil(publicarMichis(env, hoyEnChile(ahora)).catch(() => null));
+      if (horaEnChile(ahora) === HORA_MICHIS || tocaMichis(hoyEnChile(ahora), horaEnChile(ahora))) ctx.waitUntil(publicarMichis(env, hoyEnChile(ahora), horaEnChile(ahora)).catch(() => null));
       return;
     }
     // Los reels de la campaña (programados.js), a las 19:30 en Chile.
