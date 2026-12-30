@@ -41,10 +41,10 @@ COP = cop
 OPS = ops
 CEO = ceo
 # Siglas que se dicen letra por letra o con su nombre completo
-OCDE = ó cé dé é
-ANFP = á ene efe pé
-INDH = í ene dé hache
-TDAH = té dé á hache
+OCDE = océ deé
+ANFP = a ene efe pe
+INDH = iene de hache
+TDAH = tedeá hache
 PUCV = Católica de Valparaíso
 CHV = Chilevisión
 EE.UU. = Estados Unidos
