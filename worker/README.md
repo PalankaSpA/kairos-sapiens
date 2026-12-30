@@ -165,6 +165,25 @@ publicada. Spec en `specs/instagram.md`. No usa IA: las imágenes las saca Brows
 - **Los reels de la campaña:** se anotan en `programados.js` con su fecha y salen a las 19:30.
 - **Apagarlo:** `INSTAGRAM` en `"0"` en `wrangler.jsonc`, o borrar el secreto.
 
+## El Instagram de los michis (`michis.js`)
+
+Un reel o un carrusel al día, a las 18:10 de Chile, según `michis-calendario.js`. Va aparte del de Kairos:
+otro permiso, otras tablas (`michis_*`) y otra cuenta. Está apagado hasta que Pau apruebe el calendario.
+
+- **Conectar la cuenta** (una vez), con la misma app "Kairos Diario" de Meta:
+  1. Pasar la cuenta de los michis a profesional, tipo Creador.
+  2. En la app: Use cases, Customize, "API setup with Unified login", "Generate access tokens", "Add
+     account". Aceptar la invitación de Tester en instagram.com, con la cuenta de los michis abierta.
+  3. "Generate token" en la fila de los michis, y guardarlo en Cloudflare, Worker `kairos-proxy`, como
+     Secret `MICHI_INSTAGRAM_TOKEN`. No va en el repo ni en un chat, y no se toca `INSTAGRAM_TOKEN`.
+  4. En `wrangler.jsonc`, el usuario en `MICHI_INSTAGRAM_CUENTA`, sin @. Después, en `diario-admin.html`,
+     "Probar la conexión de los michis": no publica nada.
+  5. `MICHI_INSTAGRAM` en `"1"`.
+- **Sumar algo:** su guion en `scripts/noticiero/piezas/` y una línea y un texto en `michis-calendario.js`. Al
+  fusionar, `michis.yml` arma los archivos. A lo más 10 imágenes por carrusel: es el límite de Meta.
+- **Un día que falló** se reintenta a las 18:40 y no se recupera después.
+- **Apagarlo:** `MICHI_INSTAGRAM` en `"0"`.
+
 ## El noticiero en video (`noticiero.js`)
 
 Tres shorts al día (8:00, la noticia de la mañana; 12:30, el youtuber; 21:30, la opinión de la noche) y un especial los domingos. Spec en `specs/noticiero.md`.

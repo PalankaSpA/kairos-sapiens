@@ -1,0 +1,61 @@
+{
+ "fecha": "2026-12-31",
+ "tipo": "corto",
+ "edicion": "horoscopo",
+ "titulo": "Horóscopo 2027",
+ "rotulo": "Horóscopo 2027",
+ "tomas": [
+  {
+   "quien": "michi",
+   "signo": "Acuario",
+   "con": "un eclipse",
+   "texto": "Acuario. El 6 de febrero hay un eclipse de Sol en tu signo, y en Chiloé se va a ver como un anillo. El Sol se tapa un rato y nadie le pregunta qué le pasa. Inventarás algo útil por accidente. Desaparecer un poco está permitido. Solo avisa que vuelves."
+  },
+  {
+   "quien": "melisa",
+   "signo": "Acuario",
+   "con": "un eclipse",
+   "texto": "Que alguien entienda tu rareza a la primera, y que se quede a tomar once. Y un ritual para partir. Cambia un cuadro de lugar y mira tu pieza como si llegaras de visita."
+  },
+  {
+   "quien": "michi",
+   "texto": "¿Quieres tu tarot personalizado? Está en michitarot.cl. Yo saco una carta y te contesto de frente. Gratis, tres veces al día."
+  },
+  {
+   "quien": "melisa",
+   "texto": "Yo saco tres cartas, cariño, y miro tu signo y tu número de vida. Una gratis a la semana."
+  },
+  {
+   "quien": "michi",
+   "texto": "Y se vienen más gatos. Síguenos.",
+   "pose": "michi-despedida"
+  }
+ ],
+ "signo": "Acuario",
+ "con": "un eclipse",
+ "pose": "michi-despedida",
+ "laminas": [
+  {
+   "quien": "michi",
+   "rotulo": "Lo que hay en el cielo",
+   "texto": "El 6 de febrero hay un eclipse de Sol en tu signo, y en Chiloé se va a ver como un anillo. El Sol se tapa un rato y nadie le pregunta qué le pasa."
+  },
+  {
+   "quien": "michi",
+   "rotulo": "Lo que dice Michidamus",
+   "texto": "Inventarás algo útil por accidente. Desaparecer un poco está permitido. Solo avisa que vuelves."
+  },
+  {
+   "quien": "melisa",
+   "rotulo": "La bendición de Melisa",
+   "texto": "Que alguien entienda tu rareza a la primera, y que se quede a tomar once."
+  },
+  {
+   "quien": "melisa",
+   "rotulo": "Tu ritual para partir el año",
+   "texto": "Cambia un cuadro de lugar y mira tu pieza como si llegaras de visita."
+  }
+ ],
+ "cierre": "Mándaselo a tu Acuario de confianza",
+ "enlace": "Síguenos. Los doce signos están en michitarot.cl/horoscopo-2027"
+}

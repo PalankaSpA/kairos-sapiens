@@ -1,0 +1,61 @@
+{
+ "fecha": "2026-12-31",
+ "tipo": "corto",
+ "edicion": "horoscopo",
+ "titulo": "Horóscopo 2027",
+ "rotulo": "Horóscopo 2027",
+ "tomas": [
+  {
+   "quien": "michi",
+   "signo": "Escorpio",
+   "con": "dos lunas llenas",
+   "texto": "Escorpio. Te tocan dos lunas llenas en tu signo: el 20 de abril y el 20 de mayo. Una para sospechar y otra para confirmar. Adivinarás la clave del wifi a la primera. Lo que callas no se vuelve misterio, se vuelve peso. Cuéntale algo a alguien. Lo más chico que tengas."
+  },
+  {
+   "quien": "melisa",
+   "signo": "Escorpio",
+   "con": "dos lunas llenas",
+   "texto": "Que encuentres con quién bajar la guardia, y que esa persona sepa lo que vale. Y un ritual para partir. Cuéntale un secreto a una planta, en voz baja. Practicar con ella también cuenta."
+  },
+  {
+   "quien": "michi",
+   "texto": "¿Quieres tu tarot personalizado? Está en michitarot.cl. Yo saco una carta y te contesto de frente. Gratis, tres veces al día."
+  },
+  {
+   "quien": "melisa",
+   "texto": "Yo saco tres cartas, cariño, y miro tu signo y tu número de vida. Una gratis a la semana."
+  },
+  {
+   "quien": "michi",
+   "texto": "Y se vienen más gatos. Síguenos.",
+   "pose": "michi-despedida"
+  }
+ ],
+ "signo": "Escorpio",
+ "con": "dos lunas llenas",
+ "pose": "michi-despedida",
+ "laminas": [
+  {
+   "quien": "michi",
+   "rotulo": "Lo que hay en el cielo",
+   "texto": "Te tocan dos lunas llenas en tu signo: el 20 de abril y el 20 de mayo. Una para sospechar y otra para confirmar."
+  },
+  {
+   "quien": "michi",
+   "rotulo": "Lo que dice Michidamus",
+   "texto": "Adivinarás la clave del wifi a la primera. Lo que callas no se vuelve misterio, se vuelve peso. Cuéntale algo a alguien. Lo más chico que tengas."
+  },
+  {
+   "quien": "melisa",
+   "rotulo": "La bendición de Melisa",
+   "texto": "Que encuentres con quién bajar la guardia, y que esa persona sepa lo que vale."
+  },
+  {
+   "quien": "melisa",
+   "rotulo": "Tu ritual para partir el año",
+   "texto": "Cuéntale un secreto a una planta, en voz baja. Practicar con ella también cuenta."
+  }
+ ],
+ "cierre": "Mándaselo a tu Escorpio de confianza",
+ "enlace": "Síguenos. Los doce signos están en michitarot.cl/horoscopo-2027"
+}

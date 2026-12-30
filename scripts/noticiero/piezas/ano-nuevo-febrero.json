@@ -1,0 +1,53 @@
+{
+ "titulo": "Los dos años nuevos",
+ "pose": "michi-despedida",
+ "sorteo": "Las seis cartas las sacó el código al azar el 30-12-2026 (secrets, tres por año, derecha o invertida). No se cambian.",
+ "enlace": "Síguenos, y saca tus propias cartas en michitarot.cl",
+ "signo": "6 de febrero",
+ "con": "el que va con la Luna",
+ "cartas": [
+  [
+   "el-colgado",
+   true
+  ]
+ ],
+ "laminas": [
+  {
+   "quien": "maestro",
+   "rotulo": "El del 6 de febrero",
+   "texto": "Va con la Luna: suele partir en la segunda luna nueva después del solsticio de diciembre. Por eso se mueve. En 2027 empieza la Cabra de Fuego."
+  },
+  {
+   "quien": "maestro",
+   "rotulo": "6 de febrero: de dónde viene",
+   "texto": "Cinco de Oros. Dos personas cruzan la nieve junto a una ventana iluminada, y no la miran. A veces la ayuda está más cerca de lo que parece.",
+   "carta": "cinco-de-oros",
+   "invertida": false
+  },
+  {
+   "quien": "maestro",
+   "rotulo": "6 de febrero: dónde está",
+   "texto": "El Diablo. No es una maldición: habla de hábitos que atan. Las cadenas del dibujo están sueltas. Las de mi rencor también, pero no pienso revisarlas.",
+   "carta": "el-diablo",
+   "invertida": false
+  },
+  {
+   "quien": "maestro",
+   "rotulo": "6 de febrero: qué aconseja",
+   "texto": "El Colgado, invertido. Ya esperaste bastante: mueve una cosa chica. Yo llevo siglos esperando que la rata pida perdón.",
+   "carta": "el-colgado",
+   "invertida": true
+  },
+  {
+   "quien": "maestro",
+   "rotulo": "6 de febrero: números y astros",
+   "texto": "6 + 2 + 2 + 0 + 2 + 7 = 19\n1 + 9 = 10, y 1 + 0 = 1: partir.\nHay luna nueva y eclipse de Sol en Acuario. En Chiloé se verá como un anillo."
+  },
+  {
+   "quien": "michi",
+   "rotulo": "¿Y cuál vale?",
+   "texto": "Los dos. Si el primero te sale chueco, tienes otro en cinco semanas. Yo parto el año cada vez que despierto de la siesta."
+  }
+ ],
+ "cierre": "¿Con cuál partes tú?"
+}

@@ -1,0 +1,48 @@
+{
+ "titulo": "Los dos años nuevos",
+ "pose": "michi-despedida",
+ "sorteo": "Las seis cartas las sacó el código al azar el 30-12-2026 (secrets, tres por año, derecha o invertida). No se cambian.",
+ "enlace": "Síguenos, y saca tus propias cartas en michitarot.cl",
+ "signo": "1 de enero",
+ "con": "el que va con el Sol",
+ "cartas": [
+  [
+   "diez-de-oros",
+   false
+  ]
+ ],
+ "laminas": [
+  {
+   "quien": "michi",
+   "rotulo": "El del 1 de enero",
+   "texto": "Lo fijó Julio César en el año 45 antes de Cristo. Va con el Sol, así que siempre cae el mismo día."
+  },
+  {
+   "quien": "melisa",
+   "rotulo": "1 de enero: de dónde viene",
+   "texto": "Caballero de Oros. Avanza de a poco y cumple, sin espectáculo. Quizás tienes más camino hecho del que te reconoces.",
+   "carta": "caballero-de-oros",
+   "invertida": false
+  },
+  {
+   "quien": "melisa",
+   "rotulo": "1 de enero: dónde está",
+   "texto": "Siete de Espadas, invertido. El atajo salió más caro y el cuento ya no convence. ¿Qué puedes dejar de disimular?",
+   "carta": "siete-de-espadas",
+   "invertida": true
+  },
+  {
+   "quien": "melisa",
+   "rotulo": "1 de enero: qué aconseja",
+   "texto": "Diez de Oros. Raíces, mesa larga y cosas que duran. Elige qué quieres conservar de lo que recibiste, cariño. Lo demás se puede soltar.",
+   "carta": "diez-de-oros",
+   "invertida": false
+  },
+  {
+   "quien": "melisa",
+   "rotulo": "1 de enero: números y astros",
+   "texto": "1 + 1 + 2 + 0 + 2 + 7 = 13\n1 + 3 = 4: ordenar de a poco.\nEl Sol va en Capricornio y la Luna en Libra, achicándose. Buen rato para cerrar pendientes."
+  }
+ ],
+ "cierre": "¿Qué quieres conservar este año?"
+}

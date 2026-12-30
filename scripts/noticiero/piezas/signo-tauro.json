@@ -1,0 +1,61 @@
+{
+ "fecha": "2026-12-31",
+ "tipo": "corto",
+ "edicion": "horoscopo",
+ "titulo": "Horóscopo 2027",
+ "rotulo": "Horóscopo 2027",
+ "tomas": [
+  {
+   "quien": "michi",
+   "signo": "Tauro",
+   "con": "Venus",
+   "texto": "Tauro. Venus pasa por tu signo del 14 de mayo al 8 de junio. Viene a echarse en tu sillón, y la entiendo. Te va a salir un pan perfecto y nadie va a estar mirando. Disfrutar no es flojera. Y si lo es, tampoco le veo el problema."
+  },
+  {
+   "quien": "melisa",
+   "signo": "Tauro",
+   "con": "Venus",
+   "texto": "Que nunca te falte mesa larga, manta tibia y alguien que te guarde el último pedazo. Y un ritual para partir. Pon la mesa bonita, aunque sea solo para ti. Usa el plato que guardas para las visitas."
+  },
+  {
+   "quien": "michi",
+   "texto": "¿Quieres tu tarot personalizado? Está en michitarot.cl. Yo saco una carta y te contesto de frente. Gratis, tres veces al día."
+  },
+  {
+   "quien": "melisa",
+   "texto": "Yo saco tres cartas, cariño, y miro tu signo y tu número de vida. Una gratis a la semana."
+  },
+  {
+   "quien": "michi",
+   "texto": "Y se vienen más gatos. Síguenos.",
+   "pose": "michi-despedida"
+  }
+ ],
+ "signo": "Tauro",
+ "con": "Venus",
+ "pose": "michi-despedida",
+ "laminas": [
+  {
+   "quien": "michi",
+   "rotulo": "Lo que hay en el cielo",
+   "texto": "Venus pasa por tu signo del 14 de mayo al 8 de junio. Viene a echarse en tu sillón, y la entiendo."
+  },
+  {
+   "quien": "michi",
+   "rotulo": "Lo que dice Michidamus",
+   "texto": "Te va a salir un pan perfecto y nadie va a estar mirando. Disfrutar no es flojera. Y si lo es, tampoco le veo el problema."
+  },
+  {
+   "quien": "melisa",
+   "rotulo": "La bendición de Melisa",
+   "texto": "Que nunca te falte mesa larga, manta tibia y alguien que te guarde el último pedazo."
+  },
+  {
+   "quien": "melisa",
+   "rotulo": "Tu ritual para partir el año",
+   "texto": "Pon la mesa bonita, aunque sea solo para ti. Usa el plato que guardas para las visitas."
+  }
+ ],
+ "cierre": "Mándaselo a tu Tauro de confianza",
+ "enlace": "Síguenos. Los doce signos están en michitarot.cl/horoscopo-2027"
+}

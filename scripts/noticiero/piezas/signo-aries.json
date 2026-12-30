@@ -1,0 +1,61 @@
+{
+ "fecha": "2026-12-31",
+ "tipo": "corto",
+ "edicion": "horoscopo",
+ "titulo": "Horóscopo 2027",
+ "rotulo": "Horóscopo 2027",
+ "tomas": [
+  {
+   "quien": "michi",
+   "signo": "Aries",
+   "con": "Saturno",
+   "texto": "Aries. Saturno se queda en tu signo todo el año. Es el planeta de la paciencia, o sea, lo contrario de Aries. Vas a ganarle una discusión a un semáforo. Partir rápido te sale precioso. Este año pregúntate qué quieres terminar."
+  },
+  {
+   "quien": "melisa",
+   "signo": "Aries",
+   "con": "Saturno",
+   "texto": "Que lo que empieces te quiera de vuelta, cariño, y que descansar no te dé culpa. Y un ritual para partir. Escribe algo que dejaste a medias y ponle fecha para terminarlo. Una sola cosa."
+  },
+  {
+   "quien": "michi",
+   "texto": "¿Quieres tu tarot personalizado? Está en michitarot.cl. Yo saco una carta y te contesto de frente. Gratis, tres veces al día."
+  },
+  {
+   "quien": "melisa",
+   "texto": "Yo saco tres cartas, cariño, y miro tu signo y tu número de vida. Una gratis a la semana."
+  },
+  {
+   "quien": "michi",
+   "texto": "Y se vienen más gatos. Síguenos.",
+   "pose": "michi-despedida"
+  }
+ ],
+ "signo": "Aries",
+ "con": "Saturno",
+ "pose": "michi-despedida",
+ "laminas": [
+  {
+   "quien": "michi",
+   "rotulo": "Lo que hay en el cielo",
+   "texto": "Saturno se queda en tu signo todo el año. Es el planeta de la paciencia, o sea, lo contrario de Aries."
+  },
+  {
+   "quien": "michi",
+   "rotulo": "Lo que dice Michidamus",
+   "texto": "Vas a ganarle una discusión a un semáforo. Partir rápido te sale precioso. Este año pregúntate qué quieres terminar."
+  },
+  {
+   "quien": "melisa",
+   "rotulo": "La bendición de Melisa",
+   "texto": "Que lo que empieces te quiera de vuelta, cariño, y que descansar no te dé culpa."
+  },
+  {
+   "quien": "melisa",
+   "rotulo": "Tu ritual para partir el año",
+   "texto": "Escribe algo que dejaste a medias y ponle fecha para terminarlo. Una sola cosa."
+  }
+ ],
+ "cierre": "Mándaselo a tu Aries de confianza",
+ "enlace": "Síguenos. Los doce signos están en michitarot.cl/horoscopo-2027"
+}
