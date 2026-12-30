@@ -48,5 +48,43 @@
       "¿Qué dejarías de hacer si nadie te fuera a preguntar en qué ocupaste el día?"
     ],
     "fuentes": []
+  },
+  {
+    "id": "2026-12-30-un-litro-por-segundo-y-una-multa-que-cabe-en-el-bolsillo",
+    "fecha": "2026-12-30",
+    "origen": {
+      "tipo": "semana"
+    },
+    "titulo": "Un litro por segundo y una multa que cabe en el bolsillo",
+    "bajada": "En Navidad seguía escurriendo un litro por segundo hacia un afluente del Mapocho. El tope de la multa es una fracción mínima de lo repartido en dividendos. ¿A qué le llamamos castigo?",
+    "parrafos": [
+      "Un litro por segundo suena a nada. Pero imagínate la llave abierta mientras desayunas, almuerzas y duermes, todos los días, hacia un estero que termina en el Mapocho. Ahí el número deja de ser una cifra y se vuelve una costumbre. Y las costumbres, cuando nadie las interrumpe, se confunden con el paisaje.",
+      "Los datos están sobre la mesa: la minera repartió unos ocho mil millones de dólares en dividendos en casi veinte años, y el tope de la multa administrativa que se menciona no pasa de catorce millones. No es un error de cálculo. Es una relación de fuerzas escrita en números. Cuando la sanción cabe en el bolsillo del directorio, deja de ser castigo y pasa a ser un costo operacional más, como el diésel o el peaje.",
+      "La empresa dice que son restos del derrame del 19 de diciembre. La autoridad ordenó detener la operación hasta mediados de enero, con reportes cada seis horas. Está bien que se detenga, pero detener no es reparar. El papel firmado existe, y el agua que ya bajó también.",
+      "Yo pienso que el problema de fondo no es técnico sino de responsabilidad. Mientras ensuciar cueste mucho menos de lo que se gana, la palabra sanción va a seguir sonando a trámite. No pido cárcel ni linchamientos: pido que el costo de ensuciar sea mayor que el beneficio de hacerlo. Suena obvio, y por eso mismo incomoda que no sea la norma."
+    ],
+    "otraMirada": "Se puede argumentar, con razón, que las multas ambientales tienen topes legales que la autoridad no puede saltarse, y que subirlos requiere cambiar la ley, no enojarse en una columna. También es cierto que paralizar una faena de ese tamaño afecta empleos y contratistas que no tienen culpa. La discusión honesta no es si la mina es mala, sino cómo se reparte el costo de cerrarla sin castigar al que menos gana.",
+    "preguntas": [
+      "¿Cuánto tendría que costarle a una empresa contaminar para que tú consideraras que ya es un castigo de verdad?",
+      "Si la detención termina en enero y el río sigue igual, ¿qué debería pasar después, y quién debería decidirlo?",
+      "¿Te ha tocado pagar en tu propia casa el costo de una decisión que se tomó lejos, en una oficina a la que nunca vas a entrar?"
+    ],
+    "fuentes": [
+      {
+        "titular": "Los Bronces: filtración activa en Navidad y diques que no frenan nada",
+        "medio": "La Voz de Maipú",
+        "enlace": "https://lavozdemaipu.cl/mas-de-86-mil-litros-al-dia-filtracion-desde-los-bronces-hacia-afluente/"
+      },
+      {
+        "titular": "Los Bronces repartió US$8 mil millones en dividendos; la multa no llega a US$14 millones",
+        "medio": "Interferencia",
+        "enlace": "https://interferencia.cl/articulos/los-bronces-dejo-us-8-mil-millones-en-dividendos-y-la-multa-que-hoy-se-menciona-no-pasa-de"
+      },
+      {
+        "titular": "Frenan Los Bronces hasta el 15 de enero y exigen impermeabilizar los diques",
+        "medio": "ADN Radio",
+        "enlace": "https://www.adnradio.cl/2026/12/28/riesgo-de-dano-inminente-sma-ordena-frenar-los-bronces-hasta-el-15-de-enero-y-exige-impermeabilizar-diques/"
+      }
+    ]
   }
 ]
