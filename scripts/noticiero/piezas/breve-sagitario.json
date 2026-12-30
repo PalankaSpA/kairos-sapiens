@@ -1,0 +1,21 @@
+{
+ "formato": "breve",
+ "fecha": "2027-01-12",
+ "tipo": "corto",
+ "titulo": "Sagitario 2027, en breve",
+ "titular": "Sagitario 2027",
+ "signo": "Sagitario",
+ "con": "la Vía Láctea",
+ "comparte": "Mándaselo a tu Sagitario",
+ "tomas": [
+  {
+   "quien": "michi",
+   "texto": "Sagitario: el centro de la galaxia queda para tu lado. O sea que sí: todo gira alrededor tuyo."
+  },
+  {
+   "quien": "melisa",
+   "pose": "melisa-tibia",
+   "texto": "Que todos tus caminos tengan sombra, buena música y un gato esperando a la vuelta."
+  }
+ ]
+}

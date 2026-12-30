@@ -1,0 +1,21 @@
+{
+ "formato": "breve",
+ "fecha": "2027-01-05",
+ "tipo": "corto",
+ "titulo": "Tauro 2027, en breve",
+ "titular": "Tauro 2027",
+ "signo": "Tauro",
+ "con": "Venus",
+ "comparte": "Mándaselo a tu Tauro",
+ "tomas": [
+  {
+   "quien": "michi",
+   "texto": "Tauro: Venus llega en mayo a echarse en tu sillón. Y no piensa lavar la loza."
+  },
+  {
+   "quien": "melisa",
+   "pose": "melisa-tibia",
+   "texto": "Que nunca te falte mesa larga, manta tibia y alguien que te guarde el último pedazo."
+  }
+ ]
+}

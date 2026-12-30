@@ -1,0 +1,21 @@
+{
+ "formato": "breve",
+ "fecha": "2027-01-14",
+ "tipo": "corto",
+ "titulo": "Acuario 2027, en breve",
+ "titular": "Acuario 2027",
+ "signo": "Acuario",
+ "con": "un eclipse",
+ "comparte": "Mándaselo a tu Acuario",
+ "tomas": [
+  {
+   "quien": "michi",
+   "texto": "Acuario: el 6 de febrero hay eclipse de Sol en tu signo. Desaparecer un rato está permitido. Avisa que vuelves."
+  },
+  {
+   "quien": "melisa",
+   "pose": "melisa-tibia",
+   "texto": "Que alguien entienda tu rareza a la primera, y que se quede a tomar once."
+  }
+ ]
+}

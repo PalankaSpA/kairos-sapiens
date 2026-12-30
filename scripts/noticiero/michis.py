@@ -41,10 +41,11 @@ def armar(pieza, tipos, salida, ya):
         ficha["laminas"] = descripciones(g); assert len(ims) == len(ficha["laminas"])
     if ficha["reel"]:
         # Aparte, porque el carrusel cambia el alto del cuadro. Instagram no acepta "edit lists" en el MP4.
-        subprocess.run([sys.executable, os.path.join(aqui, "horoscopo.py"), ruta, sale + "-crudo.mp4"], check=True)
+        subprocess.run([sys.executable, os.path.join(aqui, "breve.py" if g.get("formato") == "breve" else "horoscopo.py"), ruta, sale + "-crudo.mp4"], check=True)
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", sale + "-crudo.mp4", "-c", "copy", "-use_editlist", "0",
                         "-avoid_negative_ts", "make_zero", "-movflags", "+faststart", sale + ".mp4"], check=True)
-        for x in ("-crudo.mp4", "-crudo.srt"): os.remove(sale + x)
+        for x in ("-crudo.mp4", "-crudo.srt"):
+            if os.path.exists(sale + x): os.remove(sale + x)
     with open(sale + ".json", "w", encoding="utf-8") as f: json.dump(ficha, f, ensure_ascii=False, indent=1)
     print(f"{pieza}: {' y '.join(sorted(tipos))}")
 

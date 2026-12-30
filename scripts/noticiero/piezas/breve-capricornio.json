@@ -1,0 +1,21 @@
+{
+ "formato": "breve",
+ "fecha": "2027-01-13",
+ "tipo": "corto",
+ "titulo": "Capricornio 2027, en breve",
+ "titular": "Capricornio 2027",
+ "signo": "Capricornio",
+ "con": "el Sol",
+ "comparte": "Mándaselo a tu Capricornio",
+ "tomas": [
+  {
+   "quien": "michi",
+   "texto": "Capricornio: el año parte con el Sol en tu signo. Y no tuvo que entregar ningún informe."
+  },
+  {
+   "quien": "melisa",
+   "pose": "melisa-tibia",
+   "texto": "Que te vaya bien, cariño, y que también te vaya lento."
+  }
+ ]
+}

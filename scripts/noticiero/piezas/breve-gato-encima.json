@@ -1,0 +1,28 @@
+{
+ "formato": "breve",
+ "fecha": "2027-01-02",
+ "tipo": "corto",
+ "titulo": "Se te sentó un gato encima",
+ "titular": "Se te sentó un gato encima",
+ "comparte": "Mándaselo a quien necesita parar",
+ "tomas": [
+  {
+   "quien": "michi",
+   "pose": "michi-flojo",
+   "texto": "Ya no te puedes mover. Son las reglas.",
+   "espera": 0.4
+  },
+  {
+   "quien": "michi",
+   "pose": "michi-ceja",
+   "texto": "Esa reunión tendrá que ser un correo.",
+   "espera": 0.3
+  },
+  {
+   "quien": "michi",
+   "pose": "michi-dormido",
+   "texto": "Prrr.",
+   "espera": 0.3
+  }
+ ]
+}

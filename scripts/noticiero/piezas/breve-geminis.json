@@ -1,0 +1,21 @@
+{
+ "formato": "breve",
+ "fecha": "2027-01-06",
+ "tipo": "corto",
+ "titulo": "Géminis 2027, en breve",
+ "titular": "Géminis 2027",
+ "signo": "Géminis",
+ "con": "Urano",
+ "comparte": "Mándaselo a tu Géminis",
+ "tomas": [
+  {
+   "quien": "michi",
+   "texto": "Géminis: Urano, el que da vuelta la mesa, se queda en tu signo todo el año. Tus dos lados están felices."
+  },
+  {
+   "quien": "melisa",
+   "pose": "melisa-tibia",
+   "texto": "Que te sobren las preguntas, y que la risa te quede siempre a mano."
+  }
+ ]
+}

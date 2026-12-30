@@ -1,0 +1,21 @@
+{
+ "formato": "breve",
+ "fecha": "2027-01-11",
+ "tipo": "corto",
+ "titulo": "Escorpio 2027, en breve",
+ "titular": "Escorpio 2027",
+ "signo": "Escorpio",
+ "con": "dos lunas llenas",
+ "comparte": "Mándaselo a tu Escorpio",
+ "tomas": [
+  {
+   "quien": "michi",
+   "texto": "Escorpio: te tocan dos lunas llenas. Una para sospechar, y otra para confirmar."
+  },
+  {
+   "quien": "melisa",
+   "pose": "melisa-tibia",
+   "texto": "Que encuentres con quién bajar la guardia, y que esa persona sepa lo que vale."
+  }
+ ]
+}
