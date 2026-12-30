@@ -79,6 +79,15 @@
     <p class="original" id="instagramTexto"></p>
   </section>
 
+  <section id="michis" hidden aria-labelledby="michisTitulo">
+    <h2 id="michisTitulo">El Instagram de los michis</h2>
+    <p class="estado" id="michisEstado" role="status"></p>
+    <ul id="michisDias"></ul>
+    <div class="fila">
+      <button type="button" id="michisConexion">Probar la conexión de los michis</button>
+    </div>
+  </section>
+
   <section id="noticiero" hidden aria-labelledby="noticieroTitulo">
     <h2 id="noticieroTitulo">Noticiero en video</h2>
     <p class="estado" id="noticieroEstado" role="status">El guion se escribe solo los domingos en la mañana, y el video sale a las 20:00.</p>
@@ -276,6 +285,25 @@ async function instagram(accion, mientras) {
   catch (e) { $('instagram').hidden = false; $('instagramEstado').textContent = 'No se pudo. Prueba de nuevo en un rato.'; botones.forEach((b) => { b.disabled = false; }); }
   botones[0].disabled = false;
 }
+function pintarMichis(d) {
+  $('michis').hidden = false;
+  const falta = !d.cuenta ? 'Falta anotar el usuario de la cuenta.' : !d.conectado ? 'Falta conectar la cuenta: todavía no se publica nada.' : '';
+  $('michisEstado').textContent = d.resultado
+    ? (d.resultado.estado === 'sin-cuenta' ? falta : RESULTADO_IG[d.resultado.estado] || d.resultado.estado) + (d.resultado.estado === 'conexion-mala' ? ` ${d.resultado.detalle}.` : '')
+    : falta || (d.modo === '1' ? 'Conectado. Sale solo a las 18:10, según el calendario.' : 'Conectado, pero la publicación automática está apagada.');
+  const ul = $('michisDias');
+  ul.textContent = '';
+  const linea = (t) => { const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); };
+  for (const x of d.dias.slice(0, 7).reverse()) linea(`${x.fecha}: ${DIA_IG[x.estado] || x.estado}${x.detalle && x.estado !== 'publicado' ? `. ${x.detalle}` : ''}`);
+  for (const x of d.proximos.filter((p) => !d.dias.some((y) => y.fecha === p.fecha))) linea(`${x.fecha}: ${x.tipo}, ${x.pieza}`);
+}
+async function michis(accion) {
+  $('michisConexion').disabled = true;
+  try { pintarMichis(await pedir(accion)); }
+  catch (e) { $('michis').hidden = false; $('michisEstado').textContent = 'No se pudo. Prueba de nuevo en un rato.'; }
+  $('michisConexion').disabled = false;
+}
+$('michisConexion').addEventListener('click', () => michis('michis-conexion'));
 $('instagramMuestra').addEventListener('click', () => instagram('instagram-muestra', 'Armando las imágenes… puede tardar un minuto.'));
 $('instagramConexion').addEventListener('click', () => instagram('instagram-conexion', 'Preguntándole a Meta…'));
 $('instagramPublicar').addEventListener('click', () => {
@@ -363,6 +391,7 @@ async function ver() {
     pintar();
     pintarSugerencias(d.sugerencias || []);
     instagram('instagram');
+    michis('michis');
     $('noticiero').hidden = false;
     $('reflexiones').hidden = false;
     listarReflexiones();

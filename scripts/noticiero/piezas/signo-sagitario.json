@@ -1,0 +1,61 @@
+{
+ "fecha": "2026-12-31",
+ "tipo": "corto",
+ "edicion": "horoscopo",
+ "titulo": "Horóscopo 2027",
+ "rotulo": "Horóscopo 2027",
+ "tomas": [
+  {
+   "quien": "michi",
+   "signo": "Sagitario",
+   "con": "la Vía Láctea",
+   "texto": "Sagitario. El centro de la galaxia queda justo para el lado de Sagitario. O sea que sí: todo gira alrededor tuyo. No me hagas repetirlo. Se te va a perder una maleta y volverá con mejores historias que tú. Irse te sale fácil. ¿Qué lugar te gustaría extrañar?"
+  },
+  {
+   "quien": "melisa",
+   "signo": "Sagitario",
+   "con": "la Vía Láctea",
+   "texto": "Que todos tus caminos tengan sombra, buena música y un gato esperando a la vuelta. Y un ritual para partir. Busca en el mapa un lugar donde nunca has ido, y apréndete su nombre."
+  },
+  {
+   "quien": "michi",
+   "texto": "¿Quieres tu tarot personalizado? Está en michitarot.cl. Yo saco una carta y te contesto de frente. Gratis, tres veces al día."
+  },
+  {
+   "quien": "melisa",
+   "texto": "Yo saco tres cartas, cariño, y miro tu signo y tu número de vida. Una gratis a la semana."
+  },
+  {
+   "quien": "michi",
+   "texto": "Y se vienen más gatos. Síguenos.",
+   "pose": "michi-despedida"
+  }
+ ],
+ "signo": "Sagitario",
+ "con": "la Vía Láctea",
+ "pose": "michi-despedida",
+ "laminas": [
+  {
+   "quien": "michi",
+   "rotulo": "Lo que hay en el cielo",
+   "texto": "El centro de la galaxia queda justo para el lado de Sagitario. O sea que sí: todo gira alrededor tuyo. No me hagas repetirlo."
+  },
+  {
+   "quien": "michi",
+   "rotulo": "Lo que dice Michidamus",
+   "texto": "Se te va a perder una maleta y volverá con mejores historias que tú. Irse te sale fácil. ¿Qué lugar te gustaría extrañar?"
+  },
+  {
+   "quien": "melisa",
+   "rotulo": "La bendición de Melisa",
+   "texto": "Que todos tus caminos tengan sombra, buena música y un gato esperando a la vuelta."
+  },
+  {
+   "quien": "melisa",
+   "rotulo": "Tu ritual para partir el año",
+   "texto": "Busca en el mapa un lugar donde nunca has ido, y apréndete su nombre."
+  }
+ ],
+ "cierre": "Mándaselo a tu Sagitario de confianza",
+ "enlace": "Síguenos. Los doce signos están en michitarot.cl/horoscopo-2027"
+}

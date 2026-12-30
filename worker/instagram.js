@@ -43,29 +43,34 @@ const deInstagramLogin = (token) => token.startsWith("IG");
 const apiDe = (token) => (deInstagramLogin(token) ? "https://graph.instagram.com" : "https://graph.facebook.com");
 const VERSION = "v26.0";
 const SITIO = "https://kairos.palanka.cl";
-const PROXY = "https://kairos-proxy.rojasgpaulina.workers.dev";
+export const PROXY = "https://kairos-proxy.rojasgpaulina.workers.dev";
 const MAXIMO_NOTICIAS = 5;
 const MINIMO_NOTICIAS = 3;
 const POR_SECCION = 2;
 const DIAS_IMAGENES = 2;
 const RENOVAR_CADA_DIAS = 7; // el de Instagram Login dura 60 días y no se puede renovar si ya venció
-const PLAZO_API_MS = 30000;
+export const PLAZO_API_MS = 30000;
+export const esperarDeVerdad = (ms) => new Promise((r) => setTimeout(r, ms));
 const SECCION = { chile: "Chile", mundo: "Mundo", economia: "Economía", ciencia: "Ciencia", cultura: "Cultura", curiosidades: "Curiosidades" };
 
-const TABLAS = [
+// Cada cuenta tiene su registro y su permiso: la de Kairos en instagram_*, la de los michis en michis_* (michis.js).
+const prefijoDe = (env) => env.TABLAS_IG || "instagram";
+const tablasDe = (p) => [
   // Un registro por día: es lo que impide publicar dos veces.
-  `CREATE TABLE IF NOT EXISTS instagram_dias (
+  `CREATE TABLE IF NOT EXISTS ${p}_dias (
     fecha TEXT PRIMARY KEY, estado TEXT NOT NULL, detalle TEXT NOT NULL DEFAULT '', momento TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS instagram_imagenes (
     fecha TEXT NOT NULL, n INTEGER NOT NULL, jpeg TEXT NOT NULL, PRIMARY KEY (fecha, n))`,
-  `CREATE TABLE IF NOT EXISTS instagram_permiso (
+  `CREATE TABLE IF NOT EXISTS ${p}_permiso (
     id INTEGER PRIMARY KEY CHECK (id = 1), token TEXT NOT NULL, huella TEXT NOT NULL, renovado TEXT NOT NULL, vence TEXT NOT NULL DEFAULT '')`,
 ];
-const preparadas = new WeakSet();
+const preparadas = new WeakMap();
 async function base(env) {
-  if (!preparadas.has(env.MURO)) {
-    await env.MURO.batch(TABLAS.map((t) => env.MURO.prepare(t)));
-    preparadas.add(env.MURO);
+  const p = prefijoDe(env);
+  const listas = preparadas.get(env.MURO) || new Set();
+  if (!listas.has(p)) {
+    await env.MURO.batch(tablasDe(p).map((t) => env.MURO.prepare(t)));
+    preparadas.set(env.MURO, listas.add(p));
   }
   return env.MURO;
 }
@@ -206,11 +211,11 @@ async function guardarImagenes(env, dia, laminas) {
 }
 
 /** GitHub entrega el archivo como descarga; Meta necesita que diga que es un video. */
-async function servirReel(dia, cual, pedido) {
+export async function servirArchivo(archivo, tipo, pedido) {
   const rango = pedido?.headers.get("Range");
-  const r = await fetch(`${archivoDelReel(dia, cual)}.mp4`, { method: pedido?.method || "GET", headers: rango ? { Range: rango } : {} });
+  const r = await fetch(archivo, { method: pedido?.method || "GET", headers: rango ? { Range: rango } : {} });
   if (!r.ok) return new Response(null, { status: r.status === 416 ? 416 : 404 });
-  const headers = { "Content-Type": "video/mp4", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" };
+  const headers = { "Content-Type": tipo, "Cache-Control": "no-store", "X-Robots-Tag": "noindex" };
   for (const h of ["Content-Length", "Content-Range", "Accept-Ranges"]) if (r.headers.has(h)) headers[h] = r.headers.get(h);
   return new Response(r.body, { status: r.status, headers });
 }
@@ -218,7 +223,7 @@ async function servirReel(dia, cual, pedido) {
 /** GET /instagram/AAAA-MM-DD/n.jpg o /instagram/AAAA-MM-DD/noche.mp4, para que Meta lo baje. Responde sin pedir origen. */
 export async function servirImagen(env, ruta, pedido) {
   const reel = ruta.match(/^\/instagram\/(\d{4}-\d{2}-\d{2})\/(especial|noche|buena|reflexion)\.mp4$/);
-  if (reel) return servirReel(reel[1], reel[2], pedido);
+  if (reel) return servirArchivo(`${archivoDelReel(reel[1], reel[2])}.mp4`, "video/mp4", pedido);
   const m = ruta.match(/^\/instagram\/(\d{4}-\d{2}-\d{2})\/(\d{1,2})\.jpg$/);
   if (!m) return new Response(null, { status: 404 });
   const db = await base(env);
@@ -257,10 +262,10 @@ export async function leerPermiso(env, ahora = new Date()) {
   if (!secreto) return null;
   const db = await base(env);
   const huella = await huellaDe(secreto);
-  const fila = await db.prepare("SELECT token, huella, renovado, vence FROM instagram_permiso WHERE id = 1").first();
+  const fila = await db.prepare(`SELECT token, huella, renovado, vence FROM ${prefijoDe(env)}_permiso WHERE id = 1`).first();
   if (fila?.huella === huella) return fila;
   const nuevo = { token: secreto, huella, renovado: ahora.toISOString(), vence: "" };
-  await db.prepare("INSERT OR REPLACE INTO instagram_permiso (id, token, huella, renovado, vence) VALUES (1, ?, ?, ?, '')")
+  await db.prepare(`INSERT OR REPLACE INTO ${prefijoDe(env)}_permiso (id, token, huella, renovado, vence) VALUES (1, ?, ?, ?, '')`)
     .bind(secreto, huella, nuevo.renovado).run();
   return nuevo;
 }
@@ -274,7 +279,7 @@ export async function renovarPermiso(env, ahora = new Date()) {
   if (!r.ok || !datos?.access_token) return false;
   const vence = new Date(ahora.getTime() + (Number(datos.expires_in) || 0) * 1000).toISOString();
   const db = await base(env);
-  await db.prepare("UPDATE instagram_permiso SET token = ?, renovado = ?, vence = ? WHERE id = 1 AND huella = ?")
+  await db.prepare(`UPDATE ${prefijoDe(env)}_permiso SET token = ?, renovado = ?, vence = ? WHERE id = 1 AND huella = ?`)
     .bind(datos.access_token, ahora.toISOString(), vence, permiso.huella).run();
   return true;
 }
@@ -298,6 +303,11 @@ async function buscarCuenta(env, token) {
   const alcances = datos.granular_scopes || [];
   if (datos.scopes && !datos.scopes.includes("instagram_content_publish")) throw new Error("Al permiso le falta instagram_content_publish");
   const ids = new Set([env.INSTAGRAM_ID, ...alcances.filter((a) => /^instagram_/.test(a.scope)).flatMap((a) => a.target_ids || [])].filter(Boolean));
+  // Sin INSTAGRAM_ID se le pregunta a Meta qué cuentas tiene asignadas este permiso.
+  if (!env.INSTAGRAM_ID) {
+    const asignadas = await llamar("me/assigned_instagram_accounts?fields=id,username", token).catch((e) => ((motivo ||= e.message), null));
+    for (const c of asignadas?.data || []) ids.add(c.id);
+  }
   const vistas = [];
   for (const id of ids) {
     const cuenta = await llamar(`${id}?fields=username`, token).catch((e) => ((motivo = e.message), null));
@@ -314,7 +324,7 @@ export async function probarConexion(env) {
   if (!permiso) return { estado: "sin-permiso" };
   try {
     const { vence } = await buscarCuenta(env, permiso.token);
-    if (vence) await (await base(env)).prepare("UPDATE instagram_permiso SET vence = ? WHERE id = 1").bind(vence).run();
+    if (vence) await (await base(env)).prepare(`UPDATE ${prefijoDe(env)}_permiso SET vence = ? WHERE id = 1`).bind(vence).run();
     return { estado: "conexion-ok" };
   } catch (e) {
     return { estado: "conexion-mala", detalle: String(e?.message || "error").replaceAll(permiso.token, "[permiso]").slice(0, 300) };
@@ -324,11 +334,11 @@ export async function probarConexion(env) {
 const estadoDelContenedor = async (id, token) => (await llamar(`${id}?fields=status_code`, token)).status_code;
 
 /** Sube las imágenes y arma el carrusel, todavía sin publicar. Repetirlo no publica nada. */
-async function prepararCarrusel(cuenta, token, dia, laminas, texto, esperar) {
+export async function prepararCarrusel(cuenta, token, dia, laminas, texto, esperar) {
   const hijos = [];
   for (const [i, l] of laminas.entries()) {
     const r = await llamar(`${cuenta}/media`, token, {
-      image_url: `${PROXY}/instagram/${dia}/${i + 1}.jpg`,
+      image_url: l.url || `${PROXY}/instagram/${dia}/${i + 1}.jpg`,
       is_carousel_item: true,
       alt_text: l.alt.slice(0, 900),
     });
@@ -353,7 +363,7 @@ async function esperarContenedor(id, token, esperar) {
 
 async function anotar(env, dia, estado, detalle = "") {
   const db = await base(env);
-  await db.prepare("UPDATE instagram_dias SET estado = ?, detalle = ?, momento = ? WHERE fecha = ?")
+  await db.prepare(`UPDATE ${prefijoDe(env)}_dias SET estado = ?, detalle = ?, momento = ? WHERE fecha = ?`)
     .bind(estado, detalle.slice(0, 300), new Date().toISOString(), dia).run();
 }
 
@@ -363,7 +373,7 @@ const ABANDONADO_MS = 30 * 60000;
 /** Toma el día. Solo se puede volver a tomar uno que falló o se cortó antes de publicar. */
 async function tomarDia(env, dia) {
   const db = await base(env);
-  const fila = await db.prepare(`INSERT INTO instagram_dias (fecha, estado, momento) VALUES (?, 'armando', ?)
+  const fila = await db.prepare(`INSERT INTO ${prefijoDe(env)}_dias (fecha, estado, momento) VALUES (?, 'armando', ?)
       ON CONFLICT (fecha) DO UPDATE SET estado = 'armando', detalle = '', momento = excluded.momento
         WHERE estado = 'fallo' OR (estado = 'armando' AND momento < ?) RETURNING fecha`)
     .bind(dia, new Date().toISOString(), new Date(Date.now() - ABANDONADO_MS).toISOString()).first();
@@ -376,7 +386,7 @@ export async function armarMuestra(env, dia) {
   if (!noticias) return { estado: "sin-noticias" };
   // Mientras Meta puede estar bajando las imágenes, no se cambian.
   const db = await base(env);
-  const hoy = await db.prepare("SELECT estado FROM instagram_dias WHERE fecha = ?").bind(dia).first();
+  const hoy = await db.prepare(`SELECT estado FROM ${prefijoDe(env)}_dias WHERE fecha = ?`).bind(dia).first();
   if (hoy?.estado === "armando" || hoy?.estado === "publicando") return { estado: "ocupado" };
   const laminas = armarLaminas(noticias, dia);
   await guardarImagenes(env, dia, laminas);
@@ -384,7 +394,7 @@ export async function armarMuestra(env, dia) {
 }
 
 /** Publica el carrusel de hoy, una sola vez. Devuelve { estado, detalle? }. */
-export async function publicarEnInstagram(env, dia, { esperar = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
+export async function publicarEnInstagram(env, dia, { esperar = esperarDeVerdad } = {}) {
   const permiso = await leerPermiso(env);
   if (!permiso) return { estado: "sin-permiso" };
   const noticias = elegirNoticias(await leerPublicado(env), dia);
@@ -427,7 +437,7 @@ export function textoDeReflexion({ titulo, pregunta }) {
 }
 
 /** Publica el reel de hoy ("especial", "noche", "buena" o "reflexion"), una sola vez y solo si su video ya está en YouTube. */
-export async function publicarReel(env, dia, cual, { esperar = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
+export async function publicarReel(env, dia, cual, { esperar = esperarDeVerdad } = {}) {
   if (env.INSTAGRAM !== "1") return { estado: "apagado" };
   const permiso = await leerPermiso(env);
   if (!permiso) return { estado: "sin-permiso" };
@@ -438,13 +448,13 @@ export async function publicarReel(env, dia, cual, { esperar = (ms) => new Promi
   return subirReel(env, `${dia}:${cual}`, permiso, `${PROXY}/instagram/${dia}/${cual}.mp4`, cual === "reflexion" ? textoDeReflexion(ficha) : textoDelReel(ficha.noticias, cual), esperar);
 }
 
-const subirReel = (env, clave, permiso, video, texto, esperar) => publicarUnaVez(env, clave, permiso, esperar, async (cuenta) => {
+export const subirReel = (env, clave, permiso, video, texto, esperar) => publicarUnaVez(env, clave, permiso, esperar, async (cuenta) => {
   const { id } = await llamar(`${cuenta}/media`, permiso.token, { media_type: "REELS", video_url: video, caption: texto, share_to_feed: true, is_ai_generated: true });
   return esperarContenedor(id, permiso.token, esperar);
 });
 
 /** Publica el reel de la campaña anotado para hoy en programados.js, una sola vez. */
-export async function publicarProgramado(env, dia, { esperar = (ms) => new Promise((r) => setTimeout(r, ms)), lista = PROGRAMADOS } = {}) {
+export async function publicarProgramado(env, dia, { esperar = esperarDeVerdad, lista = PROGRAMADOS } = {}) {
   if (env.INSTAGRAM !== "1") return { estado: "apagado" };
   const reel = lista.find((p) => p.fecha === dia);
   if (!reel) return { estado: "sin-reel" };
@@ -454,7 +464,7 @@ export async function publicarProgramado(env, dia, { esperar = (ms) => new Promi
 }
 
 /** Toma la clave en instagram_dias, prepara y publica. `preparar` devuelve el contenedor listo y se puede repetir sin publicar nada. */
-async function publicarUnaVez(env, dia, permiso, esperar, preparar) {
+export async function publicarUnaVez(env, dia, permiso, esperar, preparar) {
   if (!(await tomarDia(env, dia))) return { estado: "ya-tomado" };
 
   const terminar = async (estado, detalle = "") => {
@@ -508,6 +518,6 @@ export async function estadoInstagram(env) {
     modo: env.INSTAGRAM || "0",
     conectado: Boolean(permiso),
     vence: permiso?.vence || null,
-    dias: (await db.prepare("SELECT fecha, estado, detalle, momento FROM instagram_dias ORDER BY fecha DESC LIMIT 14").all()).results,
+    dias: (await db.prepare(`SELECT fecha, estado, detalle, momento FROM ${prefijoDe(env)}_dias ORDER BY fecha DESC LIMIT 14`).all()).results,
   };
 }

@@ -57,7 +57,8 @@ Las estrellas de cada constelación están en su lugar real, vistas desde Chile.
 **Lo que va al Instagram de los michis (Pau, 30-12-2026)** se arma acá y lo sube Pau: los reels con `horoscopo.py` y los
 carruseles (1080x1350) con `scripts/noticiero/carrusel.py`. Las piezas sueltas (numerología, tarot del año, horóscopo
 chino, presentación) están en `scripts/noticiero/piezas/`. Todas cierran igual: la invitación a michitarot.cl, qué hace
-Michidamus, qué hace Melisa, que se vienen más gatos y "síguenos". Estas piezas no suben solas a ninguna parte.
+Michidamus, qué hace Melisa, que se vienen más gatos y "síguenos". Lo que sale solo en el Instagram de los michis está en `worker/michis-calendario.js`: `michis.py` arma el
+reel y el carrusel de cada pieza, y `.github/workflows/michis.yml` los deja en el release `michis`.
 La Cabra es el animal desde el 6-2-2027 (luna nueva de las 23:56 en China). El dibujo del Maestro es un boceto sin aprobar.
 
 **Canal propio (Pau, 30-12-2026):** con el secreto `MICHI_YOUTUBE_REFRESH_TOKEN`, el de los lunes sale en el canal de

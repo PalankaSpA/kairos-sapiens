@@ -1,0 +1,61 @@
+{
+ "fecha": "2026-12-31",
+ "tipo": "corto",
+ "edicion": "horoscopo",
+ "titulo": "Horóscopo 2027",
+ "rotulo": "Horóscopo 2027",
+ "tomas": [
+  {
+   "quien": "michi",
+   "signo": "Géminis",
+   "con": "Urano",
+   "texto": "Géminis. Urano anda por tu signo todo el año, y es el planeta que da vuelta la mesa. Lo admiro profundamente. Vas a cambiar de opinión a mitad de una frase, y la segunda mitad será mejor. Que puedas con todo no significa que todo te toque a ti."
+  },
+  {
+   "quien": "melisa",
+   "signo": "Géminis",
+   "con": "Urano",
+   "texto": "Que te sobren las preguntas, y que la risa te quede siempre a mano. Y un ritual para partir. Escribe tres preguntas sin responderlas. Guárdalas en un cajón hasta junio."
+  },
+  {
+   "quien": "michi",
+   "texto": "¿Quieres tu tarot personalizado? Está en michitarot.cl. Yo saco una carta y te contesto de frente. Gratis, tres veces al día."
+  },
+  {
+   "quien": "melisa",
+   "texto": "Yo saco tres cartas, cariño, y miro tu signo y tu número de vida. Una gratis a la semana."
+  },
+  {
+   "quien": "michi",
+   "texto": "Y se vienen más gatos. Síguenos.",
+   "pose": "michi-despedida"
+  }
+ ],
+ "signo": "Géminis",
+ "con": "Urano",
+ "pose": "michi-despedida",
+ "laminas": [
+  {
+   "quien": "michi",
+   "rotulo": "Lo que hay en el cielo",
+   "texto": "Urano anda por tu signo todo el año, y es el planeta que da vuelta la mesa. Lo admiro profundamente."
+  },
+  {
+   "quien": "michi",
+   "rotulo": "Lo que dice Michidamus",
+   "texto": "Vas a cambiar de opinión a mitad de una frase, y la segunda mitad será mejor. Que puedas con todo no significa que todo te toque a ti."
+  },
+  {
+   "quien": "melisa",
+   "rotulo": "La bendición de Melisa",
+   "texto": "Que te sobren las preguntas, y que la risa te quede siempre a mano."
+  },
+  {
+   "quien": "melisa",
+   "rotulo": "Tu ritual para partir el año",
+   "texto": "Escribe tres preguntas sin responderlas. Guárdalas en un cajón hasta junio."
+  }
+ ],
+ "cierre": "Mándaselo a tu Géminis de confianza",
+ "enlace": "Síguenos. Los doce signos están en michitarot.cl/horoscopo-2027"
+}

@@ -41,6 +41,7 @@ const nuevaMeta = (op = {}) => {
     if (ruta === "/refresh_access_token") return json({ access_token: "IG-renovado", expires_in: 5184000 });
     assert.equal(o.headers.Authorization, `Bearer ${meta.token || TOKEN}`);
     if (meta.unificado && ruta === "/debug_token") return json({ data: meta.unificado });
+    if (meta.unificado && ruta === "/me/assigned_instagram_accounts") return json({ data: [] });
     if (meta.unificado && ruta === "/99") return json({ username: meta.usuario });
     if (ruta === "/me" && !meta.unificado) return json({ user_id: "99", username: meta.usuario });
     if (ruta === "/99/media") return json({ id: cuerpo.media_type === "CAROUSEL" ? "carrusel" : `hijo${meta.pedidos.length}` });
