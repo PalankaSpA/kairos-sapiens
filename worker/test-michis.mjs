@@ -101,6 +101,10 @@ const nuevaMeta = (o = {}) => {
   const d = await (await pedir({ clave: "clave-larga-123", accion: "michis-conexion" })).json();
   assert.deepEqual([d.resultado.estado, d.conectado, d.modo, d.cuenta], ["conexion-ok", true, "0", "losmichis"]);
   assert.ok(!meta.pedidos.some((p) => p.cuerpo));
+  // Lo que se ve sin clave: solo si sirve y qué salió, nunca el motivo ni el permiso
+  meta.cuentas = [{ id: "11", username: "otra-cuenta" }];
+  const abierto = await (await worker.fetch(new Request("https://w/instagram/michis/estado"), env)).text();
+  assert.equal(abierto, '{"conexion":"conexion-mala","dias":[]}');
   // Meta baja los archivos sin Origin
   for (const [ruta, tipo] of [["signo-aries.mp4", "video/mp4"], ["signo-aries-1.jpg", "image/jpeg"]]) assert.equal((await worker.fetch(new Request(`https://w/instagram/michis/${ruta}`), env)).headers.get("Content-Type"), tipo);
   assert.equal((await worker.fetch(new Request("https://w/instagram/michis/x.json"), env)).status, 404);

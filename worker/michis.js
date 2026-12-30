@@ -64,6 +64,15 @@ export async function probarMichis(env) {
   return faltaCuenta(suyo, env) ? { estado: "sin-cuenta" } : probarConexion(suyo);
 }
 
+/** GET /instagram/michis/estado, sin clave: si la conexión sirve y qué salió. Sin nombres de otras cuentas ni motivos: esos van en diario-admin.html. */
+export async function estadoPublico(env) {
+  const { success } = (await env.PEDIDOS_LIMITE?.limit({ key: "michis-estado" })) ?? { success: true };
+  if (!success) return Response.json({ error: "espera" }, { status: 429 });
+  const { estado } = await probarMichis(env);
+  const { dias } = await estadoInstagram(deLosMichis(env));
+  return Response.json({ conexion: estado, dias: dias.map((d) => ({ que: d.fecha, estado: d.estado })) }, { headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } });
+}
+
 /** Para diario-admin.html. Nunca devuelve el permiso. */
 export async function estadoMichis(env, dia) {
   const suyo = deLosMichis(env);

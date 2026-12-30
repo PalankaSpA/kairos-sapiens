@@ -24,7 +24,7 @@ import { armarBorrador, guardarBorrador, leerBorrador, leerPublicado, prepararPu
 import { crearPago, contarPago, confirmarPago, estadoDonaciones } from "./donar.js";
 import { atenderAvisos, CRONS_AVISO, estadoAvisos, HORA_AVISO, horaEnChile, mandarAvisos } from "./avisos.js";
 import { inscribir, mandarCorreo } from "./correo.js";
-import { CRONS_MICHIS, estadoMichis, HORA_MICHIS, probarMichis, publicarMichis, servirMichis, tocaMichis } from "./michis.js";
+import { CRONS_MICHIS, estadoMichis, estadoPublico, HORA_MICHIS, probarMichis, publicarMichis, servirMichis, tocaMichis } from "./michis.js";
 import { armarMuestra, CRONS_BUENA, CRONS_INSTAGRAM, CRONS_PROGRAMADOS, CRONS_REEL, CRONS_REFLEXION, estadoInstagram, HORA_BUENA, HORA_INSTAGRAM, HORA_PROGRAMADOS, instagramDelDia, probarConexion, publicarEnInstagram, publicarProgramado, publicarReel, reelDeAhora, tocaReelDeReflexion, servirImagen } from "./instagram.js";
 import { lanzarTarea, lanzarVideo } from "./github.js";
 import { armarCorto, armarDiario, armarNoticiero, CRON_BUENA, CRON_ESPECIAL, CRON_NOTICIERO, leerCorto, leerNoticiero } from "./noticiero.js";
@@ -527,6 +527,7 @@ export default {
     // Las imágenes del carrusel y los reels: Meta los baja sin Origin.
     if (["GET", "HEAD"].includes(request.method) && new URL(request.url).pathname.startsWith("/instagram/")) {
       const ruta = new URL(request.url).pathname;
+      if (ruta === "/instagram/michis/estado") return estadoPublico(env).catch(() => new Response(null, { status: 503 }));
       if (ruta.startsWith("/instagram/michis/")) return servirMichis(ruta, request).catch(() => new Response(null, { status: 503 }));
       return servirImagen(env, new URL(request.url).pathname, request).catch(() => new Response(null, { status: 503 }));
     }

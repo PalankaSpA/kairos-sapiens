@@ -169,7 +169,7 @@ for f in sorted(os.listdir(aqui)):
     assert fh["snippet"]["title"] == h["titulo"] and len(h["titulo"]) <= 100 and fh["status"]["publishAt"][11:] in ("22:00:00Z", "23:00:00Z"), f
     assert "michitarot.cl" in fh["snippet"]["description"] and "#Horoscopo" in fh["snippet"]["description"], f
     for t in h["tomas"]:
-        assert t["quien"] in horoscopo.GATOS and t.get("signo", "Aries") in horoscopo.SIGNOS, f
+        assert t["quien"] in horoscopo.GATOS and t.get("signo", "Aries") in (*horoscopo.SIGNOS, "Michidamus", "Melisa"), f  # o la presentación de los gatos
         for x in voz.frases(t["texto"]): horoscopo.letras(Image.new("RGBA", (1080, 1920)), {**t, "texto": x}, h["rotulo"])
 for signo in horoscopo.SIGNOS: assert all(0 <= x < 180 and 50 <= y < 150 for x, y in horoscopo.estrellas(signo)[0]), signo
 assert all(len(horoscopo.cajita(n / voz.SR)) == n for n in (1878395, 1878396, 1000001))  # la música mide lo mismo que la voz
