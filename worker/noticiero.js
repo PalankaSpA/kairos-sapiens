@@ -54,11 +54,12 @@ export const cierreCuna = (dia) => {
   const fecha = new Date(`${dia}T12:00:00Z`);
   const domingo = fecha.getUTCDay() === 0;
   if (Math.floor(fecha / 864e5) % 2) {
-    return `Soy Kairos Del Río. El noticiero completo ${domingo ? "ya está" : "sale el domingo a las ocho de la noche,"} en YouTube. ${domingo
-      ? "Y si quedaste con ganas," : "Y si no puedes esperar,"} salgo todos los días ahí mismo, y las noticias están en Instagram y en kairos.palanka.cl.`;
+    return domingo
+      ? "Soy Kairos Del Río. El noticiero completo ya está en YouTube. Y si quedaste con ganas, salgo todos los días ahí mismo, y las noticias están en Instagram y en kairos.palanka.cl."
+      : "Soy Kairos Del Río. El noticiero del día ya está en YouTube, y el de la semana sale el domingo a las ocho de la noche. Salgo todos los días ahí mismo, y las noticias están en Instagram y en kairos.palanka.cl.";
   }
-  return `Soy Kairos Del Río. En YouTube salgo todos los días: a las ocho con la noticia de la mañana, a las doce y media de youtuber, y a las nueve y media de la noche con mi opinión. ${domingo
-    ? "Y el noticiero completo de la semana ya está en YouTube." : "Y el domingo a las ocho de la noche, el noticiero completo."} También ando en Instagram y en kairos.palanka.cl. Después no digan que no les avisé.`;
+  return `Soy Kairos Del Río. En YouTube salgo todos los días: a las ocho con la noticia de la mañana, a las doce y media de youtuber, y en la noche con el noticiero. ${domingo
+    ? "El de la semana completa ya está ahí." : "Y el domingo a las ocho de la noche, el de la semana completa."} También ando en Instagram y en kairos.palanka.cl. Después no digan que no les avisé.`;
 };
 export const SALUDO_ESPECIAL = `Buenas. Soy Kairos Del Río, ${LEMA}. Este es el gran resumen de la semana, día por día.`;
 
@@ -98,10 +99,23 @@ La cuña del día:
 Responde SOLO con JSON, sin texto antes ni después:
 {"cuna":{"id":<número>,"opina":"…"},"noticias":[{"id":<número>,"titular":"…","que_paso":"…","opina":"…"}]}`);
 
+// El noticiero del día (Pau, 29-12-2026: "falta un noticiero diario con kairos", "3 minutos"): lo más importante de las tres
+// ediciones, a las 21:00, de lunes a sábado. El domingo está el especial.
+export const POR_DIARIO = 8;
+const MINIMO_DIARIO = 4;
+const DIARIOS_AL_DIA = 3;
+const EDICION_DIARIO = "diario";
+export const SALUDO_DIARIO = `Buenas noches. Soy Kairos Del Río, ${LEMA}. Esto fue lo que pasó hoy.`;
+export const CIERRE_DIARIO = "Eso fue el día. Soy una IA: opino y me puedo equivocar. Suscríbete: no me sube el sueldo, porque no tengo, pero me sube el ánimo. Y ven a conversar conmigo gratis en kairos.palanka.cl.";
+const SISTEMA_DIARIO = SISTEMA_CORTO
+  .replace("un noticiero corto en video", "el noticiero de la noche, en video")
+  .replace(`Elige ${POR_CORTO} y`, `Elige ${POR_DIARIO} y`)
+  .replace("Parte con la principal; si hay una liviana o curiosa, va al final.", "Van en orden de importancia: parte con la principal, y al final una liviana o curiosa. Si dos cuentan partes del mismo hecho, elige la más nueva.");
+
 // Un toque chileno de vez en cuando (Pau, 28-12-2026: "que diga po a veces", "algunos dichos chilenos").
 // Se ofrece uno distinto por video, porque con una lista entera el modelo repite siempre el mismo (dichos.js).
 export function toqueChileno(dia, edicion = "domingo") {
-  const n = Math.floor(Date.parse(`${dia}T12:00:00Z`) / 864e5) * 4 + ["madrugada", "mediamanana", "noche", "domingo"].indexOf(edicion);
+  const n = Math.floor(Date.parse(`${dia}T12:00:00Z`) / 864e5) * 4 + ["madrugada", "mediamanana", "noche", "domingo"].indexOf(edicion === EDICION_DIARIO ? "domingo" : edicion); // el del día no sale los domingos: usa ese turno
   const [dicho, quiere] = DICHOS[(n - Math.floor(n / 3) - 1) % DICHOS.length]; // uno de cada tres videos lleva el "po"
   const cual = n % 3 === 0 ? 'un "po" al final de una frase, como lo diría cualquiera en Chile' : `como remate, al final y en su propia frase: "${dicho}" (quiere decir: ${quiere})`;
   return `\nUn toque chileno: en ${edicion === EDICION_CUNA ? "la opinión de la cuña" : "una sola de las opiniones"}, y solo si calza natural, usa ${cual}. Cuenta dentro del máximo. No expliques de dónde sale. Si no calza, no lo pongas. Nunca en una tragedia ni para acusar a alguien.\n`;
@@ -258,9 +272,33 @@ export async function armarCorto(env, dia, edicion, deps = {}) {
   return guion;
 }
 
+/** El guion del noticiero del día, con las tres ediciones. Null si es domingo o no hay con qué. */
+export async function armarDiario(env, dia, deps = {}) {
+  if (new Date(`${dia}T12:00:00Z`).getUTCDay() === 0) return null;
+  const lista = (await noticiasDeLaSemana(env, dia)).filter((n) => n.dia === dia);
+  if (lista.length < MINIMO_DIARIO || !(await reservarCupo(env, "noticiero-diario", dia, DIARIOS_AL_DIA))) return null;
+  const escribir = () => (deps.pedir || pedir)(env, lista, conToque(SISTEMA_DIARIO, dia, EDICION_DIARIO));
+  const datos = (await escribir()) || (await escribir());
+  const bloques = [];
+  const usadas = [];
+  const sumar = (escrito, original) => {
+    if (!original || bloques.length === POR_DIARIO || usadas.some((u) => u === original || mismaNoticia(u.titular, original.titular))) return;
+    const b = revisarBloque(escrito, original);
+    if (b) { bloques.push(b); usadas.push(original); }
+  };
+  for (const e of Array.isArray(datos?.noticias) ? datos.noticias : []) sumar(e, lista[Number(e?.id) - 1]);
+  const delModelo = bloques.length;
+  // Lo que falta para un noticiero de verdad se toma del Diario.
+  for (const n of lista) if (bloques.length < 6) sumar(null, n);
+  if (bloques.length < MINIMO_DIARIO) return null;
+  const guion = { tipo: "diario", id: `${dia}:${EDICION_DIARIO}`, fecha: dia, edicion: EDICION_DIARIO, saludo: SALUDO_DIARIO, principal: bloques[0].titular, noticias: bloques, cierre: CIERRE_DIARIO, delModelo, creado: new Date().toISOString() };
+  await env.CONTADORES.put(CLAVE_CORTO(dia, EDICION_DIARIO), JSON.stringify(guion), { expirationTtl: GUARDAR_S });
+  return guion;
+}
+
 export async function leerCorto(env, id) {
   const [dia, edicion] = String(id || "").split(":");
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(dia) || !Object.hasOwn(SALUDOS, edicion || "")) return null;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dia) || (edicion !== EDICION_DIARIO && !Object.hasOwn(SALUDOS, edicion || ""))) return null;
   const t = await env.CONTADORES.get(CLAVE_CORTO(dia, edicion));
   return t ? JSON.parse(t) : null;
 }

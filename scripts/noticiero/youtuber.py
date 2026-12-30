@@ -110,25 +110,40 @@ def cuadros_clip(archivo, W=W, H=H):
 
 # ---------- Subtítulos ----------
 def trozos(texto):
-    """De a pocas palabras, cortando en la puntuación. Cada una lleva si va en dorado."""
+    """La frase, partida solo si es muy larga. Cada palabra lleva si va en dorado."""
     palabras, oro = [], False
     for p in texto.split():
         if p.startswith("*"): oro = True
         palabras.append((p.replace("*", ""), oro))
         if re.search(r"\*[.,:;?!…]*$", p): oro = False
+    # Al papá de Pau no le alcanzaba el tiempo para leer (29-12-2026): antes iban de a tres o cuatro palabras y duraban
+    # menos de un segundo. Ahora va la frase completa, y solo se parte la que no cabe en tres renglones.
     sale, cur = [], []
-    for p in palabras:
-        if cur and (len(" ".join(x for x, _ in cur + [p])) > 19 or len(cur) == 4): sale.append(cur); cur = []
-        cur.append(p)
-        if re.search(r"[.,:;?!…]$", p[0]): sale.append(cur); cur = []
+    largo = lambda t: len(" ".join(x for x, _ in t))
+    for i, p in enumerate(palabras):
+        cur.append(p); quedan = largo(palabras[i + 1:])
+        if quedan and re.search(r"[.,:;?!…]$", p[0]) and largo(cur) >= 24 and quedan >= 24 and largo(cur) + quedan > PAGINA: sale.append(cur); cur = []
+        elif quedan and largo(cur) + 12 > PAGINA: sale.append(cur); cur = []
     return sale + ([cur] if cur else [])
 
+PAGINA = 66  # letras que caben a la vez
 def subtitulo(im, trozo, y, escala):
-    d = ImageDraw.Draw(im); s = int(104 * escala); f = F(NEG, s)
-    while d.textlength(" ".join(p for p, _ in trozo), font=f) > 900: s -= 4; f = F(NEG, s)
-    x = (W - d.textlength(" ".join(p for p, _ in trozo), font=f)) / 2
-    for p, oro in trozo:
-        d.text((x, y), p, font=f, fill=ORO if oro else CREMA, anchor="lm", stroke_width=11, stroke_fill=TINTA); x += d.textlength(p + " ", font=f)
+    """La frase en uno, dos o tres renglones, centrados en `y`."""
+    d = ImageDraw.Draw(im); s = int(88 * escala)
+    while True:
+        f = F(NEG, s); lineas, cur = [], []
+        for p in trozo:
+            if cur and d.textlength(" ".join(x for x, _ in cur + [p]), font=f) > 900: lineas.append(cur); cur = []
+            cur.append(p)
+        lineas.append(cur)
+        if len(lineas) <= 3 and all(d.textlength(" ".join(x for x, _ in l), font=f) <= 920 for l in lineas): break
+        s -= 4
+    alto = int(s * 1.16); y -= alto * (len(lineas) - 1) / 2
+    for l in lineas:
+        x = (W - d.textlength(" ".join(p for p, _ in l), font=f)) / 2
+        for p, oro in l:
+            d.text((x, y), p, font=f, fill=ORO if oro else CREMA, anchor="lm", stroke_width=10, stroke_fill=TINTA); x += d.textlength(p + " ", font=f)
+        y += alto
 
 def rotulo(im, texto, y=300):
     """El título del video en el primer cuadro: se entiende sin sonido."""
@@ -169,7 +184,9 @@ def main():
     for i, p in enumerate(tomas):
         grabado = p.get("clip") or p.get("tele", {}).get("clip")
         a = sonido_clip(grabado) if grabado else voces[p.get("voz", g.get("voz", "robot"))].frase(p["texto"].replace("*", "")); a = a / np.abs(a).max() * 0.8
-        s = np.zeros(int(SR * p.get("pausa", 0.16)), np.float32)
+        pausa = p.get("pausa", 0.16)
+        if not grabado: pausa = max(pausa, max(1.2, len(p["texto"]) / 14) - len(a) / SR)  # que se alcance a leer
+        s = np.zeros(int(SR * pausa), np.float32)
         p["desde"], p["habla"], p["hasta"] = t, t + len(a), t + len(a) + len(s); pista += [a, s]; t = p["hasta"]
         if grabado: p["sub"] = []; continue
         ts = trozos(p["texto"]); largos = [len(" ".join(x for x, _ in tr)) + 3 for tr in ts]; c = np.cumsum([0] + largos) / sum(largos)
@@ -238,7 +255,7 @@ def main():
                 d = ImageDraw.Draw(im); d.text((cosa.get("x", 800), cy_ + c.height + 34), cosa["letra"], font=F(PIX, 54), fill=CREMA, anchor="mm", stroke_width=8, stroke_fill=TINTA)
         for desde, tr in p["sub"]:
             if m >= desde: actual, a_desde = tr, desde
-        if p["sub"] and m < p["habla"] + SR * 0.9: subtitulo(im, actual, texto_y, 1 + 0.09 * max(0, 1 - (m - a_desde) / SR / 0.09))
+        if p["sub"]: subtitulo(im, actual, texto_y, 1 + 0.09 * max(0, 1 - (m - a_desde) / SR / 0.09))
         if k < g.get("rotulo_hasta", 1): rotulo(im, g["rotulo"])
         elif p.get("rotulo"): rotulo(im, p["rotulo"])
         if p.get("fuente"):  # un dato real siempre muestra de dónde sale

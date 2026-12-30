@@ -16,10 +16,11 @@ FPS = 15
 # mesa: alto de la mesa. centro: dónde se sienta quien habla. grano: píxeles por celda de Kairos (el michi usa un tercio).
 # texto: x, y, ancho y hasta dónde puede bajar.
 VERTICAL = dict(w=1080, h=1920, escena=(0, 230, 1080, 720), recorte=(50, 0, 320, 180), mesa=130, centro=540, grano=30, cosas=1, letra=60,
-                letras=(), texto=(80, 1000, 860, 1590))  # más abajo, los botones de Shorts y Reels tapan el texto
+                letras=(), pagina=120, texto=(80, 1000, 860, 1590))  # más abajo, los botones de Shorts y Reels tapan el texto
 ANCHO = dict(w=1920, h=1080, escena=(0, 0, 1920, 1080), recorte=(0, 0, 320, 180), mesa=168, centro=450, grano=36, cosas=1.3, letra=66,
-             letras=(1.24, 1.12), texto=(950, 130, 840, 800), pantalla=(890, 78, 1862, 842))
+             letras=(1.24, 1.12), pagina=170, texto=(950, 130, 840, 800), pantalla=(890, 78, 1862, 842))
 FONDO, CREMA, ORO, GRIS, VERDE = (18, 15, 24), (238, 231, 220), (222, 184, 110), (165, 160, 180), (120, 222, 160)
+SUAVE = (176, 168, 172)
 MESES = "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split()
 EDICIONES = {"madrugada": 0, "mediamanana": 1, "noche": 2}
 DIAS = "lunes martes miércoles jueves viernes sábado domingo".split()
@@ -59,7 +60,7 @@ def estudio(fmt=VERTICAL):
 
 CANAL = "YouTube @kairosmapocho"
 # Lo que muestra la mesa cuando el cierre lo nombra. Las horas son las de youtube.py.
-AVISOS = {"todos los días": "Cada día, 8:00, 12:30 y 21:30", "domingo": "Domingos, 20:00", "YouTube": CANAL, "Instagram": "Instagram @kairosmapocho", "kairos.palanka.cl": "kairos.palanka.cl"}
+AVISOS = {"todos los días": "Cada día, 8:00, 12:30 y 21:00", "domingo": "Domingos, 20:00", "YouTube": CANAL, "Instagram": "Instagram @kairosmapocho", "kairos.palanka.cl": "kairos.palanka.cl"}
 LETREROS = ["kairos.palanka.cl", "Instagram @kairosmapocho", "Compárteme, difúndeme"]
 
 def mesa(im, fmt, letrero="El noticiero de Kairos"):
@@ -83,8 +84,28 @@ def partir(d, t, f, ancho):
         else: ls.append(cur); cur = p
     return ls + [cur]
 
+def paginar(partes, largo):
+    """Junta frases seguidas en una misma pantalla: así el texto dura más que la frase que se está diciendo.
+    Al papá de Pau no le alcanzaba el tiempo para leer (29-12-2026)."""
+    antes = None
+    for p in partes:
+        p.pop("pagina", None)
+        if p["tipo"] not in ("suelto", "que_paso", "opina"): antes = None; continue
+        clave = (p["tipo"], p.get("enlace"), p.get("titular"), p.get("asoma"))
+        if not antes or antes[0] != clave or sum(map(len, antes[1])) + len(p["texto"]) > (largo * 0.75 if p["tipo"] == "suelto" else largo): antes = (clave, [])
+        p["pagina"], p["va"] = antes[1], len(antes[1]); antes[1].append(p["texto"])
+
+def renglones(d, pagina, f, ancho):
+    """Los renglones de una página: cada palabra con el número de su frase."""
+    ls, cur = [], []
+    for w in [(p, i) for i, t in enumerate(pagina) for p in t.split()]:
+        if cur and d.textlength(" ".join(p for p, _ in cur + [w]), font=f) > ancho: ls.append(cur); cur = []
+        cur.append(w)
+    return ls + [cur]
+
 def paneles_de(partes, fecha, fmt=VERTICAL):
     """La parte que cambia con cada frase. Si algo no cabe, achica la letra en toda esa noticia."""
+    paginar(partes, fmt["pagina"])
     grupo = [p.get("enlace") or i for i, p in enumerate(partes)]; escalas = {}
     for p, g in zip(partes, grupo):
         cabe = next((e for e in fmt["letras"] + (1, 0.92, 0.84, 0.76, 0.68, 0.6) if dibujar_panel(p, fecha, e, fmt)[1] <= fmt["texto"][3]), None)
@@ -109,12 +130,15 @@ def dibujar_panel(p, fecha, escala, fmt=VERTICAL):
     if p["tipo"] not in ("dia", "titular"):
         suelto, op = p["tipo"] == "suelto", p["tipo"] == "opina"
         f = F(NEG if suelto else NOR, e(78 if suelto else 54))
-        ls = partir(d, p["texto"], f, ancho - (40 if op else 0)); alto = int(f.size * 1.28)
+        ls = renglones(d, p.get("pagina") or [p["texto"]], f, ancho - (40 if op else 0)); alto = int(f.size * 1.28)
         if op:
             h = 78 + alto * len(ls) + 24
             d.rectangle((x, y, x + ancho + 20, y + h), fill=(38, 32, 38)); d.rectangle((x, y, x + 10, y + h), fill=ORO)
             d.text((x + 40, y + 20), "Kairos opina", font=F(NEG, 36), fill=ORO); y += 78; x += 40
-        for l in ls: d.text((x, y), l, font=f, fill=CREMA); y += alto
+        for l in ls:  # la frase que se está diciendo va más clara
+            cx = x
+            for w, i in l: d.text((cx, y), w, font=f, fill=CREMA if i == p.get("va", 0) else SUAVE); cx += d.textlength(w + " ", font=f)
+            y += alto
         y += 24 if op else 14
     if p.get("medio") and p["tipo"] != "opina":
         d.text((x0, y), f"Fuente: {p['medio']}", font=F(NOR, 34), fill=GRIS); y += 44
@@ -191,7 +215,7 @@ def guion_a_partes(g):
     antes = None
     for n in g["noticias"]:
         n = dict(n)
-        if g.get("tipo") == "corto": n.pop("dia", None)  # la fecha ya se ve arriba
+        if g.get("tipo") in ("corto", "diario"): n.pop("dia", None)  # la fecha ya se ve en pantalla
         elif n.get("dia"):
             d = datetime.date.fromisoformat(n["dia"]); n["dia"] = DIAS[d.weekday()]
             if g.get("tipo") == "especial": n["voz"] = list(VOCES)[d.weekday()]  # una voz por día
@@ -220,6 +244,7 @@ def guion_a_partes(g):
     return ps + c
 
 MAXIMO_S = 175  # YouTube toma como Short hasta 3 minutos
+MAXIMO_DIARIO_S = 182  # el noticiero de cada noche: tres minutos (Pau, 29-12-2026), en horizontal
 MAXIMO_ESPECIAL_S = 870  # sin verificar el teléfono del canal, YouTube acepta hasta 15 minutos
 
 def acortar(g):
@@ -233,7 +258,7 @@ def capitulos(partes, tramos):
     """Los capítulos de YouTube: el segundo en que parte cada día."""
     inicio = {}
     for a, _, i in tramos: inicio.setdefault(i, a)
-    return [[0, "Saludo"]] + [[int(inicio[i] / SR), p["texto"].rstrip(".")] for i, p in enumerate(partes) if p["tipo"] == "dia"] + \
+    return [[0, "Saludo"]] + [[int(inicio[i] / SR), p["texto"].rstrip(".")] for i, p in enumerate(partes) if p["tipo"] == ("dia" if any(q["tipo"] == "dia" for q in partes) else "titular")] + \
         [[int(inicio[i] / SR), RESPONDE] for i, p in enumerate(partes) if p["tipo"] == "pregunta"][:1] + \
         [[int(inicio[i] / SR), "El tarot de los michis"] for i, p in enumerate(partes) if p["tipo"] == "michi"][:1]
 
@@ -266,22 +291,22 @@ def main():
     salida = sys.argv[2]; dia = datetime.date.fromisoformat(g["fecha"])
     fija = sys.argv[3] if len(sys.argv) > 3 else ""
     # Tres shorts al día: así en cada uno toca otra voz.
-    voz = fija or "robot" if g.get("tipo") == "especial" else fija or voz_del_dia(dia.toordinal() * 3 + EDICIONES.get(g.get("edicion"), 0)); hechas = {}
+    voz = fija or "robot" if g.get("tipo") in ("especial", "diario") else fija or voz_del_dia(dia.toordinal() * 3 + EDICIONES.get(g.get("edicion"), 0)); hechas = {}
     def voces(nombre, michi=False):  # Michidamus siempre habla con la suya
         nombre = nombre if michi else fija or nombre or voz
         if nombre not in hechas: hechas[nombre] = Voz(nombre)
         return hechas[nombre]
-    especial = g.get("tipo") == "especial"; carta = None; fmt = ANCHO if especial else VERTICAL
+    especial = g.get("tipo") == "especial"; diario = g.get("tipo") == "diario"; carta = None; fmt = ANCHO if especial or diario else VERTICAL
     if especial:
         g.setdefault("michi", tarot.sortear()); carta = tarot.foto(g["michi"])
-    maximo = MAXIMO_ESPECIAL_S if especial else MAXIMO_S; fecha = f"{DIAS[dia.weekday()]} {dia.day} de {MESES[dia.month - 1]}"
-    apurada = especial; dichas = {}
+    maximo = MAXIMO_ESPECIAL_S if especial else MAXIMO_DIARIO_S if diario else MAXIMO_S; fecha = f"{DIAS[dia.weekday()]} {dia.day} de {MESES[dia.month - 1]}"
+    apurada = especial or diario; dichas = {}
     while True:
         partes = guion_a_partes(g); pista, tramos = grabar(voces, partes, dichas)
         if sum(map(len, pista)) / SR <= maximo: break
         if not apurada: apurada = True; voces(None).velocidad *= 1.08; continue  # primero, hablar un poco más rápido
         if not acortar(g): break
-    if especial: g["capitulos"] = capitulos(partes, tramos)
+    if especial or diario: g["capitulos"] = capitulos(partes, tramos)
     with open(sys.argv[1], "w", encoding="utf-8") as f: json.dump(g, f, ensure_ascii=False, indent=1)
     with open(salida.replace(".mp4", ".srt"), "w", encoding="utf-8") as f: f.write(subtitulos(partes, tramos))
     audio = np.concatenate(pista); wav = salida.replace(".mp4", ".wav")

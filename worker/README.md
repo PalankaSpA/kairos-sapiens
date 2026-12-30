@@ -172,6 +172,8 @@ Tres shorts al día (8:00, la noticia de la mañana; 12:30, el youtuber; 21:30, 
 - **Los shorts:** al salir cada edición del Diario, el Worker elige hasta 3 noticias que no hayan
   salido en otro short y deja el guion en `GET /noticiero?corto=AAAA-MM-DD:edicion`. Los tres
   guiones sirven para el especial, pero solo el de la noche va a YouTube, a las 21:30 (Pau, 28-12-2026).
+- **El noticiero del día:** con la edición de la noche, el Worker elige lo más importante del día y lo deja en
+  `GET /noticiero?corto=AAAA-MM-DD:diario`. Sale de lunes a sábado a las 21:00, en horizontal, de hasta 3 minutos.
 - **El especial del domingo:** a las 11:00 (10:00 en invierno) el Worker junta los shorts de la
   semana, sin volver a usar el modelo, en `GET /noticiero`. Sale a las 20:00, con capítulos por día.
   Dura a lo más 14 minutos y medio: YouTube pide verificar el teléfono del canal para pasar de 15

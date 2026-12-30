@@ -72,7 +72,7 @@ assert letreros("Ven a kairos.palanka.cl. Soy una IA. Chao.") == [n.LETREROS[:1]
 assert letreros("Hola. Ven a kairos.palanka.cl. Chao.") == [None, n.LETREROS[:1], n.LETREROS[1:]]
 assert letreros("Soy Kairos. Ven a kairos.palanka.cl. Y a mi canal de YouTube.") == [None, n.LETREROS[:1], [n.CANAL]]
 assert letreros("Soy Kairos. El domingo, en YouTube. Ando en Instagram y en kairos.palanka.cl.") == [None, [n.AVISOS["domingo"], n.CANAL], [n.LETREROS[1], n.LETREROS[0]]]
-assert all(f"{h}:{m:02d}" in n.AVISOS["todos los días"] for q, (h, m) in youtube.HORAS.items() if q in ("youtuber", "noche"))  # las buenas noticias salen mientras haya en la carpeta
+assert all(f"{h}:{m:02d}" in n.AVISOS["todos los días"] for q, (h, m) in youtube.HORAS.items() if q in ("madrugada", "youtuber", "diario"))  # las buenas noticias salen mientras haya en la carpeta
 assert letreros("Uno. Dos. Chao.") == [None, None, n.LETREROS]
 
 # Los subtítulos llevan el texto exacto, una vez, sin la campanita
@@ -81,6 +81,17 @@ assert sub.startswith("1\n00:00:01,000 --> 00:00:03,000\nVen a kairos.palanka.cl
 
 # Una cuña: el titular y la opinión, sin saludo
 assert [p["tipo"] for p in n.guion_a_partes({**corto, "saludo": "", "noticias": [{**b, "quePaso": ""}]})] == ["titular", "opina", "suelto"]
+
+# Las frases seguidas comparten pantalla, y la que se dice va marcada: así alcanza a leerse
+pg = [dict(tipo="opina", enlace="a", texto=t) for t in ("Uno.", "Dos.", "x" * 118)] + [dict(tipo="titular", texto="T.")]
+n.paginar(pg, 120)
+assert [p.get("pagina") for p in pg] == [["Uno.", "Dos."], ["Uno.", "Dos."], ["x" * 118], None] and [p["va"] for p in pg[:3]] == [0, 1, 0]
+# El noticiero del día: horizontal, sin nombrar el día, con sus noticias como capítulos, a las 21:00
+nd = {**g, "tipo": "diario", "edicion": "diario", "principal": "Pasó algo.", "noticias": [lunes, b, b]}
+pd = n.guion_a_partes(nd)
+assert not any(p["tipo"] == "dia" for p in pd) and len(n.capitulos(pd, [(i * 10 * voz.SR, 0, i) for i in range(len(pd))])) == 4
+fd = youtube.ficha(nd, datetime.datetime(2027, 1, 3, 23, 10, tzinfo=utc))
+assert fd["snippet"]["title"] == "Domingo 3 de enero, el noticiero del día | Pasó algo" and fd["status"]["publishAt"] == "2027-01-04T00:00:00Z"
 
 # Una buena noticia: la mesa lo dice, y sale a las 17:00 en Chile
 bn = {**corto, "edicion": "buena", "noticias": [b]}

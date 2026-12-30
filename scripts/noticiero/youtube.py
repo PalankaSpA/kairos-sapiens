@@ -8,18 +8,18 @@ from zoneinfo import ZoneInfo
 
 # A qué hora sale cada uno. Si GitHub se atrasó, sale MARGEN después de subirse.
 # Desde el 29-12-2026, de las tres ediciones del Diario la de mediodía no va a YouTube: a esa hora sale el youtuber (Pau).
-HORAS = {"madrugada": (8, 0), "mediamanana": (12, 30), "youtuber": (12, 30), "noche": (21, 30), "buena": (17, 0), "reflexion": (19, 0), "horoscopo": (19, 0)}
-CUALES = {"madrugada": "noticias de la mañana", "mediamanana": "noticias del mediodía", "noche": "noticias de la noche", "buena": "una buena noticia"}
+HORAS = {"madrugada": (8, 0), "mediamanana": (12, 30), "youtuber": (12, 30), "noche": (21, 30), "buena": (17, 0), "reflexion": (19, 0), "horoscopo": (19, 0), "diario": (21, 0)}
+CUALES = {"madrugada": "noticias de la mañana", "mediamanana": "noticias del mediodía", "noche": "noticias de la noche", "buena": "una buena noticia", "diario": "el noticiero del día"}
 HORA_DOMINGO = (20, 0)
 MARGEN = datetime.timedelta(minutes=20)
-COMPLETO = "Videos todos los días a las 8:00, a las 12:30 y a las 21:30. El noticiero completo de la semana, los domingos a las 20:00: https://www.youtube.com/@kairosmapocho/videos"
+COMPLETO = "Videos todos los días a las 8:00 y a las 12:30. El noticiero del día, a las 21:00, y el de la semana, los domingos a las 20:00: https://www.youtube.com/@kairosmapocho/videos"
 MAXIMO_TEXTO = 4900  # YouTube acepta 5000 bytes
 DIAS = "lunes martes miércoles jueves viernes sábado domingo".split()
 MESES = "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split()
 
 def ficha(g, ahora=None, programar=True):
     dia = datetime.date.fromisoformat(g["fecha"]); sin = lambda t: t.replace("<", "").replace(">", "")
-    corto, especial = g.get("tipo") == "corto", g.get("tipo") == "especial"
+    corto, especial, diario = (g.get("tipo") == t for t in ("corto", "especial", "diario"))
     # "Lunes 28 de diciembre, noticias de la mañana | titular" (Pau, 28-12-2026)
     que = "el resumen de la semana" if especial else "Kairos opina" if g.get("cuna") else CUALES.get(g.get("edicion"), "el noticiero de Kairos")
     inicio = f"{DIAS[dia.weekday()].capitalize()} {dia.day} de {MESES[dia.month - 1]}, {que} | "
@@ -34,9 +34,9 @@ def ficha(g, ahora=None, programar=True):
     else: titulo = inicio + titulo
     youtuber = g.get("edicion") == "youtuber"
     if youtuber: titulo = sin(g["titulo"])  # los de humor van con su título, sin la fecha
-    texto = (f"Un bot por las noticias verdaderas. {'Las noticias del día' if corto else 'Las noticias de la semana'}, "
+    texto = (f"Un bot por las noticias verdaderas. {'Las noticias del día' if corto or diario else 'Las noticias de la semana'}, "
              "comentadas por un filósofo cesante que se cayó al Mapocho.\n\nEl Diario completo, todos los días, y para conversar: https://kairos.palanka.cl/\n"
-             f"{COMPLETO if corto else 'Este es el noticiero completo: sale los domingos a las 20:00.'}\n"
+             f"{COMPLETO if corto or diario else 'Este es el noticiero completo: sale los domingos a las 20:00.'}\n"
              "El Diario de cada día en Instagram: https://www.instagram.com/kairosmapocho/\n\n"
              "Kairos es un personaje hecho con IA: resume lo que publicó cada medio y opina. Se puede equivocar. "
              "Un proyecto de Palanka Estudio.\n\n")
@@ -68,7 +68,7 @@ def ficha(g, ahora=None, programar=True):
     etiquetas = "\n\n#Chile " + ("#Mapocho " if "mapocho" in todo else "") + ("#Horoscopo #Tarot" if michis else "#HumorChileno" if youtuber else "#Reflexiones" if reflexion else "#Noticias")
     if len((texto + etiquetas).encode()) <= 5000: texto = texto.rstrip() + etiquetas
     chile = ZoneInfo("America/Santiago")
-    sale = datetime.datetime.combine(dia, datetime.time(*(HORAS[g["edicion"]] if corto else HORA_DOMINGO)), chile)
+    sale = datetime.datetime.combine(dia, datetime.time(*(HORAS[g["edicion"]] if corto or diario else HORA_DOMINGO)), chile)
     ahora = ahora or datetime.datetime.now(datetime.timezone.utc)
     estado = {"privacyStatus": "private", "selfDeclaredMadeForKids": False}
     sale = max(sale, ahora + MARGEN)

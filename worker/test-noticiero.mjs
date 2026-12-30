@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import worker from "./index.js";
-import { armarCorto, armarInvitacion, armarNoticiero, CIERRE, cierreCuna, CRON_BUENA, CRON_ESPECIAL, CRON_NOTICIERO, leerCorto, leerNoticiero, NOTICIAS, noticiasDeLaSemana, repite, revisarBloque, seLee, toqueChileno } from "./noticiero.js";
+import { armarCorto, armarDiario, armarInvitacion, armarNoticiero, CIERRE, cierreCuna, CRON_BUENA, CRON_ESPECIAL, CRON_NOTICIERO, leerCorto, leerNoticiero, NOTICIAS, noticiasDeLaSemana, POR_DIARIO, repite, revisarBloque, seLee, toqueChileno } from "./noticiero.js";
 import { DICHOS } from "./dichos.js";
 import { lanzarVideo } from "./github.js";
 import { d1 } from "./d1-de-prueba.mjs";
@@ -117,6 +117,22 @@ const noticiasQ = [1, 2, 3].map((id) => ({ id, titular: `Titular ${"abc"[id - 1]
 const cu = await armarCorto(q, "2027-01-02", "noche", { pedir: async (_, l, sis) => ((visto = sis), { cuna: { id: 2, opina: "Nadie avisó. Nadie renunció." }, noticias: noticiasQ }) });
 assert.ok(visto.includes('"cuna"') && visto.match(/Responde SOLO/g).length === 1);
 assert.deepEqual([cu.cuna, cu.saludo, cu.noticias.length, cu.noticias[0].opina, cu.noticias[0].quePaso, cu.principal, cu.todas.length], [true, "", 1, "Nadie avisó. Nadie renunció.", "", "Titular b.", 3]);
+// El noticiero del día: las tres ediciones, en el orden del modelo, sin repetir y nunca el domingo
+{
+  const d = crearSemana({}, ["2027-01-02"]);
+  const claves = ["noche", "mediamanana", "madrugada"];
+  d.kv.set("diario:archivo:indice", JSON.stringify([...claves.map((x) => ({ clave: `2027-01-02:${x}`, fecha: "2027-01-02" })), { clave: "2027-01-01:noche", fecha: "2027-01-01" }]));
+  const poner = (c, f, is) => d.kv.set(`diario:archivo:${c}`, JSON.stringify({ fecha: f, noticias: is.map((i) => nota(i)) }));
+  poner("2027-01-02:noche", "2027-01-02", [0, 1]); poner("2027-01-02:mediamanana", "2027-01-02", [2, 3, 0]); poner("2027-01-02:madrugada", "2027-01-02", [4]); poner("2027-01-01:noche", "2027-01-01", [5]);
+  let sis = "";
+  const g = await armarDiario(d, "2027-01-02", { pedir: async (_, l, s) => ((sis = s), { noticias: [{ id: 5, titular: "Titular e", que_paso: "Pasó algo.", opina: "Lo pienso." }, { id: 5 }, { id: 1 }, { id: 99 }] }) });
+  assert.deepEqual(g.noticias.map((n) => n.enlace.slice(-1)), ["4", "0", "1", "2", "3"]);
+  assert.deepEqual([g.tipo, g.edicion, g.principal, g.delModelo], ["diario", "diario", "Titular e.", 2]);
+  assert.ok(sis.includes(`Elige ${POR_DIARIO} y`) && /noticiero de la noche/.test(sis) && /mismo hecho, elige la más nueva/.test(sis) && !/esta semana/.test(sis), sis);
+  assert.deepEqual(await leerCorto(d, "2027-01-02:diario"), g);
+  assert.equal(await armarDiario(d, "2027-01-03"), null);
+  assert.equal(await armarDiario(d, "2027-01-01"), null); // una sola noticia no es un noticiero
+}
 const cierres = ["2026-12-28", "2026-12-29", "2026-12-30", "2027-01-03", "2027-01-10"].map(cierreCuna);
 assert.deepEqual(cierres.map((c) => c.includes("no les avisé")), [false, true, false, false, true]); // se turnan
 assert.equal(new Set(cierres).size, 4);

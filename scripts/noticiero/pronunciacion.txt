@@ -13,3 +13,6 @@ House tour = jáus tur
 Cyber Day = sáiber déi
 Nietzsche = niche
 Excel = éxel
+Ozempic = osémpic
+Wegovy = uegóvi
+Cirque du Soleil = sirk du soléi
