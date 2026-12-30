@@ -123,7 +123,7 @@ def trozos(texto):
     for i, p in enumerate(palabras):
         cur.append(p); quedan = largo(palabras[i + 1:])
         if quedan and re.search(r"[.,:;?!…]$", p[0]) and largo(cur) >= 24 and quedan >= 24 and largo(cur) + quedan > PAGINA: sale.append(cur); cur = []
-        elif quedan and largo(cur) + 12 > PAGINA: sale.append(cur); cur = []
+        elif quedan >= 18 and largo(cur) + 12 > PAGINA: sale.append(cur); cur = []
     return sale + ([cur] if cur else [])
 
 PAGINA = 66  # letras que caben a la vez
