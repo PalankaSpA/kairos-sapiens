@@ -107,8 +107,8 @@ def main():
     r = pedir("https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status", json.dumps(meta).encode(),
               {**permiso, "Content-Type": "application/json; charset=UTF-8", "X-Upload-Content-Type": "video/mp4", "X-Upload-Content-Length": str(len(video))})
     r = pedir(r.headers["Location"], video, {**permiso, "Content-Type": "video/mp4"}, "PUT")
-    video = json.load(r)["id"]
-    print(f"Subido: https://youtu.be/{video}, sale {meta['status'].get('publishAt', 'cuando Pau lo publique')}")
+    r = json.load(r); video = r["id"]
+    print(f"Subido al canal {r.get('snippet', {}).get('channelTitle', '(sin nombre)')}: https://youtu.be/{video}, sale {meta['status'].get('publishAt', 'cuando Pau lo publique')}")
     g["youtube"] = video  # para el reel que invita a verlo (noticiero.yml)
     with open(sys.argv[1], "w", encoding="utf-8") as f: json.dump(g, f, ensure_ascii=False, indent=1)
     srt = sys.argv[2].replace(".mp4", ".srt")
