@@ -6,7 +6,8 @@
 // toques, y no se guarda nada de quien mira.
 //
 // Ojo con Google AdSense: prohíbe pedir o premiar que la gente vea sus avisos ("apóyanos").
-// Si un día se usa, el bloque del tarrito (#tarritoAuspicio) se saca primero.
+// Si un día se usa, el bloque del tarrito (#tarritoAuspicio) y el mensaje de las cookies
+// (#tarritoCookies) se sacan primero.
 (function () {
 // Para sumar una marca, se agrega acá. Entre "desde" y "hasta" (incluidos, día de Chile)
 // se muestra ella en vez de los avisos de la casa. Imagen: cuadrada, en img/auspicios/.

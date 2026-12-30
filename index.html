@@ -132,6 +132,7 @@
   .tarrito-montos .conversar-btn, .tarrito-venta .conversar-btn { margin: 0; min-height: 2.75rem; }
   .tarrito-letra { font-size: 0.75rem; color: var(--text-dim); margin: 0.5rem 0 0; }
   .tarrito-estado:empty { display: none; }
+  .tarrito-cookies { border-left: 3px solid var(--accent); padding-left: 0.7rem; }
   /* El horóscopo de los gatos va al costado, bajo los contadores (Pau, 23-12-2026). En
      celular la columna se deshace y el horóscopo queda al final de la hoja. */
   .hoja-costado { display: contents; }
@@ -1682,6 +1683,9 @@
       <div class="tarrito-barra" role="progressbar" aria-labelledby="tarritoCifra" aria-valuemin="0" aria-valuemax="50000" aria-valuenow="0" id="tarritoBarra"><span id="tarritoRelleno"></span><i class="tarrito-corte" aria-hidden="true"></i></div>
       <p class="tarrito-tramos" aria-hidden="true"><span>Que se pague solo</span><span>Cafecitos para Pau</span></p>
       <p class="tarrito-texto" id="tarritoTramo">Primero, que esto se pague solo: la IA me cobra por cada palabra, el servidor también, y hay bocas que alimentar (no pregunten cuáles). Si se llena, la barra sigue con cafecitos para Pau, la creadora.</p>
+      <!-- Pau, 30-12-2026: "donen o ponemos publicidad y cookies"; texto aprobado. Tiene que ser
+           verdad: si un día entra AdSense o cualquier cookie de publicidad, se saca antes. -->
+      <p class="tarrito-texto tarrito-cookies" id="tarritoCookies" hidden>Tienes dos opciones: me das para un café, o pongo publicidad y cookies. Y no de las que se comen.</p>
       <div class="tarrito-montos" id="tarritoMontos" hidden></div>
       <p class="tarrito-texto" id="tarritoPronto">El tarrito abre pronto. Por ahora, que me lean ya es harto.</p>
       <div class="tarrito-venta" id="tarritoVenta" hidden>
@@ -3852,6 +3856,8 @@ function pintarTarrito(d) {
   montos.hidden = !(d.tarrito && d.tarrito.length);
   document.getElementById('tarritoPronto').hidden = !montos.hidden;
   document.getElementById('tarritoVenta').hidden = !d.sinPublicidad;
+  // Solo si se puede donar y mientras falte para que se pague solo.
+  document.getElementById('tarritoCookies').hidden = montos.hidden || total >= meta;
 }
 async function irAPagar(tipo, monto) {
   const estado = document.getElementById('tarritoEstado');
