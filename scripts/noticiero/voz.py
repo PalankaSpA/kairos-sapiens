@@ -6,7 +6,7 @@ Lo chileno va en las palabras del guion, no en el acento.
 Pau: para corregir cómo suena una palabra, agrégala a pronunciacion.txt (una por línea:
 como se escribe = como suena).
 """
-import os, re, subprocess
+import os, re, subprocess, wave
 import numpy as np
 from kokoro_onnx import Kokoro
 
@@ -84,6 +84,14 @@ def bajar(a, semitonos):
                           input=a.astype("<f4").tobytes(), capture_output=True, check=True).stdout
     return np.frombuffer(sale, "<f4")
 
+MAULLIDO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "maullido", "michi.wav")
+
+def es_maullido(texto): return bool(re.fullmatch(r"miau(, miau)*\.", texto, re.I))
+
+def parejo(a, texto, tope):
+    """Al mismo volumen que el resto: un maullido es una nota sostenida, y al mismo tope suena más fuerte."""
+    return a / np.abs(a).max() * tope * (0.6 if es_maullido(texto) else 1)
+
 _kokoro = None
 
 class Voz:
@@ -97,17 +105,18 @@ class Voz:
         if nombre in VOCES: self.velocidad *= RAPIDEZ
 
     def maullar(self, veces):
-        """Maullidos: un "miau" estirado que sube y baja. Cada uno, un poco distinto."""
-        a, _ = self.k.create("mˈiːaːaːaːuː", voice=self.estilo, speed=0.5, is_phonemes=True)
-        fuerte = np.flatnonzero(np.abs(a) > 0.02); a = a[fuerte[0]:fuerte[-1]]; sale = []
+        """Maullidos de un gato de verdad (maullido/LEEME.md). Cada uno, un poco distinto de tono y largo."""
+        with wave.open(MAULLIDO, "rb") as w:
+            assert w.getframerate() == SR and w.getnchannels() == 1
+            a = np.frombuffer(w.readframes(w.getnframes()), "<i2").astype(np.float32) / 32768
+        sale = []
         for i in range(veces):
-            avance = np.cumsum(1.75 + 0.12 * (i % 3) + 0.55 * np.sin(np.pi * np.linspace(0, 1, len(a)) ** 0.8))
-            m = np.interp(avance[avance < len(a) - 1], np.arange(len(a)), a).astype(np.float32)
-            sale += [m, np.zeros(int(SR * 0.16), np.float32)]
+            paso = np.arange(0, len(a) - 1, (1, 1.06, 0.95)[i % 3])
+            sale += [np.interp(paso, np.arange(len(a)), a).astype(np.float32), np.zeros(int(SR * 0.22), np.float32)]
         return np.concatenate(sale[:-1])
 
     def frase(self, texto):
-        if self.nombre == "michi" and re.fullmatch(r"miau(, miau)*\.", texto, re.I):
+        if self.nombre == "michi" and es_maullido(texto):
             return self.maullar(texto.lower().count("miau"))
         f = fonemas(self.k, texto, self.lang)
         a, sr = self.k.create(f, voice=self.estilo, speed=self.velocidad, is_phonemes=True)
