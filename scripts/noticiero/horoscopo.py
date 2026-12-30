@@ -254,9 +254,9 @@ def main():
     for v in voces.values(): v.turno = dia.toordinal() // 7 % 3 if dia.weekday() == 0 else 0
     partes = [dict(t, texto=x, ultima=x is fs[-1], toma=j) for j, t in enumerate(g["tomas"]) for fs in [frases(t["texto"])] for x in fs]
     pista, tramos, t = [np.zeros(SR // 4, np.float32)], [(0, SR // 4, 0)], SR // 4
-    for i, p in enumerate(partes):
-        a = voces[p["quien"]].frase(p["texto"]); a = parejo(a, p["texto"], 0.78)
-        s = np.zeros(int(SR * (0.75 if p["ultima"] else 0.32)), np.float32)
+    leidas = [x for toma in g["tomas"] for x in voces[toma["quien"]].corrido(frases(toma["texto"]))]
+    for i, (p, (a, pausa)) in enumerate(zip(partes, leidas, strict=True)):
+        s = np.zeros(int(SR * (0.75 if p["ultima"] else pausa)), np.float32)
         pista += [a, s]; tramos.append((t, t + len(a) + len(s), i)); t += len(a) + len(s)
     voz = np.concatenate(pista); audio = voz + cajita(len(voz) / SR)[:len(voz)]; wav = salida.replace(".mp4", ".wav")
     with wave.open(wav, "wb") as q:
