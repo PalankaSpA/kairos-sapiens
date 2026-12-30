@@ -122,7 +122,12 @@ assert.deepEqual(cierres.map((c) => c.includes("no les avisé")), [false, true, 
 assert.equal(new Set(cierres).size, 4);
 for (const c of cierres) assert.ok(["kairos.palanka.cl", "YouTube", "Instagram", "todos los días"].every((n) => c.includes(n)) && c.length < 330, c);
 const mala = await armarCorto(q, "2027-01-02", "noche", { pedir: async () => ({ cuna: { id: 2, opina: "Fueron 900 millones." }, noticias: noticiasQ }) });
-assert.equal(mala.noticias[0].opina, "Lo pienso.");
+assert.deepEqual([mala.noticias[0].opina, mala.principal, mala.cunaPropia], ["Lo pienso.", "Titular b.", false]);
+// Si la primera cuña no sirve, se pide otra vez antes de usar el comentario del Diario
+let veces = 0;
+const segunda = await armarCorto(q, "2027-01-02", "noche", { pedir: async () => ({ cuna: { id: 3, opina: veces++ ? "Nadie responde. Eso sí es noticia." : "Fueron 900 millones." }, noticias: noticiasQ }) });
+assert.deepEqual([veces, segunda.noticias[0].opina, segunda.principal, segunda.cunaPropia], [2, "Nadie responde. Eso sí es noticia.", "Titular c.", true]);
+assert.match(toqueChileno("2027-01-02", "noche"), /en la opinión de la cuña/);
 assert.equal((await armarCorto(q, "2027-01-02", "noche")).cuna, undefined); // sin modelo, el short de siempre
 
 // En la mañana basta una noticia nueva
@@ -156,7 +161,7 @@ assert.equal((await admin("mala")).status, 401);
 {
   assert.match(visto, /Un toque chileno: [^]+\nResponde SOLO con JSON/);
   const ediciones = ["madrugada", "mediamanana", "noche", "domingo"];
-  const toques = Array.from({ length: DICHOS.length * 3 }, (_, i) => new Date(Date.parse("2027-01-01T12:00:00Z") + i * 864e5).toISOString().slice(0, 10)).flatMap((d) => ediciones.map((e) => toqueChileno(d, e)));
+  const toques = Array.from({ length: DICHOS.length * 3 }, (_, i) => new Date(Date.parse("2027-01-01T12:00:00Z") + i * 864e5).toISOString().slice(0, 10)).flatMap((d) => ediciones.map((e) => toqueChileno(d, e).replace("la opinión de la cuña", "una sola de las opiniones")));
   assert.ok(toques.every((t) => !t.includes("undefined")) && toques.some((t) => t.includes('un "po"')) && new Set(toques).size === DICHOS.length + 1); // salen todos, y el po
   assert.ok(new Set(DICHOS.map(([d]) => d)).size === DICHOS.length && DICHOS.every(([d, q]) => d.length <= 70 && q && seLee(`Una opinión. ${d}.`, 200, "")));
   assert.notEqual(toqueChileno("2027-01-01", "madrugada"), toqueChileno("2027-01-01", "noche"));
