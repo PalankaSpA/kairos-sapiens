@@ -1,0 +1,42 @@
+{
+ "titulo": "Año Nuevo con los michis",
+ "signo": "Doce rituales",
+ "con": "uno para cada signo",
+ "numero": 12,
+ "gato": "melisa",
+ "pose": "melisa-tibia",
+ "laminas": [
+  {
+   "quien": "melisa",
+   "rotulo": "Aries y Tauro",
+   "texto": "Aries: Escribe algo que dejaste a medias y ponle fecha para terminarlo. Una sola cosa.\nTauro: Pon la mesa bonita, aunque sea solo para ti. Usa el plato que guardas para las visitas."
+  },
+  {
+   "quien": "melisa",
+   "rotulo": "Géminis y Cáncer",
+   "texto": "Géminis: Escribe tres preguntas sin responderlas. Guárdalas en un cajón hasta junio.\nCáncer: Deja a la vista un recuerdo que te abrigue, y guarda uno que ya cumplió."
+  },
+  {
+   "quien": "melisa",
+   "rotulo": "Leo y Virgo",
+   "texto": "Leo: Dale las gracias a alguien que te ayudó sin que se notara.\nVirgo: Deja una cosa sin ordenar toda la noche, a propósito. No la mires tanto."
+  },
+  {
+   "quien": "melisa",
+   "rotulo": "Libra y Escorpio",
+   "texto": "Libra: Di que no a algo chico, sin dar explicaciones. Con una vez basta para practicar.\nEscorpio: Cuéntale un secreto a una planta, en voz baja. Practicar con ella también cuenta."
+  },
+  {
+   "quien": "melisa",
+   "rotulo": "Sagitario y Capricornio",
+   "texto": "Sagitario: Busca en el mapa un lugar donde nunca has ido, y apréndete su nombre.\nCapricornio: Anota en tu agenda diez minutos de no hacer nada. Y cúmplelos."
+  },
+  {
+   "quien": "melisa",
+   "rotulo": "Acuario y Piscis",
+   "texto": "Acuario: Cambia un cuadro de lugar y mira tu pieza como si llegaras de visita.\nPiscis: Anota lo que sueñes la primera noche del año. Si no te acuerdas, inventa algo bonito."
+  }
+ ],
+ "cierre": "Guárdalo para el 31 y mándaselo a tu gente",
+ "enlace": "Síguenos. Tu 2027, con planetas y todo: michitarot.cl/horoscopo-2027"
+}

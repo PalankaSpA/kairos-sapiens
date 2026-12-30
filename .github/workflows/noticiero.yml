@@ -153,7 +153,14 @@ jobs:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          MICHI_YOUTUBE_REFRESH_TOKEN: ${{ secrets.MICHI_YOUTUBE_REFRESH_TOKEN }}
+          MARCA: ${{ steps.guion.outputs.marca }}
         run: |
+          # El horóscopo va al canal de Michi Tarot si ya tiene su permiso; mientras no, al de Kairos (Pau, 30-12-2026).
+          # El de las bendiciones del 31-12 queda en el de Kairos en todo caso.
+          if [[ "$MARCA" == *-horoscopo && "$MARCA" != *2026-12-31* && -n "$MICHI_YOUTUBE_REFRESH_TOKEN" ]]; then
+            YOUTUBE_REFRESH_TOKEN="$MICHI_YOUTUBE_REFRESH_TOKEN"; echo "Va al canal de Michi Tarot."
+          fi
           if [ -z "$YOUTUBE_REFRESH_TOKEN" ]; then echo "YouTube todavía no está conectado: el video queda para bajar aquí."; exit 0; fi
           python3 scripts/noticiero/youtube.py guion.json noticiero.mp4 $PRIVADO
           cp guion.json guion-subido.json

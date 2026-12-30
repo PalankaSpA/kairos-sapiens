@@ -1,0 +1,38 @@
+{
+ "fecha": "2026-12-31",
+ "tipo": "corto",
+ "edicion": "horoscopo",
+ "rotulo": "Michi Tarot",
+ "titulo": "Dos gatos te leen el tarot",
+ "tomas": [
+  {
+   "quien": "michi",
+   "texto": "Miau. Soy Michidamus, gato tarotista. Tengo nombre de profeta y me niego a predecir."
+  },
+  {
+   "quien": "michi",
+   "signo": "Michidamus",
+   "con": "una carta, con sarcasmo",
+   "texto": "Me preguntas lo que quieras, saco una carta y te contesto de frente. Es gratis, tres veces al día."
+  },
+  {
+   "quien": "melisa",
+   "signo": "Melisa",
+   "con": "tres cartas, con cariño",
+   "texto": "Yo soy Melisa, cariño. Saco tres cartas, y miro tu signo y tu número de vida. Te digo la verdad, pero con delicadeza. Una gratis a la semana."
+  },
+  {
+   "quien": "michi",
+   "texto": "Nadie sabe el futuro, y menos un gato. Pero a veces una carta te ayuda a ordenar lo que ya sabías."
+  },
+  {
+   "quien": "melisa",
+   "texto": "Tu tarot personalizado te espera en michitarot.cl."
+  },
+  {
+   "quien": "michi",
+   "pose": "michi-despedida",
+   "texto": "Y se vienen más gatos. Síguenos."
+  }
+ ]
+}

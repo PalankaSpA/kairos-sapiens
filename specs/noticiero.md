@@ -53,3 +53,12 @@ Tres shorts al día y un especial los domingos (Pau, 27-12-2026). Kairos en su m
 no sale nada. Los guiones salen de los textos de Michi Tarot: en ese repo, `npm run guiones-video -- <carpeta>`, y se
 copian acá. Sin IA en vivo. No va al Instagram de Kairos: los michis tendrán el suyo.
 Las estrellas de cada constelación están en su lugar real, vistas desde Chile.
+
+**Lo que va al Instagram de los michis (Pau, 30-12-2026)** se arma acá y lo sube Pau: los reels con `horoscopo.py` y los
+carruseles (1080x1350) con `scripts/noticiero/carrusel.py`. Las piezas sueltas (numerología, tarot del año, horóscopo
+chino, presentación) están en `scripts/noticiero/piezas/`. Todas cierran igual: la invitación a michitarot.cl, qué hace
+Michidamus, qué hace Melisa, que se vienen más gatos y "síguenos". Estas piezas no suben solas a ninguna parte.
+La Cabra es el animal desde el 6-2-2027 (luna nueva de las 23:56 en China). El dibujo del Maestro es un boceto sin aprobar.
+
+**Canal propio (Pau, 30-12-2026):** con el secreto `MICHI_YOUTUBE_REFRESH_TOKEN`, el de los lunes sale en el canal de
+Michi Tarot; sin él, en el de Kairos. El del 31-12 queda en el de Kairos.

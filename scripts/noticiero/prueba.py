@@ -172,4 +172,15 @@ for f in sorted(os.listdir(aqui)):
         assert t["quien"] in horoscopo.GATOS and t.get("signo", "Aries") in horoscopo.SIGNOS, f
         for x in voz.frases(t["texto"]): horoscopo.letras(Image.new("RGBA", (1080, 1920)), {**t, "texto": x}, h["rotulo"])
 for signo in horoscopo.SIGNOS: assert all(0 <= x < 180 and 50 <= y < 150 for x, y in horoscopo.estrellas(signo)[0]), signo
+assert all(len(horoscopo.cajita(n / voz.SR)) == n for n in (1878395, 1878396, 1000001))  # la música mide lo mismo que la voz
+# Las piezas del Instagram de los michis: el reel cabe en pantalla, y el carrusel también
+import carrusel  # cambia el alto del cuadro: va después de las pruebas del video
+piezas = os.path.join(os.path.dirname(aqui), "piezas")
+for f in sorted(x for x in os.listdir(piezas) if x.endswith(".json")):
+    with open(os.path.join(piezas, f), encoding="utf-8") as a: h = json.load(a)
+    for t in h.get("tomas", []):
+        assert t["quien"] in horoscopo.GATOS, f
+        for x in voz.frases(t["texto"]): horoscopo.letras(Image.new("RGBA", (1080, 1920)), {**t, "texto": x}, h["rotulo"])
+    if "tomas" in h: assert h["tomas"][-1]["texto"].endswith("Síguenos."), f
+    if "laminas" in h: assert {im.size for im in carrusel.laminas(h)} == {(1080, 1350)} and len(h["laminas"]) + 3 <= 20, f
 sys.stdout.write("noticiero en video: ok\n")

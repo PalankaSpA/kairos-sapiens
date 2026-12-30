@@ -1,0 +1,142 @@
+{
+ "fecha": "2027-01-03",
+ "tipo": "corto",
+ "edicion": "horoscopo",
+ "rotulo": "Los dos años nuevos",
+ "titulo": "Los dos años nuevos del 2027",
+ "signo": "Dos años nuevos",
+ "con": "1 de enero y 6 de febrero",
+ "cartas": [
+  [
+   "diez-de-oros",
+   false
+  ],
+  [
+   "el-colgado",
+   true
+  ]
+ ],
+ "pose": "michi-despedida",
+ "sorteo": "Las seis cartas las sacó el código al azar el 30-12-2026 (secrets, tres por año, derecha o invertida). No se cambian.",
+ "tomas": [
+  {
+   "quien": "michi",
+   "texto": "Miau. El año parte dos veces, y ninguna de las dos me deja dormir."
+  },
+  {
+   "quien": "michi",
+   "signo": "1 de enero",
+   "con": "el que va con el Sol",
+   "texto": "Que el año parta el primero de enero lo fijó Julio César, hace más de dos mil años. Va con el Sol, así que siempre cae el mismo día."
+  },
+  {
+   "quien": "maestro",
+   "signo": "Año Nuevo chino",
+   "con": "el que va con la Luna",
+   "texto": "El Año Nuevo chino va con la Luna. Suele partir en la segunda luna nueva después del solsticio de diciembre, y por eso se mueve. En 2027 es el seis de febrero, con eclipse de Sol incluido."
+  },
+  {
+   "quien": "melisa",
+   "signo": "1 de enero",
+   "con": "consejo: Diez de Oros",
+   "carta": "diez-de-oros",
+   "texto": "Le tiré tres cartas al primero de enero. Aconseja el Diez de Oros: raíces, mesa larga y cosas que duran. Sus números dan cuatro: ordenar de a poco, cariño."
+  },
+  {
+   "quien": "maestro",
+   "signo": "6 de febrero",
+   "con": "consejo: El Colgado, invertido",
+   "carta": "el-colgado",
+   "invertida": true,
+   "texto": "Yo le tiré otras tres al seis de febrero. Aconseja El Colgado, invertido: ya esperaste bastante, mueve una cosa chica. Sus números dan uno: partir."
+  },
+  {
+   "quien": "michi",
+   "texto": "La lectura completa de los dos está en el carrusel, con cartas, números y astros."
+  },
+  {
+   "quien": "michi",
+   "texto": "¿Quieres tu tarot personalizado? Está en michitarot.cl. Yo saco una carta y te contesto de frente. Gratis, tres veces al día."
+  },
+  {
+   "quien": "melisa",
+   "texto": "Yo saco tres cartas, cariño, y miro tu signo y tu número de vida. Una gratis a la semana."
+  },
+  {
+   "quien": "michi",
+   "texto": "Y se vienen más gatos. Síguenos.",
+   "pose": "michi-despedida"
+  }
+ ],
+ "laminas": [
+  {
+   "quien": "michi",
+   "rotulo": "El del 1 de enero",
+   "texto": "Lo fijó Julio César en el año 45 antes de Cristo. Va con el Sol, así que siempre cae el mismo día."
+  },
+  {
+   "quien": "maestro",
+   "rotulo": "El del 6 de febrero",
+   "texto": "Va con la Luna: suele partir en la segunda luna nueva después del solsticio de diciembre. Por eso se mueve. En 2027 empieza la Cabra de Fuego."
+  },
+  {
+   "quien": "melisa",
+   "rotulo": "1 de enero: de dónde viene",
+   "texto": "Caballero de Oros. Avanza de a poco y cumple, sin espectáculo. Quizás tienes más camino hecho del que te reconoces.",
+   "carta": "caballero-de-oros",
+   "invertida": false
+  },
+  {
+   "quien": "melisa",
+   "rotulo": "1 de enero: dónde está",
+   "texto": "Siete de Espadas, invertido. El atajo salió más caro y el cuento ya no convence. ¿Qué puedes dejar de disimular?",
+   "carta": "siete-de-espadas",
+   "invertida": true
+  },
+  {
+   "quien": "melisa",
+   "rotulo": "1 de enero: qué aconseja",
+   "texto": "Diez de Oros. Raíces, mesa larga y cosas que duran. Elige qué quieres conservar de lo que recibiste, cariño. Lo demás se puede soltar.",
+   "carta": "diez-de-oros",
+   "invertida": false
+  },
+  {
+   "quien": "melisa",
+   "rotulo": "1 de enero: números y astros",
+   "texto": "1 + 1 + 2 + 0 + 2 + 7 = 13\n1 + 3 = 4: ordenar de a poco.\nEl Sol va en Capricornio y la Luna en Libra, achicándose. Buen rato para cerrar pendientes."
+  },
+  {
+   "quien": "maestro",
+   "rotulo": "6 de febrero: de dónde viene",
+   "texto": "Cinco de Oros. Dos personas cruzan la nieve junto a una ventana iluminada, y no la miran. A veces la ayuda está más cerca de lo que parece.",
+   "carta": "cinco-de-oros",
+   "invertida": false
+  },
+  {
+   "quien": "maestro",
+   "rotulo": "6 de febrero: dónde está",
+   "texto": "El Diablo. No es una maldición: habla de hábitos que atan. Las cadenas del dibujo están sueltas. Las de mi rencor también, pero no pienso revisarlas.",
+   "carta": "el-diablo",
+   "invertida": false
+  },
+  {
+   "quien": "maestro",
+   "rotulo": "6 de febrero: qué aconseja",
+   "texto": "El Colgado, invertido. Ya esperaste bastante: mueve una cosa chica. Yo llevo siglos esperando que la rata pida perdón.",
+   "carta": "el-colgado",
+   "invertida": true
+  },
+  {
+   "quien": "maestro",
+   "rotulo": "6 de febrero: números y astros",
+   "texto": "6 + 2 + 2 + 0 + 2 + 7 = 19\n1 + 9 = 10, y 1 + 0 = 1: partir.\nHay luna nueva y eclipse de Sol en Acuario. En Chiloé se verá como un anillo."
+  },
+  {
+   "quien": "michi",
+   "rotulo": "¿Y cuál vale?",
+   "texto": "Los dos. Si el primero te sale chueco, tienes otro en cinco semanas. Yo parto el año cada vez que despierto de la siesta."
+  }
+ ],
+ "cierre": "¿Con cuál partes tú?",
+ "enlace": "Síguenos, y saca tus propias cartas en michitarot.cl"
+}
