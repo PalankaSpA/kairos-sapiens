@@ -7,7 +7,7 @@ assert voz.como_suena("La ONU y el TAG en EE.UU.") == "La onu y el tag en Estado
 assert voz.como_suena("Ven a kairos.palanka.cl. O a michitarot.cl.") == "Ven a káiros punto palanka punto ce ele. O a michi tarot punto ce ele."
 assert {voz.voz_del_dia(i) for i in range(12)} == set(voz.VOCES) and voz.voz_del_dia(4) == "robot"
 assert voz.es_maullido("Miau, miau, miau.") and voz.es_maullido("Miau.") and not voz.es_maullido("Miau dijo el gato.")
-assert len(voz.Voz.maullar(None, 3)) > 2.5 * len(voz.Voz.maullar(None, 1)) > voz.SR  # el archivo está y dura más de 0,4 s
+assert all(voz.SR * 0.4 < len(voz.maullido(m)) < voz.SR * 1.5 for m in voz.MAULLIDOS)
 assert voz.frases("Hola. ¿Y tú? Bien.") == ["Hola.", "¿Y tú?", "Bien."]
 
 # Lo más largo que deja pasar worker/noticiero.js tiene que caber en pantalla
