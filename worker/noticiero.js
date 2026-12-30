@@ -46,7 +46,7 @@ const EDICION_SOLA = "madrugada";
 export const CIERRE_SOLA = "Soy Kairos Del Río, una IA que opina y se puede equivocar. Suscríbete, y ven a conversar conmigo gratis en kairos.palanka.cl.";
 // La cuña (Pau, 27-12-2026): el short de la noche es una sola opinión intensa, sin saludo, que lleva al video completo.
 const EDICION_CUNA = "noche";
-const LARGO_CUNA = 220;
+const LARGO_CUNA = 240; // al modelo se le piden 200: a veces se pasa un poco
 // Dos cierres que se turnan día por medio (Pau, 27-12-2026: "que nombre todo", "bien completo", "que no digan
 // que no les aviso"). Los dos dicen que hay noticias todos los días y el completo el domingo, y nombran YouTube,
 // Instagram y la página: la cuña sale también como reel. Las horas son las de scripts/noticiero/youtube.py.
@@ -104,7 +104,7 @@ export function toqueChileno(dia, edicion = "domingo") {
   const n = Math.floor(Date.parse(`${dia}T12:00:00Z`) / 864e5) * 4 + ["madrugada", "mediamanana", "noche", "domingo"].indexOf(edicion);
   const [dicho, quiere] = DICHOS[(n - Math.floor(n / 3) - 1) % DICHOS.length]; // uno de cada tres videos lleva el "po"
   const cual = n % 3 === 0 ? 'un "po" al final de una frase, como lo diría cualquiera en Chile' : `como remate, al final y en su propia frase: "${dicho}" (quiere decir: ${quiere})`;
-  return `\nUn toque chileno: en una sola de las opiniones, y solo si calza natural, usa ${cual}. Cuenta dentro del máximo. No expliques de dónde sale. Si no calza, no lo pongas. Nunca en una tragedia ni para acusar a alguien.\n`;
+  return `\nUn toque chileno: en ${edicion === EDICION_CUNA ? "la opinión de la cuña" : "una sola de las opiniones"}, y solo si calza natural, usa ${cual}. Cuenta dentro del máximo. No expliques de dónde sale. Si no calza, no lo pongas. Nunca en una tragedia ni para acusar a alguien.\n`;
 }
 
 const conToque = (sistema, ...cuando) => sistema.replace("\nResponde SOLO", () => `${toqueChileno(...cuando)}\nResponde SOLO`);
@@ -240,12 +240,19 @@ export async function armarCorto(env, dia, edicion, deps = {}) {
   if (edicion === EDICION_SOLA) Object.assign(guion, { saludo: "", cierre: CIERRE_SOLA, todas: bloques, noticias: [bloques[0]] });
   // Sin modelo no hay quien elija la opinión del día: sale el short de siempre.
   if (edicion === EDICION_CUNA && delModelo) {
-    const original = lista[Number(datos?.cuna?.id) - 1];
-    const bloque = bloques.find((b) => b.enlace === original?.enlace) || bloques[0];
-    const opina = limpiar(datos?.cuna?.opina);
-    const sirve = original && bloque.enlace === original.enlace && seLee(conPunto(opina), LARGO_CUNA, `${original.titular} ${original.quePaso} ${original.opina}`);
+    const revisarCuna = (escrita) => {
+      const original = lista[Number(escrita?.id) - 1];
+      const opina = conPunto(limpiar(escrita?.opina));
+      if (!original || !limpiar(escrita?.opina) || !seLee(opina, LARGO_CUNA, `${original.titular} ${original.quePaso} ${original.opina}`)) return null;
+      const bloque = bloques.find((b) => b.enlace === original.enlace) || revisarBloque(null, original);
+      return bloque && { ...bloque, opina };
+    };
+    // La del 29-12-2026 salió con el comentario del Diario, que es tibio: si la primera no sirve, se pide otra vez.
+    const propia = revisarCuna(datos?.cuna) || revisarCuna((await escribir())?.cuna);
+    const elegida = lista[Number(datos?.cuna?.id) - 1]?.enlace;
+    const bloque = propia || bloques.find((b) => b.enlace === elegida) || bloques.find((b) => !TRISTE.test(`${b.titular} ${b.quePaso}`)) || bloques[0];
     // El domingo se cuentan todas las noticias de esta edición, no solo la de la cuña.
-    Object.assign(guion, { cuna: true, saludo: "", principal: bloque.titular, cierre: cierreCuna(dia), todas: bloques, noticias: [{ ...bloque, quePaso: "", opina: sirve ? conPunto(opina) : bloque.opina }] });
+    Object.assign(guion, { cuna: true, cunaPropia: Boolean(propia), saludo: "", principal: bloque.titular, cierre: cierreCuna(dia), todas: bloques, noticias: [{ ...bloque, quePaso: "" }] });
   }
   await env.CONTADORES.put(CLAVE_CORTO(dia, edicion), JSON.stringify(guion), { expirationTtl: GUARDAR_S });
   return guion;
