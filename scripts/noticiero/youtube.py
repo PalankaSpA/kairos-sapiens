@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo
 
 # A qué hora sale cada uno. Si GitHub se atrasó, sale MARGEN después de subirse.
 # Desde el 29-12-2026, de las tres ediciones del Diario la de mediodía no va a YouTube: a esa hora sale el youtuber (Pau).
-HORAS = {"madrugada": (8, 0), "mediamanana": (12, 30), "youtuber": (12, 30), "noche": (21, 30), "buena": (17, 0), "reflexion": (19, 0)}
+HORAS = {"madrugada": (8, 0), "mediamanana": (12, 30), "youtuber": (12, 30), "noche": (21, 30), "buena": (17, 0), "reflexion": (19, 0), "horoscopo": (19, 0)}
 CUALES = {"madrugada": "noticias de la mañana", "mediamanana": "noticias del mediodía", "noche": "noticias de la noche", "buena": "una buena noticia"}
 HORA_DOMINGO = (20, 0)
 MARGEN = datetime.timedelta(minutes=20)
@@ -51,6 +51,12 @@ def ficha(g, ahora=None, programar=True):
         texto = (f"{sin(g['pregunta'])} Cuéntamelo en los comentarios.\n\nKairos dice una cosa y su reflejo, otra. La opinión es tuya.\n\n"
                  f"La reflexión completa: https://kairos.palanka.cl/reflexiones/{g['id']}.html\nInstagram: https://www.instagram.com/kairosmapocho/\n\n"
                  "Kairos es un personaje hecho con IA: opina y se puede equivocar. Un proyecto de Palanka Estudio.\n\n")
+    michis = g.get("edicion") == "horoscopo"
+    if michis:  # el horóscopo de los michis, en este canal hasta que tengan el suyo (Pau, 29-12-2026)
+        titulo = sin(g["titulo"])
+        texto = ("Michidamus, el gato que se llama como profeta y se niega a predecir, y Melisa, que bendice a todo el mundo.\n\n"
+                 f"Los doce signos: https://michitarot.cl/{g.get('pagina', 'horoscopo')}\nTarot gratis con los michis: https://michitarot.cl/\n\n"
+                 "Es para pasarlo bien y pensar un rato: un gato no sabe el futuro. Personajes hechos con IA. Un proyecto de Palanka Estudio, igual que Kairos.\n\n")
     if len(g.get("capitulos") or []) >= 3:
         texto += "\n".join(f"{s // 60}:{s % 60:02d} {t}" for s, t in g["capitulos"]) + "\n\n"
     if g.get("noticias"): texto += "Fuentes:"
@@ -59,7 +65,7 @@ def ficha(g, ahora=None, programar=True):
         if len((texto + linea).encode()) <= MAXIMO_TEXTO: texto += linea
     # YouTube muestra estas etiquetas junto al título. La del Mapocho, solo si el video habla del río.
     todo = json.dumps([titulo, g.get("noticias"), g.get("tomas")], ensure_ascii=False).lower()
-    etiquetas = "\n\n#Chile " + ("#Mapocho " if "mapocho" in todo else "") + ("#HumorChileno" if youtuber else "#Reflexiones" if reflexion else "#Noticias")
+    etiquetas = "\n\n#Chile " + ("#Mapocho " if "mapocho" in todo else "") + ("#Horoscopo #Tarot" if michis else "#HumorChileno" if youtuber else "#Reflexiones" if reflexion else "#Noticias")
     if len((texto + etiquetas).encode()) <= 5000: texto = texto.rstrip() + etiquetas
     chile = ZoneInfo("America/Santiago")
     sale = datetime.datetime.combine(dia, datetime.time(*(HORAS[g["edicion"]] if corto else HORA_DOMINGO)), chile)
@@ -69,8 +75,8 @@ def ficha(g, ahora=None, programar=True):
     # Solo sale el mismo día. Un guion viejo queda privado: nunca se publica de sorpresa.
     if programar and ahora.astimezone(chile).date() == dia:
         estado["publishAt"] = sale.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    return {"snippet": {"title": titulo, "description": texto, "categoryId": "22" if reflexion else "23" if youtuber and not g.get("video") else "25", "defaultLanguage": "es-419",
-                        "defaultAudioLanguage": "es-419", "tags": ["noticias", "chile", "mapocho", "kairos"]}, "status": estado}
+    return {"snippet": {"title": titulo, "description": texto, "categoryId": "22" if reflexion else "24" if michis else "23" if youtuber and not g.get("video") else "25", "defaultLanguage": "es-419",
+                        "defaultAudioLanguage": "es-419", "tags": ["horóscopo", "tarot", "gatos", "michi tarot"] if michis else ["noticias", "chile", "mapocho", "kairos"]}, "status": estado}
 
 def pedir(url, datos, cabeceras, metodo="POST"):
     try:

@@ -43,3 +43,11 @@ Tres shorts al día y un especial los domingos (Pau, 27-12-2026). Kairos en su m
 - **Costo:** tres llamadas al modelo por día, menos de un dólar al mes. El especial no gasta. El video se arma en GitHub Actions, gratis en repos públicos.
 - **Datos personales:** ninguno en las noticias. En "Kairos responde", el texto de la pregunta sin su autor; lo elegido se borra a los 8 días.
 - **Ganar plata en YouTube:** su política deja fuera los videos que parecen de plantilla. Es el riesgo de publicar tres al día; ayudan la opinión, las voces y las fuentes.
+
+## El horóscopo de los michis (Pau, 29-12-2026)
+
+"Esos videos los pondrá Kairos, porque son su canal". A las 19:00, los lunes y el 31-12-2026. Lo arma
+`scripts/noticiero/horoscopo.py` con los guiones de `scripts/noticiero/horoscopos/AAAA-MM-DD.json`; sin archivo del día,
+no sale nada. Los guiones salen de los textos de Michi Tarot: en ese repo, `npm run guiones-video -- <carpeta>`, y se
+copian acá. Sin IA en vivo. No va al Instagram de Kairos: los michis tendrán el suyo.
+Las estrellas de cada constelación están en su lugar real, vistas desde Chile.

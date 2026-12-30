@@ -49,7 +49,8 @@ VOCES = {
     "robot": ({"ef_dora": 0.5, "em_alex": 0.5}, -1, 0.95),  # la voz de la marca: robótica, pero que se entienda
 }
 # La de Michidamus, solo para él: más aguda (Pau, 27-12-2026).
-MICHI = {"michi": ({"em_alex": 0.7, "em_santa": 0.3}, 4.5, 1.0)}
+MICHI = {"michi": ({"em_alex": 0.7, "em_santa": 0.3}, 4.5, 1.0),
+         "melisa": ({"ef_dora": 0.8, "af_bella": 0.2}, 1, 0.95)}  # la de Melisa: cálida y sin apuro (horoscopo.py)
 
 def voz_del_dia(n):
     """Video por medio va la robótica, la voz de la marca (Pau, 27-12-2026); entre medio, las otras seis."""

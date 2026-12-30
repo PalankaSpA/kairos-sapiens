@@ -1,0 +1,95 @@
+{
+ "fecha": "2026-12-31",
+ "tipo": "corto",
+ "edicion": "horoscopo",
+ "pagina": "horoscopo-2027",
+ "titulo": "Horóscopo 2027: una bendición para cada signo",
+ "rotulo": "Bendiciones 2027",
+ "tomas": [
+  {
+   "quien": "michi",
+   "texto": "Miau. Se acaba el año, y Melisa insiste en bendecir a todo el mundo. Busca tu signo."
+  },
+  {
+   "quien": "melisa",
+   "signo": "Aries",
+   "con": "Saturno",
+   "texto": "Aries. Que lo que empieces te quiera de vuelta, cariño, y que descansar no te dé culpa."
+  },
+  {
+   "quien": "melisa",
+   "signo": "Tauro",
+   "con": "Venus",
+   "texto": "Tauro. Que nunca te falte mesa larga, manta tibia y alguien que te guarde el último pedazo."
+  },
+  {
+   "quien": "melisa",
+   "signo": "Géminis",
+   "con": "Urano",
+   "texto": "Géminis. Que te sobren las preguntas, y que la risa te quede siempre a mano."
+  },
+  {
+   "quien": "melisa",
+   "signo": "Cáncer",
+   "con": "la Luna",
+   "texto": "Cáncer. Que tu casa tenga siempre una luz prendida, y que alguien te cuide a ti también."
+  },
+  {
+   "quien": "melisa",
+   "signo": "Leo",
+   "con": "Júpiter",
+   "texto": "Leo. Que brilles sin cansarte, cariño, y que te quieran igual cuando apagues la luz."
+  },
+  {
+   "quien": "melisa",
+   "signo": "Virgo",
+   "con": "Marte",
+   "texto": "Virgo. Que lo hecho a medias te deje dormir, y que te perdones antes que nadie."
+  },
+  {
+   "quien": "melisa",
+   "signo": "Libra",
+   "con": "Mercurio",
+   "texto": "Libra. Que puedas decir que no con la voz serena, y que te quieran más por eso."
+  },
+  {
+   "quien": "melisa",
+   "signo": "Escorpio",
+   "con": "dos lunas llenas",
+   "texto": "Escorpio. Que encuentres con quién bajar la guardia, y que esa persona sepa lo que vale."
+  },
+  {
+   "quien": "melisa",
+   "signo": "Sagitario",
+   "con": "la Vía Láctea",
+   "texto": "Sagitario. Que todos tus caminos tengan sombra, buena música y un gato esperando a la vuelta."
+  },
+  {
+   "quien": "melisa",
+   "signo": "Capricornio",
+   "con": "el Sol",
+   "texto": "Capricornio. Que te vaya bien, cariño, y que también te vaya lento."
+  },
+  {
+   "quien": "melisa",
+   "signo": "Acuario",
+   "con": "un eclipse",
+   "texto": "Acuario. Que alguien entienda tu rareza a la primera, y que se quede a tomar once."
+  },
+  {
+   "quien": "melisa",
+   "signo": "Piscis",
+   "con": "Neptuno",
+   "texto": "Piscis. Que el corazón te quede blandito y con puerta, cariño. Con puerta."
+  },
+  {
+   "quien": "melisa",
+   "texto": "Que el 2027 te encuentre con buenas vibras, buena mesa y gente buena."
+  },
+  {
+   "quien": "michi",
+   "texto": "Yo no bendigo, pero tampoco muerdo. Qué planeta te tocó está en michitarot.cl. Miau.",
+   "pose": "michi-despedida"
+  }
+ ]
+}

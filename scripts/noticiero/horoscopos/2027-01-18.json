@@ -1,0 +1,40 @@
+{
+ "fecha": "2027-01-18",
+ "tipo": "corto",
+ "edicion": "horoscopo",
+ "titulo": "Tauro, Virgo, Capricornio: tu horóscopo, según un gato",
+ "rotulo": "El horóscopo de Michidamus",
+ "tomas": [
+  {
+   "quien": "michi",
+   "texto": "Miau. Esta semana, los signos de tierra."
+  },
+  {
+   "quien": "michi",
+   "signo": "Tauro",
+   "con": "alfombra voladora",
+   "texto": "Tauro. Quise subirla y me quedé dormido encima. Para volar no sirve. Para lo demás, diez de diez. Tu manta tendrá celos. Te cuesta partir, y después no hay quien te pare. Así que no busques ganas: busca el primer paso más chico que exista."
+  },
+  {
+   "quien": "michi",
+   "signo": "Virgo",
+   "con": "péndulo",
+   "texto": "Virgo. Osciló con una puntualidad ofensiva. Le caíste bien. Encontrarás la tapa que calza. Algo hecho al ochenta por ciento ya existe. Lo perfecto sigue en tu cabeza, donde no le sirve a nadie. ¿Qué podrías dar por terminado hoy?"
+  },
+  {
+   "quien": "michi",
+   "signo": "Capricornio",
+   "con": "vela",
+   "texto": "Capricornio. Le puse un cronómetro. Ardió a tiempo y sin quejarse. Preocupante. Tu calendario pedirá vacaciones antes que tú. No eres lo que produces. Yo no produzco nada hace siete siestas y me siguen poniendo agua fresca."
+  },
+  {
+   "quien": "melisa",
+   "texto": "Que esta semana algo te salga fácil, cariño. Y que no te dé sospecha."
+  },
+  {
+   "quien": "michi",
+   "texto": "Los otros nueve signos están en michitarot.cl. Yo me voy a dormir.",
+   "pose": "michi-despedida"
+  }
+ ]
+}
