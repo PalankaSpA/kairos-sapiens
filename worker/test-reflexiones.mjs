@@ -45,10 +45,12 @@ const frase = "Una frase que se puede decir en voz alta sin apuro y se entiende.
 const video = (extra = {}) => ({ idea: [[frase, frase], [frase], [frase]], otra: [[frase], [frase]], pregunta: 1, ...extra });
 const [ref] = await leerReflexiones(e);
 assert.ok(revisarVideo(video(), ref));
-for (const mala of [{ pregunta: 9 }, { idea: [["Corta."]] }, { otra: [] }, { idea: [[frase, frase, frase, "Son 777."]] }, { idea: [[frase, frase, frase, "Sin punto"]] }, { idea: [[frase, frase, "x".repeat(131) + "."]] }, { otra: [[frase, 'Dijo "nunca dicho".']] }, { idea: Array(12).fill([frase]) }]) assert.equal(revisarVideo(video(mala), ref), null, JSON.stringify(mala).slice(0, 80));
+for (const mala of [{ pregunta: 9 }, { idea: [["Corta."]] }, { otra: [] }, { idea: [[frase, frase, frase, "Son 777."]] }, { idea: [[frase, frase, frase, "Sin punto"]] }, { idea: [[frase, frase, "x".repeat(131) + "."]] }, { otra: [[frase, 'Dijo "nunca dicho".']] }, { idea: Array(15).fill([frase]) }]) assert.equal(revisarVideo(video(mala), ref), null, JSON.stringify(mala).slice(0, 80));
 assert.equal(ref.fecha, "2026-12-31");
 assert.equal(await videoDeLaSemana(e, "2026-12-31", { pedir: async () => null }), null);
-const g = await videoDeLaSemana(e, "2027-01-01", { pedir: async () => video() });
+const mensajes = [];
+const g = await videoDeLaSemana(e, "2027-01-01", { pedir: async (_e, _s, m) => (mensajes.push(m), mensajes.length === 1 ? video({ idea: Array(15).fill([frase]) }) : video()) });
+assert.ok(!mensajes[0].includes("primer intento") && mensajes[1].includes("más corto")); // si quedó largo, se le pide acortar
 assert.deepEqual([g.fecha, g.id, g.edicion, g.pregunta, g.noticias.length], ["2027-01-01", ref.id, "reflexion", "¿Qué decides tú?", 2]);
 assert.deepEqual(await leerVideo(e), g);
 assert.equal(await videoDeLaSemana(e, "2027-01-01", { pedir: async () => assert.fail() }), null);
