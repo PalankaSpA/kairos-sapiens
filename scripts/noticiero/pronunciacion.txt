@@ -19,6 +19,7 @@ Cirque du Soleil = sirk du soléi
 Washington = uáshinton
 # Siglas que se leen como palabra: escritas en mayúscula dentro de una frase, la voz las deletrea
 ONU = onu
+OCDE = okde
 TAG = tag
 OEA = oea
 FAO = fao
@@ -41,7 +42,6 @@ COP = cop
 OPS = ops
 CEO = ceo
 # Siglas que se dicen letra por letra o con su nombre completo
-OCDE = océ deé
 ANFP = a ene efe pe
 INDH = iene de hache
 TDAH = tedeá hache
