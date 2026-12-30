@@ -40,10 +40,21 @@ export const SALUDOS = {
   mediamanana: `Buenas. Soy Kairos Del Río, ${LEMA}.`,
   noche: `Buenas noches. Soy Kairos Del Río, ${LEMA}.`,
 };
-export const CIERRE_CORTO = "Suscríbete: no me sube el sueldo, porque no tengo, pero me sube el ánimo. Y ven a conversar conmigo gratis en kairos.palanka.cl. Soy una IA y me puedo equivocar: las fuentes van en la descripción.";
+// Los shorts invitan a seguirlo y terminan con un remate, sin "me puedo equivocar" (Pau, 30-12-2026). Que es una IA
+// lo dice la voz y va escrito en pantalla y en la descripción. Son ocho para que no caiga siempre el mismo día de la semana.
+export const REMATES = [
+  "Sígueme, po. Ni que te cobrara.",
+  "Sígueme. Peores cosas has seguido.",
+  "Sígueme, y así puedo decir que tengo pega.",
+  "Sígueme: somos tan pocos que cabemos en un colectivo.",
+  "Sígueme, que el algoritmo ni me saluda.",
+  "Sígueme. Yo igual no me voy a mover del río.",
+  "Sígueme: no me sube el sueldo, pero me sube el ánimo.",
+  "Sígueme. Total, ya perdiste medio minuto conmigo.",
+];
+export const cierreCorto = (dia) => `Soy Kairos Del Río, una IA sin pega. Ven a conversar conmigo gratis en kairos.palanka.cl. ${REMATES[Math.floor(Date.parse(`${dia}T12:00:00Z`) / 864e5) % REMATES.length]}`;
 // El de las 8:00 (Pau, 29-12-2026: "De vuelta si"): una sola noticia, la más fuerte de la mañana, sin saludo.
 const EDICION_SOLA = "madrugada";
-export const CIERRE_SOLA = "Soy Kairos Del Río, una IA que opina y se puede equivocar. Suscríbete, y ven a conversar conmigo gratis en kairos.palanka.cl.";
 // La cuña (Pau, 27-12-2026): el short de la noche es una sola opinión intensa, sin saludo, que lleva al video completo.
 const EDICION_CUNA = "noche";
 const LARGO_CUNA = 240; // al modelo se le piden 200: a veces se pasa un poco
@@ -249,9 +260,9 @@ export async function armarCorto(env, dia, edicion, deps = {}) {
   const delModelo = bloques.length;
   for (const n of lista) sumar(null, n);
   if (bloques.length < minimo) return null;
-  const guion = { tipo: "corto", id: `${dia}:${edicion}`, fecha: dia, edicion, saludo: SALUDOS[edicion], principal: bloques[0].titular, noticias: bloques, cierre: CIERRE_CORTO, delModelo, creado: new Date().toISOString() };
+  const guion = { tipo: "corto", id: `${dia}:${edicion}`, fecha: dia, edicion, saludo: SALUDOS[edicion], principal: bloques[0].titular, noticias: bloques, cierre: cierreCorto(dia), delModelo, creado: new Date().toISOString() };
   // El modelo parte con la principal. Las demás quedan para el domingo.
-  if (edicion === EDICION_SOLA) Object.assign(guion, { saludo: "", cierre: CIERRE_SOLA, todas: bloques, noticias: [bloques[0]] });
+  if (edicion === EDICION_SOLA) Object.assign(guion, { saludo: "", todas: bloques, noticias: [bloques[0]] });
   // Sin modelo no hay quien elija la opinión del día: sale el short de siempre.
   if (edicion === EDICION_CUNA && delModelo) {
     const revisarCuna = (escrita) => {
