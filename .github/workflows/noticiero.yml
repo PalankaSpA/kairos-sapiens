@@ -10,13 +10,14 @@ on:
     - cron: "40 23 * * *" # short de la noche, sale a las 21:30
     - cron: "20 19 * * *" # buena noticia, sale a las 17:00 (si hay una para hoy en scripts/noticiero/buenas)
     - cron: "20 20 * * 3-5" # la reflexión de la semana, sale el miércoles a las 19:00 (respaldo: la lanza antes el Worker)
+    - cron: "40 18 * * 1,4" # el horóscopo de los michis, sale a las 19:00 (si hay uno para hoy en scripts/noticiero/horoscopos)
     - cron: "10 21 * * 0" # especial del domingo, sale a las 20:00 (después del plazo para aprobar las preguntas)
   workflow_dispatch:
     inputs:
       cual:
         description: Qué video
         type: choice
-        options: [domingo, madrugada, mediamanana, noche, buena, youtuber, reflexion]
+        options: [domingo, madrugada, mediamanana, noche, buena, youtuber, reflexion, horoscopo]
         default: domingo
       voz:
         description: Voz (en automático se turnan)
@@ -38,7 +39,7 @@ on:
 permissions:
   contents: read
 # Uno a la vez por video: si se lanza a mano y después llega el automático, este espera y ve que ya salió.
-concurrency: noticiero-${{ inputs.cual || (github.event.schedule == '20 10 * * *' && 'madrugada') || (github.event.schedule == '40 13 * * *' && 'youtuber') || (github.event.schedule == '40 23 * * *' && 'noche') || (github.event.schedule == '20 19 * * *' && 'buena') || (github.event.schedule == '20 20 * * 3-5' && 'reflexion') || 'domingo' }}
+concurrency: noticiero-${{ inputs.cual || (github.event.schedule == '20 10 * * *' && 'madrugada') || (github.event.schedule == '40 13 * * *' && 'youtuber') || (github.event.schedule == '40 23 * * *' && 'noche') || (github.event.schedule == '20 19 * * *' && 'buena') || (github.event.schedule == '20 20 * * 3-5' && 'reflexion') || (github.event.schedule == '40 18 * * 1,4' && 'horoscopo') || 'domingo' }}
 jobs:
   noticiero:
     runs-on: ubuntu-latest
@@ -72,7 +73,7 @@ jobs:
         env:
           EVENTO: ${{ github.event_name }}
           PREGUNTAS: ${{ inputs.preguntas }}
-          CUAL: ${{ inputs.cual || (github.event.schedule == '20 10 * * *' && 'madrugada') || (github.event.schedule == '40 13 * * *' && 'youtuber') || (github.event.schedule == '40 23 * * *' && 'noche') || (github.event.schedule == '20 19 * * *' && 'buena') || (github.event.schedule == '20 20 * * 3-5' && 'reflexion') || 'domingo' }}
+          CUAL: ${{ inputs.cual || (github.event.schedule == '20 10 * * *' && 'madrugada') || (github.event.schedule == '40 13 * * *' && 'youtuber') || (github.event.schedule == '40 23 * * *' && 'noche') || (github.event.schedule == '20 19 * * *' && 'buena') || (github.event.schedule == '20 20 * * 3-5' && 'reflexion') || (github.event.schedule == '40 18 * * 1,4' && 'horoscopo') || 'domingo' }}
         run: |
           RUTA=https://kairos-proxy.rojasgpaulina.workers.dev/noticiero
           [ "$CUAL" = "domingo" ] || RUTA="$RUTA?corto=$(TZ=America/Santiago date +%F):$CUAL"
@@ -82,6 +83,10 @@ jobs:
           if [ "$CUAL" = "buena" ]; then
             [ -f "$BUENA" ] || { echo "No hay una buena noticia escrita para hoy."; exit 0; }
             cp "$BUENA" guion.json
+          elif [ "$CUAL" = "horoscopo" ]; then
+            HOROSCOPO="scripts/noticiero/horoscopos/$(TZ=America/Santiago date +%F).json"
+            [ -f "$HOROSCOPO" ] || { echo "No hay un horóscopo para hoy."; exit 0; }
+            cp "$HOROSCOPO" guion.json
           elif [ "$CUAL" = "youtuber" ]; then
             YOUTUBER="scripts/noticiero/youtuber/$(TZ=America/Santiago date +%F).json"
             [ -f "$YOUTUBER" ] || { echo "No hay un video de youtuber escrito para hoy."; exit 0; }
@@ -128,6 +133,7 @@ jobs:
           # Las buenas noticias van siempre con la voz de la marca.
           [[ "$MARCA" == *-buena && -z "$VOZ" ]] && VOZ=robot
           if [[ "$MARCA" == *-youtuber ]]; then python3 scripts/noticiero/youtuber.py guion.json noticiero.mp4
+          elif [[ "$MARCA" == *-horoscopo ]]; then python3 scripts/noticiero/horoscopo.py guion.json noticiero.mp4
           elif [[ "$MARCA" == *-reflexion ]]; then python3 scripts/noticiero/reflejo.py guion.json noticiero.mp4
           else python3 scripts/noticiero/noticiero.py guion.json noticiero.mp4 "$VOZ"; fi
       - uses: actions/upload-artifact@v4

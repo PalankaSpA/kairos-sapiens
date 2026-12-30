@@ -145,4 +145,17 @@ for f in sorted(os.listdir(aqui)):
     assert r["id"] in fr["snippet"]["description"] and "#Reflexiones" in fr["snippet"]["description"], f
 fondos = {m: reflejo.mitad(reflejo.paisaje(m), reflejo.figura(m, 1, False), 0, 0) for m in reflejo.MUNDOS}
 assert reflejo.girar(reflejo.escena(fondos, "kairos", 3, 1.0), reflejo.escena(fondos, "reflejo", 3, None), 0.5).shape == (320, 180, 3)
+# El horóscopo de los michis: su fecha, su hora, sus signos y astros se dibujan, y todo cabe en pantalla
+import horoscopo
+aqui = os.path.join(os.path.dirname(os.path.abspath(__file__)), "horoscopos")
+for f in sorted(os.listdir(aqui)):
+    with open(os.path.join(aqui, f), encoding="utf-8") as a: h = json.load(a)
+    assert (h["fecha"] + ".json", h["edicion"], h["tipo"]) == (f, "horoscopo", "corto"), f
+    fh = youtube.ficha(h, datetime.datetime.fromisoformat(h["fecha"] + "T20:50:00+00:00"))
+    assert fh["snippet"]["title"] == h["titulo"] and len(h["titulo"]) <= 100 and fh["status"]["publishAt"][11:] in ("22:00:00Z", "23:00:00Z"), f
+    assert "michitarot.cl" in fh["snippet"]["description"] and "#Horoscopo" in fh["snippet"]["description"], f
+    for t in h["tomas"]:
+        assert t["quien"] in horoscopo.GATOS and t.get("signo", "Aries") in horoscopo.SIGNOS, f
+        for x in voz.frases(t["texto"]): horoscopo.letras(Image.new("RGBA", (1080, 1920)), {**t, "texto": x}, h["rotulo"])
+for signo in horoscopo.SIGNOS: assert all(0 <= x < 180 and 50 <= y < 150 for x, y in horoscopo.estrellas(signo)[0]), signo
 sys.stdout.write("noticiero en video: ok\n")
