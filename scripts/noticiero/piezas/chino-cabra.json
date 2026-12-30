@@ -1,0 +1,80 @@
+{
+ "fecha": "2027-01-25",
+ "tipo": "corto",
+ "edicion": "horoscopo",
+ "rotulo": "Horóscopo chino 2027",
+ "titulo": "Horóscopo chino 2027",
+ "signo": "Cabra",
+ "con": "año de la Cabra de Fuego",
+ "gato": "maestro",
+ "tomas": [
+  {
+   "quien": "maestro",
+   "texto": "El seis de febrero parte el año de la Cabra de Fuego. Debería ser el año del Gato, pero no quiero hablar de eso."
+  },
+  {
+   "quien": "maestro",
+   "signo": "Cabra",
+   "con": "año de la Cabra de Fuego",
+   "texto": "Cabra. Este es tu propio año. La tradición aconseja andar con cuidado y usar algo rojo."
+  },
+  {
+   "quien": "maestro",
+   "signo": "Cabra",
+   "con": "año de la Cabra de Fuego",
+   "texto": "Te vas a comer un papel importante, y estará delicioso. Que el año lleve tu nombre no te obliga a lucirte. ¿Qué te gustaría cuidar?"
+  },
+  {
+   "quien": "melisa",
+   "signo": "Cabra",
+   "con": "año de la Cabra de Fuego",
+   "texto": "Que te sigan por cariño y no por costumbre, y que nunca te falte pasto del bueno."
+  },
+  {
+   "quien": "maestro",
+   "texto": "Quedan once animales. La rata va al final. Ella sabe por qué."
+  },
+  {
+   "quien": "michi",
+   "texto": "¿Quieres tu tarot personalizado? Está en michitarot.cl. Yo saco una carta y te contesto de frente. Gratis, tres veces al día."
+  },
+  {
+   "quien": "melisa",
+   "texto": "Yo saco tres cartas, cariño, y miro tu signo y tu número de vida. Una gratis a la semana."
+  },
+  {
+   "quien": "michi",
+   "texto": "Y se vienen más gatos. Síguenos.",
+   "pose": "michi-despedida"
+  }
+ ],
+ "laminas": [
+  {
+   "quien": "maestro",
+   "rotulo": "El año de la Cabra",
+   "texto": "Parte el 6 de febrero de 2027, y es de Fuego. Debería ser el año del Gato, pero no quiero hablar de eso."
+  },
+  {
+   "quien": "maestro",
+   "rotulo": "¿Eres Cabra?",
+   "texto": "1955, 1967, 1979, 1991, 2003, 2015.\nSi naciste en enero o febrero, revisa la fecha: quizás todavía era el año del Caballo."
+  },
+  {
+   "quien": "maestro",
+   "rotulo": "Tu propio año",
+   "texto": "La tradición aconseja andar con cuidado y usar algo rojo. Que el año lleve tu nombre no te obliga a lucirte. ¿Qué te gustaría cuidar?"
+  },
+  {
+   "quien": "melisa",
+   "rotulo": "La bendición de Melisa",
+   "texto": "Que te sigan por cariño y no por costumbre, y que nunca te falte pasto del bueno."
+  },
+  {
+   "quien": "maestro",
+   "rotulo": "Sobre la rata",
+   "texto": "Ganó la carrera de los animales viajando en el lomo del Buey y saltando al final. No estoy picado. Solo lo menciono."
+  }
+ ],
+ "cierre": "Mándaselo a tu Cabra de confianza",
+ "enlace": "Síguenos: quedan once animales, y la rata va al final"
+}

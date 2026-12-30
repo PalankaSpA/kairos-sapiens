@@ -106,6 +106,52 @@ def astro(cual):
             if 0 <= px < 121 and 0 <= py < 121 and not (abs(b) < 1.6 and q > 0.25): im.putpixel((px, py), c + (255,))
     return im
 
+# ---------- Horóscopo chino ----------
+# La cara de cada animal, por la mitad (la otra es su reflejo). Dibujos propios.
+ANIMALES = {"Cabra": ("""
+...kk.......|..khhk......|..khhk......|..kHhk......|...khhk.....|...kHhhk...k|....khhkkkkW|....kkhkWWWW|.kkk.kkWWWWW
+kWWWkkWWWWWW|kWppWkWWWWWW|.kWppWWWWWWW|..kkWWekWWWW|....kWekWWWW|....kWWWWWWW|....kSWWWWWW|.....kWWWWWW|.....kSWWWWW
+......kWWWWW|......kWWpWW|......kWWWpp|......kSWWWk|.......kSWWW|........kkWW|.........kWW|.........kSW|..........kS|..........kk""",
+    dict(k=TINTA, h=(150, 108, 70), H=(206, 160, 104), W=(246, 236, 220), S=(206, 186, 176), p=(236, 150, 160), e=(255, 190, 70)))}
+ORDEN = ["Rata", "Buey", "Tigre", "Conejo", "Dragón", "Serpiente", "Caballo", "Cabra", "Mono", "Gallo", "Perro", "Cerdo"]
+ROJO = (232, 78, 62)
+
+def animal(cual, R=54):
+    """El animal al centro de la rueda de los doce; el punto rojo es su lugar en la carrera."""
+    dibujo, colores = ANIMALES[cual]; filas = [f + f[::-1] for f in dibujo.strip().replace("\n", "|").split("|")]
+    im = Image.new("RGBA", (121, 121)); d = ImageDraw.Draw(im)
+    d.ellipse((60 - R, 60 - R, 60 + R, 60 + R), fill=(40, 20, 52), outline=(150, 100, 60), width=4); d.ellipse((61 - R, 61 - R, 59 + R, 59 + R), outline=ORO)
+    for i, o in enumerate(ORDEN):
+        a = np.pi * (i / 6 - 0.5); x, y = 60 + (R - 2) * np.cos(a), 60 + (R - 2) * np.sin(a); r = 5 if o == cual else 2
+        d.ellipse((x - r, y - r, x + r, y + r), fill=ROJO if o == cual else ORO, outline=TINTA)
+    cara = Image.new("RGBA", (len(filas[0]), len(filas)))
+    for y, f in enumerate(filas):
+        for x, c in enumerate(f):
+            if c != ".": cara.putpixel((x, y), colores[c] + (255,))
+    cara = cara.resize((cara.width * (R // 18), cara.height * (R // 18)), Image.NEAREST); im.paste(cara, (61 - cara.width // 2, 62 - cara.height // 2), cara)
+    return im
+
+def numero(n, R=54):
+    """Un número grande dentro de un círculo de estrellas, para la numerología."""
+    im = Image.new("RGBA", (121, 121)); d = ImageDraw.Draw(im); d.ellipse((62 - R, 62 - R, 58 + R, 58 + R), fill=(40, 20, 52), outline=LILA, width=2)
+    for i in range(int(n)):
+        a = 2 * np.pi * (i / int(n) - 0.25); x, y = int(60 + (R - 2) * np.cos(a)), int(60 + (R - 2) * np.sin(a))
+        d.rectangle((x - 1, y - 3, x + 1, y + 3), fill=ORO); d.rectangle((x - 3, y - 1, x + 3, y + 1), fill=ORO)
+    m = Image.new("L", (121, 121)); ImageDraw.Draw(m).text((60, 60), str(n), font=F(NEG, int(R * 1.22)), fill=255, anchor="mm")
+    im.paste(ORO + (255,), (0, 0), m.point(lambda v: 255 * (v > 110))); return im
+
+def figura(p, R=38):
+    """Lo que flota en el cielo: el astro del signo, el animal del horóscopo chino o un número."""
+    if p.get("numero"): return numero(p["numero"], R)
+    if p.get("signo") in ANIMALES: return animal(p["signo"], R)
+    return astro(ASTROS[p["con"]]) if p.get("con") in ASTROS else None
+
+def carta(cual, alto, invertida=False):
+    im = Image.open(os.path.join(AQUI, "piezas", cual + ".webp")).convert("RGB")
+    if invertida: im = im.rotate(180)
+    im = im.resize((round(im.width * alto / im.height), alto), Image.LANCZOS)
+    marco = Image.new("RGB", (im.width + 16, im.height + 16), ORO); marco.paste(im, (8, 8)); return marco
+
 # ---------- El cuadro ----------
 def cielo():
     """La orilla del Mapocho de noche, la misma de Michi Tarot, con más cielo arriba."""
@@ -121,7 +167,8 @@ def fondo(base, signo, cosa, n, k, brilla):
     az = np.random.default_rng(3)
     for i in range(14):  # unas pocas parpadean
         if (n // 8 + i) % 5 == 0: d.point((int(az.integers(0, w)), int(az.integers(0, 130))), fill=(255, 250, 230))
-    if signo:
+    if cosa and signo not in SIGNOS: im.paste(cosa, (CENTRO[0] - 60, CENTRO[1] - 51 + int(round(1.5 * np.sin(n / 14)))), cosa)
+    elif signo in SIGNOS:
         xy, lineas = estrellas(signo)
         for j, (a, b) in enumerate(lineas):  # las líneas se dibujan de a una
             u = min(1, max(0, k * 1.6 - j * 0.35))
@@ -136,7 +183,7 @@ def fondo(base, signo, cosa, n, k, brilla):
             d.rectangle((x, y, x + 1, y + i % 2), fill=[(246, 170, 190), ORO, (250, 236, 220), (190, 160, 240)][i % 4])
     return im
 
-GATOS = {"michi": ("michi-flojo", "michi-ceja", "michi-despedida"), "melisa": ("melisa-quieta", "melisa-tibia")}
+GATOS = {"michi": ("michi-flojo", "michi-ceja", "michi-despedida"), "melisa": ("melisa-quieta", "melisa-tibia"), "maestro": ("maestro-quieto", "maestro-picado")}
 def gato(nombre, cerrado):
     ruta = os.path.join(AQUI, "gatos", nombre + ("-parpadeo" if cerrado else "") + ".png")
     if not os.path.exists(ruta): ruta = os.path.join(AQUI, "gatos", nombre + ".png")
@@ -147,10 +194,12 @@ def letras(im, p, rotulo):
     d = ImageDraw.Draw(im); borde = dict(stroke_width=6, stroke_fill=TINTA); medio = W // 2
     if p.get("signo"):
         d.text((medio, 196), rotulo, font=F(NEG, 40), fill=LILA, anchor="mm", **borde)
-        d.text((medio, 278), p["signo"], font=F(NEG, 120), fill=ORO, anchor="mm", **borde)
-        if p.get("con"): d.text((medio, 366), "con " + p["con"], font=F(NEG, 46), fill=CREMA, anchor="mm", **borde)
+        d.text((medio, 278), p["signo"], font=F(NEG, 120 if len(p["signo"]) < 13 else 92), fill=ORO, anchor="mm", **borde)
+        if p.get("con"): d.text((medio, 366), ("con " if p["signo"] in SIGNOS else "") + p["con"], font=F(NEG, 46), fill=CREMA, anchor="mm", **borde)
+        if p.get("carta"): c = carta(p["carta"], 370, p.get("invertida")); im.paste(c, (medio - c.width // 2, 404))
     else:
-        for i, l in enumerate(partir(d, rotulo, F(PIX, 128), 900)): d.text((medio, 420 + i * 132), l, font=F(PIX, 128), fill=ORO, anchor="mm", **borde)
+        f = F(NEG if any(c.isdigit() for c in rotulo) else PIX, 128)  # en la letra pixel, el 2027 parece otro año
+        for i, l in enumerate(partir(d, rotulo, f, 900)): d.text((medio, 420 + i * 132), l, font=f, fill=ORO, anchor="mm", **borde)
     s = 62
     while True:
         f = F(NEG, s); ls = partir(d, p["texto"], f, 900)
@@ -158,7 +207,7 @@ def letras(im, p, rotulo):
         s -= 4
         if s < 44: raise ValueError(f"No cabe: {p['texto']}")
     y = 1100 - len(ls) * int(s * 1.24)
-    for l in ls: d.text((medio, y), l, font=f, fill=CREMA if p["quien"] == "michi" else VERDE, anchor="ma", **borde); y += int(s * 1.24)
+    for l in ls: d.text((medio, y), l, font=f, fill=VERDE if p["quien"] == "melisa" else CREMA, anchor="ma", **borde); y += int(s * 1.24)
     d.text((60, 1716), "michitarot.cl", font=F(NEG, 48), fill=ORO, **borde)
     d.text((60, 1778), "Hecho con IA · Palanka", font=F(NOR, 32), fill=CREMA, **borde)
 
@@ -170,7 +219,7 @@ def cajita(largo):
         if az.random() < 0.28: continue
         hz = az.choice([440, 523.3, 587.3, 659.3, 784, 880]) * (0.5 if i % 4 == 0 else 1); j = int(donde * SR)
         a[j:j + len(t)] += ((np.sin(2 * np.pi * hz * t) + 0.3 * np.sin(2 * np.pi * hz * 3.01 * t) * np.exp(-6 * t)) * np.exp(-2.4 * t) * 0.03).astype(np.float32)
-    a = a[:int(SR * largo)]; k = np.arange(len(a)) / SR
+    a = a[:round(SR * largo)]; k = np.arange(len(a)) / SR
     return a * np.clip((largo - k) / 1.5, 0, 1)
 
 def main():
@@ -189,7 +238,7 @@ def main():
     with wave.open(wav, "wb") as q:
         q.setnchannels(1); q.setsampwidth(2); q.setframerate(SR); q.writeframes((np.clip(audio, -1, 1) * 32767).astype("<i2").tobytes())
     with open(salida.replace(".mp4", ".srt"), "w", encoding="utf-8") as f: f.write(subtitulos(partes, tramos))
-    base = cielo(); cosas = {p["con"]: astro(ASTROS[p["con"]]) for p in partes if p.get("con") in ASTROS}
+    base = cielo(); cosas = [figura(p) for p in partes]
     gatos = {(q, c): gato(q, c) for qs in GATOS.values() for q in qs for c in (False, True)}
     textos = []
     for p in partes:
@@ -204,7 +253,7 @@ def main():
         m = int(n * SR / FPS)
         while k + 1 < len(tramos) and tramos[k][1] <= m: k += 1
         i = tramos[k][2]; p = partes[i]; trozo = voz[m:m + SR // FPS]; habla = float(np.sqrt((trozo ** 2).mean())) > 0.04
-        im = fondo(base, p.get("signo"), cosas.get(p.get("con")), n, (m - desde[p.get("signo")]) / SR, p["quien"] == "melisa")
+        im = fondo(base, p.get("signo"), cosas[i], n, (m - desde[p.get("signo")]) / SR, p["quien"] == "melisa")
         nombre = p.get("pose") or GATOS[p["quien"]][1 if p["quien"] == "melisa" or i % 2 else 0]
         s = gatos[(nombre, n % 47 in (0, 1))].resize((96, 96), Image.NEAREST); im.paste(s, (42, PISO - 96 - (habla and n // 2 % 2)), s)
         im = im.resize((W, H), Image.NEAREST); im.paste(textos[i], (0, 0), textos[i]); ff.stdin.write(im.tobytes())

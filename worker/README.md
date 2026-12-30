@@ -218,6 +218,10 @@ Tres shorts al día (8:00, la noticia de la mañana; 12:30, el youtuber; 21:30, 
 5. En GitHub: Settings, Secrets and variables, Actions, crear `YOUTUBE_CLIENT_ID`,
    `YOUTUBE_CLIENT_SECRET` y `YOUTUBE_REFRESH_TOKEN`. No van en el repo ni en un chat.
 
+**El canal de Michi Tarot** (Pau, 30-12-2026) usa el mismo cliente OAuth: solo se repite el paso 4, eligiendo el
+canal de Michi Tarot (https://www.youtube.com/@MichiTarotcl), y ese permiso se guarda como `MICHI_YOUTUBE_REFRESH_TOKEN`. Sin ese secreto, el horóscopo
+de los lunes sigue saliendo en el canal de Kairos.
+
 ## El diario por correo (`correo.js`)
 
 El diario completo, a las 8:00, para quien se inscriba. Se manda con [Brevo](https://www.brevo.com),

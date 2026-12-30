@@ -60,6 +60,7 @@ VOCES = {
 # La de Michidamus, solo para él: aguda (Pau, 27-12-2026), pero suave (Pau, 30-12-2026): con algo de
 # susurro, un poco menos aguda, más lenta y sin el brillo que raspa.
 MICHI = {"michi": ({"em_alex": 0.5, "em_santa": 0.2, "af_nicole": 0.3}, 3, 0.94),
+         "maestro": ({"em_santa": 0.6, "em_alex": 0.4}, -1, 0.93),  # el gato del horóscopo chino: sereno y digno
          "melisa": ({"ef_dora": 0.8, "af_bella": 0.2}, 1, 0.95)}  # la de Melisa: cálida y sin apuro (horoscopo.py)
 
 def voz_del_dia(n):
