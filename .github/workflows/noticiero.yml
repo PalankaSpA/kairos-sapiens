@@ -11,13 +11,14 @@ on:
     - cron: "20 19 * * *" # buena noticia, sale a las 17:00 (si hay una para hoy en scripts/noticiero/buenas)
     - cron: "20 20 * * 3-5" # la reflexión de la semana, sale el miércoles a las 19:00 (respaldo: la lanza antes el Worker)
     - cron: "40 18 * * 1,4" # el horóscopo de los michis, sale a las 19:00 (si hay uno para hoy en scripts/noticiero/horoscopos)
+    - cron: "30 23 * * 1-6" # el noticiero del día, sale a las 21:00 (respaldo: lo lanza antes el Worker)
     - cron: "10 21 * * 0" # especial del domingo, sale a las 20:00 (después del plazo para aprobar las preguntas)
   workflow_dispatch:
     inputs:
       cual:
         description: Qué video
         type: choice
-        options: [domingo, madrugada, mediamanana, noche, buena, youtuber, reflexion, horoscopo]
+        options: [domingo, madrugada, mediamanana, noche, buena, youtuber, reflexion, horoscopo, diario]
         default: domingo
       voz:
         description: Voz (en automático se turnan)
@@ -39,7 +40,7 @@ on:
 permissions:
   contents: read
 # Uno a la vez por video: si se lanza a mano y después llega el automático, este espera y ve que ya salió.
-concurrency: noticiero-${{ inputs.cual || (github.event.schedule == '20 10 * * *' && 'madrugada') || (github.event.schedule == '40 13 * * *' && 'youtuber') || (github.event.schedule == '40 23 * * *' && 'noche') || (github.event.schedule == '20 19 * * *' && 'buena') || (github.event.schedule == '20 20 * * 3-5' && 'reflexion') || (github.event.schedule == '40 18 * * 1,4' && 'horoscopo') || 'domingo' }}
+concurrency: noticiero-${{ inputs.cual || (github.event.schedule == '20 10 * * *' && 'madrugada') || (github.event.schedule == '40 13 * * *' && 'youtuber') || (github.event.schedule == '40 23 * * *' && 'noche') || (github.event.schedule == '20 19 * * *' && 'buena') || (github.event.schedule == '20 20 * * 3-5' && 'reflexion') || (github.event.schedule == '40 18 * * 1,4' && 'horoscopo') || (github.event.schedule == '30 23 * * 1-6' && 'diario') || 'domingo' }}
 jobs:
   noticiero:
     runs-on: ubuntu-latest
@@ -73,7 +74,7 @@ jobs:
         env:
           EVENTO: ${{ github.event_name }}
           PREGUNTAS: ${{ inputs.preguntas }}
-          CUAL: ${{ inputs.cual || (github.event.schedule == '20 10 * * *' && 'madrugada') || (github.event.schedule == '40 13 * * *' && 'youtuber') || (github.event.schedule == '40 23 * * *' && 'noche') || (github.event.schedule == '20 19 * * *' && 'buena') || (github.event.schedule == '20 20 * * 3-5' && 'reflexion') || (github.event.schedule == '40 18 * * 1,4' && 'horoscopo') || 'domingo' }}
+          CUAL: ${{ inputs.cual || (github.event.schedule == '20 10 * * *' && 'madrugada') || (github.event.schedule == '40 13 * * *' && 'youtuber') || (github.event.schedule == '40 23 * * *' && 'noche') || (github.event.schedule == '20 19 * * *' && 'buena') || (github.event.schedule == '20 20 * * 3-5' && 'reflexion') || (github.event.schedule == '40 18 * * 1,4' && 'horoscopo') || (github.event.schedule == '30 23 * * 1-6' && 'diario') || 'domingo' }}
         run: |
           RUTA=https://kairos-proxy.rojasgpaulina.workers.dev/noticiero
           [ "$CUAL" = "domingo" ] || RUTA="$RUTA?corto=$(TZ=America/Santiago date +%F):$CUAL"

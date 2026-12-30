@@ -26,7 +26,7 @@ import { atenderAvisos, CRONS_AVISO, estadoAvisos, HORA_AVISO, horaEnChile, mand
 import { inscribir, mandarCorreo } from "./correo.js";
 import { armarMuestra, CRONS_BUENA, CRONS_INSTAGRAM, CRONS_PROGRAMADOS, CRONS_REEL, CRONS_REFLEXION, estadoInstagram, HORA_BUENA, HORA_INSTAGRAM, HORA_PROGRAMADOS, instagramDelDia, probarConexion, publicarEnInstagram, publicarProgramado, publicarReel, reelDeAhora, tocaReelDeReflexion, servirImagen } from "./instagram.js";
 import { lanzarTarea, lanzarVideo } from "./github.js";
-import { armarCorto, armarNoticiero, CRON_BUENA, CRON_ESPECIAL, CRON_NOTICIERO, leerCorto, leerNoticiero } from "./noticiero.js";
+import { armarCorto, armarDiario, armarNoticiero, CRON_BUENA, CRON_ESPECIAL, CRON_NOTICIERO, leerCorto, leerNoticiero } from "./noticiero.js";
 import { armarPreguntas, leerPreguntas, probarYouTube } from "./preguntas.js";
 import { actualizarTemasPropios, atenderTemaPropio, estadoTemaPropio, limpiarTemas, temaAbierto } from "./tema-propio.js";
 import { borradorDeFrase, diaDeVideo, leerReflexiones, leerVideo, publicarReflexion, quitarReflexion, reflexionDeLaSemana, videoDeLaSemana } from "./reflexiones.js";
@@ -404,6 +404,8 @@ async function edicionCompleta(env, edicion) {
   const corto = await armarCorto(env, hoyEnChile(), edicion).catch(() => null);
   if (edicion === "mediamanana") await lanzarVideo(env, "youtuber");
   else if (corto) await lanzarVideo(env, edicion);
+  // Con la edición de la noche ya está todo lo del día: el noticiero de las 21:00 (Pau, 29-12-2026).
+  if (edicion === "noche" && (await armarDiario(env, hoyEnChile()).catch(() => null))) await lanzarVideo(env, "diario");
   await conservarArchivo(env).catch(() => null);
   // La reflexión de la semana (reflexiones.js), antes de escribir las páginas.
   if (edicion === EDICION_INICIAL) await reflexionDeLaSemana(env, hoyEnChile()).catch(() => null);
