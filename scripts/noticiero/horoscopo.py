@@ -183,7 +183,9 @@ def fondo(base, signo, cosa, n, k, brilla):
             d.rectangle((x, y, x + 1, y + i % 2), fill=[(246, 170, 190), ORO, (250, 236, 220), (190, 160, 240)][i % 4])
     return im
 
-GATOS = {"michi": ("michi-flojo", "michi-ceja", "michi-despedida"), "melisa": ("melisa-quieta", "melisa-tibia"), "maestro": ("maestro-quieto", "maestro-picado")}
+GATOS = {"michi": ("michi-flojo", "michi-ceja", "michi-despedida"), "melisa": ("melisa-quieta", "melisa-tibia"), "maestro": ("maestro-quieto", "maestro-picado"),
+         "drako": ("drako-quieto", "drako-contento", "drako-carta")}
+COLOR = {"melisa": VERDE, "drako": (255, 184, 112)}
 def gato(nombre, cerrado):
     ruta = os.path.join(AQUI, "gatos", nombre + ("-parpadeo" if cerrado else "") + ".png")
     if not os.path.exists(ruta): ruta = os.path.join(AQUI, "gatos", nombre + ".png")
@@ -207,9 +209,31 @@ def letras(im, p, rotulo):
         s -= 4
         if s < 44: raise ValueError(f"No cabe: {p['texto']}")
     y = 1100 - len(ls) * int(s * 1.24)
-    for l in ls: d.text((medio, y), l, font=f, fill=VERDE if p["quien"] == "melisa" else CREMA, anchor="ma", **borde); y += int(s * 1.24)
+    for l in ls: d.text((medio, y), l, font=f, fill=COLOR.get(p["quien"], CREMA), anchor="ma", **borde); y += int(s * 1.24)
     d.text((60, 1716), "michitarot.cl", font=F(NEG, 48), fill=ORO, **borde)
     d.text((60, 1778), "Hecho con IA · Palanka", font=F(NOR, 32), fill=CREMA, **borde)
+
+# ---------- El papelito de Drako (Pau, 30-12-2026) ----------
+def papelito(im, p, k, u):
+    """El papel donde se escribe lo que uno quiere soltar. "escribe": aparece letra a letra; "arde": se quema desde
+    abajo; "ceniza": lo que queda. k, segundos desde que parte la toma; u, qué parte de la toma va (0 a 1)."""
+    x, y, a, b = 210, 440, 660, 320; que = p["estado"]
+    if que == "ceniza":
+        c = Image.open(os.path.join(AQUI, "gatos", "ceniza.png")).convert("RGBA").resize((240, 60), Image.NEAREST); im.paste(c, (W // 2 - 120, y + b - 60), c); return
+    hoja = Image.new("RGBA", (a, b), (246, 236, 212, 255)); d = ImageDraw.Draw(hoja)
+    d.rectangle((0, 0, a - 1, b - 1), outline=(150, 110, 70, 255), width=8)
+    for r in range(100, b - 30, 72): d.line((44, r, a - 44, r), fill=(214, 196, 164, 255), width=4)
+    f = F(NEG, 58); t = p["papel"]; ls = partir(d, t, f, a - 110); van = int(k * 13) if que == "escribe" else len(t); fila = 34
+    for l in ls: d.text((54, fila), l[:max(0, van)], font=f, fill=(70, 48, 92, 255)); van -= len(l) + 1; fila += 72
+    if que == "arde":
+        q = min(1, max(0, (u - 0.1) / 0.8)); corte = b * (1 - q); m = np.array(hoja); az = np.random.default_rng(5)
+        borde = corte + np.repeat(az.integers(-3, 4, a // 12 + 1), 12)[:a] * 6; filas = np.arange(b)[:, None]
+        if q: m[filas > borde - 14] = (92, 52, 36, 255); m[filas > borde] = 0
+        hoja = Image.fromarray(m); im.paste(hoja, (x, y), hoja)
+        if 0 < q < 1:
+            ll = Image.open(os.path.join(AQUI, "gatos", "llamas.png")).convert("RGBA"); s = int(k * 9) % 4 * 23
+            ll = ll.crop((s, 0, s + 88, 12)).resize((704, 96), Image.NEAREST); im.paste(ll, (x - 22, int(y + corte) - 66), ll)
+    else: im.paste(hoja, (x, y), hoja)
 
 # ---------- Sonido ----------
 def cajita(largo):
@@ -228,7 +252,7 @@ def main():
     # Los lunes se turnan los tres maullidos; el especial va con el principal.
     dia = datetime.date.fromisoformat(g["fecha"])
     for v in voces.values(): v.turno = dia.toordinal() // 7 % 3 if dia.weekday() == 0 else 0
-    partes = [dict(t, texto=x, ultima=x is fs[-1]) for t in g["tomas"] for fs in [frases(t["texto"])] for x in fs]
+    partes = [dict(t, texto=x, ultima=x is fs[-1], toma=j) for j, t in enumerate(g["tomas"]) for fs in [frases(t["texto"])] for x in fs]
     pista, tramos, t = [np.zeros(SR // 4, np.float32)], [(0, SR // 4, 0)], SR // 4
     for i, p in enumerate(partes):
         a = voces[p["quien"]].frase(p["texto"]); a = parejo(a, p["texto"], 0.78)
@@ -245,6 +269,7 @@ def main():
         capa = Image.new("RGBA", (W, H)); letras(capa, p, g["rotulo"]); textos.append(capa)
     desde = {}  # cuándo entra cada signo: ahí se dibuja su constelación
     for a, _, i in tramos: desde.setdefault(partes[i].get("signo"), a)
+    vista = {j: (min(a for a, _, i in tramos if partes[i]["toma"] == j), max(b for _, b, i in tramos if partes[i]["toma"] == j)) for j in range(len(g["tomas"]))}
     ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
         "-i", "-", "-i", wav, "-af", "loudnorm=I=-16:TP=-1.5", "-r", "30", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
         "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-shortest", "-movflags", "+faststart", salida], stdin=subprocess.PIPE)
@@ -256,7 +281,9 @@ def main():
         im = fondo(base, p.get("signo"), cosas[i], n, (m - desde[p.get("signo")]) / SR, p["quien"] == "melisa")
         nombre = p.get("pose") or GATOS[p["quien"]][1 if p["quien"] == "melisa" or i % 2 else 0]
         s = gatos[(nombre, n % 47 in (0, 1))].resize((96, 96), Image.NEAREST); im.paste(s, (42, PISO - 96 - (habla and n // 2 % 2)), s)
-        im = im.resize((W, H), Image.NEAREST); im.paste(textos[i], (0, 0), textos[i]); ff.stdin.write(im.tobytes())
+        im = im.resize((W, H), Image.NEAREST); im.paste(textos[i], (0, 0), textos[i])
+        if p.get("estado"): a, b = vista[p["toma"]]; papelito(im, p, (m - a) / SR, (m - a) / (b - a))
+        ff.stdin.write(im.tobytes())
     ff.stdin.close(); assert ff.wait() == 0
     os.remove(wav); print(f"{salida}: {len(voz) / SR:.0f} s")
 

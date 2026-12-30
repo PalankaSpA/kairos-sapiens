@@ -1,0 +1,68 @@
+{
+ "fecha": "2026-12-31",
+ "tipo": "corto",
+ "edicion": "horoscopo",
+ "rotulo": "Año Nuevo con Drako",
+ "titulo": "El papelito de Año Nuevo, con Drako",
+ "tomas": [
+  {
+   "quien": "drako",
+   "signo": "Drako",
+   "con": "el gato del desastre",
+   "texto": "¡Hola! Soy Drako, un gato con alas de dragón. Lo que toco, se quema. Pregúntale a Michidamus por su toldo."
+  },
+  {
+   "quien": "drako",
+   "signo": "El papelito",
+   "con": "lo que quieres soltar",
+   "papel": "Sentir culpa por descansar",
+   "estado": "escribe",
+   "texto": "Por suerte hay un ritual de Año Nuevo que me sale perfecto: el del papelito. Escribes, con intención, eso que ya no quieres cargar."
+  },
+  {
+   "quien": "drako",
+   "signo": "El papelito",
+   "con": "lo que quieres soltar",
+   "papel": "Sentir culpa por descansar",
+   "estado": "listo",
+   "texto": "Una sola cosa, y con tus palabras. ¿Ya está? Respira."
+  },
+  {
+   "quien": "drako",
+   "signo": "El papelito",
+   "con": "lo que quieres soltar",
+   "papel": "Sentir culpa por descansar",
+   "estado": "arde",
+   "pose": "drako-carta",
+   "texto": "Y ahora me lo dejas a mí, que para esto nací."
+  },
+  {
+   "quien": "drako",
+   "signo": "El papelito",
+   "con": "lo que quieres soltar",
+   "papel": "Sentir culpa por descansar",
+   "estado": "ceniza",
+   "pose": "drako-contento",
+   "texto": "¡Listo, pura ceniza! El problema quizás sigue ahí, pero ya no lo llevas en la mano."
+  },
+  {
+   "quien": "drako",
+   "texto": "Eso sí, se quema en la pantalla. Nada de fósforos, que está todo seco, y para desastres ya estoy yo."
+  },
+  {
+   "quien": "drako",
+   "signo": "Drako",
+   "con": "bajo el puente, en michitarot.cl",
+   "texto": "Búscame en michitarot.cl. Es gratis, y si eliges solo quemar, lo que escribes no sale de tu teléfono."
+  },
+  {
+   "quien": "michi",
+   "texto": "¿Y quieres tu tarot personalizado? Yo saco una carta y te contesto de frente. Melisa saca tres, y te lo dice con cariño."
+  },
+  {
+   "quien": "drako",
+   "pose": "drako-contento",
+   "texto": "Y se vienen más gatos. Síguenos."
+  }
+ ]
+}
