@@ -34,6 +34,15 @@ def como_suena(texto):
         t = re.sub(rf"(?<!\w){re.escape(a)}(?!\w)", b, t, flags=re.I)
     return t
 
+# Lo que en español no se escribe con letras y la voz sí sabe decir: la "sh" de Washington (Pau, 30-12-2026).
+SONIDOS = {"wˈasinton": "wˈaʃinton"}
+
+def fonemas(k, texto, lang):
+    f = k.tokenizer.phonemize(como_suena(texto), lang)
+    for a, b in SONIDOS.items():
+        f = f.replace(a, b)
+    return f
+
 # Todas hablan más rápido que al principio, con las mismas pausas (Pau, 28-12-2026).
 RAPIDEZ = 1.15
 
@@ -100,7 +109,7 @@ class Voz:
     def frase(self, texto):
         if self.nombre == "michi" and re.fullmatch(r"miau(, miau)*\.", texto, re.I):
             return self.maullar(texto.lower().count("miau"))
-        f = self.k.tokenizer.phonemize(como_suena(texto), self.lang)
+        f = fonemas(self.k, texto, self.lang)
         a, sr = self.k.create(f, voice=self.estilo, speed=self.velocidad, is_phonemes=True)
         assert sr == SR
         fuerte = np.flatnonzero(np.abs(a) > 0.01)  # sin el silencio que trae: la pausa la ponemos acá
