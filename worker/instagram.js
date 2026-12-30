@@ -238,7 +238,7 @@ export async function servirImagen(env, ruta, pedido) {
 
 class ErrorDeMeta extends Error {}
 
-async function llamar(ruta, token, cuerpo) {
+export async function llamar(ruta, token, cuerpo) {
   const r = await fetch(`${apiDe(token)}/${VERSION}/${ruta}`, {
     method: cuerpo ? "POST" : "GET",
     headers: { Authorization: `Bearer ${token}`, ...(cuerpo && { "Content-Type": "application/json" }) },
@@ -288,7 +288,7 @@ export async function renovarPermiso(env, ahora = new Date()) {
  * El id de INSTAGRAM_CUENTA según el permiso, o lanza explicando qué falta. Así nunca se publica
  * en otra cuenta (la personal de Pau, por ejemplo). Devuelve también cuándo vence, si se sabe.
  */
-async function buscarCuenta(env, token) {
+export async function buscarCuenta(env, token) {
   const esperada = env.INSTAGRAM_CUENTA;
   if (deInstagramLogin(token)) {
     const yo = await llamar("me?fields=user_id,username", token);
