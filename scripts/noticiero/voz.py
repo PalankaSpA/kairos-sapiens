@@ -59,7 +59,9 @@ VOCES = {
 }
 # La de Michidamus, solo para él: aguda (Pau, 27-12-2026), pero suave (Pau, 30-12-2026): con algo de
 # susurro, un poco menos aguda, más lenta y sin el brillo que raspa.
-MICHI = {"michi": ({"em_alex": 0.5, "em_santa": 0.2, "af_nicole": 0.3}, 3, 0.94),
+# Dolores lleva además el ronroneo muy bajito de fondo mientras habla: es la única (Pau, 30-12-2026).
+MICHI = {"dolores": ({"ef_dora": 0.6, "if_sara": 0.4}, 2.5, 0.84),  # lenta, suave y aguda: la 1 de sus muestras (Pau, 30-12-2026)
+         "michi": ({"em_alex": 0.5, "em_santa": 0.2, "af_nicole": 0.3}, 3, 0.94),
          "maestro": ({"em_santa": 0.6, "em_alex": 0.4}, -1, 0.93),  # el gato del horóscopo chino: sereno y digno
          "drako": ({"am_puck": 0.6, "em_alex": 0.4}, 3, 1.05),  # el dragoncito: chispeante (la 2 de sus muestras; Pau, 30-12-2026)
          "melisa": ({"ef_dora": 0.75, "if_sara": 0.25}, 0.5, 0.97)}  # la que eligió Pau (30-12-2026): sin voz estadounidense, que le daba acento gringo
@@ -95,8 +97,8 @@ def es_maullido(texto): return bool(re.fullmatch(r"miau(, miau)*\.", texto, re.I
 def es_ronroneo(texto): return bool(re.fullmatch(r"prr+\.", texto, re.I))
 
 # Ronroneo y maullido en los demás gatos, cada uno a su manera (Pau, 30-12-2026). Michidamus turna sus maullidos.
-MAULLA = {"melisa": ("suave", 2), "drako": ("agudo", 3), "maestro": ("ronco", -2)}  # cuál, y cuántos semitonos sube
-RONRONEA = {"michi": (2.0, -2), "melisa": (1.5, 0), "drako": (0.8, 3), "maestro": (1.2, -1)}  # segundos y semitonos
+MAULLA = {"dolores": ("agudo", 0), "melisa": ("suave", 2), "drako": ("agudo", 3), "maestro": ("ronco", -2)}  # cuál, y cuántos semitonos sube
+RONRONEA = {"dolores": (1.6, 0), "michi": (2.0, -2), "melisa": (1.5, 0), "drako": (0.8, 3), "maestro": (1.2, -1)}  # segundos y semitonos
 
 def afinar(a, semitonos): return filtrar(a, f"asetrate={int(SR * 2 ** (semitonos / 12))},aresample={SR}") if semitonos else a
 

@@ -6,7 +6,7 @@ Guion: {"fecha", "tipo": "corto", "edicion": "horoscopo", "titulo", "rotulo", "t
 import datetime, json, os, subprocess, sys, wave
 import numpy as np
 from PIL import Image, ImageDraw
-from voz import Voz, SR, frases, parejo
+from voz import Voz, SR, frases, maullido
 from noticiero import F, NEG, PIX, NOR, partir, subtitulos
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
@@ -161,6 +161,16 @@ def cielo():
     for _ in range(70): a[az.integers(0, y0 + 40), az.integers(0, w)] = az.choice([(110, 96, 160), (170, 160, 210), (240, 236, 250)])
     return a
 
+def casita(n):
+    """La casita rosada de Dolores, la misma de su página: la pared sigue hacia arriba y el piso hacia abajo."""
+    c = Image.open(os.path.join(AQUI, "gatos", "casita.png")).convert("RGBA")
+    if n // 10 % 2: otro = Image.open(os.path.join(AQUI, "gatos", "casita-2.png")).convert("RGBA"); c.alpha_composite(otro)
+    c = np.array(c.convert("RGB")); c = np.hstack([c[:, 11:60], c[:, 68:109]])  # sin una franja del medio, para que quepan la radio y el neón
+    c = c.repeat(2, 0).repeat(2, 1); y0 = PISO + 10 - len(c); a = np.zeros((h, w, 3), np.uint8)
+    a[:y0] = c[:16][np.arange(-y0, 0) % 16] * np.linspace(0.35, 1, y0)[:, None, None]; a[y0:PISO + 10] = c
+    a[PISO + 10:] = c[-26:-22, 60:61].repeat(20, 0)[:h - PISO - 10] * np.linspace(0.9, 0.4, h - PISO - 10)[:, None, None]
+    return a
+
 def fondo(base, signo, cosa, n, k, brilla):
     """El cielo del signo: su constelación, el astro que le toca y, cuando bendice Melisa, los pétalos de Matico."""
     im = Image.fromarray(base); d = ImageDraw.Draw(im)
@@ -184,8 +194,9 @@ def fondo(base, signo, cosa, n, k, brilla):
     return im
 
 GATOS = {"michi": ("michi-flojo", "michi-ceja", "michi-despedida"), "melisa": ("melisa-quieta", "melisa-tibia"), "maestro": ("maestro-quieto", "maestro-picado"),
-         "drako": ("drako-quieto", "drako-contento", "drako-carta")}
-COLOR = {"melisa": VERDE, "drako": (255, 184, 112)}
+         "drako": ("drako-quieto", "drako-contento", "drako-carta"),
+         "dolores": ("dolores-quieta", "dolores-radio", "dolores-carta")}
+COLOR = {"dolores": (255, 176, 200), "melisa": VERDE, "drako": (255, 184, 112)}
 def gato(nombre, cerrado):
     ruta = os.path.join(AQUI, "gatos", nombre + ("-parpadeo" if cerrado else "") + ".png")
     if not os.path.exists(ruta): ruta = os.path.join(AQUI, "gatos", nombre + ".png")
@@ -258,11 +269,14 @@ def main():
     for i, (p, (a, pausa)) in enumerate(zip(partes, leidas, strict=True)):
         s = np.zeros(int(SR * (0.75 if p["ultima"] else pausa)), np.float32)
         pista += [a, s]; tramos.append((t, t + len(a) + len(s), i)); t += len(a) + len(s)
-    voz = np.concatenate(pista); audio = voz + cajita(len(voz) / SR)[:len(voz)]; wav = salida.replace(".mp4", ".wav")
+    voz = np.concatenate(pista); audio = voz + cajita(len(voz) / SR)[:len(voz)]
+    prr = maullido("ronroneo"); u = SR // 2; vuelta = np.concatenate([prr[u:-u], prr[-u:] * np.linspace(1, 0, u) + prr[:u] * np.linspace(0, 1, u)])
+    for a, b, i in tramos:  # Dolores ronronea bajito mientras habla
+        if partes[i]["quien"] == "dolores": audio[a:b] += 0.07 * vuelta[np.arange(a, b) % len(vuelta)]; wav = salida.replace(".mp4", ".wav")
     with wave.open(wav, "wb") as q:
         q.setnchannels(1); q.setsampwidth(2); q.setframerate(SR); q.writeframes((np.clip(audio, -1, 1) * 32767).astype("<i2").tobytes())
     with open(salida.replace(".mp4", ".srt"), "w", encoding="utf-8") as f: f.write(subtitulos(partes, tramos))
-    base = cielo(); cosas = [figura(p) for p in partes]
+    base = cielo(); casa = [casita(0), casita(10)] if g.get("lugar") == "casita" else None; cosas = [figura(p) for p in partes]
     gatos = {(q, c): gato(q, c) for qs in GATOS.values() for q in qs for c in (False, True)}
     textos = []
     for p in partes:
@@ -278,7 +292,7 @@ def main():
         m = int(n * SR / FPS)
         while k + 1 < len(tramos) and tramos[k][1] <= m: k += 1
         i = tramos[k][2]; p = partes[i]; trozo = voz[m:m + SR // FPS]; habla = float(np.sqrt((trozo ** 2).mean())) > 0.04
-        im = fondo(base, p.get("signo"), cosas[i], n, (m - desde[p.get("signo")]) / SR, p["quien"] == "melisa")
+        im = fondo(base, p.get("signo"), cosas[i], n, (m - desde[p.get("signo")]) / SR, p["quien"] == "melisa") if not casa else Image.fromarray(casa[n // 10 % 2])
         nombre = p.get("pose") or GATOS[p["quien"]][1 if p["quien"] == "melisa" or i % 2 else 0]
         s = gatos[(nombre, n % 47 in (0, 1))].resize((96, 96), Image.NEAREST); im.paste(s, (42, PISO - 96 - (habla and n // 2 % 2)), s)
         im = im.resize((W, H), Image.NEAREST); im.paste(textos[i], (0, 0), textos[i])
