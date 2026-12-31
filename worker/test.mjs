@@ -249,6 +249,37 @@ assert.equal(await crearRegalo({ TOPE_REGALOS_DIARIO: "5", CONTADORES: kv() }), 
     pedir: async () => JSON.stringify({ noticias: bocatomas.map(([, titular], i) => ({ id: i + 1, seccion: "chile", titular, que_paso: "Pasó.", kairos_opina: "Opino." })) }),
   }, "mediamanana", [{ enlace: "https://otro.cl/9", tituloOriginal: "Emergencia en Los Bronces: Gobierno confirma apertura de las bocatomas del río Mapocho", titular: "Abren las bocatomas del Mapocho, pero las lechugas siguen prohibidas" }], 1);
   assert.deepEqual(bRepe.noticias.map((n) => n.id), [2, 3]);
+  // Segunda pasada del modelo (27-12-2026: las lechugas salieron en la noche y en la mañana)
+  const lechugaMostrador = { enlace: "https://otro.cl/l", titular: "Levantan la veda de las lechugas, pero Los Bronces está lejos de reabrir", tituloOriginal: "Mapocho: Gobierno levanta restricción a lechugas y advierte que Los Bronces está lejos de reabrir" };
+  const lechugaBio = "🔴 Gobierno levanta prohibición de venta de lechugas tras emergencia en Los Bronces";
+  assert.equal(mismaNoticia(lechugaMostrador.tituloOriginal, lechugaBio), false); // por eso hace falta
+  const conLechuga = [lechugaBio, "Un disco en vinilo", "Un eclipse", "Una feria", "Un puente"].map((titulo, i) => ({ ...deTitulos[0], id: i + 1, titulo, enlace: `https://m.cl/r${i}` }));
+  const pasada = async (respuesta, { cupo = true, lista = conLechuga, minimo } = {}) => {
+    const llamadas = [];
+    const borr = await armarBorrador({}, "2026-12-27", ahora, {
+      recolectar: async () => lista,
+      pedir: elegirTodas(),
+      reservar: async () => cupo,
+      pedirRepetidas: async (_env, mensaje) => (llamadas.push(mensaje), typeof respuesta === "function" ? respuesta() : JSON.stringify({ repetidas: respuesta })),
+    }, "madrugada", [lechugaMostrador], minimo);
+    return { ids: borr.noticias.map((n) => n.id), sacadas: borr.sacadas, estado: borr.estado, llamadas };
+  };
+  const p1 = await pasada([{ nueva: "N1", igual_a: "P1" }]);
+  assert.deepEqual(p1.ids, [2, 3, 4, 5]);
+  assert.equal(p1.sacadas[0].igualA, lechugaMostrador.titular);
+  assert.match(p1.llamadas[0], /P1 \| Levantan la veda[^]*N1 \| Tit 1 \| 🔴 Gobierno levanta/);
+  // Entre dos nuevas queda la de más arriba, y no se sacan las dos
+  assert.deepEqual((await pasada([{ nueva: "N3", igual_a: "N2" }, { nueva: "N2", igual_a: "N3" }])).ids, [1, 2, 4, 5]);
+  // Marcas que no calzan, respuesta rota, modelo caído o sin cupo: no se saca nada
+  const todasQuedan = [1, 2, 3, 4, 5];
+  assert.deepEqual((await pasada([{ nueva: "N9", igual_a: "P1" }, { nueva: "N1", igual_a: "P7" }, { nueva: "N1", igual_a: "N1" }, null, {}])).ids, todasQuedan);
+  assert.deepEqual((await pasada(() => "no sé")).ids, todasQuedan);
+  assert.deepEqual((await pasada(() => { throw new Error("caído"); })).ids, todasQuedan);
+  const sinCupo = await pasada([{ nueva: "N1", igual_a: "P1" }], { cupo: false });
+  assert.deepEqual([sinCupo.ids, sinCupo.llamadas.length], [todasQuedan, 0]);
+  // Aunque marque todas, la edición no baja del mínimo
+  const todasMarcadas = await pasada([1, 2, 3, 4, 5].map((n) => ({ nueva: `N${n}`, igual_a: "P1" })));
+  assert.deepEqual([todasMarcadas.ids, todasMarcadas.estado], [[3, 4, 5], "listo"]);
   // Dentro de una misma edición tampoco, aunque el modelo elija las dos
   const b5 = await armarBorrador({}, "2026-12-24", ahora, { recolectar: async () => [{ ...deTitulos[0], id: 9, titulo: clinic, enlace: "https://m.cl/t9" }, ...deTitulos.slice(0, 5)], pedir: elegirTodas() });
   assert.deepEqual(b5.noticias.map((n) => n.id), [9, 3, 4, 5]);
