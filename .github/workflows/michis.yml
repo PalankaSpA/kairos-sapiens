@@ -5,7 +5,7 @@ name: Instagram de los michis
 on:
   push:
     branches: [main]
-    paths: ["scripts/noticiero/piezas/**", "worker/michis-calendario.js", "scripts/noticiero/michis.py", "scripts/noticiero/voz.py", ".github/workflows/michis.yml"]
+    paths: ["scripts/noticiero/piezas/**", "worker/michis-calendario.js", "scripts/noticiero/michis.py", "scripts/noticiero/horoscopo.py", "scripts/noticiero/breve.py", "scripts/noticiero/voz.py", ".github/workflows/michis.yml"]
   workflow_dispatch:
     inputs:
       todo:
