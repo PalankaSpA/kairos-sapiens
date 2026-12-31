@@ -1,0 +1,52 @@
+{
+ "fecha": "2027-02-15",
+ "tipo": "corto",
+ "edicion": "horoscopo",
+ "titulo": "Tauro, Virgo, Capricornio: tu horóscopo, según un gato",
+ "rotulo": "El horóscopo de Michidamus",
+ "tomas": [
+  {
+   "quien": "michi",
+   "texto": "Miau. Esta semana, los signos de tierra."
+  },
+  {
+   "quien": "michi",
+   "signo": "Tauro",
+   "con": "runas",
+   "texto": "Tauro. Cambié las runas por bombones. Se leen parecido y saben mejor. Cada uno me hizo pensar en cómo quieres tú: con comida, con mantas y llegando a la hora. Mi profecía: un florero te va a hacer ojitos. El problema es que alguna gente no entiende ese idioma. Dilo también con palabras, aunque sea una vez. Que valga por todas."
+  },
+  {
+   "quien": "michi",
+   "signo": "Virgo",
+   "con": "numerología",
+   "texto": "Virgo. Iba a contar los pétalos para tu numerología, pero me los comí en el \"me quiere\". Me quedo con ese resultado. Mi profecía: un sobre se pegará derecho y vas a sonreír. Tu forma de querer es fijarte en los detalles, y es preciosa. Pero a veces llega con cara de reclamo. Avisa cuándo es cariño y cuándo es una corrección."
+  },
+  {
+   "quien": "michi",
+   "signo": "Capricornio",
+   "con": "borra de café",
+   "texto": "Capricornio. En tu borra de café se leía \"pendiente\", así que cerré la taza por respeto. Mi profecía: tu agenda se va a sonrojar con algo que anotaste. Quieres harto a tu gente, pero la agendas para el jueves subsiguiente. Hoy llama a alguien tres minutos y sin tema. No hace falta tener una razón. Cuenta igual, y no se factura."
+  },
+  {
+   "quien": "melisa",
+   "texto": "Que esta semana algo te salga fácil, cariño. Y que no te dé sospecha. Prrr."
+  },
+  {
+   "quien": "michi",
+   "texto": "Faltan nueve signos. Están todos en la web, con salud, dinero, amor y hasta números de la suerte."
+  },
+  {
+   "quien": "michi",
+   "texto": "¿Quieres tu tarot personalizado? Está en michitarot.cl. Yo saco una carta y te contesto de frente. Gratis, tres veces al día."
+  },
+  {
+   "quien": "melisa",
+   "texto": "Miau. Yo saco tres cartas, cariño, y miro tu signo y tu número de vida. Una gratis a la semana."
+  },
+  {
+   "quien": "michi",
+   "texto": "Prrr. Y se vienen más gatos. Síguenos.",
+   "pose": "michi-despedida"
+  }
+ ]
+}

@@ -1,0 +1,52 @@
+{
+ "fecha": "2027-03-01",
+ "tipo": "corto",
+ "edicion": "horoscopo",
+ "titulo": "Cáncer, Escorpio, Piscis: tu horóscopo, según un gato",
+ "rotulo": "El horóscopo de Michidamus",
+ "tomas": [
+  {
+   "quien": "michi",
+   "texto": "Miau. Esta semana, los signos de agua."
+  },
+  {
+   "quien": "michi",
+   "signo": "Cáncer",
+   "con": "vela",
+   "texto": "Cáncer. Prendí tu vela para alumbrar y me encandilé. No vi nada, pero quédate con la intención. A ti te pasa en las mañanas: quieres alumbrar a toda la casa y terminas sin desayuno. Mi profecía: un cuaderno te va a dar un abrazo. Reparte una tarea esta semana. Y no la corrijas, aunque la hagan a su manera."
+  },
+  {
+   "quien": "michi",
+   "signo": "Escorpio",
+   "con": "alfombra voladora",
+   "texto": "Escorpio. Estacioné mal la alfombra voladora y se la llevó la grúa. O sea que volaba, al menos una vez. Mi profecía: una puerta giratoria te hará dudar. Cuando llegas a un grupo nuevo, mides a cada persona antes de hablar. Las otras personas también te miden, y nadie se mueve. Alguien tiene que ofrecer la primera galleta."
+  },
+  {
+   "quien": "michi",
+   "signo": "Piscis",
+   "con": "péndulo",
+   "texto": "Piscis. El péndulo se enredó con mi collar y ahora somos uno. Aconseja quedarse quieto, y no tengo alternativa. Mi profecía: alguien en un paradero te contará su vida. Cuando algo te abruma, te distraes, y después te retas por distraerte. Sáltate el reto, que no ayuda. Parte por lo más chico que tengas sobre la mesa."
+  },
+  {
+   "quien": "melisa",
+   "texto": "Que esta semana te cuiden como cuidas, cariño. Y que te dejes. Prrr."
+  },
+  {
+   "quien": "michi",
+   "texto": "Faltan nueve signos. Están todos en la web, con salud, dinero, amor y hasta números de la suerte."
+  },
+  {
+   "quien": "michi",
+   "texto": "¿Quieres tu tarot personalizado? Está en michitarot.cl. Yo saco una carta y te contesto de frente. Gratis, tres veces al día."
+  },
+  {
+   "quien": "melisa",
+   "texto": "Miau. Yo saco tres cartas, cariño, y miro tu signo y tu número de vida. Una gratis a la semana."
+  },
+  {
+   "quien": "michi",
+   "texto": "Prrr. Y se vienen más gatos. Síguenos.",
+   "pose": "michi-despedida"
+  }
+ ]
+}
