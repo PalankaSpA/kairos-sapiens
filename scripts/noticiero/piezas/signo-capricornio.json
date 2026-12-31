@@ -9,7 +9,7 @@
    "quien": "michi",
    "signo": "Capricornio",
    "con": "el Sol",
-   "texto": "Capricornio. El año parte con el Sol en tu signo. El Sol no hizo ningún mérito para estar ahí, y nadie le pide un informe. Una planilla te va a guiñar el ojo. No le respondas. El descanso no hay que ganárselo. Se toma, como hago yo."
+   "texto": "Capricornio. El año parte con el Sol en tu signo, así que te toca el lugar principal. Y mira: el Sol no hizo ningún mérito para llegar ahí, solo le tocaba. Mi profecía: vas a agendar un descanso y después te vas a pedir permiso para tomarlo. No hace falta. El descanso no es un premio por trabajar harto. Se toma, como hago yo."
   },
   {
    "quien": "melisa",
@@ -38,12 +38,27 @@
   {
    "quien": "michi",
    "rotulo": "Lo que hay en el cielo",
-   "texto": "El año parte con el Sol en tu signo. El Sol no hizo ningún mérito para estar ahí, y nadie le pide un informe."
+   "texto": "El año parte con el Sol en tu signo, así que te toca el lugar principal. Y mira: el Sol no hizo ningún mérito para llegar ahí, solo le tocaba."
   },
   {
    "quien": "michi",
    "rotulo": "Lo que dice Michidamus",
-   "texto": "Una planilla te va a guiñar el ojo. No le respondas. El descanso no hay que ganárselo. Se toma, como hago yo."
+   "texto": "Mi profecía: vas a agendar un descanso y después te vas a pedir permiso para tomarlo. No hace falta. El descanso no es un premio por trabajar harto. Se toma, como hago yo."
+  },
+  {
+   "quien": "michi",
+   "rotulo": "Para tu año",
+   "texto": "Salud: Tu cuerpo no es un empleado. Dale su hora de almuerzo.\nDinero: Ahorras bien. Ahora practica gastar un poco en algo que te dé risa.\nAmor: Llegar temprano a la casa también es una forma de decir \"te quiero\"."
+  },
+  {
+   "quien": "michi",
+   "rotulo": "Y también",
+   "texto": "Espiritualidad: Mira el cielo un rato sin pensar en qué se te olvida.\nTrabajo: Pasa una tarea a otra persona, y no la hagas de nuevo después.\nCuidado con: contestar correos en vacaciones \"solo para adelantar\"."
+  },
+  {
+   "quien": "michi",
+   "rotulo": "Tu suerte, según un gato",
+   "texto": "Color de michi: carey\nNúmeros: 4, 8, 10"
   },
   {
    "quien": "melisa",

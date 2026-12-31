@@ -9,7 +9,7 @@
    "quien": "michi",
    "signo": "Aries",
    "con": "Saturno",
-   "texto": "Aries. Saturno se queda en tu signo todo el año. Es el planeta de la paciencia, o sea, lo contrario de Aries. Vas a ganarle una discusión a un semáforo. Partir rápido te sale precioso. Este año pregúntate qué quieres terminar."
+   "texto": "Aries. Saturno, el planeta de la paciencia, se queda en tu signo todo el año. Es una visita incómoda, porque a Aries le encanta partir y le cuesta terminar. Mi profecía: vas a discutir con un semáforo en rojo, y va a ganar el semáforo. Así que este año no se trata de correr más. Elige una cosa y llega con ella hasta el final."
   },
   {
    "quien": "melisa",
@@ -38,12 +38,27 @@
   {
    "quien": "michi",
    "rotulo": "Lo que hay en el cielo",
-   "texto": "Saturno se queda en tu signo todo el año. Es el planeta de la paciencia, o sea, lo contrario de Aries."
+   "texto": "Saturno, el planeta de la paciencia, se queda en tu signo todo el año. Es una visita incómoda, porque a Aries le encanta partir y le cuesta terminar."
   },
   {
    "quien": "michi",
    "rotulo": "Lo que dice Michidamus",
-   "texto": "Vas a ganarle una discusión a un semáforo. Partir rápido te sale precioso. Este año pregúntate qué quieres terminar."
+   "texto": "Mi profecía: vas a discutir con un semáforo en rojo, y va a ganar el semáforo. Así que este año no se trata de correr más. Elige una cosa y llega con ella hasta el final."
+  },
+  {
+   "quien": "michi",
+   "rotulo": "Para tu año",
+   "texto": "Salud: Descansar también es avanzar. Parte por dormir un poco más.\nDinero: Antes de comprar algo, espera un día. Si todavía lo quieres, ahí se conversa.\nAmor: Escucha hasta el final de la frase. A veces lo bueno viene ahí."
+  },
+  {
+   "quien": "michi",
+   "rotulo": "Y también",
+   "texto": "Espiritualidad: Prueba con cinco minutos de silencio. Son cinco, no dos.\nTrabajo: Termina una cosa antes de partir con otras tres.\nCuidado con: los botones que dicen \"comprar ahora\"."
+  },
+  {
+   "quien": "michi",
+   "rotulo": "Tu suerte, según un gato",
+   "texto": "Color de michi: naranjo\nNúmeros: 1, 9, 21"
   },
   {
    "quien": "melisa",

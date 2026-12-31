@@ -9,7 +9,7 @@
    "quien": "michi",
    "signo": "Cáncer",
    "con": "la Luna",
-   "texto": "Cáncer. La luna nueva cae en tu signo el 3 de julio, y no se va a ver nada. Así son las lunas nuevas: puro ensayo. Una olla te va a extrañar. Guardas recuerdos como yo guardo pelusas. Quédate con los que abrigan."
+   "texto": "Cáncer. La luna nueva cae en tu signo el 3 de julio. Es la noche en que la Luna no se ve, y por eso sirve para empezar algo sin público. Mi profecía: ese día vas a abrir un cajón buscando pilas y vas a encontrar media vida. Guardas recuerdos como yo guardo pelusas. Quédate con los que abrigan y suelta los que solo ocupan espacio."
   },
   {
    "quien": "melisa",
@@ -38,12 +38,27 @@
   {
    "quien": "michi",
    "rotulo": "Lo que hay en el cielo",
-   "texto": "La luna nueva cae en tu signo el 3 de julio, y no se va a ver nada. Así son las lunas nuevas: puro ensayo."
+   "texto": "La luna nueva cae en tu signo el 3 de julio. Es la noche en que la Luna no se ve, y por eso sirve para empezar algo sin público."
   },
   {
    "quien": "michi",
    "rotulo": "Lo que dice Michidamus",
-   "texto": "Una olla te va a extrañar. Guardas recuerdos como yo guardo pelusas. Quédate con los que abrigan."
+   "texto": "Mi profecía: ese día vas a abrir un cajón buscando pilas y vas a encontrar media vida. Guardas recuerdos como yo guardo pelusas. Quédate con los que abrigan y suelta los que solo ocupan espacio."
+  },
+  {
+   "quien": "michi",
+   "rotulo": "Para tu año",
+   "texto": "Salud: Cuidas a todo el mundo. Este año anótate en la lista.\nDinero: Junta un poco para tu casa, aunque sea en un tarro.\nAmor: Si algo te dolió, dilo ese día y no en tres años más."
+  },
+  {
+   "quien": "michi",
+   "rotulo": "Y también",
+   "texto": "Espiritualidad: Prende una lámpara bajita y descansa en tu rincón favorito.\nTrabajo: No te toca lavar todas las tazas de la oficina. Repártelas.\nCuidado con: leer conversaciones antiguas después de las once de la noche."
+  },
+  {
+   "quien": "michi",
+   "rotulo": "Tu suerte, según un gato",
+   "texto": "Color de michi: blanco\nNúmeros: 2, 7, 20"
   },
   {
    "quien": "melisa",

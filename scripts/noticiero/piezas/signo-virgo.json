@@ -9,7 +9,7 @@
    "quien": "michi",
    "signo": "Virgo",
    "con": "Marte",
-   "texto": "Virgo. Marte se pone retrógrado en tu signo el 10 de enero. En realidad no retrocede: se ve así desde acá. Encontrarás dos calcetines que de verdad eran un par. Dar un paso atrás no es perder. Es la única forma de ver el cuadro entero."
+   "texto": "Virgo. Marte, el planeta del empuje, se pone retrógrado en tu signo el 10 de enero. No va para atrás de verdad: desde la Tierra se ve así por un tiempo. Por eso el año te puede partir lento, y no es culpa tuya. Mi profecía: ordenando con calma, encontrarás el calcetín que faltaba. Ir más despacio no es fallar, es ver lo que antes te saltabas."
   },
   {
    "quien": "melisa",
@@ -38,12 +38,27 @@
   {
    "quien": "michi",
    "rotulo": "Lo que hay en el cielo",
-   "texto": "Marte se pone retrógrado en tu signo el 10 de enero. En realidad no retrocede: se ve así desde acá."
+   "texto": "Marte, el planeta del empuje, se pone retrógrado en tu signo el 10 de enero. No va para atrás de verdad: desde la Tierra se ve así por un tiempo. Por eso el año te puede partir lento, y no es culpa tuya."
   },
   {
    "quien": "michi",
    "rotulo": "Lo que dice Michidamus",
-   "texto": "Encontrarás dos calcetines que de verdad eran un par. Dar un paso atrás no es perder. Es la única forma de ver el cuadro entero."
+   "texto": "Mi profecía: ordenando con calma, encontrarás el calcetín que faltaba. Ir más despacio no es fallar, es ver lo que antes te saltabas."
+  },
+  {
+   "quien": "michi",
+   "rotulo": "Para tu año",
+   "texto": "Salud: Descansa aunque la lista no esté lista. Nunca va a estar lista.\nDinero: Tu planilla está perfecta. Deja una fila para cosas inútiles y ricas.\nAmor: Querer a alguien no es corregirle la ortografía. Bueno, no siempre."
+  },
+  {
+   "quien": "michi",
+   "rotulo": "Y también",
+   "texto": "Espiritualidad: Deja algo a medio hacer y mira cómo el mundo sigue igual.\nTrabajo: Entrega cuando esté bien. Perfecto puede ser otro año.\nCuidado con: revisar un correo por sexta vez."
+  },
+  {
+   "quien": "michi",
+   "rotulo": "Tu suerte, según un gato",
+   "texto": "Color de michi: gris\nNúmeros: 4, 6, 15"
   },
   {
    "quien": "melisa",

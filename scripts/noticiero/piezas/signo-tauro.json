@@ -9,7 +9,7 @@
    "quien": "michi",
    "signo": "Tauro",
    "con": "Venus",
-   "texto": "Tauro. Venus pasa por tu signo del 14 de mayo al 8 de junio. Viene a echarse en tu sillón, y la entiendo. Te va a salir un pan perfecto y nadie va a estar mirando. Disfrutar no es flojera. Y si lo es, tampoco le veo el problema."
+   "texto": "Tauro. Venus, el planeta de lo rico y lo bonito, pasa por tu signo del 14 de mayo al 8 de junio. En simple: son tus semanas para disfrutar. Mi profecía: te va a salir un pan perfecto justo cuando no haya nadie mirando. Cómetelo igual, y sin culpa. Lo bueno también cuenta cuando no hay a quién mostrárselo."
   },
   {
    "quien": "melisa",
@@ -38,12 +38,27 @@
   {
    "quien": "michi",
    "rotulo": "Lo que hay en el cielo",
-   "texto": "Venus pasa por tu signo del 14 de mayo al 8 de junio. Viene a echarse en tu sillón, y la entiendo."
+   "texto": "Venus, el planeta de lo rico y lo bonito, pasa por tu signo del 14 de mayo al 8 de junio. En simple: son tus semanas para disfrutar."
   },
   {
    "quien": "michi",
    "rotulo": "Lo que dice Michidamus",
-   "texto": "Te va a salir un pan perfecto y nadie va a estar mirando. Disfrutar no es flojera. Y si lo es, tampoco le veo el problema."
+   "texto": "Mi profecía: te va a salir un pan perfecto justo cuando no haya nadie mirando. Cómetelo igual, y sin culpa. Lo bueno también cuenta cuando no hay a quién mostrárselo."
+  },
+  {
+   "quien": "michi",
+   "rotulo": "Para tu año",
+   "texto": "Salud: El sillón es sagrado, pero una caminata al día también te quiere.\nDinero: Date gustos chicos y seguido. Los grandes, consúltalos con la almohada.\nAmor: Di lo que te gusta que te hagan. Nadie adivina, ni yo."
+  },
+  {
+   "quien": "michi",
+   "rotulo": "Y también",
+   "texto": "Espiritualidad: Come algo rico sin pantalla. Eso también es meditar.\nTrabajo: Tu ritmo lento hace las cosas bien. Avisa cuánto te vas a demorar.\nCuidado con: decir \"así estoy bien\" sin haberlo pensado."
+  },
+  {
+   "quien": "michi",
+   "rotulo": "Tu suerte, según un gato",
+   "texto": "Color de michi: café\nNúmeros: 2, 6, 24"
   },
   {
    "quien": "melisa",

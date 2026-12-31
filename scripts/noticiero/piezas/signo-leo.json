@@ -9,7 +9,7 @@
    "quien": "michi",
    "signo": "Leo",
    "con": "Júpiter",
-   "texto": "Leo. Júpiter, el planeta más grande, se queda en tu signo hasta fines de julio. Dos egos enormes en una sola pieza. Te van a aplaudir por abrir un frasco. Acepta el aplauso. Después fíjate quién se quedó a lavar los platos. Con esa gente se celebra."
+   "texto": "Leo. Júpiter, el planeta más grande, se queda en tu signo hasta fines de julio. Dicen que agranda todo lo que toca, y a ti te tocó el orgullo. Mi profecía: te van a aplaudir por abrir un frasco. Acepta el aplauso, que es rico. Pero después mira quién se quedó a lavar los platos, porque con esa gente se celebra de verdad."
   },
   {
    "quien": "melisa",
@@ -38,12 +38,27 @@
   {
    "quien": "michi",
    "rotulo": "Lo que hay en el cielo",
-   "texto": "Júpiter, el planeta más grande, se queda en tu signo hasta fines de julio. Dos egos enormes en una sola pieza."
+   "texto": "Júpiter, el planeta más grande, se queda en tu signo hasta fines de julio. Dicen que agranda todo lo que toca, y a ti te tocó el orgullo."
   },
   {
    "quien": "michi",
    "rotulo": "Lo que dice Michidamus",
-   "texto": "Te van a aplaudir por abrir un frasco. Acepta el aplauso. Después fíjate quién se quedó a lavar los platos. Con esa gente se celebra."
+   "texto": "Mi profecía: te van a aplaudir por abrir un frasco. Acepta el aplauso, que es rico. Pero después mira quién se quedó a lavar los platos, porque con esa gente se celebra de verdad."
+  },
+  {
+   "quien": "michi",
+   "rotulo": "Para tu año",
+   "texto": "Salud: Estira la espalda como gato al despertar. Es mi único ejercicio y mírame.\nDinero: Invitar es bonito. Invitar siempre tú es otra cosa.\nAmor: Pide cariño con palabras. Suspirar fuerte no siempre se entiende."
+  },
+  {
+   "quien": "michi",
+   "rotulo": "Y también",
+   "texto": "Espiritualidad: Haz algo bueno y no se lo cuentes a nadie. A mí tampoco.\nTrabajo: Comparte el crédito. Vuelve multiplicado, y además es verdad.\nCuidado con: sacarte cuarenta fotos y borrar treinta y nueve con rabia."
+  },
+  {
+   "quien": "michi",
+   "rotulo": "Tu suerte, según un gato",
+   "texto": "Color de michi: dorado\nNúmeros: 1, 5, 19"
   },
   {
    "quien": "melisa",

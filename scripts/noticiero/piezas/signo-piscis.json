@@ -9,7 +9,7 @@
    "quien": "michi",
    "signo": "Piscis",
    "con": "Neptuno",
-   "texto": "Piscis. Neptuno se fue de tu signo a principios de 2026, después de catorce años. Con esa neblina, yo tampoco habría encontrado las llaves. Un sueño te dará una idea buenísima y la olvidarás en la ducha. Ahora que despejó, mira qué penas son tuyas y cuáles recogiste en el camino."
+   "texto": "Piscis. Neptuno, el planeta de los sueños y la neblina, estuvo catorce años en tu signo y se fue a principios de 2026. O sea que ahora se ve más claro. Mi profecía: encontrarás las llaves a la primera y vas a sospechar. Usa esa claridad para mirar tus penas: unas son tuyas y otras las recogiste por el camino. Esas las puedes soltar."
   },
   {
    "quien": "melisa",
@@ -38,12 +38,27 @@
   {
    "quien": "michi",
    "rotulo": "Lo que hay en el cielo",
-   "texto": "Neptuno se fue de tu signo a principios de 2026, después de catorce años. Con esa neblina, yo tampoco habría encontrado las llaves."
+   "texto": "Neptuno, el planeta de los sueños y la neblina, estuvo catorce años en tu signo y se fue a principios de 2026. O sea que ahora se ve más claro."
   },
   {
    "quien": "michi",
    "rotulo": "Lo que dice Michidamus",
-   "texto": "Un sueño te dará una idea buenísima y la olvidarás en la ducha. Ahora que despejó, mira qué penas son tuyas y cuáles recogiste en el camino."
+   "texto": "Mi profecía: encontrarás las llaves a la primera y vas a sospechar. Usa esa claridad para mirar tus penas: unas son tuyas y otras las recogiste por el camino. Esas las puedes soltar."
+  },
+  {
+   "quien": "michi",
+   "rotulo": "Para tu año",
+   "texto": "Salud: Llora si hace falta, toma agua y después come algo.\nDinero: Prestar está bien. Anota a quién, porque se te olvida.\nAmor: Quiere a la persona que tienes delante, no a la que imaginaste."
+  },
+  {
+   "quien": "michi",
+   "rotulo": "Y también",
+   "texto": "Espiritualidad: Anota tus sueños. Aunque no signifiquen nada, son buenas historias.\nTrabajo: Pon la hora de salida en el reloj, y sal a esa hora.\nCuidado con: decir que sí por pena."
+  },
+  {
+   "quien": "michi",
+   "rotulo": "Tu suerte, según un gato",
+   "texto": "Color de michi: plateado\nNúmeros: 7, 12, 29"
   },
   {
    "quien": "melisa",

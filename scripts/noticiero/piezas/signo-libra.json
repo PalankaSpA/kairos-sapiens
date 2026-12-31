@@ -9,7 +9,7 @@
    "quien": "michi",
    "signo": "Libra",
    "con": "Mercurio",
-   "texto": "Libra. Mercurio se pone retrógrado tres veces en 2027, y la última termina en tu signo, el 28 de octubre. Dicen que enreda los mensajes. Yo camino sobre los teclados y nadie me culpa. Escribirás \"jaja\" con mucha seriedad. Di lo que quieres en la primera frase. Las otras nueve eran para suavizar."
+   "texto": "Libra. Mercurio, el planeta de los mensajes, se pone retrógrado tres veces en 2027, y la última termina en tu signo el 28 de octubre. Dicen que en esos días todo se malentiende. Mi profecía: escribirás nueve frases para suavizar una sola, y te van a responder \"ok\". Así que pon lo que quieres en la primera frase. Las otras nueve las puedes borrar."
   },
   {
    "quien": "melisa",
@@ -38,12 +38,27 @@
   {
    "quien": "michi",
    "rotulo": "Lo que hay en el cielo",
-   "texto": "Mercurio se pone retrógrado tres veces en 2027, y la última termina en tu signo, el 28 de octubre. Dicen que enreda los mensajes. Yo camino sobre los teclados y nadie me culpa."
+   "texto": "Mercurio, el planeta de los mensajes, se pone retrógrado tres veces en 2027, y la última termina en tu signo el 28 de octubre. Dicen que en esos días todo se malentiende."
   },
   {
    "quien": "michi",
    "rotulo": "Lo que dice Michidamus",
-   "texto": "Escribirás \"jaja\" con mucha seriedad. Di lo que quieres en la primera frase. Las otras nueve eran para suavizar."
+   "texto": "Mi profecía: escribirás nueve frases para suavizar una sola, y te van a responder \"ok\". Así que pon lo que quieres en la primera frase. Las otras nueve las puedes borrar."
+  },
+  {
+   "quien": "michi",
+   "rotulo": "Para tu año",
+   "texto": "Salud: Decir que no a tiempo también relaja los hombros.\nDinero: Dividir la cuenta en partes iguales no siempre es lo justo.\nAmor: Di qué película quieres ver. Es un gran primer paso."
+  },
+  {
+   "quien": "michi",
+   "rotulo": "Y también",
+   "texto": "Espiritualidad: Pregúntate qué quieres tú antes de preguntarle a cinco personas.\nTrabajo: Decide con lo que sabes hoy. Después se puede ajustar.\nCuidado con: responder \"me da lo mismo\" cuando no te da lo mismo."
+  },
+  {
+   "quien": "michi",
+   "rotulo": "Tu suerte, según un gato",
+   "texto": "Color de michi: tricolor\nNúmeros: 6, 8, 22"
   },
   {
    "quien": "melisa",
