@@ -1,0 +1,32 @@
+{
+ "formato": "breve",
+ "fecha": "2027-01-01",
+ "tipo": "corto",
+ "titulo": "Los propósitos 2027, con Drako",
+ "titular": "Le pasé a Drako mis propósitos 2027",
+ "comparte": "Mándaselo a quien ya los escribió",
+ "tomas": [
+  {
+   "quien": "drako",
+   "texto": "A ver, a ver…",
+   "papel": "Ir al gimnasio, ahorrar y dormir ocho horas",
+   "estado": "listo",
+   "espera": 0.7
+  },
+  {
+   "quien": "drako",
+   "texto": "Mmm. Ya.",
+   "papel": "Ir al gimnasio, ahorrar y dormir ocho horas",
+   "estado": "arde",
+   "espera": 2.2
+  },
+  {
+   "quien": "drako",
+   "texto": "Listo. ¡Uno menos!",
+   "papel": "Ir al gimnasio, ahorrar y dormir ocho horas",
+   "estado": "ceniza",
+   "pose": "drako-contento",
+   "espera": 0.8
+  }
+ ]
+}

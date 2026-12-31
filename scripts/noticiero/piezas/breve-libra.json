@@ -1,0 +1,21 @@
+{
+ "formato": "breve",
+ "fecha": "2027-01-10",
+ "tipo": "corto",
+ "titulo": "Libra 2027, en breve",
+ "titular": "Libra 2027",
+ "signo": "Libra",
+ "con": "Mercurio",
+ "comparte": "Mándaselo a tu Libra",
+ "tomas": [
+  {
+   "quien": "michi",
+   "texto": "Libra: Mercurio retrocede tres veces este año, y la última termina en tu signo. Relee antes de mandar."
+  },
+  {
+   "quien": "melisa",
+   "pose": "melisa-tibia",
+   "texto": "Que puedas decir que no con la voz serena, y que te quieran más por eso."
+  }
+ ]
+}

@@ -175,10 +175,18 @@ for f in sorted(os.listdir(aqui)):
 for signo in horoscopo.SIGNOS: assert all(0 <= x < 180 and 50 <= y < 150 for x, y in horoscopo.estrellas(signo)[0]), signo
 assert all(len(horoscopo.cajita(n / voz.SR)) == n for n in (1878395, 1878396, 1000001))  # la música mide lo mismo que la voz
 # Las piezas del Instagram de los michis: el reel cabe en pantalla, y el carrusel también
+import breve
 import carrusel  # cambia el alto del cuadro: va después de las pruebas del video
 piezas = os.path.join(os.path.dirname(aqui), "piezas")
 for f in sorted(x for x in os.listdir(piezas) if x.endswith(".json")):
     with open(os.path.join(piezas, f), encoding="utf-8") as a: h = json.load(a)
+    if h.get("formato") == "breve":  # los breves van sin cierre: un solo chiste, y todo cabe en pantalla
+        assert 1 <= len(h["tomas"]) <= 3 and sum(len(t["texto"]) for t in h["tomas"]) <= 230, f
+        assert h.get("signo") is None or (h["signo"] in horoscopo.SIGNOS and h["con"] in horoscopo.ASTROS), f
+        for q in breve.poses(h): horoscopo.gato(q, False)
+        for t in h["tomas"]:
+            for x in voz.frases(t["texto"]): breve.letras(Image.new("RGBA", (1080, 1920)), h, {**t, "texto": x})
+        continue
     for t in h.get("tomas", []):
         assert t["quien"] in horoscopo.GATOS, f
         for x in voz.frases(t["texto"]): horoscopo.letras(Image.new("RGBA", (1080, 1920)), {**t, "texto": x}, h["rotulo"])
