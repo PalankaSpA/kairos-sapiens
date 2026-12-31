@@ -9,7 +9,7 @@
    "quien": "michi",
    "signo": "Géminis",
    "con": "Urano",
-   "texto": "Géminis. Urano anda por tu signo todo el año, y es el planeta que da vuelta la mesa. Lo admiro profundamente. Vas a cambiar de opinión a mitad de una frase, y la segunda mitad será mejor. Que puedas con todo no significa que todo te toque a ti."
+   "texto": "Géminis. Urano, el planeta de los cambios, anda por tu signo todo el año. Por eso te van a dar ganas de dar vuelta todo: la pieza, los planes, la opinión. Mi profecía: cambiarás de idea a mitad de una frase, y la segunda mitad será mejor. Cambiar te hace bien. Lo que cansa es cambiar todo al mismo tiempo, así que elige por dónde partir."
   },
   {
    "quien": "melisa",
@@ -38,12 +38,27 @@
   {
    "quien": "michi",
    "rotulo": "Lo que hay en el cielo",
-   "texto": "Urano anda por tu signo todo el año, y es el planeta que da vuelta la mesa. Lo admiro profundamente."
+   "texto": "Urano, el planeta de los cambios, anda por tu signo todo el año. Por eso te van a dar ganas de dar vuelta todo: la pieza, los planes, la opinión."
   },
   {
    "quien": "michi",
    "rotulo": "Lo que dice Michidamus",
-   "texto": "Vas a cambiar de opinión a mitad de una frase, y la segunda mitad será mejor. Que puedas con todo no significa que todo te toque a ti."
+   "texto": "Mi profecía: cambiarás de idea a mitad de una frase, y la segunda mitad será mejor. Cambiar te hace bien. Lo que cansa es cambiar todo al mismo tiempo, así que elige por dónde partir."
+  },
+  {
+   "quien": "michi",
+   "rotulo": "Para tu año",
+   "texto": "Salud: Tu cabeza también necesita dormir. Deja el teléfono lejos de la cama.\nDinero: Revisa las suscripciones que ya olvidaste. Hay por lo menos una.\nAmor: Contesta ese mensaje que dejaste en visto. Con una línea basta."
+  },
+  {
+   "quien": "michi",
+   "rotulo": "Y también",
+   "texto": "Espiritualidad: Escribe lo que piensas sin corregirlo. Ahí se ve qué quieres.\nTrabajo: Di que sí a una idea y deja las otras anotadas.\nCuidado con: tener catorce pestañas abiertas, en el computador y en la vida."
+  },
+  {
+   "quien": "michi",
+   "rotulo": "Tu suerte, según un gato",
+   "texto": "Color de michi: blanco y negro\nNúmeros: 3, 5, 12"
   },
   {
    "quien": "melisa",

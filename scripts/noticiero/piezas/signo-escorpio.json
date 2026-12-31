@@ -9,7 +9,7 @@
    "quien": "michi",
    "signo": "Escorpio",
    "con": "dos lunas llenas",
-   "texto": "Escorpio. Te tocan dos lunas llenas en tu signo: el 20 de abril y el 20 de mayo. Una para sospechar y otra para confirmar. Adivinarás la clave del wifi a la primera. Lo que callas no se vuelve misterio, se vuelve peso. Cuéntale algo a alguien. Lo más chico que tengas."
+   "texto": "Escorpio. Este año hay dos lunas llenas en tu signo: el 20 de abril y el 20 de mayo. La luna llena alumbra lo que estaba a oscuras, y tú guardas harto ahí. Mi profecía: te preguntarán \"¿qué te pasa?\" y dirás \"nada\" en menos de un segundo. Lo que no se cuenta termina pesando. Prueba con contarle algo chico a alguien de confianza."
   },
   {
    "quien": "melisa",
@@ -38,12 +38,27 @@
   {
    "quien": "michi",
    "rotulo": "Lo que hay en el cielo",
-   "texto": "Te tocan dos lunas llenas en tu signo: el 20 de abril y el 20 de mayo. Una para sospechar y otra para confirmar."
+   "texto": "Este año hay dos lunas llenas en tu signo: el 20 de abril y el 20 de mayo. La luna llena alumbra lo que estaba a oscuras, y tú guardas harto ahí."
   },
   {
    "quien": "michi",
    "rotulo": "Lo que dice Michidamus",
-   "texto": "Adivinarás la clave del wifi a la primera. Lo que callas no se vuelve misterio, se vuelve peso. Cuéntale algo a alguien. Lo más chico que tengas."
+   "texto": "Mi profecía: te preguntarán \"¿qué te pasa?\" y dirás \"nada\" en menos de un segundo. Lo que no se cuenta termina pesando. Prueba con contarle algo chico a alguien de confianza."
+  },
+  {
+   "quien": "michi",
+   "rotulo": "Para tu año",
+   "texto": "Salud: Suelta la mandíbula. Sí, ahora. La tenías apretada.\nDinero: Habla de plata con claridad. Es menos misterioso y da más calma.\nAmor: No le pongas pruebas secretas a nadie. Mejor pregunta."
+  },
+  {
+   "quien": "michi",
+   "rotulo": "Y también",
+   "texto": "Espiritualidad: Escribe lo que ya no quieres cargar, y cierra el cuaderno.\nTrabajo: Tu concentración es un poder. Úsala en lo tuyo y no en vigilar al resto.\nCuidado con: investigar perfiles a las dos de la mañana."
+  },
+  {
+   "quien": "michi",
+   "rotulo": "Tu suerte, según un gato",
+   "texto": "Color de michi: negro\nNúmeros: 8, 13, 18"
   },
   {
    "quien": "melisa",

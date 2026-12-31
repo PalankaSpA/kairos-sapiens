@@ -9,7 +9,7 @@
    "quien": "michi",
    "signo": "Sagitario",
    "con": "la Vía Láctea",
-   "texto": "Sagitario. El centro de la galaxia queda justo para el lado de Sagitario. O sea que sí: todo gira alrededor tuyo. No me hagas repetirlo. Se te va a perder una maleta y volverá con mejores historias que tú. Irse te sale fácil. ¿Qué lugar te gustaría extrañar?"
+   "texto": "Sagitario. El centro de la Vía Láctea, nuestra galaxia, queda justo hacia el lado de Sagitario. O sea que tu signo apunta a lo más lejano que hay, y se nota. Mi profecía: tu maleta viajará más que tú y volverá con mejores historias. Irte te sale fácil. Este año busca también un lugar al que te den ganas de volver."
   },
   {
    "quien": "melisa",
@@ -38,12 +38,27 @@
   {
    "quien": "michi",
    "rotulo": "Lo que hay en el cielo",
-   "texto": "El centro de la galaxia queda justo para el lado de Sagitario. O sea que sí: todo gira alrededor tuyo. No me hagas repetirlo."
+   "texto": "El centro de la Vía Láctea, nuestra galaxia, queda justo hacia el lado de Sagitario. O sea que tu signo apunta a lo más lejano que hay, y se nota."
   },
   {
    "quien": "michi",
    "rotulo": "Lo que dice Michidamus",
-   "texto": "Se te va a perder una maleta y volverá con mejores historias que tú. Irse te sale fácil. ¿Qué lugar te gustaría extrañar?"
+   "texto": "Mi profecía: tu maleta viajará más que tú y volverá con mejores historias. Irte te sale fácil. Este año busca también un lugar al que te den ganas de volver."
+  },
+  {
+   "quien": "michi",
+   "rotulo": "Para tu año",
+   "texto": "Salud: Camina sin destino, que es tu deporte. Lleva agua.\nDinero: Antes del pasaje, mira la cuenta. En ese orden.\nAmor: Tu sinceridad llega mejor si le bajas el volumen."
+  },
+  {
+   "quien": "michi",
+   "rotulo": "Y también",
+   "texto": "Espiritualidad: Aprende algo de un lugar que no conoces, sin salir de tu pieza.\nTrabajo: Antes de prometer algo nuevo, revisa lo que ya prometiste.\nCuidado con: decir \"yo voy\" a tres cosas el mismo día."
+  },
+  {
+   "quien": "michi",
+   "rotulo": "Tu suerte, según un gato",
+   "texto": "Color de michi: atigrado\nNúmeros: 3, 9, 27"
   },
   {
    "quien": "melisa",

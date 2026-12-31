@@ -9,7 +9,7 @@
    "quien": "michi",
    "signo": "Acuario",
    "con": "un eclipse",
-   "texto": "Acuario. El 6 de febrero hay un eclipse de Sol en tu signo, y en Chiloé se va a ver como un anillo. El Sol se tapa un rato y nadie le pregunta qué le pasa. Inventarás algo útil por accidente. Desaparecer un poco está permitido. Solo avisa que vuelves."
+   "texto": "Acuario. El 6 de febrero hay un eclipse de Sol en tu signo, y en Chiloé se va a ver como un anillo. El Sol se tapa un rato, después vuelve, y nadie se enoja con él. Mi profecía: desaparecerás una tarde y volverás con un invento que nadie pidió, pero que funciona. Puedes perderte un rato cuando lo necesites. Solo avisa que vuelves."
   },
   {
    "quien": "melisa",
@@ -38,12 +38,27 @@
   {
    "quien": "michi",
    "rotulo": "Lo que hay en el cielo",
-   "texto": "El 6 de febrero hay un eclipse de Sol en tu signo, y en Chiloé se va a ver como un anillo. El Sol se tapa un rato y nadie le pregunta qué le pasa."
+   "texto": "El 6 de febrero hay un eclipse de Sol en tu signo, y en Chiloé se va a ver como un anillo. El Sol se tapa un rato, después vuelve, y nadie se enoja con él."
   },
   {
    "quien": "michi",
    "rotulo": "Lo que dice Michidamus",
-   "texto": "Inventarás algo útil por accidente. Desaparecer un poco está permitido. Solo avisa que vuelves."
+   "texto": "Mi profecía: desaparecerás una tarde y volverás con un invento que nadie pidió, pero que funciona. Puedes perderte un rato cuando lo necesites. Solo avisa que vuelves."
+  },
+  {
+   "quien": "michi",
+   "rotulo": "Para tu año",
+   "texto": "Salud: Se te olvida almorzar cuando algo te interesa. Ponte una alarma.\nDinero: Tu próxima gran idea puede esperar a que pagues la anterior.\nAmor: Contar lo que sientes no te quita lo interesante."
+  },
+  {
+   "quien": "michi",
+   "rotulo": "Y también",
+   "texto": "Espiritualidad: Tu forma rara de ver las cosas también es un camino. Síguela.\nTrabajo: Explica tu idea en dos frases. La genialidad se entiende igual.\nCuidado con: llevar la contraria solo porque estaban de acuerdo."
+  },
+  {
+   "quien": "michi",
+   "rotulo": "Tu suerte, según un gato",
+   "texto": "Color de michi: siamés\nNúmeros: 7, 11, 22"
   },
   {
    "quien": "melisa",
