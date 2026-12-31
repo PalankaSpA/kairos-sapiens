@@ -272,7 +272,8 @@ def main():
     voz = np.concatenate(pista); audio = voz + cajita(len(voz) / SR)[:len(voz)]
     prr = maullido("ronroneo"); u = SR // 2; vuelta = np.concatenate([prr[u:-u], prr[-u:] * np.linspace(1, 0, u) + prr[:u] * np.linspace(0, 1, u)])
     for a, b, i in tramos:  # Dolores ronronea bajito mientras habla
-        if partes[i]["quien"] == "dolores": audio[a:b] += 0.07 * vuelta[np.arange(a, b) % len(vuelta)]; wav = salida.replace(".mp4", ".wav")
+        if partes[i]["quien"] == "dolores": audio[a:b] += 0.07 * vuelta[np.arange(a, b) % len(vuelta)]
+    wav = salida.replace(".mp4", ".wav")
     with wave.open(wav, "wb") as q:
         q.setnchannels(1); q.setsampwidth(2); q.setframerate(SR); q.writeframes((np.clip(audio, -1, 1) * 32767).astype("<i2").tobytes())
     with open(salida.replace(".mp4", ".srt"), "w", encoding="utf-8") as f: f.write(subtitulos(partes, tramos))
