@@ -1,0 +1,52 @@
+{
+ "fecha": "2027-02-01",
+ "tipo": "corto",
+ "edicion": "horoscopo",
+ "titulo": "Cáncer, Escorpio, Piscis: tu horóscopo, según un gato",
+ "rotulo": "El horóscopo de Michidamus",
+ "tomas": [
+  {
+   "quien": "michi",
+   "texto": "Miau. Esta semana, los signos de agua."
+  },
+  {
+   "quien": "michi",
+   "signo": "Cáncer",
+   "con": "runas",
+   "texto": "Cáncer. Una runa se me quedó pegada en la pata y la traduje como \"ay\". Así se siente a veces un recuerdo: chico y pegote. Mi profecía: aparecerá un calcetín que dabas por perdido, y ya no hará juego con nada. Extrañar una época no significa que haya que volver a vivir ahí. Se puede ir de visita y regresar a tomar once."
+  },
+  {
+   "quien": "michi",
+   "signo": "Escorpio",
+   "con": "numerología",
+   "texto": "Escorpio. En numerología te salió el trece y me escondí yo, por tradición. No había nada debajo de la cama, pero me lo imaginé todo. Mi profecía: una sombra te va a parecer sospechosa y será un perchero. Tienes buen ojo para saber cuándo te falta un dato. Lo que falta no siempre es algo malo. Pregunta antes de completarlo."
+  },
+  {
+   "quien": "michi",
+   "signo": "Piscis",
+   "con": "borra de café",
+   "texto": "Piscis. Metí el hocico en tu borra de café y me quedó un bigote. Así que predije un gato con bigote, y acerté. Mi profecía: una nube tendrá la forma de lo que estabas pensando, o de un pato. Tienes un cuaderno sin empezar porque es muy bonito. Ráyale la primera hoja, a la mala. Después de eso, el resto sale solo."
+  },
+  {
+   "quien": "melisa",
+   "texto": "Que esta semana te cuiden como cuidas, cariño. Y que te dejes. Prrr."
+  },
+  {
+   "quien": "michi",
+   "texto": "Faltan nueve signos. Están todos en la web, con salud, dinero, amor y hasta números de la suerte."
+  },
+  {
+   "quien": "michi",
+   "texto": "¿Quieres tu tarot personalizado? Está en michitarot.cl. Yo saco una carta y te contesto de frente. Gratis, tres veces al día."
+  },
+  {
+   "quien": "melisa",
+   "texto": "Miau. Yo saco tres cartas, cariño, y miro tu signo y tu número de vida. Una gratis a la semana."
+  },
+  {
+   "quien": "michi",
+   "texto": "Prrr. Y se vienen más gatos. Síguenos.",
+   "pose": "michi-despedida"
+  }
+ ]
+}

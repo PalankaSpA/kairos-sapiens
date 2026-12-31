@@ -1,0 +1,52 @@
+{
+ "fecha": "2027-03-08",
+ "tipo": "corto",
+ "edicion": "horoscopo",
+ "titulo": "Aries, Leo, Sagitario: tu horóscopo, según un gato",
+ "rotulo": "El horóscopo de Michidamus",
+ "tomas": [
+  {
+   "quien": "michi",
+   "texto": "Miau. Esta semana, los signos de fuego."
+  },
+  {
+   "quien": "michi",
+   "signo": "Aries",
+   "con": "dos cartas",
+   "texto": "Aries. Tus dos cartas venían pegadas con mermelada. Las separé, pero quedó la marca. Creo que ese es el mensaje. Mi profecía: una bocina te cantará el coro de una canción. Te dio rabia, la soltaste y ya se te pasó. A la otra persona, quizás no. Pregúntale cómo quedó. Es una pregunta corta, y vale más que haber tenido la razón."
+  },
+  {
+   "quien": "michi",
+   "signo": "Leo",
+   "con": "ondas mentales",
+   "texto": "Leo. Me concentré para leer tu mente y pensabas en mí. O en ti. Sonaba muy parecido. Mi profecía: una vitrina te dará las gracias por mirarte en ella. Hoy hay luna nueva y no se ve nada, y nadie le pide que devuelva la entrada. Un día sin luces tampoco te apaga a ti. Quédate en casa con el pelo como amanezca."
+  },
+  {
+   "quien": "michi",
+   "signo": "Sagitario",
+   "con": "espejo mágico",
+   "texto": "Sagitario. Me vi viajando en el espejo mágico. Después supe que el espejo iba en un auto. Mi profecía: una maleta va a ronronear. Prometiste devolver una llamada y se te pasó. Ahora da un poco de vergüenza, y cada semana crece. Llama igual, y parte con \"perdón, se me fue\". Vas a ver que la otra persona se alegra más de lo que se enoja."
+  },
+  {
+   "quien": "melisa",
+   "texto": "Que esta semana te alcancen las ganas, cariño. Y si no alcanzan, que alcance la siesta. Prrr."
+  },
+  {
+   "quien": "michi",
+   "texto": "Faltan nueve signos. Están todos en la web, con salud, dinero, amor y hasta números de la suerte."
+  },
+  {
+   "quien": "michi",
+   "texto": "¿Quieres tu tarot personalizado? Está en michitarot.cl. Yo saco una carta y te contesto de frente. Gratis, tres veces al día."
+  },
+  {
+   "quien": "melisa",
+   "texto": "Miau. Yo saco tres cartas, cariño, y miro tu signo y tu número de vida. Una gratis a la semana."
+  },
+  {
+   "quien": "michi",
+   "texto": "Prrr. Y se vienen más gatos. Síguenos.",
+   "pose": "michi-despedida"
+  }
+ ]
+}
