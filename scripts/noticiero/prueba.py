@@ -1,6 +1,7 @@
 """Pruebas sin modelo ni red: python3 scripts/noticiero/prueba.py"""
 import datetime, re, sys
 import noticiero as n, tarot, voz, youtube
+import numpy as np
 
 assert voz.como_suena("Van 6.600 en Puerto Montt") == "Van 6600 en Puerto mon"
 assert voz.como_suena("La ONU y el TAG en EE.UU.") == "La onu y el tag en Estados Unidos"  # Pau, 30-12-2026
@@ -184,3 +185,8 @@ for f in sorted(x for x in os.listdir(piezas) if x.endswith(".json")):
     if "tomas" in h: assert h["tomas"][-1]["texto"].endswith("Síguenos."), f
     if "laminas" in h: assert {im.size for im in carrusel.laminas(h)} == {(1080, 1350)} and len(h["laminas"]) + 3 <= 20, f
 sys.stdout.write("noticiero en video: ok\n")
+# Lectura de corrido: encuentra la pausa entre frases, y no la confunde con la de una coma.
+_t = lambda seg, amp: (np.sin(np.arange(int(voz.SR * seg)) / 9) * amp).astype(np.float32)
+_a = np.concatenate([_t(1, .5), _t(.15, 0), _t(1, .5), _t(.4, 0), _t(1, .5)])
+assert [round(x / voz.SR, 1) for x in voz.donde_cortar(_a, [40, 20])] == [2.4], voz.donde_cortar(_a, [40, 20])
+assert voz.donde_cortar(_t(2, .5), [20, 20]) is None

@@ -1,0 +1,39 @@
+{
+ "fecha": "2027-01-03",
+ "tipo": "corto",
+ "edicion": "horoscopo",
+ "lugar": "casita",
+ "rotulo": "Radio Lacito",
+ "titulo": "Dolores, la gata del romance",
+ "tomas": [
+  {
+   "quien": "dolores",
+   "signo": "Dolores",
+   "con": "la gata del romance",
+   "pose": "dolores-quieta",
+   "texto": "¿Todavía esperas que te conteste? Miau. Ven, corazón. Soy Dolores, y esta es Radio Lacito."
+  },
+  {
+   "quien": "dolores",
+   "signo": "Radio Lacito",
+   "con": "la que suena de madrugada",
+   "pose": "dolores-radio",
+   "texto": "Mi radio capta lo que tu corazón quiere y no se atreve a decir. El de la otra persona no me entra, por más que le suba el volumen."
+  },
+  {
+   "quien": "dolores",
+   "signo": "Tu dedicatoria",
+   "con": "una carta y una canción",
+   "carta": "el-ermitano",
+   "pose": "dolores-carta",
+   "texto": "Tú me cuentas, yo te saco una carta y te dedico una canción inventada."
+  },
+  {
+   "quien": "dolores",
+   "signo": "Dolores",
+   "con": "en michitarot.cl",
+   "pose": "dolores-radio",
+   "texto": "Es gratis, una vez por semana, en michitarot.cl. Prrr. Síguenos."
+  }
+ ]
+}

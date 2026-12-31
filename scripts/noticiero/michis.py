@@ -2,9 +2,10 @@
 Uso: python3 michis.py salida/ [ya/] [pieza…]   (ya/ trae las fichas publicadas: lo que no cambió no se rehace)
 Por pieza deja <pieza>.mp4 si trae "tomas", <pieza>-1.jpg… si trae "laminas", y la ficha <pieza>.json."""
 import hashlib, json, os, re, subprocess, sys
-import carrusel
+import carrusel, voz
 
 aqui = os.path.dirname(os.path.abspath(__file__)); PIEZAS = os.path.join(aqui, "piezas")
+LECTURA = 2  # se sube cuando cambia cómo se leen o se dibujan todas, para rehacerlas
 MAXIMO = 10  # imágenes por carrusel: es el límite de Meta para lo que se publica solo
 
 def en_calendario():
@@ -25,7 +26,10 @@ def descripciones(g):
 def armar(pieza, tipos, salida, ya):
     ruta = os.path.join(PIEZAS, pieza + ".json")
     with open(ruta, encoding="utf-8") as f: crudo = f.read()
-    g = json.loads(crudo); huella = hashlib.sha256((crudo + ",".join(sorted(tipos))).encode()).hexdigest()
+    g = json.loads(crudo)
+    # También las voces que hablan: si Pau cambia una, sus reels se rehacen solos.
+    hablan = {q: voz.MICHI[q] for q in sorted({t["quien"] for t in g["tomas"]})} if "reel" in tipos else ""
+    huella = hashlib.sha256(f"{crudo}{','.join(sorted(tipos))}{json.dumps(hablan)}{LECTURA}".encode()).hexdigest()
     previa = os.path.join(ya or "", pieza + ".json")
     if ya and os.path.exists(previa):
         with open(previa, encoding="utf-8") as f:
