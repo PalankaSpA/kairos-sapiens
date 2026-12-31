@@ -55,8 +55,11 @@ VOCES = {
     "lenta": ({"em_alex": 0.6, "am_michael": 0.2, "em_santa": 0.2}, -3, 0.92),
     "dora": ({"ef_dora": 1}, -2, 0.96),
     "mujer": ({"ef_dora": 0.6, "af_bella": 0.4}, -2, 0.95),
-    "robot": ({"ef_dora": 0.5, "em_alex": 0.5}, -1, 0.95),  # la voz de la marca: robótica, pero que se entienda
+    "robot": ({"ef_dora": 0.3, "em_alex": 0.7}, -1, 0.95),  # la voz de la marca: robótica, pero que se entienda
 }
+# Para que Kairos no suene brasileño (Pau eligió esta muestra el 31-12-2026): vocales cerradas, como en
+# español, y sin recortarle el comienzo a la frase, que se comía la L ("la gente" sonaba a "a gente").
+CERRADAS = str.maketrans("ɛɔʊɪ", "eoui")
 # La de Michidamus, solo para él: aguda (Pau, 27-12-2026), pero suave (Pau, 30-12-2026): con algo de
 # susurro, un poco menos aguda, más lenta y sin el brillo que raspa.
 # Dolores lleva además el ronroneo muy bajito de fondo mientras habla: es la única (Pau, 30-12-2026).
@@ -143,11 +146,12 @@ class Voz:
         if self.nombre in MAULLA and es_maullido(texto):
             cual, sube = MAULLA[self.nombre]; return afinar(maullido(cual), sube)
         if self.nombre in RONRONEA and es_ronroneo(texto): return ronroneo(*RONRONEA[self.nombre])
-        f = fonemas(self.k, texto, self.lang)
-        a, sr = self.k.create(f, voice=self.estilo, speed=self.velocidad, is_phonemes=True)
+        f = fonemas(self.k, texto, self.lang); kairos = self.nombre in VOCES
+        if kairos: f = f.translate(CERRADAS)
+        a, sr = self.k.create(f, voice=self.estilo, speed=self.velocidad, is_phonemes=True, trim=not kairos)
         assert sr == SR
-        fuerte = np.flatnonzero(np.abs(a) > 0.01)  # sin el silencio que trae: la pausa la ponemos acá
-        a = bajar(a[max(0, fuerte[0] - 480): fuerte[-1] + 1800], self.semitonos)
+        fuerte = np.flatnonzero(np.abs(a) > (0.003 if kairos else 0.01))  # sin el silencio que trae: la pausa la ponemos acá
+        a = bajar(a[max(0, fuerte[0] - (1200 if kairos else 480)): fuerte[-1] + 1800], self.semitonos)
         if self.nombre == "michi": a = suavizar(a)
         return robotizar(a) if self.nombre == "robot" else a
 
