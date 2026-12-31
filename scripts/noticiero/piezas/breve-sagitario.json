@@ -10,12 +10,58 @@
  "tomas": [
   {
    "quien": "michi",
-   "texto": "Sagitario: el centro de la galaxia queda para tu lado. O sea que sí: todo gira alrededor tuyo."
+   "texto": "Sagitario: el centro de la galaxia queda hacia tu signo. O sea, todo gira alrededor tuyo.",
+   "espera": 0.2
+  },
+  {
+   "quien": "michi",
+   "tema": "Amor",
+   "texto": "Amor: avisa antes de irte de viaje.",
+   "espera": 0.15
+  },
+  {
+   "quien": "michi",
+   "tema": "Dinero",
+   "texto": "Dinero: guarda para el pasaje de vuelta.",
+   "espera": 0.15
+  },
+  {
+   "quien": "michi",
+   "tema": "Trabajo",
+   "texto": "Trabajo: promete menos y termina más.",
+   "espera": 0.15
+  },
+  {
+   "quien": "michi",
+   "pose": "michi-ceja",
+   "tema": "Cuidado con",
+   "texto": "Cuidado con comprar pasajes de madrugada.",
+   "espera": 0.25
   },
   {
    "quien": "melisa",
    "pose": "melisa-tibia",
-   "texto": "Que todos tus caminos tengan sombra, buena música y un gato esperando a la vuelta."
+   "tema": "Salud",
+   "texto": "Salud: quedarse en casa también descansa, cariño.",
+   "espera": 0.15
+  },
+  {
+   "quien": "melisa",
+   "pose": "melisa-tibia",
+   "tema": "Espiritualidad",
+   "texto": "Espiritualidad: viaja un poco hacia adentro.",
+   "espera": 0.15
+  },
+  {
+   "quien": "melisa",
+   "pose": "melisa-tibia",
+   "tema": "Tu suerte",
+   "texto": "Prrr.",
+   "espera": 1.6
   }
- ]
+ ],
+ "suerte": {
+  "color": "atigrado",
+  "numeros": "3, 9, 27"
+ }
 }

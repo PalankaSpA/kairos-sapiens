@@ -10,12 +10,58 @@
  "tomas": [
   {
    "quien": "michi",
-   "texto": "Géminis: Urano, el que da vuelta la mesa, se queda en tu signo todo el año. Tus dos lados están felices."
+   "texto": "Géminis: Urano, el planeta de los cambios, se queda contigo todo el año.",
+   "espera": 0.2
+  },
+  {
+   "quien": "michi",
+   "tema": "Amor",
+   "texto": "Amor: si cambiaste de opinión, avisa.",
+   "espera": 0.15
+  },
+  {
+   "quien": "michi",
+   "tema": "Dinero",
+   "texto": "Dinero: anota en qué se te va.",
+   "espera": 0.15
+  },
+  {
+   "quien": "michi",
+   "tema": "Trabajo",
+   "texto": "Trabajo: elige una idea, no las ocho.",
+   "espera": 0.15
+  },
+  {
+   "quien": "michi",
+   "pose": "michi-ceja",
+   "tema": "Cuidado con",
+   "texto": "Cuidado con contestar tres chats a la vez.",
+   "espera": 0.25
   },
   {
    "quien": "melisa",
    "pose": "melisa-tibia",
-   "texto": "Que te sobren las preguntas, y que la risa te quede siempre a mano."
+   "tema": "Salud",
+   "texto": "Salud: apaga el teléfono un rato, cariño.",
+   "espera": 0.15
+  },
+  {
+   "quien": "melisa",
+   "pose": "melisa-tibia",
+   "tema": "Espiritualidad",
+   "texto": "Espiritualidad: quédate un ratito en silencio.",
+   "espera": 0.15
+  },
+  {
+   "quien": "melisa",
+   "pose": "melisa-tibia",
+   "tema": "Tu suerte",
+   "texto": "Prrr.",
+   "espera": 1.6
   }
- ]
+ ],
+ "suerte": {
+  "color": "blanco y negro",
+  "numeros": "3, 5, 12"
+ }
 }

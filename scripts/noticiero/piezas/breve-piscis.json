@@ -10,12 +10,58 @@
  "tomas": [
   {
    "quien": "michi",
-   "texto": "Piscis: Neptuno se fue de tu signo después de catorce años. Con esa neblina, nadie encontraba las llaves."
+   "texto": "Piscis: Neptuno, el planeta de la neblina, ya se fue de tu signo. Ahora se ve más claro.",
+   "espera": 0.2
+  },
+  {
+   "quien": "michi",
+   "tema": "Amor",
+   "texto": "Amor: mira a quien tienes al frente, no a quien imaginaste.",
+   "espera": 0.15
+  },
+  {
+   "quien": "michi",
+   "tema": "Dinero",
+   "texto": "Dinero: abre la cuenta del banco y mírala.",
+   "espera": 0.15
+  },
+  {
+   "quien": "michi",
+   "tema": "Trabajo",
+   "texto": "Trabajo: pasa una idea del sueño al papel.",
+   "espera": 0.15
+  },
+  {
+   "quien": "michi",
+   "pose": "michi-ceja",
+   "tema": "Cuidado con",
+   "texto": "Cuidado con decir que sí sin haber escuchado.",
+   "espera": 0.25
   },
   {
    "quien": "melisa",
    "pose": "melisa-tibia",
-   "texto": "Que el corazón te quede blandito y con puerta, cariño. Con puerta."
+   "tema": "Salud",
+   "texto": "Salud: no cargues penas ajenas, cariño.",
+   "espera": 0.15
+  },
+  {
+   "quien": "melisa",
+   "pose": "melisa-tibia",
+   "tema": "Espiritualidad",
+   "texto": "Espiritualidad: anota lo que soñaste.",
+   "espera": 0.15
+  },
+  {
+   "quien": "melisa",
+   "pose": "melisa-tibia",
+   "tema": "Tu suerte",
+   "texto": "Prrr.",
+   "espera": 1.6
   }
- ]
+ ],
+ "suerte": {
+  "color": "plateado",
+  "numeros": "7, 12, 29"
+ }
 }

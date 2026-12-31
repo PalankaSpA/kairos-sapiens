@@ -10,12 +10,58 @@
  "tomas": [
   {
    "quien": "michi",
-   "texto": "Acuario: el 6 de febrero hay eclipse de Sol en tu signo. Desaparecer un rato está permitido. Avisa que vuelves."
+   "texto": "Acuario: el 6 de febrero hay eclipse de Sol en tu signo. Hasta el Sol se toma una pausa.",
+   "espera": 0.2
+  },
+  {
+   "quien": "michi",
+   "tema": "Amor",
+   "texto": "Amor: avisa cuando necesites espacio.",
+   "espera": 0.15
+  },
+  {
+   "quien": "michi",
+   "tema": "Dinero",
+   "texto": "Dinero: antes de la idea genial, saca la cuenta.",
+   "espera": 0.15
+  },
+  {
+   "quien": "michi",
+   "tema": "Trabajo",
+   "texto": "Trabajo: explica tu idea con peras y manzanas.",
+   "espera": 0.15
+  },
+  {
+   "quien": "michi",
+   "pose": "michi-ceja",
+   "tema": "Cuidado con",
+   "texto": "Cuidado con irte sin despedirte.",
+   "espera": 0.25
   },
   {
    "quien": "melisa",
    "pose": "melisa-tibia",
-   "texto": "Que alguien entienda tu rareza a la primera, y que se quede a tomar once."
+   "tema": "Salud",
+   "texto": "Salud: sal a ver gente un rato, cariño.",
+   "espera": 0.15
+  },
+  {
+   "quien": "melisa",
+   "pose": "melisa-tibia",
+   "tema": "Espiritualidad",
+   "texto": "Espiritualidad: mira las estrellas, sin el teléfono.",
+   "espera": 0.15
+  },
+  {
+   "quien": "melisa",
+   "pose": "melisa-tibia",
+   "tema": "Tu suerte",
+   "texto": "Prrr.",
+   "espera": 1.6
   }
- ]
+ ],
+ "suerte": {
+  "color": "siamés",
+  "numeros": "7, 11, 22"
+ }
 }

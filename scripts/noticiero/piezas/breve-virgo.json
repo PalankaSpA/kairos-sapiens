@@ -10,12 +10,58 @@
  "tomas": [
   {
    "quien": "michi",
-   "texto": "Virgo: Marte se pone retrógrado en tu signo el 10 de enero. No lo ordenes. Ya se le pasa."
+   "texto": "Virgo: el 10 de enero Marte, el planeta de la acción, baja el ritmo en tu signo.",
+   "espera": 0.2
+  },
+  {
+   "quien": "michi",
+   "tema": "Amor",
+   "texto": "Amor: quiere sin corregir.",
+   "espera": 0.15
+  },
+  {
+   "quien": "michi",
+   "tema": "Dinero",
+   "texto": "Dinero: ya lo ordenaste, ahora disfruta un poco.",
+   "espera": 0.15
+  },
+  {
+   "quien": "michi",
+   "tema": "Trabajo",
+   "texto": "Trabajo: terminado es mejor que perfecto.",
+   "espera": 0.15
+  },
+  {
+   "quien": "michi",
+   "pose": "michi-ceja",
+   "tema": "Cuidado con",
+   "texto": "Cuidado con corregir este video.",
+   "espera": 0.25
   },
   {
    "quien": "melisa",
    "pose": "melisa-tibia",
-   "texto": "Que lo hecho a medias te deje dormir, y que te perdones antes que nadie."
+   "tema": "Salud",
+   "texto": "Salud: deja algo sin ordenar y duerme, cariño.",
+   "espera": 0.15
+  },
+  {
+   "quien": "melisa",
+   "pose": "melisa-tibia",
+   "tema": "Espiritualidad",
+   "texto": "Espiritualidad: lo imperfecto también tiene gracia.",
+   "espera": 0.15
+  },
+  {
+   "quien": "melisa",
+   "pose": "melisa-tibia",
+   "tema": "Tu suerte",
+   "texto": "Prrr.",
+   "espera": 1.6
   }
- ]
+ ],
+ "suerte": {
+  "color": "gris",
+  "numeros": "4, 6, 15"
+ }
 }
