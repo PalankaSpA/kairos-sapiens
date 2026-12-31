@@ -181,7 +181,8 @@ piezas = os.path.join(os.path.dirname(aqui), "piezas")
 for f in sorted(x for x in os.listdir(piezas) if x.endswith(".json")):
     with open(os.path.join(piezas, f), encoding="utf-8") as a: h = json.load(a)
     if h.get("formato") == "breve":  # los breves van sin cierre: un solo chiste, y todo cabe en pantalla
-        assert 1 <= len(h["tomas"]) <= 3 and sum(len(t["texto"]) for t in h["tomas"]) <= 230, f
+        assert 1 <= len(h["tomas"]) <= 8 and sum(len(t["texto"]) for t in h["tomas"]) <= 420, f
+        if h.get("signo"): assert [t.get("tema") for t in h["tomas"]] == [*breve.TEMAS, "Tu suerte"] and h["suerte"]["color"] in breve.MICHIS and len(h["suerte"]["numeros"].split(", ")) == 3, f
         assert h.get("signo") is None or (h["signo"] in horoscopo.SIGNOS and h["con"] in horoscopo.ASTROS), f
         for q in breve.poses(h): horoscopo.gato(q, False)
         for t in h["tomas"]:

@@ -10,12 +10,58 @@
  "tomas": [
   {
    "quien": "michi",
-   "texto": "Tauro: Venus llega en mayo a echarse en tu sillón. Y no piensa lavar la loza."
+   "texto": "Tauro: en mayo te visita Venus, el planeta del amor y los gustos.",
+   "espera": 0.2
+  },
+  {
+   "quien": "michi",
+   "tema": "Amor",
+   "texto": "Amor: di lo que te gusta, que nadie lo adivina.",
+   "espera": 0.15
+  },
+  {
+   "quien": "michi",
+   "tema": "Dinero",
+   "texto": "Dinero: date un gusto chico, no doce.",
+   "espera": 0.15
+  },
+  {
+   "quien": "michi",
+   "tema": "Trabajo",
+   "texto": "Trabajo: hazlo a tu ritmo, pero hazlo.",
+   "espera": 0.15
+  },
+  {
+   "quien": "michi",
+   "pose": "michi-ceja",
+   "tema": "Cuidado con",
+   "texto": "Cuidado con los cinco minutos más.",
+   "espera": 0.25
   },
   {
    "quien": "melisa",
    "pose": "melisa-tibia",
-   "texto": "Que nunca te falte mesa larga, manta tibia y alguien que te guarde el último pedazo."
+   "tema": "Salud",
+   "texto": "Salud: come rico y sin apuro, cariño.",
+   "espera": 0.15
+  },
+  {
+   "quien": "melisa",
+   "pose": "melisa-tibia",
+   "tema": "Espiritualidad",
+   "texto": "Espiritualidad: agradece lo que ya tienes.",
+   "espera": 0.15
+  },
+  {
+   "quien": "melisa",
+   "pose": "melisa-tibia",
+   "tema": "Tu suerte",
+   "texto": "Prrr.",
+   "espera": 1.6
   }
- ]
+ ],
+ "suerte": {
+  "color": "café",
+  "numeros": "2, 6, 24"
+ }
 }

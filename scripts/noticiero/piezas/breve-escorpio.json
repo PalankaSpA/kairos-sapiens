@@ -10,12 +10,58 @@
  "tomas": [
   {
    "quien": "michi",
-   "texto": "Escorpio: te tocan dos lunas llenas. Una para sospechar, y otra para confirmar."
+   "texto": "Escorpio: te tocan dos lunas llenas, en abril y en mayo. Harta emoción junta.",
+   "espera": 0.2
+  },
+  {
+   "quien": "michi",
+   "tema": "Amor",
+   "texto": "Amor: pregunta, en vez de investigar.",
+   "espera": 0.15
+  },
+  {
+   "quien": "michi",
+   "tema": "Dinero",
+   "texto": "Dinero: revisa tus cuentas como revisas un perfil.",
+   "espera": 0.15
+  },
+  {
+   "quien": "michi",
+   "tema": "Trabajo",
+   "texto": "Trabajo: no todo correo trae segunda intención.",
+   "espera": 0.15
+  },
+  {
+   "quien": "michi",
+   "pose": "michi-ceja",
+   "tema": "Cuidado con",
+   "texto": "Cuidado con mirar la última conexión.",
+   "espera": 0.25
   },
   {
    "quien": "melisa",
    "pose": "melisa-tibia",
-   "texto": "Que encuentres con quién bajar la guardia, y que esa persona sepa lo que vale."
+   "tema": "Salud",
+   "texto": "Salud: cuéntale a alguien lo que te pesa, cariño.",
+   "espera": 0.15
+  },
+  {
+   "quien": "melisa",
+   "pose": "melisa-tibia",
+   "tema": "Espiritualidad",
+   "texto": "Espiritualidad: suelta una cosa, la más chica.",
+   "espera": 0.15
+  },
+  {
+   "quien": "melisa",
+   "pose": "melisa-tibia",
+   "tema": "Tu suerte",
+   "texto": "Prrr.",
+   "espera": 1.6
   }
- ]
+ ],
+ "suerte": {
+  "color": "negro",
+  "numeros": "8, 13, 18"
+ }
 }

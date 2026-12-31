@@ -10,12 +10,58 @@
  "tomas": [
   {
    "quien": "michi",
-   "texto": "Cáncer: tu luna nueva es el 3 de julio. No se ve, pero está. Como tú en los grupos de WhatsApp."
+   "texto": "Cáncer: el 3 de julio hay luna nueva en tu signo, y es buena excusa para partir de cero.",
+   "espera": 0.2
+  },
+  {
+   "quien": "michi",
+   "tema": "Amor",
+   "texto": "Amor: pide el abrazo, en vez de esperar que se note.",
+   "espera": 0.15
+  },
+  {
+   "quien": "michi",
+   "tema": "Dinero",
+   "texto": "Dinero: cuida tu bolsillo como cuidas al resto.",
+   "espera": 0.15
+  },
+  {
+   "quien": "michi",
+   "tema": "Trabajo",
+   "texto": "Trabajo: lo que te dijeron ayer, ayer quedó.",
+   "espera": 0.15
+  },
+  {
+   "quien": "michi",
+   "pose": "michi-ceja",
+   "tema": "Cuidado con",
+   "texto": "Cuidado con releer conversaciones viejas.",
+   "espera": 0.25
   },
   {
    "quien": "melisa",
    "pose": "melisa-tibia",
-   "texto": "Que tu casa tenga siempre una luz prendida, y que alguien te cuide a ti también."
+   "tema": "Salud",
+   "texto": "Salud: deja que alguien te cuide a ti, cariño.",
+   "espera": 0.15
+  },
+  {
+   "quien": "melisa",
+   "pose": "melisa-tibia",
+   "tema": "Espiritualidad",
+   "texto": "Espiritualidad: guarda un recuerdo que abrigue.",
+   "espera": 0.15
+  },
+  {
+   "quien": "melisa",
+   "pose": "melisa-tibia",
+   "tema": "Tu suerte",
+   "texto": "Prrr.",
+   "espera": 1.6
   }
- ]
+ ],
+ "suerte": {
+  "color": "blanco",
+  "numeros": "2, 7, 20"
+ }
 }

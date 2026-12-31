@@ -10,12 +10,58 @@
  "tomas": [
   {
    "quien": "michi",
-   "texto": "Leo: Júpiter, el planeta más grande, sigue en tu signo hasta julio. Dos egos enormes en una sola pieza."
+   "texto": "Leo: Júpiter, el planeta que todo lo agranda, sigue contigo hasta julio.",
+   "espera": 0.2
+  },
+  {
+   "quien": "michi",
+   "tema": "Amor",
+   "texto": "Amor: pregunta tú también cómo estuvo el día.",
+   "espera": 0.15
+  },
+  {
+   "quien": "michi",
+   "tema": "Dinero",
+   "texto": "Dinero: invitar a todo el mundo sale caro.",
+   "espera": 0.15
+  },
+  {
+   "quien": "michi",
+   "tema": "Trabajo",
+   "texto": "Trabajo: comparte el aplauso con quien ayudó.",
+   "espera": 0.15
+  },
+  {
+   "quien": "michi",
+   "pose": "michi-ceja",
+   "tema": "Cuidado con",
+   "texto": "Cuidado con hablar de ti en tercera persona.",
+   "espera": 0.25
   },
   {
    "quien": "melisa",
    "pose": "melisa-tibia",
-   "texto": "Que brilles sin cansarte, cariño, y que te quieran igual cuando apagues la luz."
+   "tema": "Salud",
+   "texto": "Salud: durmiendo también brillas, cariño.",
+   "espera": 0.15
+  },
+  {
+   "quien": "melisa",
+   "pose": "melisa-tibia",
+   "tema": "Espiritualidad",
+   "texto": "Espiritualidad: haz algo lindo sin contarlo.",
+   "espera": 0.15
+  },
+  {
+   "quien": "melisa",
+   "pose": "melisa-tibia",
+   "tema": "Tu suerte",
+   "texto": "Prrr.",
+   "espera": 1.6
   }
- ]
+ ],
+ "suerte": {
+  "color": "dorado",
+  "numeros": "1, 5, 19"
+ }
 }
