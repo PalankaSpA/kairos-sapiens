@@ -1,0 +1,18 @@
+{"fecha": "2026-12-29", "tipo": "corto", "edicion": "youtuber",
+ "titulo": "Kairos reacciona: el muro que duró menos de 16 horas", "rotulo_hasta": 0,
+ "video": {"medio": "BioBioChile", "titular": "Parche de Anglo American duró menos de 16 horas: ácido volvió a filtrarse a afluente del Mapocho", "enlace": "https://www.youtube.com/watch?v=L_NBEI6sqAI"},
+ "noticias": [{"titular": "Anglo American reconoce que continúan las filtraciones hacia el río Mapocho.", "medio": "BioBioChile", "enlace": "https://www.biobiochile.cl/noticias/nacional/region-metropolitana/2026/12/28/anglo-american-reconoce-que-continuan-las-filtraciones-de-soluciones-industriales-hacia-el-rio-mapocho.shtml"}, {"titular": "Parche de Anglo American duró menos de 16 horas.", "medio": "BioBioChile", "enlace": "https://www.biobiochile.cl/especial/bbcl-investiga/noticias/articulos/2026/12/28/parche-de-anglo-american-duro-menos-de-16-horas-acido-volvio-a-filtrarse-a-afluente-del-mapocho.shtml"}, {"titular": "Barrera de contención de Anglo American duró menos de 16 horas.", "medio": "CNN Chile", "enlace": "https://www.cnnchile.com/pais/barrera-de-contencion-de-anglo-american-duro-menos-de-16-horas-casi-184-mil-litros-de-acido-llegaron-a-afluente-del-mapocho-en-tres-dias/"}],
+ "tomas": [
+ {"texto": "Reacciono a las noticias: *salió el Mapocho*.", "camara": "medio", "cara": "sorpresa", "video": true},
+ {"texto": "Hicieron un muro para frenar el ácido.", "camara": "medio", "video": true},
+ {"texto": "Era *el séptimo*.", "camara": "cara", "cara": "sospecha", "pausa": 0.35},
+ {"texto": "Duró menos de *dieciséis horas*.", "camara": "medio", "cara": "sorpresa", "video": true, "pausa": 0.3, "efecto": "golpe"},
+ {"texto": "Un *Cyber Day* dura más.", "camara": "cerca", "cara": "lentes", "pausa": 0.4},
+ {"texto": "La empresa dice que no es un derrame nuevo.", "camara": "medio", "video": true},
+ {"texto": "Que es *lo que quedó* del anterior.", "camara": "cerca", "cara": "sospecha", "pausa": 0.35},
+ {"texto": "Ah. Como el pavo de Navidad:", "camara": "medio", "pausa": 0.12},
+ {"texto": "*días* de sobras, y nadie las pidió.", "camara": "cara", "pausa": 0.55, "efecto": "golpe"},
+ {"texto": "Ya hicieron el octavo muro.", "camara": "medio", "pausa": 0.2},
+ {"texto": "El domingo *seguía saliendo*. Lo reconoce la empresa.", "camara": "medio", "cara": "sorpresa", "pausa": 0.3, "video": {"medio": "BioBioChile", "titular": "Anglo American reconoce que continúan las filtraciones hacia el río Mapocho"}},
+ {"texto": "¿Vamos *por el noveno*?", "camara": "cara", "cara": "sospecha", "pausa": 0.7, "efecto": "golpe"}
+ ]}

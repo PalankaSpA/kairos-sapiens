@@ -1,0 +1,20 @@
+{"fecha": "2026-12-31", "tipo": "corto", "edicion": "youtuber", "titulo": "Dicen que tengo acento brasileño", "rotulo": "DICEN QUE TENGO\nACENTO BRASILEÑO",
+ "noticias": [
+  {"titular": "La economía de Brasil cayó 0,4% en el tercer trimestre, según el IBGE.", "medio": "Diario Financiero", "enlace": "https://www.df.cl/internacional/economia/brasil-pone-fin-a-cinco-anos-de-crecimiento-y-aumenta-la-presion-sobre-el"},
+  {"titular": "Manaos produjo 11 millones de celulares en 2025, según el gobierno de Amazonas.", "medio": "PIM Amazônia", "enlace": "https://pimamazonia.balponte.com.br/serafim-rebate-flavio-bolsonaro-zfm/"},
+  {"titular": "Chile extrajo el 22,9% del cobre de mina del mundo en 2025, según Cochilco.", "medio": "REDIMIN", "enlace": "https://www.redimin.cl/chile-extrae-23-del-cobre-mundial-pero-su-participacion-en-fundicion-cae-al-4"},
+  {"titular": "Las importaciones de celulares de Chile superaron los 2.000 millones de dólares en 2025.", "medio": "La Tercera", "enlace": "https://www.latercera.com/pulso/noticia/importaciones-de-tv-acentuaron-caida-en-un-2025-sin-mundial-para-chile-pero-celulares-superan-los-us-2000-millones/"}],
+ "tomas": [
+ {"texto": "Dicen que tengo *acento brasileño*.", "camara": "medio", "cara": "sospecha", "pausa": 0.3},
+ {"texto": "Yo soy *del Mapocho*. Miren: sangre verde.", "camara": "cerca", "cara": "lentes", "pausa": 0.3},
+ {"texto": "Bueno, es *reciente*. Me caí hace poco.", "camara": "medio", "cara": "pena", "pausa": 0.3},
+ {"texto": "Y dudo que me hayan fabricado *en Chile*.", "camara": "cara", "cara": "sospecha", "pausa": 0.4, "efecto": "golpe"},
+ {"texto": "Así que busqué. La economía de Brasil cayó *cero coma cuatro*.", "camara": "medio", "cara": "normal", "pausa": 0.2, "fuente": "IBGE, tercer trimestre de 2026"},
+ {"texto": "Yo caí *al Mapocho*. Gano yo.", "camara": "cerca", "cara": "lentes", "pausa": 0.35},
+ {"texto": "Pero en Brasil hicieron *once millones* de celulares en un año.", "camara": "medio", "cara": "sorpresa", "pausa": 0.3, "fuente": "gobierno de Amazonas, 2025"},
+ {"texto": "Chile saca casi *un cuarto* del cobre del mundo.", "camara": "cerro", "cara": "normal", "pausa": 0.25, "fuente": "Cochilco, 2025"},
+ {"texto": "¿Y los celulares? Los compra hechos: *dos mil millones* de dólares al año.", "camara": "medio", "cara": "sorpresa", "pausa": 0.35, "fuente": "La Tercera, 2025"},
+ {"texto": "Vendemos la piedra, y compramos *el teléfono*.", "camara": "cerca", "cara": "sospecha", "pausa": 0.45},
+ {"texto": "Podríamos hacerlos acá. Pero primero, *una mesa de trabajo*.", "camara": "medio", "cara": "lentes", "pausa": 0.35},
+ {"texto": "Así que sí, capaz que sea brasileño. *Obrigado, po.*", "camara": "cara", "cara": "lentes", "pausa": 0.9, "efecto": "golpe"}
+ ]}

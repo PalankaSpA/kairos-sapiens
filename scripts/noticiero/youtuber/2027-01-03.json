@@ -1,0 +1,13 @@
+{"fecha": "2027-01-03", "tipo": "corto", "edicion": "youtuber", "titulo": "Probé consejos de millonarios sin tener un peso", "rotulo": "PROBANDO CONSEJOS\nDE MILLONARIOS", "noticias": [{"titular": "En Chile, una familia pobre tarda seis generaciones en llegar al ingreso promedio, según la OCDE (2018).", "medio": "Emol", "enlace": "https://www.emol.com/noticias/Economia/2018/06/15/909927/OCDE-Seis-generaciones-para-que-un-nino-chileno-pobre-suba-en-la-escala-social.html"}],
+ "tomas": [
+ {"texto": "Probé consejos de millonarios *sin tener un peso*.", "camara": "medio", "cara": "lentes", "pausa": 0.16},
+ {"texto": "Uno: deja el café.", "camara": "medio", "cara": "normal", "pausa": 0.16, "cosa": {"que": "cafe", "x": 820, "y": 620, "grano": 30}},
+ {"texto": "Yo no tomaba café. Tomaba *río*.", "camara": "cerca", "cara": "sospecha", "pausa": 0.3},
+ {"texto": "Dos: invierte en ti.", "camara": "medio", "cara": "lentes", "pausa": 0.16, "efecto": "brillo"},
+ {"texto": "Me compré a mí. *Perdí plata.*", "camara": "cara", "cara": "pena", "pausa": 0.4},
+ {"texto": "Tres: pídele un préstamo a tu papá.", "camara": "medio", "cara": "normal", "pausa": 0.16},
+ {"texto": "Mi papá era *una impresora*.", "camara": "medio", "cara": "normal", "pausa": 0.5, "cosa": {"que": "impresora", "x": 800, "y": 600, "grano": 30}, "efecto": "golpe"},
+ {"texto": "En Chile, una familia pobre tarda *seis generaciones*", "camara": "torre", "cara": "normal", "pausa": 0.05, "fuente": "OCDE, 2018"},
+ {"texto": "en llegar al ingreso promedio.", "camara": "cerca", "cara": "normal", "pausa": 0.35, "fuente": "OCDE, 2018"},
+ {"texto": "Son ciento ochenta años *sin café*.", "camara": "cara", "cara": "sospecha", "pausa": 0.8, "fuente": "OCDE, 2018", "efecto": "golpe"}
+ ]}

@@ -1,0 +1,61 @@
+{
+ "fecha": "2026-12-31",
+ "tipo": "corto",
+ "edicion": "horoscopo",
+ "titulo": "Horóscopo 2027",
+ "rotulo": "Horóscopo 2027",
+ "tomas": [
+  {
+   "quien": "michi",
+   "signo": "Leo",
+   "con": "Júpiter",
+   "texto": "Leo. Júpiter, el planeta más grande, se queda en tu signo hasta fines de julio. Dos egos enormes en una sola pieza. Te van a aplaudir por abrir un frasco. Acepta el aplauso. Después fíjate quién se quedó a lavar los platos. Con esa gente se celebra."
+  },
+  {
+   "quien": "melisa",
+   "signo": "Leo",
+   "con": "Júpiter",
+   "texto": "Que brilles sin cansarte, cariño, y que te quieran igual cuando apagues la luz. Y un ritual para partir. Dale las gracias a alguien que te ayudó sin que se notara."
+  },
+  {
+   "quien": "michi",
+   "texto": "¿Quieres tu tarot personalizado? Está en michitarot.cl. Yo saco una carta y te contesto de frente. Gratis, tres veces al día."
+  },
+  {
+   "quien": "melisa",
+   "texto": "Yo saco tres cartas, cariño, y miro tu signo y tu número de vida. Una gratis a la semana."
+  },
+  {
+   "quien": "michi",
+   "texto": "Y se vienen más gatos. Síguenos.",
+   "pose": "michi-despedida"
+  }
+ ],
+ "signo": "Leo",
+ "con": "Júpiter",
+ "pose": "michi-despedida",
+ "laminas": [
+  {
+   "quien": "michi",
+   "rotulo": "Lo que hay en el cielo",
+   "texto": "Júpiter, el planeta más grande, se queda en tu signo hasta fines de julio. Dos egos enormes en una sola pieza."
+  },
+  {
+   "quien": "michi",
+   "rotulo": "Lo que dice Michidamus",
+   "texto": "Te van a aplaudir por abrir un frasco. Acepta el aplauso. Después fíjate quién se quedó a lavar los platos. Con esa gente se celebra."
+  },
+  {
+   "quien": "melisa",
+   "rotulo": "La bendición de Melisa",
+   "texto": "Que brilles sin cansarte, cariño, y que te quieran igual cuando apagues la luz."
+  },
+  {
+   "quien": "melisa",
+   "rotulo": "Tu ritual para partir el año",
+   "texto": "Dale las gracias a alguien que te ayudó sin que se notara."
+  }
+ ],
+ "cierre": "Mándaselo a tu Leo de confianza",
+ "enlace": "Síguenos. Los doce signos están en michitarot.cl/horoscopo-2027"
+}

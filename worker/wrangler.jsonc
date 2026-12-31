@@ -13,9 +13,16 @@
   // ID_DEL_KV_DE_MICHI por la variable de build MICHI_KV_ID antes de `npx wrangler deploy`.
   // La clave de esa página es el secreto DIARIO_CLAVE: npx wrangler secret put DIARIO_CLAVE
   // 11:00 y 12:00 UTC son la cacerola (avisos.js): solo manda el que cae a las 8:00 en Chile.
-  "triggers": { "crons": ["30 9 * * *", "0 13 * * *", "0 23 * * *", "0 11 * * *", "0 12 * * *"] },
+  // 16:00 y 17:00 UTC son el carrusel de Instagram (instagram.js): publica el que cae a las 13:00.
+  // 22:30 y 23:30 UTC: los reels de la campaña (programados.js); actúa el que cae a las 19:30.
+  // 00:15 a 02:45 UTC, y desde las 23:15 el domingo: el reel del día (instagram.js), cuando su video ya es público.
+  // A los 10 y 40 minutos de cada hora: el Instagram de los michis (michis.js); solo actúa a la hora del calendario.
+  // Domingo 14:00 UTC: el guion del noticiero en video (noticiero.js).
+  "triggers": { "crons": ["30 9 * * *", "0 13 * * *", "0 23 * * *", "0 11 * * *", "0 12 * * *", "0 16 * * *", "0 17 * * *", "0 14 * * SUN", "0 21 * * SUN", "15,45 23 * * SUN", "15,45 0-2 * * *", "30,50 22,23 * * *", "0 19 * * *", "15,45 20,21 * * *", "15,45 22,23 * * WED-FRI", "10,40 * * * *"] },
   // Workers AI: el modelo corre en la misma cuenta de Cloudflare, sin API key.
   "ai": { "binding": "AI" },
+  // Browser Run saca las imágenes del carrusel. Workers Paid trae 10 horas al mes.
+  "browser": { "binding": "BROWSER" },
   // Sin registros guardados: es lo que promete privacidad.html.
   "observability": { "enabled": false },
   // El Diario, los especiales y los contadores de la portada. Wrangler lo crea solo en el primer
@@ -56,6 +63,17 @@
     // cacerola.html, para probarla. TOPE_AVISOS: cuántos dispositivos pueden activarla.
     "AVISOS_ABIERTOS": "0",
     "TOPE_AVISOS": "3000",
+    // El Diario en Instagram (instagram.js): "1" publica un carrusel al día a las 13:00, "prueba"
+    // arma las imágenes sin publicar, "0" apagado. Necesita el secreto INSTAGRAM_TOKEN; sin él no
+    // hace nada. INSTAGRAM_CUENTA evita publicar en otra cuenta por error.
+    "INSTAGRAM": "1",
+    "INSTAGRAM_CUENTA": "kairosmapocho",
+    // El número de la cuenta. Solo hace falta si el permiso no lo dice ("Probar la conexión" avisa).
+    "INSTAGRAM_ID": "17841477562910904",
+    // El Instagram de los michis (michis.js): "1" publica lo de michis-calendario.js, otro valor nada.
+    // Necesita el secreto MICHI_INSTAGRAM_TOKEN y el usuario de la cuenta, sin @, para no publicar en otra.
+    "MICHI_INSTAGRAM": "1",
+    "MICHI_INSTAGRAM_CUENTA": "michitarot.cl",
     // El diario por correo (correo.js), con Brevo. Apagado hasta llenar estos tres y cargar el
     // secreto BREVO_API_KEY. Pasos en README.md.
     "BREVO_LISTA": "",

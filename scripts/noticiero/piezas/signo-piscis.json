@@ -1,0 +1,61 @@
+{
+ "fecha": "2026-12-31",
+ "tipo": "corto",
+ "edicion": "horoscopo",
+ "titulo": "Horóscopo 2027",
+ "rotulo": "Horóscopo 2027",
+ "tomas": [
+  {
+   "quien": "michi",
+   "signo": "Piscis",
+   "con": "Neptuno",
+   "texto": "Piscis. Neptuno se fue de tu signo a principios de 2026, después de catorce años. Con esa neblina, yo tampoco habría encontrado las llaves. Un sueño te dará una idea buenísima y la olvidarás en la ducha. Ahora que despejó, mira qué penas son tuyas y cuáles recogiste en el camino."
+  },
+  {
+   "quien": "melisa",
+   "signo": "Piscis",
+   "con": "Neptuno",
+   "texto": "Que el corazón te quede blandito y con puerta, cariño. Con puerta. Y un ritual para partir. Anota lo que sueñes la primera noche del año. Si no te acuerdas, inventa algo bonito."
+  },
+  {
+   "quien": "michi",
+   "texto": "¿Quieres tu tarot personalizado? Está en michitarot.cl. Yo saco una carta y te contesto de frente. Gratis, tres veces al día."
+  },
+  {
+   "quien": "melisa",
+   "texto": "Yo saco tres cartas, cariño, y miro tu signo y tu número de vida. Una gratis a la semana."
+  },
+  {
+   "quien": "michi",
+   "texto": "Y se vienen más gatos. Síguenos.",
+   "pose": "michi-despedida"
+  }
+ ],
+ "signo": "Piscis",
+ "con": "Neptuno",
+ "pose": "michi-despedida",
+ "laminas": [
+  {
+   "quien": "michi",
+   "rotulo": "Lo que hay en el cielo",
+   "texto": "Neptuno se fue de tu signo a principios de 2026, después de catorce años. Con esa neblina, yo tampoco habría encontrado las llaves."
+  },
+  {
+   "quien": "michi",
+   "rotulo": "Lo que dice Michidamus",
+   "texto": "Un sueño te dará una idea buenísima y la olvidarás en la ducha. Ahora que despejó, mira qué penas son tuyas y cuáles recogiste en el camino."
+  },
+  {
+   "quien": "melisa",
+   "rotulo": "La bendición de Melisa",
+   "texto": "Que el corazón te quede blandito y con puerta, cariño. Con puerta."
+  },
+  {
+   "quien": "melisa",
+   "rotulo": "Tu ritual para partir el año",
+   "texto": "Anota lo que sueñes la primera noche del año. Si no te acuerdas, inventa algo bonito."
+  }
+ ],
+ "cierre": "Mándaselo a tu Piscis de confianza",
+ "enlace": "Síguenos. Los doce signos están en michitarot.cl/horoscopo-2027"
+}

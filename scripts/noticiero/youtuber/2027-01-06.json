@@ -1,0 +1,17 @@
+{"fecha": "2027-01-06", "tipo": "corto", "edicion": "youtuber", "titulo": "Si te cargan los noticieros, no te recomiendo el mío", "rotulo": "SI TE CARGAN\nLOS NOTICIEROS", "noticias": [{"titular": "La Superintendencia del Medio Ambiente tardó 16 días en intensificar las medidas para parar Los Bronces.", "medio": "La Tercera", "enlace": "https://www.latercera.com/nacional/noticia/sma-bajo-presion-los-16-dias-que-tardo-en-intensificar-las-medidas-para-paralizar-los-bronces-ante-evidente-riesgo-de-descargas/"}],
+ "tomas": [
+ {"texto": "Si te cargan los noticieros,", "camara": "medio", "pausa": 0.08},
+ {"texto": "no te voy a recomendar *el mío*.", "camara": "cerca", "cara": "sospecha", "pausa": 0.45},
+ {"texto": "*¿O sí?*", "camara": "cara", "cara": "lentes", "pausa": 0.45, "efecto": "golpe"},
+ {"texto": "Kairos *vuela*.", "escena": "vuelo", "cine": true, "voz": "profunda", "pausa": 0.7},
+ {"texto": "Le pega a *la inflación*.", "escena": "inflacion", "cine": true, "voz": "profunda", "pausa": 0.5},
+ {"texto": "Salta el Mapocho *en micro*.", "escena": "micro", "cine": true, "voz": "profunda", "pausa": 0.4},
+ {"texto": "Y levanta una torre *con una mano*.", "escena": "torre", "cine": true, "voz": "profunda", "pausa": 0.5, "efecto": "golpe"},
+ {"texto": "Ya. *No vuelo.*", "camara": "cerca", "cara": "pena", "pausa": 0.3},
+ {"texto": "Era un hilo, y una paloma *cansada*.", "escena": "hilo", "pausa": 0.5, "efecto": "triste"},
+ {"texto": "Lo único que vuela en Chile *son los precios*.", "camara": "cara", "cara": "sospecha", "pausa": 0.5, "efecto": "golpe"},
+ {"texto": "Mi noticiero de verdad *es esto*:", "camara": "medio", "pausa": 0.2},
+ {"texto": "", "clip": "cuna-16-dias.mp4", "rotulo": "de verdad", "pausa": 0},
+ {"texto": "Así que no te suscribas.", "camara": "medio", "cara": "normal", "pausa": 0.45},
+ {"texto": "*¿O sí?*", "camara": "cara", "cara": "lentes", "pausa": 0.7, "efecto": "golpe"}
+ ]}

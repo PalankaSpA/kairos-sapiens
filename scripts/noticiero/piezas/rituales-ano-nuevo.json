@@ -1,0 +1,117 @@
+{
+ "fecha": "2026-12-31",
+ "tipo": "corto",
+ "edicion": "horoscopo",
+ "rotulo": "Rituales para el 31",
+ "titulo": "Año Nuevo, según el tarot",
+ "signo": "Cinco rituales",
+ "con": "para la noche del 31",
+ "cartas": [
+  [
+   "el-loco",
+   false
+  ],
+  [
+   "la-muerte",
+   false
+  ]
+ ],
+ "pose": "michi-despedida",
+ "tomas": [
+  {
+   "quien": "michi",
+   "texto": "Miau. El Gato Gris anda de viaje y mandó cinco rituales de Año Nuevo por correo. Yo les puse carta."
+  },
+  {
+   "quien": "michi",
+   "signo": "La maleta",
+   "con": "con El Loco",
+   "carta": "el-loco",
+   "texto": "La maleta. Escribe qué quieres ir a buscar este año, guárdalo en una maleta vacía y da una vuelta a la manzana."
+  },
+  {
+   "quien": "michi",
+   "signo": "Las lentejas",
+   "con": "con Nueve de Copas",
+   "carta": "nueve-de-copas",
+   "texto": "Las lentejas. Échate lentejas secas al bolsillo. Por cada una que saques, nombra algo bueno que tuviste."
+  },
+  {
+   "quien": "michi",
+   "signo": "Doce campanadas",
+   "con": "con Ocho de Oros",
+   "carta": "ocho-de-oros",
+   "texto": "Doce campanadas. Anota una cosa chica para cada mes. Si un mes no resulta, se tacha sin pedir perdón."
+  },
+  {
+   "quien": "michi",
+   "signo": "Barrer hacia afuera",
+   "con": "con La Muerte",
+   "carta": "la-muerte",
+   "texto": "Barrer hacia afuera. Barre hacia la puerta y di en voz alta algo que no entra al año nuevo. Esta carta habla de cierres, no de lo que te imaginas."
+  },
+  {
+   "quien": "michi",
+   "signo": "El papel roto",
+   "con": "con Ocho de Copas",
+   "carta": "ocho-de-copas",
+   "texto": "El papel roto. Escribe lo que ya no quieres cargar, léelo una vez, rómpelo en pedacitos y bótalo afuera."
+  },
+  {
+   "quien": "melisa",
+   "texto": "Ninguno promete nada, cariño. Sirven para hacer una pausa, y eso ya es harto."
+  },
+  {
+   "quien": "michi",
+   "texto": "¿Quieres tu tarot personalizado? Está en michitarot.cl. Yo saco una carta y te contesto de frente. Gratis, tres veces al día."
+  },
+  {
+   "quien": "melisa",
+   "texto": "Yo saco tres cartas, cariño, y miro tu signo y tu número de vida. Una gratis a la semana."
+  },
+  {
+   "quien": "michi",
+   "texto": "Y se vienen más gatos. Síguenos.",
+   "pose": "michi-despedida"
+  }
+ ],
+ "laminas": [
+  {
+   "quien": "michi",
+   "rotulo": "La maleta, con El Loco",
+   "texto": "Para ir a buscar algo. Escribe qué quieres buscar este año, guarda el papel en una maleta vacía y da una vuelta a la manzana con ella.",
+   "carta": "el-loco"
+  },
+  {
+   "quien": "michi",
+   "rotulo": "Las lentejas, con Nueve de Copas",
+   "texto": "Para mirar lo que sí hubo. Échate lentejas secas al bolsillo. Sácalas de a una y, por cada una, nombra algo bueno que tuviste.",
+   "carta": "nueve-de-copas"
+  },
+  {
+   "quien": "michi",
+   "rotulo": "Doce campanadas, con Ocho de Oros",
+   "texto": "Para empezar de a poco. Anota una cosa chica para cada mes. Chica de verdad. Si un mes no resulta, se tacha sin pedir perdón.",
+   "carta": "ocho-de-oros"
+  },
+  {
+   "quien": "michi",
+   "rotulo": "Barrer hacia afuera, con La Muerte",
+   "texto": "Para cerrar el año. Barre hacia la puerta y di en voz alta algo que no entra al 2027. Esta carta habla de cierres, no de lo que te imaginas.",
+   "carta": "la-muerte"
+  },
+  {
+   "quien": "michi",
+   "rotulo": "El papel roto, con Ocho de Copas",
+   "texto": "Para soltar algo. Escribe lo que ya no quieres cargar, léelo una vez, rómpelo en pedacitos y bótalo en la basura de afuera.",
+   "carta": "ocho-de-copas"
+  },
+  {
+   "quien": "melisa",
+   "rotulo": "Antes de que preguntes",
+   "texto": "Ninguno promete nada, cariño. Sirven para hacer una pausa, y eso ya es harto. Los pasos completos están en michitarot.cl/torre"
+  }
+ ],
+ "cierre": "Guárdalo para el 31, y cuéntanos cuál hiciste",
+ "enlace": "Síguenos. Los rituales los mandó el Gato Gris, que sigue de viaje"
+}

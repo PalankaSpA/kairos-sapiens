@@ -1,0 +1,52 @@
+{
+ "fecha": "2027-01-04",
+ "tipo": "corto",
+ "edicion": "horoscopo",
+ "titulo": "Cáncer, Escorpio, Piscis: tu horóscopo, según un gato",
+ "rotulo": "El horóscopo de Michidamus",
+ "tomas": [
+  {
+   "quien": "michi",
+   "texto": "Miau. Esta semana, los signos de agua."
+  },
+  {
+   "quien": "michi",
+   "signo": "Cáncer",
+   "con": "espejo mágico",
+   "texto": "Cáncer. Le pregunté quién es el más bonito y contestó que yo. Magia confirmada. Para ti dice que un táper volverá a casa. Guardas recuerdos como quien guarda bolsas: por si acaso. Algunos ya cumplieron. Puedes soltarlos sin que se acabe el cariño."
+  },
+  {
+   "quien": "michi",
+   "signo": "Escorpio",
+   "con": "dos cartas",
+   "texto": "Escorpio. Escondí una y ahora no la encuentro. La otra es la cuenta de la luz. Predice luz. Perdonar no obliga a volver a prestar el cargador. Son dos trámites distintos."
+  },
+  {
+   "quien": "michi",
+   "signo": "Piscis",
+   "con": "ondas mentales",
+   "texto": "Piscis. Capté radio Biobío. No sé si cuenta. Una almohada te revelará su nombre. Imaginarse las cosas es un don, y también una manera de no preguntarlas. ¿Qué te estás contando que podrías preguntar?"
+  },
+  {
+   "quien": "melisa",
+   "texto": "Que esta semana te cuiden como cuidas, cariño. Y que te dejes."
+  },
+  {
+   "quien": "michi",
+   "texto": "Faltan nueve signos. Están todos en la web."
+  },
+  {
+   "quien": "michi",
+   "texto": "¿Quieres tu tarot personalizado? Está en michitarot.cl. Yo saco una carta y te contesto de frente. Gratis, tres veces al día."
+  },
+  {
+   "quien": "melisa",
+   "texto": "Yo saco tres cartas, cariño, y miro tu signo y tu número de vida. Una gratis a la semana."
+  },
+  {
+   "quien": "michi",
+   "texto": "Y se vienen más gatos. Síguenos.",
+   "pose": "michi-despedida"
+  }
+ ]
+}

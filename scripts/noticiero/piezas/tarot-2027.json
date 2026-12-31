@@ -1,0 +1,87 @@
+{
+ "fecha": "2027-01-02",
+ "tipo": "corto",
+ "edicion": "horoscopo",
+ "rotulo": "El tarot del 2027",
+ "titulo": "El tarot del 2027",
+ "signo": "La Justicia",
+ "con": "la carta once",
+ "pose": "michi-despedida",
+ "tomas": [
+  {
+   "quien": "michi",
+   "texto": "Miau. El 2027 también tiene su carta. Se suman sus números y da once."
+  },
+  {
+   "quien": "michi",
+   "signo": "La Justicia",
+   "con": "la carta once",
+   "carta": "la-justicia",
+   "texto": "La once es La Justicia. Tiene una espada, una balanza y cara de no aceptar excusas. Me cae bien."
+  },
+  {
+   "quien": "michi",
+   "signo": "La Justicia",
+   "con": "la carta once",
+   "carta": "la-justicia",
+   "texto": "No viene a castigar a nadie. Pregunta si pesas todo con la misma balanza: lo que das, lo que aguantas y lo que te guardas."
+  },
+  {
+   "quien": "michi",
+   "signo": "La Justicia",
+   "con": "la carta once",
+   "carta": "la-justicia",
+   "texto": "Mi profecía: vas a encontrar la boleta un día después de necesitarla. Es broma. El futuro no lo sabe nadie, y menos un gato."
+  },
+  {
+   "quien": "melisa",
+   "signo": "La Justicia",
+   "con": "la carta once",
+   "carta": "la-justicia",
+   "texto": "Que este año lo justo también sea justo contigo, cariño."
+  },
+  {
+   "quien": "michi",
+   "texto": "¿Quieres tu tarot personalizado? Está en michitarot.cl. Yo saco una carta y te contesto de frente. Gratis, tres veces al día."
+  },
+  {
+   "quien": "melisa",
+   "texto": "Yo saco tres cartas, cariño, y miro tu signo y tu número de vida. Una gratis a la semana."
+  },
+  {
+   "quien": "michi",
+   "texto": "Y se vienen más gatos. Síguenos.",
+   "pose": "michi-despedida"
+  }
+ ],
+ "laminas": [
+  {
+   "quien": "michi",
+   "rotulo": "Por qué La Justicia",
+   "texto": "2 + 0 + 2 + 7 = 11, y la carta once es La Justicia. En otros mazos es La Fuerza. En el mío no, y en el mío mando yo."
+  },
+  {
+   "quien": "michi",
+   "rotulo": "Lo que dice la carta",
+   "texto": "Una espada, una balanza y cara de no aceptar excusas. No viene a castigar: pregunta si pesas todo con la misma vara."
+  },
+  {
+   "quien": "michi",
+   "rotulo": "Para pensar en 2027",
+   "texto": "¿Qué estás cargando que no te tocaba? ¿Y qué sí te toca, aunque le eches la culpa al perro?"
+  },
+  {
+   "quien": "melisa",
+   "rotulo": "La bendición de Melisa",
+   "texto": "Que este año lo justo también sea justo contigo, cariño."
+  }
+ ],
+ "cierre": "Esta es la carta del año. Falta la tuya",
+ "enlace": "Síguenos, y sácala gratis en michitarot.cl",
+ "cartas": [
+  [
+   "la-justicia",
+   false
+  ]
+ ]
+}

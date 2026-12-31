@@ -1,0 +1,52 @@
+{
+ "fecha": "2027-01-11",
+ "tipo": "corto",
+ "edicion": "horoscopo",
+ "titulo": "Aries, Leo, Sagitario: tu horóscopo, según un gato",
+ "rotulo": "El horóscopo de Michidamus",
+ "tomas": [
+  {
+   "quien": "michi",
+   "texto": "Miau. Esta semana, los signos de fuego."
+  },
+  {
+   "quien": "michi",
+   "signo": "Aries",
+   "con": "numerología",
+   "texto": "Aries. Conté tus pasos de hoy: demasiados. El número te recomienda una silla. Vas a ganar una discusión que nadie estaba teniendo. No toda molestia es una pelea. Algunas son hambre, sueño o calor. Revisa esas tres antes de embestir."
+  },
+  {
+   "quien": "michi",
+   "signo": "Leo",
+   "con": "borra de café",
+   "texto": "Leo. La taza estaba vacía porque me la tomé. Eso explica que lleve dos días despierto. Una foto tuya saldrá bien, sin querer. Lo que haces bien no deja de contar cuando nadie lo celebra. Celébralo tú, aunque sea con sardinas."
+  },
+  {
+   "quien": "michi",
+   "signo": "Sagitario",
+   "con": "runas",
+   "texto": "Sagitario. Tiré una y salió corriendo un lagartijo. Así que no era runa. Tu mochila tendrá una segunda juventud. Prometes con la boca llena de entusiasmo. Antes del próximo \"yo voy\", mira cuántos llevas esta semana."
+  },
+  {
+   "quien": "melisa",
+   "texto": "Que esta semana te alcancen las ganas, cariño. Y si no alcanzan, que alcance la siesta."
+  },
+  {
+   "quien": "michi",
+   "texto": "Faltan nueve signos. Están todos en la web."
+  },
+  {
+   "quien": "michi",
+   "texto": "¿Quieres tu tarot personalizado? Está en michitarot.cl. Yo saco una carta y te contesto de frente. Gratis, tres veces al día."
+  },
+  {
+   "quien": "melisa",
+   "texto": "Yo saco tres cartas, cariño, y miro tu signo y tu número de vida. Una gratis a la semana."
+  },
+  {
+   "quien": "michi",
+   "texto": "Y se vienen más gatos. Síguenos.",
+   "pose": "michi-despedida"
+  }
+ ]
+}

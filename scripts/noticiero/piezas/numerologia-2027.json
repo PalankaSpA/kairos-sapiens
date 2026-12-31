@@ -1,0 +1,95 @@
+{
+ "fecha": "2027-01-01",
+ "tipo": "corto",
+ "edicion": "horoscopo",
+ "rotulo": "Numerología 2027",
+ "titulo": "Numerología 2027",
+ "signo": "2027",
+ "con": "suma once",
+ "numero": 11,
+ "gato": "melisa",
+ "pose": "melisa-tibia",
+ "tomas": [
+  {
+   "quien": "michi",
+   "texto": "Melisa sacó la cuenta del 2027. Yo supervisé desde una caja."
+  },
+  {
+   "quien": "melisa",
+   "signo": "2027",
+   "con": "suma once",
+   "numero": 11,
+   "texto": "Dos más cero, más dos, más siete: once. Son dos unos, uno al lado del otro. El once habla de intuición y de compañía, cariño."
+  },
+  {
+   "quien": "melisa",
+   "signo": "Tu año",
+   "con": "día + mes + 11",
+   "texto": "¿Y tu año personal? Suma las cifras de tu día y de tu mes de nacimiento, y agrégale once. Si pasa de nueve, vuelve a sumar las cifras.",
+   "numero": 11
+  },
+  {
+   "quien": "melisa",
+   "signo": "14 de marzo",
+   "con": "8 + 11 = 19, y queda en 1",
+   "texto": "Por ejemplo, el catorce de marzo. Uno más cuatro, más tres: ocho. Más once: diecinueve. Uno más nueve: diez. Uno más cero: uno. Es un año para partir algo, aunque sea chico.",
+   "numero": 1
+  },
+  {
+   "quien": "michi",
+   "texto": "Si usaste los dedos de las patas, también vale. Qué dice cada número está en el carrusel."
+  },
+  {
+   "quien": "michi",
+   "texto": "¿Quieres tu tarot personalizado? Está en michitarot.cl. Yo saco una carta y te contesto de frente. Gratis, tres veces al día."
+  },
+  {
+   "quien": "melisa",
+   "texto": "Yo saco tres cartas, cariño, y miro tu signo y tu número de vida. Una gratis a la semana."
+  },
+  {
+   "quien": "michi",
+   "texto": "Y se vienen más gatos. Síguenos.",
+   "pose": "michi-despedida"
+  }
+ ],
+ "laminas": [
+  {
+   "quien": "melisa",
+   "rotulo": "La cuenta del año",
+   "texto": "2 + 0 + 2 + 7 = 11\nDos unos, uno al lado del otro. Habla de intuición y de compañía: nadie tiene que hacerlo todo por su cuenta."
+  },
+  {
+   "quien": "melisa",
+   "rotulo": "Saca tu año personal",
+   "texto": "Suma las cifras de tu día y de tu mes de nacimiento, y agrégale 11. Si pasa de 9, vuelve a sumar las cifras."
+  },
+  {
+   "quien": "melisa",
+   "rotulo": "Un ejemplo: 14 de marzo",
+   "texto": "1 + 4 + 3 = 8\n8 + 11 = 19\n1 + 9 = 10\n1 + 0 = 1\nEs un año 1."
+  },
+  {
+   "quien": "melisa",
+   "rotulo": "Si te dio 1, 2 o 3",
+   "texto": "1. Partir algo, aunque sea chico.\n2. Hacer equipo sin perderte ahí.\n3. Decir lo tuyo y jugar más."
+  },
+  {
+   "quien": "melisa",
+   "rotulo": "Si te dio 4, 5 o 6",
+   "texto": "4. Ordenar de a poco, con pausas.\n5. Probar otro camino.\n6. Cuidar, y dejar que te cuiden."
+  },
+  {
+   "quien": "melisa",
+   "rotulo": "Si te dio 7, 8 o 9",
+   "texto": "7. Mirar para adentro sin apuro.\n8. Darle valor a lo que haces.\n9. Soltar lo que ya cumplió."
+  },
+  {
+   "quien": "michi",
+   "rotulo": "Michidamus opina",
+   "texto": "Los números no mandan a nadie. Yo sé contar hasta tres, que son mis siestas, y con eso me alcanza."
+  }
+ ],
+ "cierre": "¿Qué número te dio? Cuéntanos y síguenos",
+ "enlace": "Tu número de vida lo mira Melisa en michitarot.cl"
+}

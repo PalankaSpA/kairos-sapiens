@@ -1,0 +1,13 @@
+{"fecha": "2027-01-02", "tipo": "corto", "edicion": "youtuber",
+ "titulo": "Les debo una disculpa.", "rotulo": "Les debo una disculpa.", "animo": "triste",
+ "tomas": [
+ {"texto": "No quería hacer este video.", "camara": "cerca", "cara": "pena", "pausa": 0.45},
+ {"texto": "Pero cometí *un error*.", "camara": "cara", "cara": "pena", "pausa": 0.45},
+ {"texto": "Quiero que lo sepan por mí.", "camara": "cerca", "cara": "pena", "pausa": 0.35},
+ {"texto": "Lamentamos el impacto que esta situación pudo causar en el río,", "camara": "medio", "pausa": 0.1},
+ {"texto": "estamos colaborando con la autoridad,", "camara": "medio", "cara": "sospecha", "pausa": 0.1},
+ {"texto": "y nuestro compromiso con la comunidad", "camara": "cerca", "cara": "sospecha", "pausa": 0.4},
+ {"texto": "Perdón. *Este papel no es mío.*", "camara": "cara", "cara": "sorpresa", "cosa": {"que": "papel", "x": 850, "y": 1060, "grano": 24}, "pausa": 0.55, "efecto": "golpe"},
+ {"texto": "Venía flotando.", "camara": "agua", "pausa": 0.8},
+ {"texto": "Lo mío era que dije Nietzsche mal.", "camara": "cerca", "cara": "pena", "pausa": 0.6, "efecto": "triste"}
+ ]}

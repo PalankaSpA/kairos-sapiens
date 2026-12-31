@@ -102,7 +102,7 @@ const chat = { system: "s", messages: [{ role: "user", content: "hola" }] };
 // El mismo pago avisado varias veces a la vez suma una sola, y dos pagos juntos suman los dos
 {
   const e = env({ MP_ACCESS_TOKEN: "t", DIARIO_CLAVE: "clave-larga-123", CONTADORES: kvReal({ "donaciones:2026-12": "2000" }) });
-  const mp = async () => new Response(JSON.stringify({ status: "processed", currency: "CLP", total_amount: "1000", total_paid_amount: "1000", external_reference: "kairos-tarrito:x" }));
+  const mp = async () => new Response(JSON.stringify({ status: "processed", currency: "CLP", total_amount: "1000", total_paid_amount: "1000", external_reference: "kairos-tarrito-x" }));
   assert.equal((await estadoDonaciones(e, DIA)).total, 2000); // lo que ya había en KV no se pierde
   const r = await Promise.all(["ORD1", "ORD1", "ORD1", "ORD2"].map((o) => contarPago(e, o, undefined, DIA, mp)));
   assert.ok(r.every((x) => x.estado === 200));

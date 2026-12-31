@@ -28,6 +28,9 @@
   .noticia.fuera textarea { color: #948d9e; }
   .original { font-size: 0.85rem; color: #b8afa2; }
   .barra { position: fixed; left: 0; right: 0; bottom: 0; background: #12101a; border-top: 1px solid #463f52; padding: 0.7rem 1rem; }
+  .laminas { display: flex; gap: 0.5rem; overflow-x: auto; }
+  .laminas img { width: 14rem; height: auto; flex: none; }
+  #instagramTexto { white-space: pre-line; }
   .barra .fila { max-width: 44rem; margin: 0 auto; }
 </style>
 </head>
@@ -52,6 +55,63 @@
   <p class="estado" id="estado" role="status"></p>
   <div id="lista"></div>
 
+  <section id="whatsapp" aria-labelledby="whatsappTitulo">
+    <h2 id="whatsappTitulo">Para el canal de WhatsApp</h2>
+    <p class="estado">El mensaje de la edición que está publicada ahora. Cópialo y pégalo en el canal. No necesita la clave.</p>
+    <label for="whatsappTexto">Mensaje</label>
+    <textarea id="whatsappTexto" rows="9" readonly></textarea>
+    <div class="fila">
+      <button type="button" id="whatsappCopiar">Copiar para WhatsApp</button>
+    </div>
+    <p class="estado" id="whatsappEstado" role="status"></p>
+  </section>
+
+  <section id="instagram" hidden aria-labelledby="instagramTitulo">
+    <h2 id="instagramTitulo">Instagram</h2>
+    <p class="estado" id="instagramEstado" role="status"></p>
+    <ul id="instagramDias"></ul>
+    <div class="fila">
+      <button type="button" id="instagramConexion">Probar la conexión</button>
+      <button type="button" id="instagramMuestra">Ver cómo queda hoy</button>
+      <button type="button" id="instagramPublicar">Publicar ahora en Instagram</button>
+    </div>
+    <div class="laminas" id="instagramLaminas"></div>
+    <p class="original" id="instagramTexto"></p>
+  </section>
+
+  <section id="michis" hidden aria-labelledby="michisTitulo">
+    <h2 id="michisTitulo">El Instagram de los michis</h2>
+    <p class="estado" id="michisEstado" role="status"></p>
+    <ul id="michisDias"></ul>
+    <div class="fila">
+      <button type="button" id="michisConexion">Probar la conexión de los michis</button>
+    </div>
+  </section>
+
+  <section id="noticiero" hidden aria-labelledby="noticieroTitulo">
+    <h2 id="noticieroTitulo">Noticiero en video</h2>
+    <p class="estado" id="noticieroEstado" role="status">El guion se escribe solo los domingos en la mañana, y el video sale a las 20:00.</p>
+    <button type="button" id="noticieroEscribir">Escribir el guion ahora</button>
+    <div id="noticieroGuion"></div>
+  </section>
+
+  <section id="reflexiones" hidden aria-labelledby="reflexionesTitulo">
+    <h2 id="reflexionesTitulo">Reflexiones</h2>
+    <p class="estado">La de la semana sale sola cada miércoles. Aquí puedes hacer otra desde algo que alguien dijo. No pongas el nombre de alguien que no sabe que lo vas a publicar.</p>
+    <label for="reflexionFrase">Qué dijo</label>
+    <textarea id="reflexionFrase" rows="3" maxlength="300"></textarea>
+    <label for="reflexionQuien">Quién o dónde (opcional, se muestra)</label>
+    <textarea id="reflexionQuien" rows="1" maxlength="80" placeholder="Una vecina, en la feria"></textarea>
+    <div class="fila">
+      <button type="button" id="reflexionEscribir">Que Kairos lo piense</button>
+      <button type="button" class="principal" id="reflexionPublicar" hidden>Publicar esta reflexión</button>
+    </div>
+    <p class="estado" id="reflexionEstado" role="status"></p>
+    <div id="reflexionBorrador"></div>
+    <h3>Publicadas</h3>
+    <ul id="reflexionLista"></ul>
+  </section>
+
   <section id="sugerencias" hidden aria-labelledby="sugerenciasTitulo">
     <h2 id="sugerenciasTitulo">Lo que recomienda la gente</h2>
     <p class="estado">Medios de noticias que te recomiendan y contadores que les gustaría ver (las últimas 100, de los últimos 3 meses). No entran solos al diario: si te gusta un medio, pídeme sumarlo.</p>
@@ -67,6 +127,7 @@
   </div>
 </div>
 
+<script src="js/paginas.js"></script>
 <script>
 const PROXY_URL = 'https://kairos-proxy.rojasgpaulina.workers.dev/';
 const $ = (id) => document.getElementById(id);
@@ -180,6 +241,146 @@ function pintarSugerencias(lista) {
   $('sugerencias').hidden = false;
 }
 
+const DIA_IG = { armando: 'en camino', publicando: 'en camino', publicado: 'publicado', fallo: 'no salió', dudoso: 'no se sabe si salió' };
+const RESULTADO_IG = {
+  publicado: 'Publicado en Instagram.', 'sin-noticias': 'Hoy no hay un diario con al menos 3 noticias que sirvan.',
+  'ya-tomado': 'El de hoy ya salió o está en camino.', ocupado: 'Se está publicando ahora: espera unos minutos.',
+  'sin-permiso': 'Todavía falta conectar la cuenta.', muestra: 'Así queda con las noticias de ahora. No se publicó nada.',
+  fallo: 'No salió. El motivo está abajo.', 'conexion-ok': 'La conexión funciona. No se publicó nada.', 'conexion-mala': 'La conexión no funciona.', dudoso: 'No se sabe si salió: revisa en Instagram.',
+};
+
+function pintarInstagram(d) {
+  $('instagram').hidden = false;
+  const base = !d.conectado ? 'Falta conectar la cuenta: todavía no se publica nada.' :
+    d.modo === '1' ? 'Conectado. Sale solo todos los días a las 13:00.' : 'Conectado, pero la publicación automática está apagada.';
+  const vence = d.vence ? ` El permiso vence el ${new Date(d.vence).toLocaleDateString('es-CL')}.` : '';
+  $('instagramEstado').textContent = d.resultado
+    ? (RESULTADO_IG[d.resultado.estado] || d.resultado.estado) + (d.resultado.estado === 'conexion-mala' ? ` ${d.resultado.detalle}.` : '')
+    : base + vence;
+  $('instagramPublicar').disabled = $('instagramConexion').disabled = !d.conectado;
+  const ul = $('instagramDias');
+  ul.textContent = '';
+  for (const x of d.dias) {
+    const li = document.createElement('li');
+    li.textContent = `${x.fecha.replace(':especial', ', reel que invita al noticiero').replace(':noche', ', reel de la noche').replace(':campaña', ', reel de la campaña')}: ${DIA_IG[x.estado] || x.estado}${x.detalle && x.estado !== 'publicado' ? `. ${x.detalle}` : ''}`;
+    ul.appendChild(li);
+  }
+  if (d.resultado?.imagenes) {
+    $('instagramLaminas').textContent = '';
+    for (let i = 1; i <= d.resultado.imagenes; i++) {
+      const img = document.createElement('img');
+      img.src = `${PROXY_URL}instagram/${d.fecha}/${i}.jpg?v=${Date.now()}`;
+      img.alt = `Imagen ${i} de ${d.resultado.imagenes}`;
+      $('instagramLaminas').appendChild(img);
+    }
+    $('instagramTexto').textContent = d.resultado.texto;
+  }
+}
+
+async function instagram(accion, mientras) {
+  const botones = [$('instagramMuestra'), $('instagramPublicar'), $('instagramConexion')];
+  if (mientras) $('instagramEstado').textContent = mientras;
+  botones.forEach((b) => { b.disabled = true; });
+  try { pintarInstagram(await pedir(accion)); }
+  catch (e) { $('instagram').hidden = false; $('instagramEstado').textContent = 'No se pudo. Prueba de nuevo en un rato.'; botones.forEach((b) => { b.disabled = false; }); }
+  botones[0].disabled = false;
+}
+function pintarMichis(d) {
+  $('michis').hidden = false;
+  const falta = !d.cuenta ? 'Falta anotar el usuario de la cuenta.' : !d.conectado ? 'Falta conectar la cuenta: todavía no se publica nada.' : '';
+  $('michisEstado').textContent = d.resultado
+    ? (d.resultado.estado === 'sin-cuenta' ? falta : RESULTADO_IG[d.resultado.estado] || d.resultado.estado) + (d.resultado.estado === 'conexion-mala' ? ` ${d.resultado.detalle}.` : '')
+    : falta || (d.modo === '1' ? 'Conectado. Sale solo, según el calendario.' : 'Conectado, pero la publicación automática está apagada.');
+  const ul = $('michisDias');
+  ul.textContent = '';
+  const linea = (t) => { const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); };
+  for (const x of d.dias.slice(0, 7).reverse()) linea(`${x.fecha.replace(':', ', ')}: ${DIA_IG[x.estado] || x.estado}${x.detalle && x.estado !== 'publicado' ? `. ${x.detalle}` : ''}`);
+  for (const x of d.proximos.filter((p) => !d.dias.some((y) => y.fecha === `${p.fecha}:${p.pieza}`))) linea(`${x.fecha}, ${x.hora || 18}:10: ${x.tipo}, ${x.pieza}`);
+}
+async function michis(accion) {
+  $('michisConexion').disabled = true;
+  try { pintarMichis(await pedir(accion)); }
+  catch (e) { $('michis').hidden = false; $('michisEstado').textContent = 'No se pudo. Prueba de nuevo en un rato.'; }
+  $('michisConexion').disabled = false;
+}
+$('michisConexion').addEventListener('click', () => michis('michis-conexion'));
+$('instagramMuestra').addEventListener('click', () => instagram('instagram-muestra', 'Armando las imágenes… puede tardar un minuto.'));
+$('instagramConexion').addEventListener('click', () => instagram('instagram-conexion', 'Preguntándole a Meta…'));
+$('instagramPublicar').addEventListener('click', () => {
+  if (confirm('¿Publicar ahora el diario de hoy en Instagram? Las imágenes no se pueden corregir después.')) instagram('instagram-publicar', 'Publicando… puede tardar unos minutos. No cierres la página.');
+});
+
+$('noticieroEscribir').addEventListener('click', async () => {
+  const boton = $('noticieroEscribir'), caja = $('noticieroGuion');
+  boton.disabled = true;
+  $('noticieroEstado').textContent = 'Kairos está escribiendo… puede tardar un minuto.';
+  try {
+    const { guion } = await pedir('noticiero');
+    caja.textContent = '';
+    for (const n of guion.noticias) {
+      const p = document.createElement('p');
+      p.textContent = `${n.titular} ${n.quePaso} Kairos opina: ${n.opina} (${n.medio})`;
+      caja.appendChild(p);
+    }
+    $('noticieroEstado').textContent = 'Este es el guion. No se publicó nada.';
+  } catch (e) { $('noticieroEstado').textContent = 'No se pudo. Se puede escribir a lo más 4 veces al día.'; }
+  boton.disabled = false;
+});
+
+// Reflexiones (Pau, 29-12-2026): el borrador se puede corregir antes de publicarlo.
+let reflexion = null;
+const ERROR_REFLEXION = {
+  'frase-invalida': 'La frase tiene que tener entre 8 y 300 letras.', 'dato-personal': 'La frase trae un dato personal o un enlace. Sácalo y prueba de nuevo.',
+  'frase-delicada': 'Esa frase habla de alguien que lo puede estar pasando muy mal: no la uso para una reflexión.',
+  'texto-invalido': 'Algo quedó muy corto o muy largo. Deja al menos dos párrafos y una pregunta con signo de interrogación.',
+  'sin-reflexion': 'No salió una buena esta vez. Prueba de nuevo (hay un máximo por día).',
+};
+const avisarReflexion = (t) => { $('reflexionEstado').textContent = t; };
+async function listarReflexiones() {
+  const ul = $('reflexionLista');
+  const d = await fetch(PROXY_URL + 'reflexiones').then((r) => r.json()).catch(() => ({}));
+  ul.textContent = '';
+  for (const r of d.reflexiones || []) {
+    const li = document.createElement('li');
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = 'Quitar'; b.setAttribute('aria-label', 'Quitar: ' + r.titulo);
+    b.addEventListener('click', async () => {
+      if (!confirm(`¿Quitar "${r.titulo}"? No se puede recuperar.`)) return;
+      try { await pedir('reflexion-quitar', { id: r.id }); avisarReflexion('Quitada. La página desaparece en unos minutos.'); listarReflexiones(); }
+      catch (e) { avisarReflexion('No se pudo quitar.'); }
+    });
+    li.append(`${r.fecha} · ${r.titulo} `, b);
+    ul.appendChild(li);
+  }
+  if (!ul.children.length) ul.appendChild(Object.assign(document.createElement('li'), { textContent: 'Todavía ninguna desde aquí.' }));
+}
+$('reflexionEscribir').addEventListener('click', async () => {
+  $('reflexionEscribir').disabled = true;
+  avisarReflexion('Kairos lo está pensando… puede tardar un minuto.');
+  try {
+    const { reflexion: r } = await pedir('reflexion-escribir', { frase: $('reflexionFrase').value, quien: $('reflexionQuien').value });
+    const campos = [['Título', r.titulo, 2, 90], ['Bajada', r.bajada, 2, 200], ['Texto (un párrafo por línea)', r.parrafos.join('\n\n'), 16, 3400], ['La otra mirada', r.otraMirada, 5, 600], ['Preguntas (una por línea)', r.preguntas.join('\n'), 4, 700]].map((c) => campo(...c));
+    $('reflexionBorrador').replaceChildren(...campos.map(([caja]) => caja));
+    reflexion = { origen: r.origen, campos: campos.map(([, t]) => t) };
+    $('reflexionPublicar').hidden = false;
+    avisarReflexion('Este es el borrador. Corrígelo si quieres; todavía no se publica nada.');
+  } catch (e) { avisarReflexion(ERROR_REFLEXION[e.message] || 'No se pudo. Prueba de nuevo.'); }
+  $('reflexionEscribir').disabled = false;
+});
+$('reflexionPublicar').addEventListener('click', async () => {
+  const [titulo, bajada, texto, otraMirada, preguntas] = reflexion.campos.map((t) => t.value);
+  const separar = (t) => t.split(/\n+/).map((x) => x.trim()).filter(Boolean);
+  $('reflexionPublicar').disabled = true;
+  try {
+    await pedir('reflexion-publicar', { reflexion: { origen: reflexion.origen, titulo, bajada, parrafos: separar(texto), otraMirada, preguntas: separar(preguntas) } });
+    $('reflexionBorrador').textContent = $('reflexionFrase').value = $('reflexionQuien').value = '';
+    $('reflexionPublicar').hidden = true;
+    avisarReflexion('Publicada. Su página aparece en unos minutos.');
+    listarReflexiones();
+  } catch (e) { avisarReflexion(ERROR_REFLEXION[e.message] || 'No se pudo publicar.'); }
+  $('reflexionPublicar').disabled = false;
+});
+
 async function ver() {
   avisar('Cargando…');
   try {
@@ -189,6 +390,11 @@ async function ver() {
     if (!$('edicion').value) $('edicion').value = d.edicion || '';
     pintar();
     pintarSugerencias(d.sugerencias || []);
+    instagram('instagram');
+    michis('michis');
+    $('noticiero').hidden = false;
+    $('reflexiones').hidden = false;
+    listarReflexiones();
     if (d.publicado) avisar($('estado').textContent + ` Publicado ahora: el del ${d.publicado.fecha}.`);
   } catch (e) { avisar(MENSAJES[e.message] || 'No se pudo conectar. Prueba de nuevo.'); }
 }
@@ -227,6 +433,27 @@ $('despublicar').addEventListener('click', async () => {
 });
 
 if (clave()) { $('clave').value = clave(); ver(); }
+
+// Mensaje para el canal de WhatsApp (Pau, 27-12-2026): WhatsApp no deja publicar solo en
+// canales, así que se deja armado para copiar y pegar.
+async function armarWhatsapp() {
+  try {
+    const r = await fetch(PROXY_URL + 'diario');
+    const d = await r.json();
+    const pagina = window.KairosPaginas && KairosPaginas.paginaDeEdicion(d.fecha, d.edicion);
+    const url = 'https://kairos.palanka.cl/' + (pagina || '');
+    const titulares = (d.noticias || []).slice(0, 3).map((n) => '• ' + n.titular).join('\n');
+    $('whatsappTexto').value = `🗞️ Diario de Kairos · ${d.nombreEdicion || ''}\n\n${titulares}\n\nLo que opino de cada una, con su fuente: ${url}`;
+  } catch (e) {
+    $('whatsappEstado').textContent = 'No pude traer el diario. Prueba de nuevo en un rato.';
+  }
+}
+$('whatsappCopiar').addEventListener('click', async () => {
+  const t = $('whatsappTexto');
+  try { await navigator.clipboard.writeText(t.value); } catch (e) { t.select(); document.execCommand('copy'); }
+  $('whatsappEstado').textContent = 'Copiado. Ahora pégalo en el canal.';
+});
+armarWhatsapp();
 </script>
 </body>
 </html>

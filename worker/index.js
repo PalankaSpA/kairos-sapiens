@@ -24,7 +24,13 @@ import { armarBorrador, guardarBorrador, leerBorrador, leerPublicado, prepararPu
 import { crearPago, contarPago, confirmarPago, estadoDonaciones } from "./donar.js";
 import { atenderAvisos, CRONS_AVISO, estadoAvisos, HORA_AVISO, horaEnChile, mandarAvisos } from "./avisos.js";
 import { inscribir, mandarCorreo } from "./correo.js";
+import { CRONS_MICHIS, estadoMichis, estadoPublico, HORA_MICHIS, probarMichis, publicarMichis, servirMichis, tocaMichis } from "./michis.js";
+import { armarMuestra, CRONS_BUENA, CRONS_INSTAGRAM, CRONS_PROGRAMADOS, CRONS_REEL, CRONS_REFLEXION, estadoInstagram, HORA_BUENA, HORA_INSTAGRAM, HORA_PROGRAMADOS, instagramDelDia, probarConexion, publicarEnInstagram, publicarProgramado, publicarReel, reelDeAhora, tocaReelDeReflexion, servirImagen } from "./instagram.js";
+import { lanzarTarea, lanzarVideo } from "./github.js";
+import { armarCorto, armarDiario, armarNoticiero, CRON_BUENA, CRON_ESPECIAL, CRON_NOTICIERO, leerCorto, leerNoticiero } from "./noticiero.js";
+import { armarPreguntas, leerPreguntas, probarYouTube } from "./preguntas.js";
 import { actualizarTemasPropios, atenderTemaPropio, estadoTemaPropio, limpiarTemas, temaAbierto } from "./tema-propio.js";
+import { borradorDeFrase, diaDeVideo, leerReflexiones, leerVideo, publicarReflexion, quitarReflexion, reflexionDeLaSemana, videoDeLaSemana } from "./reflexiones.js";
 import { atenderMuro, leerMuro, limpiarMuro } from "./muro.js";
 import { actualizarLinea, atenderLinea, leerEspera, leerLinea } from "./linea.js";
 import { leerPasado, pedirPasado } from "./pasado.js";
@@ -324,6 +330,47 @@ async function atenderDiarioAdmin(env, datos, origen) {
     if (!publicado) return responder({ error: "pedido-invalido" }, 400, origen);
     return responder({ ok: true, publicado }, 200, origen);
   }
+  // Volver a escribir el guion del noticiero (noticiero.js), sin esperar al domingo.
+  if (datos.accion === "noticiero") {
+    const guion = await armarNoticiero(env, fecha).catch(() => null);
+    return guion ? responder({ guion }, 200, origen) : responder({ error: "sin-noticiero" }, 503, origen);
+  }
+  // El short de una edición que ya salió.
+  if (datos.accion === "corto") {
+    const guion = await armarCorto(env, fecha, edicion).catch(() => null);
+    return guion ? responder({ guion }, 200, origen) : responder({ error: "sin-noticiero" }, 503, origen);
+  }
+  // El Instagram de los michis (michis.js): cómo va y si el permiso sirve. No publica nada.
+  if (["michis", "michis-conexion"].includes(datos.accion)) {
+    try {
+      const resultado = datos.accion === "michis-conexion" ? await probarMichis(env) : null;
+      return responder({ resultado, ...(await estadoMichis(env, hoyEnChile())) }, 200, origen);
+    } catch (e) {
+      return responder({ error: "instagram-caido", detalle: String(e?.message || "").slice(0, 200) }, 503, origen);
+    }
+  }
+  // El carrusel de Instagram (instagram.js): cómo va, una muestra sin publicar y publicar ahora.
+  if (["instagram", "instagram-conexion", "instagram-muestra", "instagram-publicar"].includes(datos.accion)) {
+    try {
+      const resultado = datos.accion === "instagram-muestra" ? await armarMuestra(env, fecha)
+        : datos.accion === "instagram-conexion" ? await probarConexion(env)
+        : datos.accion === "instagram-publicar" ? await publicarEnInstagram(env, fecha) : null;
+      return responder({ fecha, resultado, ...(await estadoInstagram(env)) }, 200, origen);
+    } catch (e) {
+      return responder({ error: "instagram-caido", detalle: String(e?.message || "").slice(0, 200) }, 503, origen);
+    }
+  }
+  // Las reflexiones (reflexiones.js). Publicar o quitar rehace las páginas al tiro.
+  if (datos.accion === "reflexion-escribir") {
+    const r = await borradorDeFrase(env, fecha, datos).catch(() => ({ error: "sin-reflexion" }));
+    return responder(r, r.error ? 400 : 200, origen);
+  }
+  if (datos.accion === "reflexion-publicar" || datos.accion === "reflexion-quitar") {
+    const r = datos.accion === "reflexion-publicar" ? await publicarReflexion(env, fecha, datos.reflexion)
+      : (await quitarReflexion(env, datos.id)) ? { ok: true } : { error: "pedido-invalido" };
+    if (!r.error) await lanzarTarea(env, "paginas.yml");
+    return responder(r, r.error ? 400 : 200, origen);
+  }
   if (datos.accion === "despublicar") {
     await env.CONTADORES.delete("diario:publicado");
     return responder({ ok: true }, 200, origen);
@@ -362,7 +409,22 @@ async function armarDiarioDeHoy(env, edicion) {
 // Cada edición también pone al día los especiales vigentes (Pau, 24-12-2026).
 async function edicionCompleta(env, edicion) {
   await armarDiarioDeHoy(env, edicion).catch(() => null);
+  // El guion de cada edición se escribe siempre, porque el domingo se juntan todos. A YouTube van el de la mañana (Pau, 29-12-2026) y el de la noche;
+  // a mediodía sale el youtuber, que no depende de las noticias (Pau, 28-12-2026).
+  const corto = await armarCorto(env, hoyEnChile(), edicion).catch(() => null);
+  if (edicion === "mediamanana") await lanzarVideo(env, "youtuber");
+  else if (corto) await lanzarVideo(env, edicion);
+  // Con la edición de la noche ya está todo lo del día: el noticiero de las 21:00 (Pau, 29-12-2026).
+  if (edicion === "noche" && (await armarDiario(env, hoyEnChile()).catch(() => null))) await lanzarVideo(env, "diario");
   await conservarArchivo(env).catch(() => null);
+  // La reflexión de la semana (reflexiones.js), antes de escribir las páginas.
+  if (edicion === EDICION_INICIAL) await reflexionDeLaSemana(env, hoyEnChile()).catch(() => null);
+  await lanzarTarea(env, "paginas.yml");
+  // Y su video, que sale a las 19:00. Se lanza siempre: puede haber un guion escrito a mano en el repo. Sin guion de hoy, la tarea no hace nada.
+  if (edicion === EDICION_INICIAL && diaDeVideo(hoyEnChile())) {
+    await videoDeLaSemana(env, hoyEnChile()).catch(() => null);
+    await lanzarVideo(env, "reflexion");
+  }
   await actualizarLinea(env, hoyEnChile(), edicion).catch(() => null);
   // Los feeds se bajan una vez y sirven para los especiales y para los temas propios.
   const yaBajadas = await bajarTodas((f) => bajarFeed(f, env));
@@ -380,6 +442,61 @@ export default {
       if (horaEnChile(ahora) !== HORA_AVISO) return;
       ctx.waitUntil(mandarAvisos(env, hoyEnChile(ahora), ahora));
       ctx.waitUntil(mandarCorreo(env, hoyEnChile(ahora)).catch(() => null));
+      return;
+    }
+    // El carrusel de Instagram, igual: uno de los dos cae a las 13:00.
+    if (CRONS_INSTAGRAM.includes(evento?.cron)) {
+      const ahora = new Date(evento.scheduledTime ?? Date.now());
+      if (horaEnChile(ahora) === HORA_INSTAGRAM) ctx.waitUntil(instagramDelDia(env, hoyEnChile(ahora)).catch(() => null));
+      return;
+    }
+    // Lo que toque en el Instagram de los michis (michis-calendario.js). A la hora de siempre se renueva el permiso.
+    if (CRONS_MICHIS.includes(evento?.cron)) {
+      const ahora = new Date(evento.scheduledTime ?? Date.now());
+      if (horaEnChile(ahora) === HORA_MICHIS || tocaMichis(hoyEnChile(ahora), horaEnChile(ahora))) ctx.waitUntil(publicarMichis(env, hoyEnChile(ahora), horaEnChile(ahora)).catch(() => null));
+      return;
+    }
+    // Los reels de la campaña (programados.js), a las 19:30 en Chile.
+    if (CRONS_PROGRAMADOS.includes(evento?.cron)) {
+      const ahora = new Date(evento.scheduledTime ?? Date.now());
+      if (horaEnChile(ahora) === HORA_PROGRAMADOS) ctx.waitUntil(publicarProgramado(env, hoyEnChile(ahora)).catch(() => null));
+      return;
+    }
+    // El reel del día, cuando su video ya salió en YouTube.
+    if (CRONS_REEL.includes(evento?.cron)) {
+      const ahora = new Date(evento.scheduledTime ?? Date.now());
+      const cual = reelDeAhora(hoyEnChile(ahora), horaEnChile(ahora));
+      if (cual) ctx.waitUntil(publicarReel(env, hoyEnChile(ahora), cual).catch(() => null));
+      if (tocaReelDeReflexion(hoyEnChile(ahora), horaEnChile(ahora))) ctx.waitUntil(publicarReel(env, hoyEnChile(ahora), "reflexion").catch(() => null));
+      return;
+    }
+    // El de la reflexión de la semana. Los CRONS_REEL de arriba lo siguen intentando más tarde.
+    if (CRONS_REFLEXION.includes(evento?.cron)) {
+      const ahora = new Date(evento.scheduledTime ?? Date.now());
+      if (tocaReelDeReflexion(hoyEnChile(ahora), horaEnChile(ahora))) ctx.waitUntil(publicarReel(env, hoyEnChile(ahora), "reflexion").catch(() => null));
+      return;
+    }
+    // La buena noticia del día: primero su video y, cuando ya salió en YouTube, el reel.
+    if (evento?.cron === CRON_BUENA) {
+      ctx.waitUntil(lanzarVideo(env, "buena").catch(() => null));
+      return;
+    }
+    if (CRONS_BUENA.includes(evento?.cron)) {
+      const ahora = new Date(evento.scheduledTime ?? Date.now());
+      if (horaEnChile(ahora) >= HORA_BUENA) ctx.waitUntil(publicarReel(env, hoyEnChile(ahora), "buena").catch(() => null));
+      return;
+    }
+    // El noticiero en video: los domingos se escribe el guion con lo de la semana.
+    if (evento?.cron === CRON_NOTICIERO) {
+      const dia = hoyEnChile(new Date(evento.scheduledTime ?? Date.now()));
+      ctx.waitUntil(armarNoticiero(env, dia).catch(() => null));
+      ctx.waitUntil(armarPreguntas(env, dia).catch(() => null));
+      return;
+    }
+    // Más tarde se arma el video. Si Pau ya aprobó las preguntas, el video ya salió y esta tarea no hace nada.
+    if (evento?.cron === CRON_ESPECIAL) {
+      const dia = hoyEnChile(new Date(evento.scheduledTime ?? Date.now()));
+      ctx.waitUntil(leerNoticiero(env).then((g) => g?.fecha === dia && lanzarVideo(env, "domingo")).catch(() => null));
       return;
     }
     const edicion = edicionPorCron(evento?.cron);
@@ -407,6 +524,13 @@ export default {
       }
       return new Response(null, { status: 200 });
     }
+    // Las imágenes del carrusel y los reels: Meta los baja sin Origin.
+    if (["GET", "HEAD"].includes(request.method) && new URL(request.url).pathname.startsWith("/instagram/")) {
+      const ruta = new URL(request.url).pathname;
+      if (ruta === "/instagram/michis/estado") return estadoPublico(env).catch(() => new Response(null, { status: 503 }));
+      if (ruta.startsWith("/instagram/michis/")) return servirMichis(ruta, request).catch(() => new Response(null, { status: 503 }));
+      return servirImagen(env, new URL(request.url).pathname, request).catch(() => new Response(null, { status: 503 }));
+    }
     const origen = request.headers.get("Origin") || "";
     const permitido = origenesPermitidos(env).includes(origen);
 
@@ -431,6 +555,27 @@ export default {
       const publicado = await leerPublicado(env).catch(() => null);
       if (!publicado) return responder({ error: "sin-diario" }, 404, origen);
       return responder(publicado, 200, origen);
+    }
+    if (request.method === "GET" && ruta === "/reflexiones") {
+      const reflexiones = await leerReflexiones(env).catch(() => null);
+      return reflexiones ? responder({ reflexiones }, 200, origen) : responder({ error: "reflexiones-caidas" }, 503, origen);
+    }
+    // El guion del video, para .github/workflows/noticiero.yml.
+    if (request.method === "GET" && ruta === "/reflexiones/video") {
+      const guion = await leerVideo(env).catch(() => null);
+      return guion ? responder(guion, 200, origen) : responder({ error: "sin-video" }, 404, origen);
+    }
+    if (request.method === "GET" && ruta === "/noticiero") {
+      const corto = new URL(request.url).searchParams.get("corto");
+      const guion = await (corto ? leerCorto(env, corto) : leerNoticiero(env)).catch(() => null);
+      return guion ? responder(guion, 200, origen) : responder({ error: "sin-noticiero" }, 404, origen);
+    }
+    if (request.method === "GET" && ruta === "/noticiero/preguntas") {
+      const propuestas = await leerPreguntas(env, hoyEnChile()).catch(() => null);
+      return propuestas ? responder(propuestas, 200, origen) : responder({ error: "sin-preguntas" }, 404, origen);
+    }
+    if (request.method === "GET" && ruta === "/noticiero/youtube") {
+      return responder(await probarYouTube(env, hoyEnChile()).catch(() => ({ estado: "sin-cupo" })), 200, origen);
     }
     if (request.method === "GET" && ruta === "/especiales") {
       const todos = new URL(request.url).searchParams.get("todos") === "1";
@@ -544,7 +689,7 @@ export default {
       return responder(c, 200, origen);
     }
     if (ruta === "/donar") {
-      const r = await crearPago(env, datos, origen, `${new URL(request.url).origin}/donar/aviso`);
+      const r = await crearPago(env, datos, origen);
       return responder(r.cuerpo, r.estado, origen);
     }
     if (ruta === "/donar/confirmar") {

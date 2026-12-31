@@ -47,6 +47,8 @@ node worker/test-avisos.mjs
 node worker/test-correo.mjs
 node worker/test-tema-propio.mjs
 node worker/test-linea.mjs
+node worker/test-noticiero.mjs
+node worker/test-preguntas.mjs
 node scripts/test-paginas.mjs
 ```
 
@@ -86,6 +88,16 @@ Para probar sin esperar la mañana: entrar a `diario-admin.html` y apretar "Arma
 ayer, y `sacarRepetidas` le pregunta al modelo por las ya elegidas ("¿esto ya lo contamos?"). La
 pregunta gasta una llamada de `TOPE_DIARIO` por edición; sin cupo, la edición sale igual. Lo que saca
 se ve en `diario-admin.html`.
+
+## Las reflexiones (`reflexiones.js`)
+
+`reflexiones/`, spec en `specs/reflexiones.md`. Una llamada al modelo por reflexión, dos si la primera no pasa la revisión.
+
+- **La de la semana** se escribe y publica sola el miércoles con la edición de la madrugada (si falla, jueves o viernes).
+- **Desde algo que alguien dijo:** `diario-admin.html`, sección Reflexiones. Kairos propone, Pau corrige y publica.
+- **Escritas a mano:** se suman a `reflexiones/escritas.json`. Con fecha futura, salen ese día.
+- **Quitar una:** en `diario-admin.html`; las escritas a mano, borrándolas del archivo.
+- Las páginas las escribe `scripts/paginas.mjs`, igual que las del Diario.
 
 ## La línea de tiempo (`linea.js`)
 
@@ -130,6 +142,110 @@ no se publicó diario, no sale aviso.
 
 Antes de abrirla, probar en un Android y en un iPhone (en iPhone, agregando `cacerola.html` a la
 pantalla de inicio).
+
+## El Diario en Instagram (`instagram.js`)
+
+Un carrusel al día en @kairosmapocho, a las 13:00 de Chile, con hasta 5 noticias de la edición
+publicada. Spec en `specs/instagram.md`. No usa IA: las imágenes las saca Browser Run desde HTML.
+
+- **Conectar la cuenta** (una vez):
+  1. En la app de Instagram, pasar la cuenta a profesional, tipo Creador.
+  2. En [developers.facebook.com](https://developers.facebook.com/apps), crear una app con el caso
+     de uso "Manage messaging & content on Instagram", conectada al portafolio de Palanka. No hay que
+     pedir revisión: es para la cuenta propia.
+  3. En la app: Use cases, Customize, "API setup with Unified login" (o "with Instagram login", si es
+     la que aparece). Crear la configuración desde la plantilla, agregar la cuenta (acepta la invitación
+     de Tester en instagram.com, desde un navegador) y "Generate token". El Worker acepta las dos clases.
+  4. En Cloudflare: Workers, `kairos-proxy`, Settings, Variables and Secrets, agregar el secreto
+     `INSTAGRAM_TOKEN` con ese texto. No va en el repo ni en un chat.
+  5. En `diario-admin.html`, "Probar la conexión". Si dice que falta, llenar `INSTAGRAM_ID`.
+- **Mirar o publicar a mano:** `diario-admin.html`, sección Instagram. "Ver cómo queda hoy" no publica.
+- **El permiso:** el de Unified login normalmente no vence. El de Instagram login dura 60 días y el
+  Worker lo renueva cada semana y guarda el nuevo en D1. Si deja de servir, se genera otro en la app de Meta y se cambia el secreto.
+- **No sale dos veces:** `instagram_dias` tiene una fila por día. "dudoso" quiere decir que Meta no
+  confirmó: hay que mirar en Instagram antes de insistir.
+- **Un reel al día:** el short de la noche a las 21:45 y, el domingo, uno que invita al especial a las
+  20:15. Solo si su video ya está en YouTube. El archivo lo deja `noticiero.yml` en el release
+  `instagram` del repo. Spec, sección 6.
+- **Los reels de la campaña:** se anotan en `programados.js` con su fecha y salen a las 19:30.
+- **Apagarlo:** `INSTAGRAM` en `"0"` en `wrangler.jsonc`, o borrar el secreto.
+
+## El Instagram de los michis (`michis.js`)
+
+Un reel o un carrusel al día, a las 18:10 de Chile (o a la `hora` anotada), según `michis-calendario.js`. Va aparte del de Kairos:
+otro permiso, otras tablas (`michis_*`) y otra cuenta. Pau aprobó el calendario el 30-12-2026; sale apenas esté conectada la cuenta.
+
+- **Conectar la cuenta** (una vez), con la misma app "Kairos Diario" de Meta:
+  1. Pasar la cuenta de los michis a profesional, tipo Creador.
+  2. En la app: Use cases, Customize, "API setup with Unified login", "Generate access tokens", "Add
+     account". Aceptar la invitación de Tester en instagram.com, con la cuenta de los michis abierta.
+  3. "Generate token" en la fila de los michis, y guardarlo en Cloudflare, Worker `kairos-proxy`, como
+     Secret `MICHI_INSTAGRAM_TOKEN`. No va en el repo ni en un chat, y no se toca `INSTAGRAM_TOKEN`.
+  4. En `wrangler.jsonc`, el usuario en `MICHI_INSTAGRAM_CUENTA`, sin @. Después, en `diario-admin.html`,
+     "Probar la conexión de los michis": no publica nada.
+  5. `MICHI_INSTAGRAM` en `"1"` (ya está).
+- **Sumar algo:** su guion en `scripts/noticiero/piezas/` y una línea y un texto en `michis-calendario.js`. Al
+  fusionar, `michis.yml` arma los archivos. A lo más 10 imágenes por carrusel: es el límite de Meta.
+- **No repite** lo que Pau ya subió a mano con el mismo texto.
+- **Uno que falló** se reintenta media hora después y no se recupera después.
+- **Apagarlo:** `MICHI_INSTAGRAM` en `"0"`.
+
+## El noticiero en video (`noticiero.js`)
+
+Tres shorts al día (8:00, la noticia de la mañana; 12:30, el youtuber; 21:30, la opinión de la noche) y un especial los domingos. Spec en `specs/noticiero.md`.
+
+- **Los shorts:** al salir cada edición del Diario, el Worker elige hasta 3 noticias que no hayan
+  salido en otro short y deja el guion en `GET /noticiero?corto=AAAA-MM-DD:edicion`. Los tres
+  guiones sirven para el especial, pero solo el de la noche va a YouTube, a las 21:30 (Pau, 28-12-2026).
+- **El noticiero del día:** con la edición de la noche, el Worker elige lo más importante del día y lo deja en
+  `GET /noticiero?corto=AAAA-MM-DD:diario`. Sale de lunes a sábado a las 21:00, en horizontal, de hasta 3 minutos.
+- **El especial del domingo:** a las 11:00 (10:00 en invierno) el Worker junta los shorts de la
+  semana, sin volver a usar el modelo, en `GET /noticiero`. Sale a las 20:00, con capítulos por día.
+  Dura a lo más 14 minutos y medio: YouTube pide verificar el teléfono del canal para pasar de 15
+  (`MAXIMO_ESPECIAL_S` en `scripts/noticiero/noticiero.py`). Con menos de 4 días de shorts, sale una
+  selección de una noticia por día.
+- **Kairos responde** (`preguntas.js`): el domingo a las 11:00 junta preguntas de la semana (comentarios de YouTube y
+  libro de visitas), las filtra y deja hasta tres con su respuesta en `GET /noticiero/preguntas`. Pau las aprueba y se
+  lanza `noticiero.yml` con `cual=domingo`, `subir`, `publicar` y `preguntas=1,3`. Sin aprobación, a las 18:00 el
+  especial sale solo, sin la sección. Para leer YouTube hace falta el secreto `YOUTUBE_CLAVE`: una clave de API de
+  Google Cloud limitada a YouTube Data API v3. Sin ella, solo se lee el libro. `GET /noticiero/youtube` dice si la clave
+  funciona y cuántos comentarios hay en la semana, sin mostrarlos.
+- **Una cuña pedida:** un guion en `scripts/noticiero/cunas/AAAA-MM-DD.json` sale esa noche en vez de la automática.
+- **Una buena noticia al día:** un guion en `scripts/noticiero/buenas/AAAA-MM-DD.json` sale ese día a las 17:00 en YouTube y a las 17:15 como reel. Si no hay uno para hoy, no sale nada. Para sacar o cambiar una, se borra o edita su archivo antes de las 16:00.
+- **Kairos youtuber:** un guion en `scripts/noticiero/youtuber/AAAA-MM-DD.json` sale ese día a las 12:30. Lo arma
+  `youtuber.py`. Si no hay uno para hoy, no sale nada. Spec en `specs/youtuber.md`.
+- **El tarot de los michis**, al final del especial: `scripts/noticiero/tarot.py`. Si cambian los significados en Michi
+  Tarot, `python3 scripts/noticiero/traer-cartas.py ../michi-tarot`.
+- **A la hora justa:** los horarios de GitHub se atrasan horas. Con el secreto `GITHUB_LANZADOR` en
+  Cloudflare, el Worker lanza el video (y las páginas del Diario) apenas escribe el guion; los
+  horarios de GitHub quedan de respaldo y no repiten un video ya subido. Es un "fine-grained token"
+  de GitHub, dueño PalankaSpA, solo este repositorio, con un permiso: Actions, Read and write.
+- **La voz** es Kokoro, gratis, y corre en Actions. Los videos quedan para bajar 30 días ahí mismo,
+  en "Noticiero en video". Sin los secretos de YouTube no se sube nada.
+- **Las horas** de publicación están en `scripts/noticiero/youtube.py`. Si GitHub se atrasa, el video
+  sale 20 minutos después de subirse. Cuántas noticias lleva cada short: `POR_CORTO`.
+- **Corregir cómo suena una palabra:** `scripts/noticiero/pronunciacion.txt`.
+- **Probarlo:** `diario-admin.html`, "Escribir el guion ahora", y después Actions, "Noticiero en
+  video", Run workflow. Sin marcar "Subirlo a YouTube" no se publica nada; si se marca, queda
+  privado, y solo con "que salga público" se programa para su hora de ese día.
+- **Apagarlo:** Actions, "Noticiero en video", Disable workflow.
+
+**Conectar YouTube** (una vez, con la cuenta dueña del canal):
+1. En [console.cloud.google.com](https://console.cloud.google.com), crear un proyecto y activar "YouTube Data API v3".
+2. En Google Auth Platform, configurar la app como External y pasarla a **In production** ("Publish
+   app"). En "Testing" el permiso vence a los 7 días y el noticiero siguiente fallaría. No hace falta
+   verificarla: al dar el permiso, Google avisa que no está verificada y se sigue igual, porque es propia.
+3. Crear un cliente OAuth de tipo "Web application", con `https://developers.google.com/oauthplayground`
+   como "Authorized redirect URI".
+4. En [OAuth Playground](https://developers.google.com/oauthplayground), engranaje, "Use your own OAuth
+   credentials". Autorizar `https://www.googleapis.com/auth/youtube.upload`, elegir el canal de Kairos
+   y tocar "Exchange authorization code for tokens".
+5. En GitHub: Settings, Secrets and variables, Actions, crear `YOUTUBE_CLIENT_ID`,
+   `YOUTUBE_CLIENT_SECRET` y `YOUTUBE_REFRESH_TOKEN`. No van en el repo ni en un chat.
+
+**El canal de Michi Tarot** (Pau, 30-12-2026) usa el mismo cliente OAuth: solo se repite el paso 4, eligiendo el
+canal de Michi Tarot (https://www.youtube.com/@MichiTarotcl), y ese permiso se guarda como `MICHI_YOUTUBE_REFRESH_TOKEN`. Sin ese secreto, el horóscopo
+de los lunes sigue saliendo en el canal de Kairos.
 
 ## El diario por correo (`correo.js`)
 
@@ -185,9 +301,16 @@ Para prenderlo de nuevo:
 2. En Cloudflare: Workers → kairos-proxy → Settings → Variables and Secrets → Add →
    tipo **Secret**, nombre `MP_ACCESS_TOKEN`, pegar el token → Deploy. (No pegarlo en
    ningún chat ni en el repo.)
-3. Probar con un aporte de $500 y ver que la barra suba.
+3. En la misma aplicación: Webhooks → Configurar notificaciones → modo productivo, URL
+   `https://kairos-proxy.rojasgpaulina.workers.dev/donar/aviso`, evento **Order (Mercado Pago)**.
+   Así un pago cuenta aunque la persona cierre la pestaña antes de volver.
+4. Probar con un aporte de $500 y ver que la barra suba. No sirve pagar con la misma cuenta de
+   Mercado Pago que cobra (la de Palanka): hay que usar otra cuenta o una tarjeta.
 
-Se cobra con la API de Orders (`POST /v1/orders`, `GET /v1/orders/{id}`). Mercado Pago avisa cada orden a `/donar/aviso`; igual el Worker le pregunta por el pago
+Si no abre el pago, `POST /donar` responde un `motivo` con el número y los códigos de error de
+Mercado Pago (por ejemplo `401`: token malo; `400 property_value`: pedido mal armado).
+
+Se cobra con la API de Orders (`POST /v1/orders`, `GET /v1/orders/{id}`). Mercado Pago avisa cada orden a `/donar/aviso` (paso 3); igual el Worker le pregunta por el pago
 antes de sumarlo, así que un aviso falso no cuenta. Se guarda el total del mes
 (D1, `donaciones_mes`) y una huella de cada pago, nada de quien pagó. Se suman en una sola
 operación: el mismo pago no cuenta dos veces aunque la persona vuelva justo al llegar el aviso.
